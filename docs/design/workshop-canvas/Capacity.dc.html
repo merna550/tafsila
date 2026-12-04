@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طاقة الورشة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1140px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="orders" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">طاقة الورشة</h1>
+        <span style="font-size: 15px; color: #5E5C69">الساعات بتتقدّر من متوسط شغلك على نفس نوع القطعة</span>
+      </div>
+      <div style="display: inline-flex; background: #EFECE6; border-radius: 12px; padding: 4px; gap: 4px">
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">٤ أسابيع</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">٣ شهور</button>
+      </div>
+    </header>
+
+    <section style="background: #FDE8E6; border: 1px solid #F3C4BE; border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #A3271B; flex: none"></span>
+      <b style="color: #A3271B; font-size: 16px">الأسبوع ده متجاوز ٤ ساعات</b>
+      <span style="font-size: 15px; color: #8A2E12">٥٢ ساعة محجوزة من ٤٨ متاحة. «فستان سهرة منة» تسليمه ٢١ نوفمبر وباقي فيه ٦ ساعات — ده أول واحد هيتأخر.</span>
+      <a href="WhatsApp.dc.html" style="margin-inline-start: auto; min-height: 40px; padding: 0 16px; border: 1px solid #F3C4BE; border-radius: 10px; background: #FFFFFF; color: #A3271B; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; white-space: nowrap">بلّغي العميلة بتأخير</a>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">الحمل على الفريق</h2>
+      <div style="overflow-x: auto">
+        <div style="min-width: 680px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px; color: #5E5C69; font-weight: 600">
+            <span></span><span>١٥–٢١ نوفمبر</span><span>٢٢–٢٨ نوفمبر</span><span>٢٩ نوفمبر–٥ ديسمبر</span><span>٦–١٢ ديسمبر</span>
+          </div>
+          <sc-for list="{{people}}" as="p" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: {{p.bg}}; color: {{p.ink}}; display: grid; place-items: center; font-weight: 600; font-size: 13px">{{p.ini}}</span><span style="display: flex; flex-direction: column"><b style="font-size: 15px">{{p.name}}</b><span style="font-size: 12px; color: #5E5C69">{{p.role}}</span></span></span>
+              <sc-for list="{{p.weeks}}" as="w" hint-placeholder-count="4">
+                <span style="display: flex; flex-direction: column; gap: 5px">
+                  <span style="height: 12px; border-radius: 6px; background: #EFECE6; overflow: hidden; display: flex"><span style="width: {{w.pct}}; background: {{w.c}}"></span></span>
+                  <span style="font-size: 12px; color: {{w.ink}}">{{w.label}}</span>
+                </span>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+      <section style="flex: 999 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0 0 8px; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">الطلبات حسب الخطورة</h2>
+        <sc-for list="{{orders}}" as="o" hint-placeholder-count="5">
+          <a href="OrderDetail.dc.html" style="display: grid; grid-template-columns: 6px 1.8fr 1.1fr 1fr 110px; gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33; font-size: 15px">
+            <span style="height: 34px; border-radius: 3px; background: {{o.dot}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b>{{o.item}}</b><span style="font-size: 13px; color: #5E5C69">{{o.client}} · {{o.who}}</span></span>
+            <span style="color: #5E5C69">{{o.due}}</span>
+            <span style="color: #5E5C69">باقي {{o.left}}</span>
+            <span style="justify-self: start"><span style="background: {{o.bg}}; color: {{o.ink}}; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 600">{{o.risk}}</span></span>
+          </a>
+        </sc-for>
+      </section>
+
+      <section style="flex: 1 1 320px; min-width: 0; background: #EEF0FF; border: 1px solid #C7CBF5; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600; color: #312E81">أقدر أقبل طلب جديد؟</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #312E81">نوع القطعة
+          <select style="min-height: 44px; padding: 0 12px; border: 1px solid #C7CBF5; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>فستان سهرة · متوسط ١٨ ساعة</option><option>عباية مطرّزة · متوسط ١٤ ساعة</option><option>تعديلات · متوسط ٣ ساعات</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #312E81">تاريخ التسليم المطلوب
+          <input type="text" value="٢٠ ديسمبر" style="min-height: 44px; padding: 0 14px; border: 1px solid #C7CBF5; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33">
+        </label>
+        <div style="background: #FFFFFF; border: 1px solid #A7F3C4; border-radius: 14px; padding: 16px; display: flex; gap: 12px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B6229" stroke-width="2.4" stroke-linecap="round" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <b style="font-size: 16px; color: #2B6229">ينفع تقبليه</b>
+            <span style="font-size: 14px; line-height: 1.8; color: #5E5C69">هيدخل أسبوع ١٥–٢١ ديسمبر ويفضل فيه ٦ ساعات فاضية. أم أحمد هي المتاحة.</span>
+          </div>
+        </div>
+        <a href="NewOrder.dc.html" style="min-height: 44px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px">افتحي طلب جديد</a>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bar = (used, cap) => {
+      const pct = Math.round((used / cap) * 100);
+      const over = used > cap;
+      return { pct: Math.min(pct, 100) + '%', c: over ? '#A3271B' : pct > 85 ? '#D99400' : '#4338CA',
+               ink: over ? '#A3271B' : '#5E5C69', label: used + '/' + cap + ' س' };
+    };
+    const ar = (n) => n.toLocaleString('ar-EG');
+    const person = (name, ini, role, bg, ink, w) =>
+      ({ name, ini, role, bg, ink, weeks: w.map(([u, c]) => {
+        const b = bar(u, c); return { pct: b.pct, c: b.c, ink: b.ink, label: ar(u) + '/' + ar(c) + ' س' }; }) });
+    const people = [
+      person('أم أحمد', 'أ', 'خيّاطة رئيسية', '#EFEAFF', '#5B34C7', [[38, 36], [30, 36], [22, 36], [12, 36]]),
+      person('ياسمين', 'ي', 'قصّاصة',        '#FDE7F0', '#A61F57', [[22, 24], [18, 24], [14, 24], [6, 24]]),
+      person('مرنا', 'م', 'صاحبة الورشة',    '#EEF0FF', '#312E81', [[18, 20], [16, 20], [11, 20], [8, 20]])
+    ];
+    const R = { late: ['متأخر', '#FDE8E6', '#A3271B', '#A3271B'],
+                tight: ['ضيّق', '#FFF2D6', '#7A4A00', '#D99400'],
+                ok: ['آمن', '#E4F1E2', '#2B6229', '#3F9142'] };
+    const o = (item, client, who, due, left, r) =>
+      ({ item, client, who, due, left, risk: R[r][0], bg: R[r][1], ink: R[r][2], dot: R[r][3] });
+    const orders = [
+      o('فستان سهرة كحلي', 'منة الله فاروق', 'أم أحمد', '٢١ نوفمبر', '٦ ساعات', 'late'),
+      o('قفطان', 'رحاب عادل', 'ياسمين', '٢٣ نوفمبر', '١٠ ساعات', 'tight'),
+      o('فستان خطوبة', 'نورا حسين', 'أم أحمد', '٢٢ نوفمبر', '٤ ساعات', 'tight'),
+      o('طقم بنطلون', 'سلمى عبد الرحمن', 'ياسمين', '٢٨ نوفمبر', '٨ ساعات', 'ok'),
+      o('فستان زفاف', 'مريم خالد', 'أم أحمد', '٢٠ ديسمبر', '٢٨ ساعة', 'ok')
+    ];
+    return { people, orders };
+  }
+}
+</script>
+</body>
+</html>

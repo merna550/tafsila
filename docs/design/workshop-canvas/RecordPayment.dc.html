@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل دفعة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="Payments" hint-size="1440px,1080px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45); display: grid; place-items: center">
+    <section role="dialog" aria-label="تسجيل دفعة" style="width: 560px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 24px 64px rgba(28,31,51,.3); display: flex; flex-direction: column; overflow: hidden">
+      <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 22px; font-weight: 700">تسجيل دفعة</h1>
+        <a href="Payments.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </header>
+      <div style="padding: 22px 28px; display: flex; flex-direction: column; gap: 18px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">الطلب
+          <select style="min-height: 48px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>نورا حسين · فستان خطوبة · متبقٍّ ١٬٢٠٠</option><option>سلمى عبد الرحمن · طقم بنطلون · متبقٍّ ٨٠٠</option></select>
+        </label>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label style="display: flex; align-items: baseline; gap: 10px; border: 2px solid #4338CA; border-radius: 16px; padding: 10px 18px">
+            <input type="text" value="١٬٢٠٠" aria-label="المبلغ" style="width: 100%; border: 0; outline: 0; font: 700 40px Alexandria, sans-serif; color: #1C1F33; background: transparent">
+            <span style="font-size: 18px; color: #5E5C69">ج.م</span>
+          </label>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" style="min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: #1C1F33; color: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">كامل المتبقّي</button>
+            <button type="button" style="min-height: 36px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 999px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">النصف</button>
+            <button type="button" style="min-height: 36px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 999px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">مبلغ آخر</button>
+          </div>
+        </div>
+        <fieldset style="border: 0; margin: 0; padding: 0">
+          <legend style="font-size: 15px; font-weight: 500; padding-bottom: 8px">الطريقة</legend>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <label style="border: 2px solid #4338CA; background: #F7F7FF; border-radius: 12px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer"><input type="radio" name="m" style="accent-color: #4338CA">نقدًا</label>
+            <label style="border: 1px solid #E3DFD7; border-radius: 12px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; cursor: pointer"><input type="radio" name="m" style="accent-color: #4338CA">إنستاباي</label>
+            <label style="border: 1px solid #E3DFD7; border-radius: 12px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; cursor: pointer"><input type="radio" name="m" style="accent-color: #4338CA">فودافون كاش</label>
+          </div>
+        </fieldset>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">التاريخ
+            <input type="date" value="2026-11-14" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">استلمتها
+            <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>مرنا</option><option>هدى</option></select>
+          </label>
+        </div>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">إرسال إيصال للعميلة على واتساب</label>
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #E4F1E2; color: #2B6229; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600">
+          <span>بعد التسجيل</span><span>الطلب مدفوع بالكامل</span>
+        </div>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+        <a href="Payments.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+        <a href="Payments.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">تسجيل ١٬٢٠٠ ج.م</a>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

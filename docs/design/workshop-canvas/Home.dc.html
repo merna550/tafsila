@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1240px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="home" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; color: #5E5C69">السبت ١٤ نوفمبر</span>
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">صباح الخير يا مرنا</h1>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; min-width: 240px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5C69" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" placeholder="ابحثي عن عميلة أو طلب" aria-label="بحث" style="border: 0; outline: 0; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; width: 100%; background: transparent"></label>
+        <a href="NewOrder.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>طلب جديد</a>
+      </div>
+    </header>
+
+    <section aria-label="ملخّص" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 15px; color: #5E5C69">المحصّل هذا الشهر</span>
+        <span style="font-family: Alexandria, sans-serif; font-size: 32px; font-weight: 700">٤٨٬٢٠٠ <span style="font-size: 16px; font-weight: 500; color: #5E5C69">ج.م</span></span>
+        <span style="font-size: 14px; color: #2B6229">↑ ١٢٪ عن أكتوبر</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 15px; color: #5E5C69">مبالغ متبقّية عند العملاء</span>
+        <span style="font-family: Alexandria, sans-serif; font-size: 32px; font-weight: 700">١٣٬٦٥٠ <span style="font-size: 16px; font-weight: 500; color: #5E5C69">ج.م</span></span>
+        <a href="Payments.dc.html" style="font-size: 14px; font-weight: 600">منها ٣٬١٠٠ متأخرة ←</a>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 15px; color: #5E5C69">طلبات جارية</span>
+        <span style="font-family: Alexandria, sans-serif; font-size: 32px; font-weight: 700">٢٣</span>
+        <span style="font-size: 14px; color: #5E5C69">٥ تُسلَّم هذا الأسبوع</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 15px; color: #5E5C69">عملاء جدد هذا الشهر</span>
+        <span style="font-family: Alexandria, sans-serif; font-size: 32px; font-weight: 700">٩</span>
+        <span style="font-size: 14px; color: #5E5C69">الإجمالي ١٤٧ عميلة</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">أين الطلبات الآن</h2>
+        <a href="Orders.dc.html" style="font-size: 15px; font-weight: 600">افتحي اللوحة</a>
+      </div>
+      <div role="img" aria-label="توزيع ٢٣ طلبًا على المراحل" style="display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden">
+        <span style="flex: 3; background: #D99400"></span><span style="flex: 5; background: #3B6FF0"></span><span style="flex: 7; background: #7C5CF0"></span><span style="flex: 4; background: #E2558C"></span><span style="flex: 4; background: #14A894"></span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #D99400"></span>بانتظار العربون <b>٣</b></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3B6FF0"></span>القياس والباترون <b>٥</b></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #7C5CF0"></span>القصّ والخياطة <b>٧</b></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #E2558C"></span>البروفة <b>٤</b></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #14A894"></span>جاهز للتسليم <b>٤</b></span>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start">
+      <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+          <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">المحصّل شهريًا</h2>
+          <span style="font-size: 14px; color: #5E5C69">آخر ٦ أشهر · ألف ج.م</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: end; height: 200px; border-bottom: 1px solid #E3DFD7; padding-bottom: 4px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><span style="font-size: 13px; color: #5E5C69">٣١</span><span style="width: 100%; max-width: 36px; height: 62%; background: #C7CBF5; border-radius: 4px 4px 0 0"></span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><span style="font-size: 13px; color: #5E5C69">٣٦</span><span style="width: 100%; max-width: 36px; height: 72%; background: #C7CBF5; border-radius: 4px 4px 0 0"></span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><span style="font-size: 13px; color: #5E5C69">٢٨</span><span style="width: 100%; max-width: 36px; height: 56%; background: #C7CBF5; border-radius: 4px 4px 0 0"></span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><span style="font-size: 13px; color: #5E5C69">٣٩</span><span style="width: 100%; max-width: 36px; height: 78%; background: #C7CBF5; border-radius: 4px 4px 0 0"></span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><span style="font-size: 13px; color: #5E5C69">٤٣</span><span style="width: 100%; max-width: 36px; height: 86%; background: #C7CBF5; border-radius: 4px 4px 0 0"></span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: flex-end; height: 100%"><b style="font-size: 13px">٤٨</b><span style="width: 100%; max-width: 36px; height: 96%; background: #4338CA; border-radius: 4px 4px 0 0"></span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; text-align: center; font-size: 13px; color: #5E5C69"><span>يونيو</span><span>يوليو</span><span>أغسطس</span><span>سبتمبر</span><span>أكتوبر</span><span style="color: #1C1F33; font-weight: 600">نوفمبر</span></div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0 0 8px; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">مواعيد اليوم</h2>
+        <a href="OrderDetail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33">
+          <b style="font-size: 15px; width: 52px">١١:٠٠</b>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><b style="font-size: 16px">نورا حسين</b><span style="font-size: 14px; color: #5E5C69">بروفة فستان خطوبة</span></span>
+          <span style="background: #FDE7F0; color: #A61F57; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600">البروفة</span>
+        </a>
+        <a href="Measurements.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33">
+          <b style="font-size: 15px; width: 52px">١:٣٠</b>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><b style="font-size: 16px">هبة السيد</b><span style="font-size: 14px; color: #5E5C69">أخذ مقاسات عباية</span></span>
+          <span style="background: #E5EDFF; color: #1D4ED8; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600">القياس</span>
+        </a>
+        <a href="OrderDetail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 12px 0; text-decoration: none; color: #1C1F33">
+          <b style="font-size: 15px; width: 52px">٥:٠٠</b>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><b style="font-size: 16px">ريم أشرف</b><span style="font-size: 14px; color: #5E5C69">استلام طقم سواريه</span></span>
+          <span style="background: #DDF5F1; color: #0A6E64; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600">تسليم</span>
+        </a>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">دفعات متأخرة</h2>
+        <a href="Payments.dc.html" style="font-size: 15px; font-weight: 600">كل المدفوعات</a>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="min-width: 620px; display: flex; flex-direction: column">
+          <div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr; gap: 12px; padding: 10px 0; font-size: 13px; color: #5E5C69; font-weight: 600; border-bottom: 1px solid #E3DFD7"><span>العميلة</span><span>الطلب</span><span>المتبقّي</span><span>متأخر منذ</span><span></span></div>
+          <div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr; gap: 12px; padding: 12px 0; align-items: center; font-size: 15px; border-bottom: 1px solid #EFECE6"><span>منة الله فاروق</span><span>فستان سهرة كحلي</span><b>١٬٨٠٠ ج.م</b><span style="background: #FDE8E6; color: #A3271B; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 600; justify-self: start">١٢ يومًا</span><a href="WhatsApp.dc.html" style="min-height: 36px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">تذكير واتساب</a></div>
+          <div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr; gap: 12px; padding: 12px 0; align-items: center; font-size: 15px"><span>دينا مجدي</span><span>تقصير وتضييق ٣ قطع</span><b>٥٠٠ ج.م</b><span style="background: #FDE8E6; color: #A3271B; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 600; justify-self: start">٥ أيام</span><a href="WhatsApp.dc.html" style="min-height: 36px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">تذكير واتساب</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

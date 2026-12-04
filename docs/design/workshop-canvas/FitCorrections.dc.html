@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تعديلات البروفة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1240px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="orders" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #5E5C69"><a href="Orders.dc.html">الطلبات</a> / <a href="OrderDetail.dc.html">#١٠٤٢</a> / تعديلات البروفة</span>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">تعديلات بروفة · نورا حسين</h1>
+          <span style="display: inline-flex; align-items: center; gap: 6px; background: #FDE7F0; color: #A61F57; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E2558C"></span>البروفة · اليوم ١١:٠٠</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">حفظ كملاحظة فقط</button>
+        <button type="button" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif">طبّقي على الباترون ← نسخة ٤</button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+      <aside style="flex: 1 1 280px; max-width: 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <div style="position: relative; width: 250px; height: 400px">
+          <img src="./images/mannequin.png" alt="مواضع تعديلات البروفة على الجسم" style="position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 155px; height: auto; object-fit: contain">
+          <sc-for list="{{pins}}" as="p" hint-placeholder-count="4">
+            <div style="position: absolute; top: {{p.y}}; right: 4px; left: 4px; display: flex; align-items: center; gap: 0; direction: ltr">
+              <span style="font-size: 11px; font-weight: 700; color: {{p.c}}; white-space: nowrap; min-width: 46px; text-align: left; direction: rtl">{{p.d}}</span>
+              <span style="flex: 1; border-top: 2px solid {{p.c}}; opacity: .7"></span>
+              <span style="width: 20px; height: 20px; border-radius: 50%; background: {{p.c}}; color: #FFF; font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0">{{p.no}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600">صور البروفة</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <div style="aspect-ratio: 3 / 4; border-radius: 10px; background: #EFEAFF; display: grid; place-items: center; font-size: 11px; color: #5B34C7; text-align: center; padding: 4px">أمام</div>
+            <div style="aspect-ratio: 3 / 4; border-radius: 10px; background: #FDE7F0; display: grid; place-items: center; font-size: 11px; color: #A61F57; text-align: center; padding: 4px">خلف</div>
+            <div style="aspect-ratio: 3 / 4; border-radius: 10px; border: 1px dashed #D6D2C8; display: grid; place-items: center; font-size: 20px; color: #8E8B97">+</div>
+          </div>
+        </div>
+      </aside>
+
+      <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+
+        <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">ما ضبطناه على الجسم</h2>
+            <span style="font-size: 14px; color: #5E5C69">اكتبي الفرق بالسالب أو الموجب، زي ما دبّستي بالظبط</span>
+          </div>
+
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #EFECE6">
+              <span style="width: 22px; height: 22px; flex: none; border-radius: 50%; background: {{r.c}}; color: #FFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">{{r.no}}</span>
+              <span style="flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 16px">{{r.name}}</b><span style="font-size: 13px; color: #5E5C69">كان {{r.was}} سم</span></span>
+              <span style="flex: 0 0 140px; display: inline-flex; align-items: center; border: 1px solid #D6D2C8; border-radius: 12px; min-height: 44px; overflow: hidden; background: #FFFFFF">
+                <button type="button" aria-label="أنقص" style="width: 36px; flex: none; align-self: stretch; border: 0; background: #FAF9F6; font-size: 20px; color: #5E5C69">−</button>
+                <input type="text" value="{{r.d}}" aria-label="{{r.name}}" style="width: 100%; min-width: 0; border: 0; outline: 0; text-align: center; font: 700 18px Alexandria, sans-serif; color: {{r.c}}; background: transparent">
+                <button type="button" aria-label="زوّد" style="width: 36px; flex: none; align-self: stretch; border: 0; background: #FAF9F6; font-size: 20px; color: #5E5C69">+</button>
+              </span>
+              <input type="text" value="{{r.note}}" aria-label="ملاحظة {{r.name}}" style="flex: 1 1 180px; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #E3DFD7; border-radius: 12px; font: 400 14px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69; background: #FAF9F6; box-sizing: border-box">
+            </div>
+          </sc-for>
+
+          <button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px dashed #D6D2C8; border-radius: 10px; background: transparent; font: 600 14px 'IBM Plex Sans Arabic', sans-serif; color: #4338CA">+ تعديل آخر</button>
+        </section>
+
+        <section style="background: #EEF0FF; border: 1px solid #C7CBF5; border-radius: 18px; padding: 20px 22px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#312E81" stroke-width="1.8" stroke-linecap="round" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path><circle cx="12" cy="12" r="4"></circle></svg>
+          <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px">
+            <b style="font-size: 17px; color: #312E81">خصر نورا اتضيّق في آخر ٣ قطع</b>
+            <span style="font-size: 15px; line-height: 1.8; color: #312E81">−٢٫٠ هنا · −١٫٥ في العباية (سبتمبر) · −٢٫٠ في الجيبة (يونيو). يعني مقاسها المسجّل ٧٤ سم أوسع من جسمها الحقيقي بحوالي ٢ سم.</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px">
+              <a href="Measurements.dc.html" style="min-height: 40px; padding: 0 16px; border-radius: 10px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px">حدّثي مقاسها الدائم ← ٧٢ سم</a>
+              <button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid #C7CBF5; border-radius: 10px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #312E81">مش دلوقتي</button>
+            </div>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">إيه اللي هيتغيّر في الباترون</h2>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <sc-for list="{{pieces}}" as="pc" hint-placeholder-count="3">
+              <span style="display: inline-flex; align-items: center; gap: 8px; background: #FAF9F6; border: 1px solid #E3DFD7; border-radius: 12px; padding: 8px 14px; font-size: 15px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4338CA"></span>{{pc}}</span>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; background: #F5F3EF; border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.7; flex-wrap: wrap">
+            <span style="flex: 1; min-width: 240px">نسخة ٣ تفضل محفوظة زي ما هي. التعديلات تتولد كـ<b>نسخة ٤</b> ويتسجّل عليها إنها «من بروفة ١٤ نوفمبر».</span>
+            <a href="PrintPDF.dc.html" style="font-size: 15px; font-weight: 600; white-space: nowrap">اطبعي نسخة ٤ بعد التطبيق ←</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const IN = '#4338CA', OUT = '#E4572E', G = '#5E5C69';
+    const raw = [
+      ['١', 'محيط الخصر',   '٧٤',  '−٢٫٠', IN,  '22%', 'ضيّقنا بالدبوس من الجنب'],
+      ['٢', 'نزول الصدر',   '٢٥',  '−١٫٠', IN,  '14%', 'البنسة كانت واطية شوية'],
+      ['٣', 'طول الكمّ',    '٥٨',  '+١٫٥', OUT, '34%', 'قصير على المعصم'],
+      ['٤', 'محيط الرقبة',  '٣٥',  '+٠٫٥', OUT, '7%',  'ضيّقة عند البلع']
+    ];
+    const rows = raw.map(([no, name, was, d, c, , note]) => ({ no, name, was, d, c, note }));
+    const pins = raw.map(([no, , , d, c, y]) => ({ no, d, c, y }));
+    const pieces = ['أمام الكورساج', 'خلف الكورساج', 'الكمّ', 'الياقة'];
+    return { rows, pins, pieces };
+  }
+}
+</script>
+</body>
+</html>

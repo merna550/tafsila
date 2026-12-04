@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>توليد باترون</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="Measurements" hint-size="1440px,1180px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45); display: grid; place-items: center">
+    <section role="dialog" aria-label="توليد باترون" style="width: 920px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 24px 64px rgba(28,31,51,.3); display: flex; flex-direction: column; overflow: hidden">
+      <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 22px; font-weight: 700">توليد باترون بمقاسات سلمى</h1><span style="font-size: 14px; color: #5E5C69">نسخة ٣١ أكتوبر · ٢٤ قياسًا</span></div>
+        <a href="Measurements.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </header>
+      <div style="display: grid; grid-template-columns: 1fr 340px; min-height: 480px">
+        <div style="padding: 22px 28px; display: flex; flex-direction: column; gap: 18px">
+          <span style="font-size: 15px; font-weight: 600">من أي باترون؟</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{pats}}" as="p" hint-placeholder-count="6">
+              <label style="border: {{p.border}}; background: {{p.bg}}; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer">
+                <span style="height: 70px; border-radius: 8px; background: #FAF9F6; display: grid; place-items: center"><svg width="60" height="56" viewBox="0 0 150 130" aria-hidden="true"><path d="M20 12 L62 10 L68 38 L60 122 L12 122 L22 38 Z M88 10 L130 12 L128 38 L138 122 L90 122 L82 38 Z" fill="#EEF0FF" stroke="#4338CA" stroke-width="3"></path></svg></span>
+                <span style="display: flex; gap: 6px; align-items: center"><input type="radio" name="p" checked="{{p.on}}" style="accent-color: #4338CA"><b style="font-size: 14px">{{p.name}}</b></span>
+              </label>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">براح الصدر
+              <span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; gap: 6px"><input type="text" value="٤" aria-label="براح الصدر" style="width: 100%; border: 0; outline: 0; font: 600 16px 'IBM Plex Sans Arabic', sans-serif"><span style="color: #5E5C69">سم</span></span>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">براح الأرداف
+              <span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; gap: 6px"><input type="text" value="٦" aria-label="براح الأرداف" style="width: 100%; border: 0; outline: 0; font: 600 16px 'IBM Plex Sans Arabic', sans-serif"><span style="color: #5E5C69">سم</span></span>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">خياطة
+              <span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; gap: 6px"><input type="text" value="١" aria-label="هامش الخياطة" style="width: 100%; border: 0; outline: 0; font: 600 16px 'IBM Plex Sans Arabic', sans-serif"><span style="color: #5E5C69">سم</span></span>
+            </label>
+          </div>
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">ربط الباترون بطلب «طقم بنطلون كتّان»</label>
+        </div>
+        <aside style="background: #FAF9F6; border-right: 1px solid #EFECE6; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 14px; color: #5E5C69">معاينة سريعة</span>
+          <div style="flex: 1; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 14px; display: grid; place-items: center; background-image: linear-gradient(#F1EFEA 1px, transparent 1px), linear-gradient(90deg, #F1EFEA 1px, transparent 1px); background-size: 20px 20px">
+            <svg width="260" height="260" viewBox="0 0 150 130" aria-hidden="true"><path d="M18 10 H66 L70 122 H44 L40 50 L36 122 H14 Z" fill="#EEF0FF" stroke="#4338CA" stroke-width="1.2"></path><path d="M84 10 H132 L136 122 H112 L108 50 L104 122 H80 Z" fill="#EEF0FF" stroke="#4338CA" stroke-width="1.2"></path><path d="M16 8 H68 L72 124 H42 L40 54 L38 124 H12 Z" fill="none" stroke="#8E8B97" stroke-width=".6" stroke-dasharray="2 2"></path></svg>
+          </div>
+          <span style="font-size: 13px; color: #5E5C69; line-height: 1.7">الخط المتقطّع هو هامش الخياطة. الدقّة النهائية بالمليمتر في المحرّر.</span>
+        </aside>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+        <a href="Measurements.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+        <a href="Library.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">توليد وفتح في المحرّر</a>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = (name, on) => ({ name, on, border: on ? '2px solid #4338CA' : '1px solid #E3DFD7', bg: on ? '#F7F7FF' : '#FFFFFF' });
+    const pats = [ p('بنطلون واسع · ن٢', true), p('فستان قصّة أميرة', false), p('عباية فراشة', false), p('بلوزة حرير', false), p('جيبة كلوش', false), p('قالب صدر أساسي', false) ];
+    return { pats };
+  }
+}
+</script>
+</body>
+</html>

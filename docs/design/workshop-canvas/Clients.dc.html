@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>العملاء</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1000px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="clients" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">العملاء</h1>
+        <span style="font-size: 15px; color: #5E5C69">١٤٧ عميلة · ٩ جديدات هذا الشهر</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="ImportContacts.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center">استيراد من الهاتف</a>
+        <a href="NewClient.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>عميلة جديدة</a>
+      </div>
+    </header>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+      <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; flex: 1 1 280px; max-width: 420px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5C69" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" placeholder="الاسم أو رقم الهاتف" aria-label="بحث في العملاء" style="border: 0; outline: 0; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; width: 100%; background: transparent"></label>
+      <div style="display: inline-flex; background: #EFECE6; border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap">
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">الكل</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">لديها طلب جارٍ</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">عليها مبلغ</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">مقاسات قديمة</button>
+      </div>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; overflow-x: auto">
+      <div style="min-width: 860px">
+        <div style="display: grid; grid-template-columns: 2.4fr 1.4fr 1.6fr 1fr 1.2fr 1.2fr; gap: 12px; padding: 14px 24px; background: #FAF9F6; border-bottom: 1px solid #E3DFD7; font-size: 13px; color: #5E5C69; font-weight: 600">
+          <span>العميلة</span><span>الهاتف</span><span>آخر طلب</span><span>الطلبات</span><span>آخر قياس</span><span>المتبقّي</span>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+          <a href="ClientProfile.dc.html" style="display: grid; grid-template-columns: 2.4fr 1.4fr 1.6fr 1fr 1.2fr 1.2fr; gap: 12px; padding: 14px 24px; align-items: center; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33; font-size: 15px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: {{r.bg}}; color: {{r.ink}}; display: grid; place-items: center; font-weight: 600">{{r.ini}}</span><span style="display: flex; flex-direction: column; min-width: 0"><b>{{r.name}}</b><span style="font-size: 13px; color: #5E5C69">{{r.area}}</span></span></span>
+            <span dir="ltr" style="text-align: right; color: #5E5C69">{{r.phone}}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{r.stage}}"></span>{{r.last}}</span>
+            <span>{{r.count}}</span>
+            <span style="color: {{r.measInk}}">{{r.meas}}</span>
+            <span><span style="background: {{r.dueBg}}; color: {{r.dueInk}}; border-radius: 8px; padding: 3px 9px; font-size: 14px; font-weight: 600">{{r.due}}</span></span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tint = [['#EEF0FF','#312E81'],['#FDE7F0','#A61F57'],['#DDF5F1','#0A6E64'],['#FFF2D6','#7A4A00'],['#EFEAFF','#5B34C7']];
+    const st = { wait: '#D99400', meas: '#3B6FF0', sew: '#7C5CF0', fit: '#E2558C', ready: '#14A894', done: '#3F9142' };
+    const due = (v, late) => v ? (late ? { due: 'متأخر ' + v, dueBg: '#FDE8E6', dueInk: '#A3271B' } : { due: v + ' ج.م', dueBg: '#FFF2D6', dueInk: '#7A4A00' }) : { due: '—', dueBg: 'transparent', dueInk: '#8E8B97' };
+    const raw = [
+      ['سلمى عبد الرحمن','مدينة نصر','0100 812 4471','طقم بنطلون','meas','٤','منذ أسبوعين',false,'٨٠٠',false],
+      ['نورا حسين','المعادي','0101 234 5678','فستان خطوبة','fit','٢','٣ نوفمبر',false,'١٬٢٠٠',false],
+      ['منة الله فاروق','الدقي','0112 900 3318','فستان سهرة','sew','٦','منذ ٥ أشهر',true,'١٬٨٠٠',true],
+      ['ريم أشرف','التجمع الخامس','0122 455 0911','طقم سواريه','ready','٣','أغسطس',false,'',false],
+      ['هبة السيد','شبرا','0109 771 2050','عباية مطرّزة','wait','١','لم تُقَس',true,'٢٬٠٠٠',false],
+      ['مريم خالد','الزمالك','0114 360 8822','فستان زفاف','meas','١','١٠ نوفمبر',false,'٩٬٠٠٠',false],
+      ['دينا مجدي','حلوان','0127 118 6604','تقصير ٣ قطع','ready','٧','يونيو',false,'٥٠٠',true],
+      ['شهد أمين','الهرم','0155 207 3390','فستان حنّة','done','٢','سبتمبر',false,'',false]
+    ];
+    const rows = raw.map((r, i) => Object.assign({ name: r[0], ini: r[0][0], area: r[1], phone: r[2], last: r[3], stage: st[r[4]], count: r[5], meas: r[6], measInk: r[7] ? '#A3271B' : '#5E5C69', bg: tint[i % 5][0], ink: tint[i % 5][1] }, due(r[8], r[9])));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>
