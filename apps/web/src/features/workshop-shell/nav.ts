@@ -37,7 +37,7 @@ export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
 }
 
 /** Paths (without the language prefix) that are drawn inside the workshop shell. */
-export const WORKSHOP_PATHS: readonly string[] = ["/clients"];
+export const WORKSHOP_PATHS: readonly string[] = ["/clients", "/dev/workshop"];
 
 /**
  * Tells whether a page belongs to the workshop area, which draws its own frame.
