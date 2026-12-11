@@ -30,7 +30,8 @@ export function AppFrame({ children, dir }: Readonly<AppFrameProps>): ReactEleme
   return (
     <ToastProvider closeLabel={errors("toastClose")} regionLabel={errors("toastRegion")} dir={dir}>
       {ownFrame ? (
-        children
+        // outside the shell on purpose: Next's not-found boundary must sit below this one, or notFound() lands here
+        <AppErrorBoundary>{children}</AppErrorBoundary>
       ) : (
         <AppShell
           banner={<ConnectionBanner />}

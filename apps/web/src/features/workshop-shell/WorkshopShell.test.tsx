@@ -13,10 +13,7 @@ vi.mock("@/shared/i18n", () => ({
   ),
   usePathname: () => current,
 }));
-vi.mock("@/shared/error-display", () => ({
-  AppErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  ConnectionBanner: () => null,
-}));
+vi.mock("@/shared/error-display", () => ({ ConnectionBanner: () => null }));
 
 describe("WorkshopShell", () => {
   it("scopes the page to the workshop theme and shows the page inside the sidebar frame", () => {

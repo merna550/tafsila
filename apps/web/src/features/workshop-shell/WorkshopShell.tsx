@@ -3,7 +3,7 @@
 import { Avatar, AppShell, Logo } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
-import { AppErrorBoundary, ConnectionBanner } from "@/shared/error-display";
+import { ConnectionBanner } from "@/shared/error-display";
 import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
 import { isActive } from "@/shared/layout";
 import { workshopSections } from "./nav";
@@ -77,7 +77,7 @@ export function WorkshopShell({
           </div>
         }
       >
-        <AppErrorBoundary>{children}</AppErrorBoundary>
+        {children}
       </AppShell>
     </div>
   );
