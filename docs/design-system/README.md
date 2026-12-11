@@ -49,6 +49,10 @@ No logo yet: the name is set in `title` or `display` weight 600 in `ink`, Arabic
 
 Warm, short, encouraging Arabic that an Egyptian or Levantine sewist reads naturally: "قيسي محيط الصدر عند أعرض نقطة". Address the user directly, explain sewing terms once, no technical words (no "error 500", no "validation"). English copy follows the same tone.
 
+## Workshop theme (indigo, stage 1)
+
+The workshop area uses the indigo brand from `docs/design/workshop-canvas/` ([ADR-407](../decisions/407-workshop-brand.md)). It is a second theme in `tokens.json` (`workshop`), generated as `[data-brand="workshop"]` in `tokens.css`: put the attribute on the wrapper of a workshop page and every `packages/ui` component turns indigo; nothing outside the wrapper changes. Alexandria is used for headings inside it. The order stage colours (`order-*`) and the late-payment colours (`late-*`) are the same in both themes. Chalk coral (`accent` here) is a fill colour, never text. Stage 2 will make this the default theme.
+
 ## Status
 
 Version 1, made without an existing brand: palette, type and scales were chosen for comfort across ages and a homey workshop feel. Light theme only. Everything here is a starting point Merna can change; components update automatically because they only use tokens.

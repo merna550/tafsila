@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { applyBlock, buildBlock, resolve, run, toRem } from "./gen-tokens.mjs";
+import { applyBlock, buildBlock, buildWorkshopBlock, resolve, run, toRem } from "./gen-tokens.mjs";
 
 const REAL = new URL("..", import.meta.url).pathname;
 const json = JSON.parse(readFileSync(join(REAL, "docs/design-system/tokens.json"), "utf8"));
@@ -55,6 +55,33 @@ describe("buildBlock", () => {
     expect(block).toContain("--text-base--line-height: 1.75rem;");
     expect(block).toContain("--shadow-card:");
     expect(block).not.toContain("--color-secondary");
+  });
+});
+
+describe("workshop theme (issue #407)", () => {
+  const base = buildBlock(json);
+  const scoped = buildWorkshopBlock(json);
+
+  it("puts indigo only inside the data-brand scope", () => {
+    expect(scoped).toContain('[data-brand="workshop"] {');
+    expect(scoped).toContain("--color-primary: #4338ca;");
+    expect(scoped).toContain("--color-primary-hover: #312e81;");
+    expect(base).toContain("--color-primary: #0e6b65;");
+    expect(base).not.toContain("#4338ca");
+  });
+
+  it("keeps the shared order-stage colours in the base theme and out of the scope", () => {
+    expect(base).toContain("--color-order-sewing-ink: #5b34c7;");
+    expect(scoped).not.toContain("--color-order-");
+  });
+
+  it("sets Alexandria on headings inside the scope only", () => {
+    expect(scoped).toContain(':is(h1, h2, h3, h4) {\n  font-family: var(--font-alexandria, "Alexandria")');
+    expect(base).not.toContain("Alexandria");
+  });
+
+  it("paints the scope itself so the page body does not show through", () => {
+    expect(scoped).toContain("background-color: var(--color-background);");
   });
 });
 

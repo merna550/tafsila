@@ -1,13 +1,16 @@
 // Tests that every colour pair the design system allows is readable: WCAG contrast (issue #80).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { DERIVED, resolve } from "./gen-tokens.mjs";
 
 const json = JSON.parse(
   readFileSync(join(new URL("..", import.meta.url).pathname, "docs/design-system/tokens.json"), "utf8"),
 );
 const NEUTRALS = ["surface", "surface-raised", "surface-sunken"];
+
+/** The theme the helpers below read from; set per describe block. */
+let theme = { tokens: json.color.tokens, derived: DERIVED, textBan: [] };
 
 /**
  * Looks up a colour by token name (or a derived one) as r, g, b.
@@ -16,7 +19,7 @@ const NEUTRALS = ["surface", "surface-raised", "surface-sunken"];
  * @returns {number[]} RGB channels 0-255.
  */
 function rgb(name) {
-  const hex = (DERIVED[name] ?? resolve(json.color.tokens, name)).replace("#", "");
+  const hex = (theme.derived[name] ?? resolve(theme.tokens, name)).replace("#", "");
   return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 }
 
@@ -71,12 +74,44 @@ const NON_TEXT_PAIRS = [
   ["focus-ring", "surface-raised"],
 ];
 
-describe("design token contrast", () => {
+/** Order stage pills (ink on soft) and the late-payment pill: semantic, shared by every theme. */
+const STATUS_PAIRS = [
+  ...["waiting", "measuring", "sewing", "fitting", "ready", "delivered"].map((stage) => [
+    `order-${stage}-ink`,
+    `order-${stage}-soft`,
+  ]),
+  ["late-ink", "late-soft"],
+];
+
+const THEMES = [
+  ["base theme", { tokens: json.color.tokens, derived: DERIVED, textBan: [] }],
+  [
+    "workshop theme (indigo)",
+    // the workshop theme overrides brand roles and inherits the shared status tokens
+    {
+      tokens: [...json.workshop.color.tokens, ...json.color.tokens], // first match wins
+      derived: { "primary-hover": json.workshop.primaryHover },
+      // the indigo brand's chalk coral is a fill colour: it is 3.7:1 on white, so never text
+      textBan: ["accent"],
+    },
+  ],
+];
+
+describe.each(THEMES)("design token contrast: %s", (_name, scope) => {
+  beforeAll(() => {
+    theme = scope;
+  });
+
   it.each(TEXT_PAIRS)("text %s on %s is at least 4.5:1", (fg, bg) => {
+    if (theme.textBan.includes(fg)) return; // not allowed as text in this theme
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(NON_TEXT_PAIRS)("%s on %s is at least 3:1", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(STATUS_PAIRS)("status text %s on %s is at least 4.5:1", (fg, bg) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
