@@ -22,6 +22,10 @@ Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tai
 | Elevation         | `shadow-card`, `shadow-overlay`; separation comes mostly from surface colour                      |
 | Layers            | `z-dropdown` < `z-sticky` < `z-overlay` < `z-modal` < `z-toast`                                   |
 
+## Themes
+
+The default theme is teal. Workshop pages sit inside an element with `data-brand="workshop"` and get the indigo theme ([ADR-407](../decisions/407-workshop-brand.md)); you write the same classes (`bg-primary`, `text-muted`) and never a colour. Do not add a second component for the workshop: if one needs to look different, the difference belongs in a token. Order stage and payment state colours are `order-*` / `late-*` tokens.
+
 ## Which component for what
 
 | Need                                  | Component                                            | Notes                                                                                                |
