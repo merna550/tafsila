@@ -1,12 +1,15 @@
 # Workshop canvas (تفصيلة · إدارة شغل الخيّاط)
 
-A copy of Merna's second design canvas on claude.ai, synced 2026-11-21. 34 boards covering
-the **workshop-management** side of Tafsila: orders, clients, measurements, payments,
-reports, team, pattern library, tools and the tailor's public profile.
+39 boards covering the **workshop-management** side of Tafsila: orders, clients,
+measurements, payments, reports, team, pattern library, tools and the tailor's public profile.
+34 were synced from Merna's second design canvas on claude.ai (2026-11-21); 5 were added in this
+repo (see "Boards added in the repo" below) and exist nowhere else.
 
-> **These designs are NOT approved to build from yet.** See "Open decision" below.
-> The approved, build-from designs are in [`../screens/`](../screens/). Nothing here
-> supersedes them.
+> **Brand decided, nothing built yet (2026-12-11).** Merna chose the indigo / Alexandria brand
+> from this canvas, rolled out in two stages: a scoped workshop theme first (#407), then the
+> whole app. Each screen is built by its own issue; until an issue says so, a board here is a
+> reference, not an approved build-from design. The approved designs for the shipped product
+> are in [`../screens/`](../screens/); nothing here supersedes them.
 
 ## How this differs from `../screens/`
 
@@ -19,9 +22,10 @@ a business. The two overlap on four screen names (`Main`, `Clients`, `ClientProf
 Where a board here needs a pattern (`GeneratePattern`, `PhotoToPattern`, `PrintPDF`,
 `Library`), it is calling into the product that `../screens/` describes.
 
-## Open decision: the brand does not match the code
+## Brand: indigo replaces teal (staged)
 
-This canvas uses a different palette and type stack from the shipped design system:
+This canvas uses a different palette and type stack from the shipped design system. The
+shipped tokens stay in force everywhere outside the workshop theme until stage 2:
 
 |                 | Shipped (`packages/ui/src/tokens.css`) | This canvas          |
 | --------------- | -------------------------------------- | -------------------- |
@@ -33,16 +37,12 @@ This canvas uses a different palette and type stack from the shipped design syst
 | body            | IBM Plex Sans Arabic                   | IBM Plex Sans Arabic |
 
 `pnpm tokens:check` and the ESLint rules reject raw hex in features, so a screen built
-literally from these files **fails CI today**. Before any of this is built, Merna decides:
+literally from these files **fails CI**. Build against the tokens (issue #407 adds the
+indigo workshop theme as tokens), never against the hex values in a board.
 
-1. **Rebrand** — the indigo/Alexandria system replaces the teal one. Then the tokens, the
-   32 approved screens, the built M1/M3/M4 UI, the logo and every visual snapshot change.
-   That is a milestone of its own, not a sync.
-2. **Keep teal** — these boards get re-drawn against the existing tokens before they are
-   built, and this folder stays a layout and flow reference only.
-
-Until that is decided, read these files for **layout, flow, states, copy and information
-architecture** — not for colour or type.
+Merna decided on the rebrand: stage 1 scopes the indigo theme to the workshop area
+(`data-brand="workshop"`); stage 2 makes it the default for the whole app and renews every
+visual snapshot. The pattern engine and its output are not touched by either stage.
 
 ## Stage and payment colours
 
@@ -85,12 +85,20 @@ headings — it is the map of how the canvas is laid out.
 `NewSizeChart`, `AutoGrade`, `InviteMember`, `NewPattern`, `PhotoToPattern`, `PrintPDF`,
 `PortfolioPick`.
 
+## Boards added in the repo
+
+`FitCorrections` (what was pinned at the fitting, fed back into the pattern), `FabricStock`
+(stock and what each leftover could still make), `Pricing` (cost build-up and margin),
+`Capacity` (can this order be accepted for that date) and `ClientApproval` (agree the spec
+before cutting) were drawn while reviewing the workflow. They are **proposals**, not Merna's
+design, and have no SRS requirement yet (issue #410 decides which stay).
+
 ## Keeping this in sync
 
-The canvas on claude.ai is the source of truth. When a board changes there, update the copy
-here in the same PR as any code that depends on it, exactly as `../screens/README.md`
-requires. There are no `.desktop.png` / `.mobile.png` renders yet; add them when these
-boards become build-from designs.
+For the 34 synced boards the canvas on claude.ai is the source of truth: when one changes
+there, update the copy here in the same PR as any code that depends on it, exactly as
+`../screens/README.md` requires. The 5 boards above exist only here, so this folder is their
+source. Re-render the pictures (below) whenever a board changes.
 
 ## Rendered pictures (`renders/`)
 
