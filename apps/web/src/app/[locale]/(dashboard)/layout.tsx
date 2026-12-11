@@ -1,8 +1,6 @@
 /** Layout of signed-in pages: a server-side session check, the second line of defence behind the proxy guard. */
 import type { ReactElement, ReactNode } from "react";
-import { redirect } from "@/shared/i18n";
-import { getLocale } from "next-intl/server";
-import { getSessionRole, getSessionUser } from "@/shared/auth/server";
+import { requireSignedIn } from "@/shared/auth/server";
 import { AppNav } from "@/shared/layout";
 
 /**
@@ -15,10 +13,7 @@ import { AppNav } from "@/shared/layout";
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: ReactNode }>): Promise<ReactElement> {
-  const user = await getSessionUser();
-  if (!user) redirect({ href: "/sign-in?next=%2Fdashboard", locale: await getLocale() });
-  const isAdmin = (await getSessionRole()) === "admin";
-  const initial = (user?.email ?? "").trim().charAt(0).toUpperCase();
+  const { initial, isAdmin } = await requireSignedIn();
   return (
     <>
       <AppNav initial={initial} isAdmin={isAdmin} />

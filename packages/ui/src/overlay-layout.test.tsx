@@ -92,6 +92,42 @@ describe("AppShell", () => {
   });
 });
 
+describe("AppShell sidebar variant", () => {
+  const render = () =>
+    renderToStaticMarkup(
+      <AppShell
+        variant="sidebar"
+        banner={<p>بدون اتصال</p>}
+        header="تفصيلة"
+        navigation="روابط"
+        navigationLabel="التنقل"
+        footer="حسابي"
+      >
+        المحتوى
+      </AppShell>,
+    );
+
+  it("puts brand, navigation and account in one dark column beside the content", () => {
+    const html = render();
+    expect(html).toContain("<aside");
+    expect(html).toContain("bg-text");
+    expect(html.indexOf("تفصيلة")).toBeLessThan(html.indexOf("روابط"));
+    expect(html.indexOf("روابط")).toBeLessThan(html.indexOf("حسابي"));
+    expect(html.indexOf("<aside")).toBeLessThan(html.indexOf("<main"));
+    expect(html).toContain('aria-label="التنقل"');
+  });
+
+  it("keeps the banner slot at the very top and has no top header bar", () => {
+    const html = render();
+    expect(html.indexOf("بدون اتصال")).toBeLessThan(html.indexOf("<aside"));
+    expect(html).not.toContain("<header");
+  });
+
+  it("leaves the default variant unchanged", () => {
+    expect(renderToStaticMarkup(<AppShell header="h">c</AppShell>)).not.toContain("<aside");
+  });
+});
+
 describe("Toast", () => {
   it("renders the notifications region and children", () => {
     const html = renderToStaticMarkup(
