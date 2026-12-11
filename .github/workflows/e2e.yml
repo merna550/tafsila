@@ -34,6 +34,11 @@ jobs:
     if: needs.scope-e2e.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The suite outgrew one 25-minute job (385 tests, one worker): two shards, each with its own local Supabase (issue #407).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -59,7 +64,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - name: Build and run the e2e flows
-        run: pnpm --filter web test:e2e
+        run: pnpm --filter web test:e2e --shard=${{ matrix.shard }}/2
         env:
           CI: "true"
           # The flows that start an analysis (#341) run the fake provider and the inline job queue: no network, fixed answers.
@@ -68,7 +73,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
