@@ -116,7 +116,12 @@ export const DC_RUNTIME = `(boardSources) => {
       if (tag === "dc-import") {
         const name = child.getAttribute("name");
         const src = boardSources[name];
-        if (!src) { child.remove(); continue; }
+        if (!src) {
+          // surfaced as a console error, which shoot-canvas.mjs prints as a warning
+          console.error("dc-import: no board named " + name);
+          child.remove();
+          continue;
+        }
         const attrs = {};
         for (const a of Array.from(child.attributes)) {
           if (a.name === "name" || a.name.startsWith("hint-")) continue;

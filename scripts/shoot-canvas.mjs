@@ -177,6 +177,8 @@ async function shoot(file, size) {
     deviceScaleFactor: 1,
   });
   const errors = [];
+  // the boards load the canvas tool's own script; it is not needed and not in the repo
+  await page.route("**/support.js", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   try {
