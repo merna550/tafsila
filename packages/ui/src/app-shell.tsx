@@ -1,4 +1,4 @@
-/** AppShell: the page frame (banner slot, header, navigation, content), mobile first. */
+/** AppShell: the page frame (banner slot, header, navigation, content), mobile first; `variant="sidebar"` is the workshop frame. */
 import type { ReactElement, ReactNode } from "react";
 import { cx } from "./styles";
 
@@ -16,6 +16,13 @@ export interface AppShellProps {
   readonly children: ReactNode;
   /** Extra classes for the content area. */
   readonly className?: string;
+  /**
+   * `top` (default): header bar on top, navigation beside or above the content.
+   * `sidebar`: a dark full-height column holding the header (brand), the navigation and the footer; on mobile it is a bar on top.
+   */
+  readonly variant?: "top" | "sidebar";
+  /** Sidebar variant only: the account block at the bottom of the column. */
+  readonly footer?: ReactNode;
 }
 
 /**
@@ -26,7 +33,17 @@ export interface AppShellProps {
  * @example
  * <AppShell banner={<ConnectionBanner />} header={<Brand />} navigation={<NavLinks />} navigationLabel={t("nav.main")}>{page}</AppShell>
  */
-export function AppShell({
+export function AppShell(props: Readonly<AppShellProps>): ReactElement {
+  return props.variant === "sidebar" ? <SidebarShell {...props} /> : <TopShell {...props} />;
+}
+
+/**
+ * The default frame: header bar on top, navigation beside (desktop) or above (mobile) the content.
+ *
+ * @param props - Same as {@link AppShell}.
+ * @returns The shell element.
+ */
+function TopShell({
   banner,
   header,
   navigation,
@@ -50,6 +67,43 @@ export function AppShell({
           </nav>
         ) : null}
         <main className={cx("min-w-0 flex-1 p-4 md:p-6", className)}>{children}</main>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The workshop frame: a dark column with the brand, the navigation and the account block (a bar on top on mobile), then the content.
+ *
+ * @param props - Same as {@link AppShell}.
+ * @returns The shell element.
+ */
+function SidebarShell({
+  banner,
+  header,
+  navigation,
+  navigationLabel,
+  footer,
+  children,
+  className,
+}: Readonly<AppShellProps>): ReactElement {
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-text">
+      {banner ? <div data-slot="banner">{banner}</div> : null}
+      <div className="flex min-w-0 flex-1 flex-col md:flex-row">
+        <aside className="flex flex-col bg-text text-background md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:overflow-y-auto">
+          <div className="flex min-h-14 items-center gap-3 px-4 md:px-6 md:pt-6">{header}</div>
+          {navigation ? (
+            <nav
+              aria-label={navigationLabel}
+              className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:gap-0.5 md:px-4 md:pt-4"
+            >
+              {navigation}
+            </nav>
+          ) : null}
+          {footer ? <div className="p-3 md:p-4">{footer}</div> : null}
+        </aside>
+        <main className={cx("min-w-0 flex-1 p-4 md:p-8", className)}>{children}</main>
       </div>
     </div>
   );

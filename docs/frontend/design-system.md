@@ -26,6 +26,8 @@ Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tai
 
 The default theme is teal. Workshop pages sit inside an element with `data-brand="workshop"` and get the indigo theme ([ADR-407](../decisions/407-workshop-brand.md)); you write the same classes (`bg-primary`, `text-muted`) and never a colour. Do not add a second component for the workshop: if one needs to look different, the difference belongs in a token. Order stage and payment state colours are `order-*` / `late-*` tokens.
 
+The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`features/workshop-shell`); a new workshop section is one entry in `nav.ts` and one path in `WORKSHOP_PATHS`, with its pages under `app/[locale]/(workshop)/`.
+
 ## Which component for what
 
 | Need                                  | Component                                            | Notes                                                                                                |

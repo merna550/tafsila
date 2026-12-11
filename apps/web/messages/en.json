@@ -1751,5 +1751,12 @@
       "left": "{count, plural, one {1 feature left to check} other {# features left to check}}",
       "allDone": "All features confirmed"
     }
+  },
+  "workshopShell": {
+    "sections": {
+      "workshop": "Workshop",
+      "patterns": "Patterns",
+      "account": "Account"
+    }
   }
 }
