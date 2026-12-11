@@ -38,6 +38,23 @@ describe("ClientsList", () => {
     expect(html).not.toContain("عرض المزيد");
   });
 
+  it("draws the clients as one table card of rows, not a grid of cards", () => {
+    const html = renderWithIntl(
+      <ClientsList
+        rows={ROWS}
+        query=""
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={noop}
+        onClearSearch={noop}
+      />,
+      "ar",
+    );
+    expect(html).toContain("divide-y");
+    expect(html).not.toContain("md:grid-cols-2");
+    expect(html.match(/<li/g)).toHaveLength(3);
+  });
+
   it("offers more only when more pages exist", () => {
     const html = renderWithIntl(
       <ClientsList
