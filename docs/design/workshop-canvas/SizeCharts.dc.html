@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جداول المقاسات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1060px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="sizes" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">جداول المقاسات</h1>
+        <span style="font-size: 15px; color: #5E5C69">جداولك الخاصة للمحل أو المصنع، تُستخدم للتفصيل بالمقاس الجاهز وللإنتاج بالكمية.</span>
+      </div>
+      <a href="NewSizeChart.dc.html" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; display: inline-flex; align-items: center; gap: 8px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>جدول جديد</a>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <nav aria-label="الجداول" style="flex: 1 1 240px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <button type="button" style="text-align: start; border: 2px solid #4338CA; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-family: inherit; color: #1C1F33; cursor: pointer"><b style="font-size: 16px">فساتين المحل</b><span style="font-size: 13px; color: #5E5C69">٦ مقاسات · S إلى 3XL · عُدِّل أمس</span></button>
+        <button type="button" style="text-align: start; border: 1px solid #E3DFD7; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-family: inherit; color: #1C1F33; cursor: pointer"><b style="font-size: 16px">عبايات المصنع</b><span style="font-size: 13px; color: #5E5C69">٥ مقاسات · ٥٢ إلى ٦٠</span></button>
+        <button type="button" style="text-align: start; border: 1px solid #E3DFD7; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-family: inherit; color: #1C1F33; cursor: pointer"><b style="font-size: 16px">بناتي ٤–١٢ سنة</b><span style="font-size: 13px; color: #5E5C69">٥ مقاسات حسب العمر</span></button>
+        <button type="button" style="text-align: start; border: 1px dashed #D6D2C8; background: transparent; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-family: inherit; color: #1C1F33; cursor: pointer"><b style="font-size: 16px">الجدول القياسي من تفصيلة</b><span style="font-size: 13px; color: #5E5C69">للقراءة فقط · انسخيه وعدّلي عليه</span></button>
+      </nav>
+
+      <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 21px; font-weight: 600">فساتين المحل</h2><span style="font-size: 14px; color: #5E5C69">بالسنتيمتر · المقاس الأساسي M</span></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <a href="AutoGrade.dc.html" style="min-height: 40px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center">تدريج تلقائي من M</a>
+            <button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">تصدير Excel</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto; border: 1px solid #E3DFD7; border-radius: 14px">
+          <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px">
+            <thead>
+              <tr style="background: #FAF9F6; color: #5E5C69; font-size: 13px">
+                <th scope="col" style="text-align: start; padding: 12px 16px; font-weight: 600">القياس</th>
+                <sc-for list="{{sizes}}" as="s" hint-placeholder-count="6"><th scope="col" style="padding: 12px 10px; font-weight: 700; color: {{s.ink}}; background: {{s.bg}}">{{s.n}}</th></sc-for>
+                <th scope="col" style="padding: 12px 10px; font-weight: 600">الفرق بين المقاسات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+                <tr style="border-top: 1px solid #EFECE6">
+                  <th scope="row" style="text-align: start; padding: 12px 16px; font-weight: 500">{{r.name}}</th>
+                  <sc-for list="{{r.vals}}" as="v" hint-placeholder-count="6"><td style="text-align: center; padding: 8px 6px; background: {{v.bg}}"><input type="text" value="{{v.x}}" aria-label="{{v.label}}" style="width: 52px; min-height: 36px; text-align: center; border: 1px solid transparent; border-radius: 8px; background: transparent; font: {{v.font}}; color: #1C1F33"></td></sc-for>
+                  <td style="text-align: center; padding: 12px 10px; color: #5E5C69">{{r.step}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: flex-start; background: #EEF0FF; color: #312E81; border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.7">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16v.5"></path></svg>
+          عند اختيار «مقاس جاهز» في طلب، يولّد المحرّك الباترون من هذا العمود بدل مقاسات العميلة، ويمكن تعديل قياس واحد فقط (مثل الطول).
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = ['S','M','L','XL','2XL','3XL'];
+    const sizes = names.map((n) => ({ n, ink: n === 'M' ? '#312E81' : '#5E5C69', bg: n === 'M' ? '#EEF0FF' : 'transparent' }));
+    const ar = (x) => x.toLocaleString('ar-EG');
+    const row = (name, base, step) => ({ name, step: '± ' + ar(step), vals: names.map((n, i) => ({ x: ar(Math.round((base + (i - 1) * step) * 10) / 10), label: name + ' ' + n, bg: n === 'M' ? '#F7F7FF' : 'transparent', font: n === 'M' ? "700 15px 'IBM Plex Sans Arabic', sans-serif" : "400 15px 'IBM Plex Sans Arabic', sans-serif" })) });
+    const rows = [ row('محيط الصدر', 92, 4), row('محيط الخصر', 74, 4), row('محيط الأرداف', 100, 4), row('عرض الكتف', 38, 1), row('طول الظهر', 40, 0.5), row('طول الكمّ', 58, 1), row('محيط أعلى الذراع', 28, 1.5), row('الطول الكلي', 140, 2) ];
+    return { sizes, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طلب جديد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="Orders" hint-size="1440px,1080px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45)"></div>
+  <aside role="dialog" aria-label="طلب جديد" style="position: absolute; top: 0; bottom: 0; left: 0; width: 600px; background: #FFFFFF; box-shadow: 0 0 48px rgba(28,31,51,.25); display: flex; flex-direction: column">
+    <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+      <div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 24px; font-weight: 700">طلب جديد</h1><span style="font-size: 14px; color: #5E5C69">يدخل اللوحة في «بانتظار العربون» حتى تسجيل العربون</span></div>
+      <a href="Orders.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    </header>
+
+    <div style="flex: 1; overflow: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 22px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">العميلة
+        <span style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 2px solid #4338CA; border-radius: 12px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #EEF0FF; color: #312E81; display: grid; place-items: center; font-weight: 600; font-size: 13px">س</span><input type="text" value="سلمى عبد الرحمن" aria-label="العميلة" style="flex: 1; border: 0; outline: 0; font: 500 16px 'IBM Plex Sans Arabic', sans-serif; background: transparent"><a href="NewClient.dc.html" style="font-size: 14px; font-weight: 600; white-space: nowrap">+ عميلة جديدة</a></span>
+      </label>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">نوع القطعة
+          <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>طقم بنطلون</option><option>فستان سهرة</option><option>عباية</option><option>تعديل / تقصير</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">اسم مختصر
+          <input type="text" value="طقم بنطلون كتّان" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif">
+        </label>
+      </div>
+
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="font-size: 15px; font-weight: 500; padding-bottom: 8px">الباترون</legend>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <label style="border: 2px solid #4338CA; background: #F7F7FF; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span style="display: flex; gap: 8px; align-items: center"><input type="radio" name="pat" checked style="accent-color: #4338CA"><b style="font-size: 15px">من مكتبتي</b></span><span style="font-size: 13px; color: #5E5C69">بنطلون واسع · ن٢</span></label>
+          <label style="border: 1px solid #E3DFD7; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span style="display: flex; gap: 8px; align-items: center"><input type="radio" name="pat" style="accent-color: #4338CA"><b style="font-size: 15px">من صورة</b></span><span style="font-size: 13px; color: #5E5C69">ارفعي صورة الموديل</span></label>
+          <label style="border: 1px solid #E3DFD7; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span style="display: flex; gap: 8px; align-items: center"><input type="radio" name="pat" style="accent-color: #4338CA"><b style="font-size: 15px">لاحقًا</b></span><span style="font-size: 13px; color: #5E5C69">بلا باترون الآن</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="font-size: 15px; font-weight: 500; padding-bottom: 8px">المقاسات</legend>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="sz" checked style="accent-color: #4338CA; width: 18px; height: 18px">مقاسات سلمى (٣١ أكتوبر)</label>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="sz" style="accent-color: #4338CA; width: 18px; height: 18px">مقاس جاهز من جدول «فساتين المحل»</label>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="sz" style="accent-color: #4338CA; width: 18px; height: 18px">أخذ مقاسات جديدة الآن</label>
+      </fieldset>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">السعر
+          <span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; gap: 8px"><input type="text" value="٣٬٢٠٠" aria-label="السعر" style="flex: 1; width: 100%; border: 0; outline: 0; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; background: transparent"><span style="color: #5E5C69">ج.م</span></span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">العربون المدفوع الآن
+          <span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; gap: 8px"><input type="text" value="٨٠٠" aria-label="العربون" style="flex: 1; width: 100%; border: 0; outline: 0; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; background: transparent"><span style="color: #5E5C69">ج.م</span></span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">موعد البروفة
+          <input type="date" value="2026-11-22" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">موعد التسليم
+          <input type="date" value="2026-11-28" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif">
+        </label>
+      </div>
+
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">المسؤولة
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>أم أحمد (خيّاطة رئيسية) · ٦ طلبات</option><option>ياسمين (قصّاصة) · ٤ طلبات</option></select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">القماش والملاحظات
+        <textarea rows="3" style="border: 1px solid #D6D2C8; border-radius: 12px; padding: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; resize: vertical">كتّان زيتي من العميلة · ٣ م. الجاكيت بلا بطانة.</textarea>
+      </label>
+    </div>
+
+    <footer style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+      <span style="font-size: 14px; color: #5E5C69">المتبقّي بعد العربون: <b style="color: #1C1F33">٢٬٤٠٠ ج.م</b></span>
+      <div style="display: flex; gap: 10px">
+        <a href="Orders.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+        <a href="OrderDetail.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">إنشاء الطلب</a>
+      </div>
+    </footer>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

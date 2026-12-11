@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المدفوعات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1080px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="payments" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">المدفوعات</h1>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+        <div style="display: inline-flex; background: #EFECE6; border-radius: 12px; padding: 4px; gap: 4px">
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">نوفمبر</button>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">٣ أشهر</button>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">٢٠٢٦</button>
+        </div>
+        <a href="RecordPayment.dc.html" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; display: inline-flex; align-items: center">تسجيل دفعة</a>
+      </div>
+    </header>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 15px; color: #5E5C69">المحصّل</span><span style="font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">٤٨٬٢٠٠ <span style="font-size: 15px; color: #5E5C69; font-weight: 500">ج.م</span></span><span style="font-size: 14px; color: #5E5C69">من ٣١ دفعة</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 15px; color: #5E5C69">متبقٍّ عند العملاء</span><span style="font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">١٣٬٦٥٠ <span style="font-size: 15px; color: #5E5C69; font-weight: 500">ج.م</span></span><span style="font-size: 14px; color: #5E5C69">على ١١ طلبًا جاريًا</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #F3C4BE; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 15px; color: #A3271B; font-weight: 600">متأخر عن موعده</span><span style="font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">٣٬١٠٠ <span style="font-size: 15px; color: #5E5C69; font-weight: 500">ج.م</span></span><span style="font-size: 14px; color: #5E5C69">٣ عميلات</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 15px; color: #5E5C69">طريقة الدفع</span>
+        <div role="img" aria-label="نقدًا ٥٥٪، إنستاباي ٣٥٪، فودافون كاش ١٠٪" style="display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden"><span style="flex: 55; background: #1C1F33"></span><span style="flex: 35; background: #4338CA"></span><span style="flex: 10; background: #A5ABF0"></span></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #5E5C69"><span>نقدًا ٥٥٪</span><span>إنستاباي ٣٥٪</span><span>فودافون كاش ١٠٪</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 24px; border-bottom: 1px solid #E3DFD7">
+        <div role="tablist" style="display: flex; gap: 24px">
+          <button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 3px solid #4338CA; padding: 8px 0; min-height: 40px; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">الحركات</button>
+          <button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; min-height: 40px; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">المتبقّي حسب العميلة</button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 10px; min-width: 220px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E5C69" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" placeholder="بحث" aria-label="بحث في الحركات" style="border: 0; outline: 0; font: 400 14px 'IBM Plex Sans Arabic', sans-serif; width: 100%; background: transparent"></label>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="min-width: 820px">
+          <div style="display: grid; grid-template-columns: 1fr 1.8fr 1.8fr 1.1fr 1fr 1fr; gap: 12px; padding: 12px 24px; background: #FAF9F6; font-size: 13px; color: #5E5C69; font-weight: 600"><span>التاريخ</span><span>العميلة</span><span>الطلب</span><span>الطريقة</span><span>المبلغ</span><span>الحالة</span></div>
+          <sc-for list="{{tx}}" as="t" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 1fr 1.8fr 1.8fr 1.1fr 1fr 1fr; gap: 12px; padding: 14px 24px; align-items: center; border-top: 1px solid #EFECE6; font-size: 15px">
+              <span style="color: #5E5C69">{{t.d}}</span><b style="font-weight: 600">{{t.c}}</b><span>{{t.o}}</span><span style="color: #5E5C69">{{t.m}}</span><b>{{t.a}}</b>
+              <span><span style="background: {{t.bg}}; color: {{t.ink}}; border-radius: 8px; padding: 3px 9px; font-size: 13px; font-weight: 600">{{t.s}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { full: ['اكتمل الدفع','#E4F1E2','#2B6229'], part: ['دفعة جزئية','#FFF2D6','#7A4A00'], dep: ['عربون','#EEF0FF','#312E81'], late: ['متأخر','#FDE8E6','#A3271B'] };
+    const t = (d, c, o, m, a, s) => ({ d, c, o, m, a: a + ' ج.م', s: S[s][0], bg: S[s][1], ink: S[s][2] });
+    const tx = [
+      t('١٤ نوفمبر','ريم أشرف','طقم سواريه','إنستاباي','١٬٥٠٠','full'),
+      t('١٣ نوفمبر','مريم خالد','فستان زفاف','نقدًا','٣٬٠٠٠','dep'),
+      t('١٢ نوفمبر','جنى طارق','بلوزة حرير','فودافون كاش','٩٠٠','full'),
+      t('١٠ نوفمبر','شهد أمين','فستان حنّة','نقدًا','٢٬٢٠٠','full'),
+      t('٨ نوفمبر','سلمى عبد الرحمن','طقم بنطلون','إنستاباي','٢٬٤٠٠','part'),
+      t('٦ نوفمبر','نورا حسين','فستان خطوبة','إنستاباي','١٬٣٠٠','part'),
+      t('٢ نوفمبر','منة الله فاروق','فستان سهرة كحلي','—','١٬٨٠٠','late'),
+      t('١ نوفمبر','رحاب عادل','قفطان','نقدًا','١٬٥٠٠','dep')
+    ];
+    return { tx };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طباعة الباترون</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="OrderDetail" hint-size="1440px,1180px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45); display: grid; place-items: center">
+    <section role="dialog" aria-label="طباعة الباترون" style="width: 960px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 24px 64px rgba(28,31,51,.3); display: flex; flex-direction: column; overflow: hidden">
+      <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 22px; font-weight: 700">طباعة «فستان قصّة أميرة · ن٣»</h1><span style="font-size: 14px; color: #5E5C69">بمقاسات نورا حسين · بالمقاس الحقيقي ١:١</span></div>
+        <a href="OrderDetail.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </header>
+      <div style="display: grid; grid-template-columns: 340px 1fr; min-height: 500px">
+        <div style="padding: 22px 28px; display: flex; flex-direction: column; gap: 18px; border-left: 1px solid #EFECE6">
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="font-size: 15px; font-weight: 600; padding-bottom: 8px">حجم الورق</legend>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="pp" checked style="accent-color: #4338CA; width: 18px; height: 18px">A4 في البيت (٢٤ صفحة)</label>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="pp" style="accent-color: #4338CA; width: 18px; height: 18px">A0 في مكتبة طباعة (صفحة واحدة)</label>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="radio" name="pp" style="accent-color: #4338CA; width: 18px; height: 18px">بلوتر بعرض ٩٠ سم</label>
+          </fieldset>
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="font-size: 15px; font-weight: 600; padding-bottom: 8px">القطع</legend>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="accent-color: #4338CA; width: 18px; height: 18px">الصدر الأمامي ×١</label>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="accent-color: #4338CA; width: 18px; height: 18px">الظهر ×٢</label>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="accent-color: #4338CA; width: 18px; height: 18px">الكمّ ×٢</label>
+            <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="accent-color: #4338CA; width: 18px; height: 18px">التنورة ×٤</label>
+          </fieldset>
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="accent-color: #4338CA; width: 18px; height: 18px">إضافة هامش الخياطة</label>
+          <div style="display: flex; gap: 10px; align-items: flex-start; background: #FFF2D6; color: #7A4A00; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.7">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16v.5"></path></svg>
+            اطبعي بـ«الحجم الفعلي ١٠٠٪»، وقيسي مربّع المعايرة: لازم يكون ١٠ سم.
+          </div>
+        </div>
+        <div style="background: #FAF9F6; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; color: #5E5C69">معاينة الصفحات · ٦ × ٤</span>
+          <div style="flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; position: relative">
+            <sc-for list="{{tiles}}" as="t" hint-placeholder-count="24">
+              <div style="background: #FFFFFF; border: 1px dashed #C9C6BE; border-radius: 3px; display: grid; place-items: center; font-size: 11px; color: #8E8B97; aspect-ratio: 210 / 297">{{t}}</div>
+            </sc-for>
+            <svg style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true"><path d="M60 40 L240 30 L260 140 L230 520 L30 520 L70 140 Z" fill="rgba(67,56,202,.12)" stroke="#4338CA" stroke-width="2"></path><path d="M330 30 L520 40 L540 140 L580 520 L360 520 L320 140 Z" fill="rgba(67,56,202,.12)" stroke="#4338CA" stroke-width="2"></path></svg>
+          </div>
+        </div>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+        <a href="OrderDetail.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+        <a href="OrderDetail.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">تنزيل PDF (٢٤ صفحة)</a>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tiles = Array.from({ length: 24 }, (_, i) => String.fromCharCode(1571 + 0) && ['أ','ب','ج','د'][Math.floor(i / 6)] + (i % 6 + 1).toLocaleString('ar-EG'));
+    return { tiles };
+  }
+}
+</script>
+</body>
+</html>

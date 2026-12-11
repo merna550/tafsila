@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إضافة لمعرض الأعمال</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="Profile" hint-size="1440px,1200px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45); display: grid; place-items: center">
+    <section role="dialog" aria-label="إضافة لمعرض الأعمال" style="width: 820px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 24px 64px rgba(28,31,51,.3); display: flex; flex-direction: column; overflow: hidden">
+      <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 22px; font-weight: 700">إضافة لمعرض الأعمال</h1><span style="font-size: 14px; color: #5E5C69">من طلباتك المُسلَّمة أو صور من جهازك</span></div>
+        <a href="Profile.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </header>
+      <div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+            <label style="display: flex; flex-direction: column; gap: 6px; cursor: pointer">
+              <span style="position: relative; aspect-ratio: 3 / 4; border-radius: 12px; background: {{it.tint}}; border: {{it.border}}; display: grid; place-items: center; font-size: 12px; color: #5E5C69">صورة الطلب<input type="checkbox" checked="{{it.on}}" aria-label="{{it.name}}" style="position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; accent-color: #4338CA"></span>
+              <b style="font-size: 14px">{{it.name}}</b><span style="font-size: 12px; color: #5E5C69">{{it.date}}</span>
+            </label>
+          </sc-for>
+        </div>
+        <label style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 1px dashed #D6D2C8; border-radius: 14px; font-size: 15px; color: #5E5C69; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>
+          أو اسحبي صورًا من جهازك هنا
+          <input type="file" accept="image/*" multiple style="position: absolute; width: 1px; height: 1px; opacity: 0">
+        </label>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 15px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">إخفاء وجه وأسماء العميلات تلقائيًا</label>
+      </div>
+      <footer style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+        <span style="font-size: 14px; color: #5E5C69">تم اختيار ٣</span>
+        <div style="display: flex; gap: 10px">
+          <a href="Profile.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+          <a href="Profile.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">إضافة ٣ أعمال</a>
+        </div>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tints = ['#EEF0FF','#FDE7F0','#DDF5F1','#FFF2D6','#EFEAFF','#E4F1E2','#F5F3EF','#FDE8E6'];
+    const raw = [['فستان حنّة','١٠ نوفمبر',true],['طقم سواريه','١٤ نوفمبر',true],['فستان سهرة زيتي','أغسطس',true],['عباية كتّان','مايو',false],['بلوزة حرير','نوفمبر',false],['فستان زفاف','يوليو',false],['قفطان','يونيو',false],['جيبة كلوش','أبريل',false]];
+    const items = raw.map(([name, date, on], i) => ({ name, date, on, tint: tints[i], border: on ? '2px solid #4338CA' : '1px solid #E3DFD7' }));
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الأدوات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1060px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="tools" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 26px; box-sizing: border-box">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">الأدوات</h1>
+      <span style="font-size: 15px; color: #5E5C69">كل أداة تعمل على باترون من مكتبتك ومقاسات عميلة أو جدول مقاسات.</span>
+    </header>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 20px; font-weight: 600">{{g.title}}</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+          <sc-for list="{{g.tools}}" as="t" hint-placeholder-count="3">
+            <article style="background: {{t.bg}}; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+                <span style="width: 48px; height: 48px; border-radius: 14px; background: {{t.iconBg}}; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{t.iconInk}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span>
+                <span style="background: {{t.tagBg}}; color: {{t.tagInk}}; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 600">{{t.tag}}</span>
+              </div>
+              <b style="font-size: 17px">{{t.name}}</b>
+              <span style="font-size: 15px; color: #5E5C69; line-height: 1.7">{{t.desc}}</span>
+              <span style="font-size: 13px; color: #8E8B97">{{t.note}}</span>
+            </article>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tag = { on: ['متاحة','#E4F1E2','#2B6229'], beta: ['تجريبية','#EEF0FF','#312E81'], soon: ['قريبًا','#EFECE6','#5E5C69'] };
+    const t = (name, desc, note, s, icon) => ({ name, desc, note, icon, tag: tag[s][0], tagBg: tag[s][1], tagInk: tag[s][2], bg: s === 'soon' ? '#FAF9F6' : '#FFFFFF', iconBg: s === 'soon' ? '#EFECE6' : '#EEF0FF', iconInk: s === 'soon' ? '#8E8B97' : '#4338CA' });
+    const groups = [
+      { title: 'تصميم الباترون', tools: [
+        t('من صورة إلى باترون', 'ارفعي صورة الموديل، فيتعرّف على القطعة وتفاصيلها، ثم يرسم المحرّك الباترون بمقاسات العميلة.', 'الذكاء يفهم، والمحرّك يرسم', 'beta', 'M4 6h16v12H4z M8 14l3-3 3 3 2-2 2 2 M9 9.5h.01'),
+        t('محرّر الباترون', 'حرّكي النقاط، أضيفي براحًا، كشكشة، أو قصّ وفتح بدقّة بالمليمتر.', 'كل تعديل يُحفظ كنسخة جديدة', 'on', 'M4 20l4-1 11-11-3-3L5 16z M14 6l3 3'),
+        t('التدريج على جدول المقاسات', 'حوّلي باترونًا واحدًا إلى كل مقاسات جدولك الخاص دفعة واحدة.', 'للمصانع والإنتاج بالكمية', 'on', 'M4 20V10M9 20V6M14 20v-8M19 20V4') ] },
+      { title: 'القصّ والإنتاج', tools: [
+        t('طباعة PDF على ورق A4', 'يقسّم الباترون إلى صفحات بعلامات لصق ومربّع معايرة ١٠ سم.', 'يُطبع بالمقاس الحقيقي ١:١', 'on', 'M7 3h10v5H7z M5 8h14v8H5z M7 14h10v7H7z'),
+        t('العرض بالبروجكتر على القماش', 'معايرة الزوايا مرة واحدة، ثم يُعرض الباترون مباشرة على طاولة القصّ.', 'يحتاج بروجكتر فوق الطاولة', 'beta', 'M3 7h13v8H3z M16 9l5-2v8l-5-2 M7 15l-2 5M12 15l2 5'),
+        t('حساب أمتار القماش', 'يرتّب القطع على عرض القماش ويحسب الأمتار المطلوبة والهدر.', 'عرض ١٥٠ أو ٩٠ سم', 'on', 'M3 6h18v12H3z M8 6v12M3 12h5') ] },
+      { title: 'لاحقًا', tools: [
+        t('المعاينة الثلاثية الأبعاد', 'يلبس آخر نسخة من الباترون على مانيكان بجسم طبيعي قبل القصّ.', 'نتأكد من إمكانيتها تقنيًا أولًا', 'soon', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5') ] }
+    ];
+    return { groups };
+  }
+}
+</script>
+</body>
+</html>

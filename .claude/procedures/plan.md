@@ -4,8 +4,10 @@ Run by the `planner-*` subagents that `/plan` delegates to (issue #40). Follow d
 Start from `docs/CONTEXT_MAP.md` and use the `code-search` subagent instead of opening many files. Use `gh` for GitHub; when `gh` is missing (some cloud sessions), use the GitHub MCP tools.
 
 1. Read the issue, CLAUDE.md, the linked SRS sections, and the decisions for the same areas (`docs/DECISIONS.md`, `docs/decisions/`). Read only the code files you need.
+   **Reuse inventory — do this before you call anything new.** For every component, hook, helper, endpoint, table or type the issue needs, find what already does the job: `packages/ui/src/index.ts` and `docs/frontend/design-system.md` ("Which component for what") for UI, `packages/utils`, `packages/schemas`, and the existing `services/` and `routes/` for the rest. Ask `code-search`; never decide from memory that something does not exist. Listing a file as "create" when an equivalent exists is how duplication enters this repo, and `jscpd` will not catch it because the second version is written differently.
 2. Post ONE plan comment on the issue:
    - Approach (short), files to create/change (the build reads only these and its `docs/CONTEXT_MAP.md` row), data/schema/migration changes, API contract changes.
+   - **Reuse:** what each part is built from, by name and path. Every "create" entry carries one line naming the existing thing you checked and why it does not fit. Prefer extending the shared thing over copying it — unless extending would bend it out of shape, and then say that.
    - Test plan: unit / property / e2e / visual cases with concrete inputs, plus a draft list of manual test cases (IDs TC-<AREA>-<N>-xx).
    - Docs to update. Risks and how they are handled. Estimated size (adjust label if wrong).
    - Re-check build:* label; change it if the plan shows a different difficulty.

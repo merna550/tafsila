@@ -1,0 +1,421 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-14T21:05:00Z"
+  },
+  "title": "تفصيلة · إدارة شغل الخيّاط",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1080,
+      "title": "الهوية: الشعار والألوان وألوان الحالات"
+    },
+    "Sidebar.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 256,
+      "h": 980,
+      "title": "القائمة الجانبية (مكوّن مشترك)"
+    },
+    "Home.dc.html": {
+      "x": 0,
+      "y": 1840,
+      "w": 1440,
+      "h": 1240,
+      "expand": "fill",
+      "title": "١ · الرئيسية: ملخّص المدفوعات والعمليات"
+    },
+    "Orders.dc.html": {
+      "x": 1520,
+      "y": 1840,
+      "w": 1440,
+      "h": 1080,
+      "expand": "fill",
+      "title": "٢ · لوحة الطلبات (كانبان)"
+    },
+    "OrderDetail.dc.html": {
+      "x": 3040,
+      "y": 1840,
+      "w": 1440,
+      "h": 1180,
+      "expand": "fill",
+      "title": "٣ · تفاصيل طلب"
+    },
+    "Clients.dc.html": {
+      "x": 0,
+      "y": 3460,
+      "w": 1440,
+      "h": 1000,
+      "expand": "fill",
+      "title": "٤ · العملاء"
+    },
+    "ClientProfile.dc.html": {
+      "x": 1520,
+      "y": 3460,
+      "w": 1440,
+      "h": 1380,
+      "expand": "fill",
+      "title": "٥ · ملف عميلة"
+    },
+    "Measurements.dc.html": {
+      "x": 3040,
+      "y": 3460,
+      "w": 1440,
+      "h": 1180,
+      "expand": "fill",
+      "title": "٦ · مقاسات عميلة"
+    },
+    "SizeCharts.dc.html": {
+      "x": 0,
+      "y": 5220,
+      "w": 1440,
+      "h": 1060,
+      "expand": "fill",
+      "title": "٧ · جداول المقاسات الخاصة"
+    },
+    "Payments.dc.html": {
+      "x": 1520,
+      "y": 5220,
+      "w": 1440,
+      "h": 1080,
+      "expand": "fill",
+      "title": "٨ · المدفوعات"
+    },
+    "Reports.dc.html": {
+      "x": 3040,
+      "y": 5220,
+      "w": 1440,
+      "h": 1000,
+      "expand": "fill",
+      "title": "٩ · التقارير"
+    },
+    "ReportPrint.dc.html": {
+      "x": 4560,
+      "y": 5220,
+      "w": 794,
+      "h": 1123,
+      "print": "flow",
+      "paper": "a4",
+      "title": "تقرير عميلة للطباعة (A4)"
+    },
+    "Team.dc.html": {
+      "x": 0,
+      "y": 6880,
+      "w": 1440,
+      "h": 1160,
+      "expand": "fill",
+      "title": "١٠ · الفريق والصلاحيات"
+    },
+    "Library.dc.html": {
+      "x": 1520,
+      "y": 6880,
+      "w": 1440,
+      "h": 1060,
+      "expand": "fill",
+      "title": "١١ · باتروناتي وتصاميمي"
+    },
+    "Tools.dc.html": {
+      "x": 3040,
+      "y": 6880,
+      "w": 1440,
+      "h": 1060,
+      "expand": "fill",
+      "title": "١٢ · الأدوات"
+    },
+    "Profile.dc.html": {
+      "x": 4560,
+      "y": 6880,
+      "w": 1440,
+      "h": 1200,
+      "expand": "fill",
+      "title": "١٣ · ملف الخيّاط (سيرة ذاتية)"
+    },
+    "Components.dc.html": {
+      "x": 1856,
+      "y": 0,
+      "w": 1440,
+      "h": 1440,
+      "title": "المكوّنات المشتركة: الأنماط الثابتة لكل الشاشات"
+    },
+    "Logos.dc.html": {
+      "x": 3376,
+      "y": 0,
+      "w": 1840,
+      "h": 1240,
+      "title": "اقتراحات الشعار: ٦ أفكار على خلفية برتقالية"
+    },
+    "NewOrder.dc.html": {
+      "x": 0,
+      "y": 8540,
+      "w": 1440,
+      "h": 1000,
+      "title": "«طلب جديد» ← نافذة جانبية"
+    },
+    "IncomingRequests.dc.html": {
+      "x": 1520,
+      "y": 8540,
+      "w": 1440,
+      "h": 1000,
+      "title": "«مراجعة الواردة» ← نافذة جانبية"
+    },
+    "StageChange.dc.html": {
+      "x": 3040,
+      "y": 8540,
+      "w": 1440,
+      "h": 1000,
+      "title": "«نقل إلى جاهز للتسليم» ← تأكيد"
+    },
+    "WhatsApp.dc.html": {
+      "x": 4560,
+      "y": 8540,
+      "w": 1440,
+      "h": 1000,
+      "title": "«إرسال تحديث / تذكير واتساب» ← رسالة جاهزة"
+    },
+    "NewClient.dc.html": {
+      "x": 0,
+      "y": 9960,
+      "w": 1440,
+      "h": 1000,
+      "title": "«عميلة جديدة» ← نافذة جانبية"
+    },
+    "ImportContacts.dc.html": {
+      "x": 1520,
+      "y": 9960,
+      "w": 1440,
+      "h": 1000,
+      "title": "«استيراد من الهاتف» ← اختيار جهات"
+    },
+    "NewMeasurement.dc.html": {
+      "x": 3040,
+      "y": 9960,
+      "w": 1440,
+      "h": 1000,
+      "title": "«قياس جديد» ← وضع القياس خطوة بخطوة"
+    },
+    "GeneratePattern.dc.html": {
+      "x": 4560,
+      "y": 9960,
+      "w": 1440,
+      "h": 1000,
+      "title": "«توليد باترون» ← اختيار وضبط"
+    },
+    "RecordPayment.dc.html": {
+      "x": 0,
+      "y": 11380,
+      "w": 1440,
+      "h": 1000,
+      "title": "«تسجيل دفعة» ← نافذة"
+    },
+    "NewSizeChart.dc.html": {
+      "x": 1520,
+      "y": 11380,
+      "w": 1440,
+      "h": 1000,
+      "title": "«جدول جديد» ← نافذة"
+    },
+    "AutoGrade.dc.html": {
+      "x": 3040,
+      "y": 11380,
+      "w": 1440,
+      "h": 1000,
+      "title": "«تدريج تلقائي» ← فروق المقاسات"
+    },
+    "InviteMember.dc.html": {
+      "x": 4560,
+      "y": 11380,
+      "w": 1440,
+      "h": 1000,
+      "title": "«دعوة عضوة» ← نافذة"
+    },
+    "NewPattern.dc.html": {
+      "x": 0,
+      "y": 12800,
+      "w": 1440,
+      "h": 1000,
+      "title": "«باترون جديد» ← اختيار البداية"
+    },
+    "PhotoToPattern.dc.html": {
+      "x": 1520,
+      "y": 12800,
+      "w": 1440,
+      "h": 1000,
+      "title": "«من صورة» ← قراءة الموديل"
+    },
+    "PrintPDF.dc.html": {
+      "x": 3040,
+      "y": 12800,
+      "w": 1440,
+      "h": 1000,
+      "title": "«طباعة PDF» ← إعدادات الطباعة"
+    },
+    "PortfolioPick.dc.html": {
+      "x": 4560,
+      "y": 12800,
+      "w": 1440,
+      "h": 1000,
+      "title": "«إضافة صور» ← معرض الأعمال"
+    },
+    "FitCorrections.dc.html": {
+      "x": 0,
+      "y": 14220,
+      "w": 1440,
+      "h": 1240,
+      "expand": "fill",
+      "title": "م١ · تعديلات البروفة ← ترجع للباترون"
+    },
+    "FabricStock.dc.html": {
+      "x": 1520,
+      "y": 14220,
+      "w": 1440,
+      "h": 1140,
+      "expand": "fill",
+      "title": "م٢ · القماش والبواقي"
+    },
+    "Pricing.dc.html": {
+      "x": 3040,
+      "y": 14220,
+      "w": 1440,
+      "h": 1180,
+      "expand": "fill",
+      "title": "م٣ · تسعير القطعة بالتكلفة"
+    },
+    "Capacity.dc.html": {
+      "x": 4560,
+      "y": 14220,
+      "w": 1440,
+      "h": 1140,
+      "expand": "fill",
+      "title": "م٤ · طاقة الورشة ← أقبل ولا لأ"
+    },
+    "ClientApproval.dc.html": {
+      "x": 6080,
+      "y": 14220,
+      "w": 1440,
+      "h": 1160,
+      "expand": "fill",
+      "title": "م٥ · موافقة العميلة قبل القصّ"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Sidebar.dc.html",
+    "Components.dc.html",
+    "Logos.dc.html",
+    "Home.dc.html",
+    "Orders.dc.html",
+    "OrderDetail.dc.html",
+    "Clients.dc.html",
+    "ClientProfile.dc.html",
+    "Measurements.dc.html",
+    "SizeCharts.dc.html",
+    "Payments.dc.html",
+    "Reports.dc.html",
+    "ReportPrint.dc.html",
+    "Team.dc.html",
+    "Library.dc.html",
+    "Tools.dc.html",
+    "Profile.dc.html",
+    "NewOrder.dc.html",
+    "IncomingRequests.dc.html",
+    "StageChange.dc.html",
+    "WhatsApp.dc.html",
+    "NewClient.dc.html",
+    "ImportContacts.dc.html",
+    "NewMeasurement.dc.html",
+    "GeneratePattern.dc.html",
+    "RecordPayment.dc.html",
+    "NewSizeChart.dc.html",
+    "AutoGrade.dc.html",
+    "InviteMember.dc.html",
+    "NewPattern.dc.html",
+    "PhotoToPattern.dc.html",
+    "PrintPDF.dc.html",
+    "PortfolioPick.dc.html",
+    "FitCorrections.dc.html",
+    "FabricStock.dc.html",
+    "Pricing.dc.html",
+    "Capacity.dc.html",
+    "ClientApproval.dc.html"
+  ],
+  "notes": {
+    "t0": {
+      "x": 0,
+      "y": -300,
+      "text": "الهوية والمكوّنات المشتركة",
+      "kind": "title1",
+      "maxW": 5216
+    },
+    "t1": {
+      "x": 0,
+      "y": 1560,
+      "text": "اليوم والطلبات",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "t2": {
+      "x": 0,
+      "y": 3180,
+      "text": "العملاء ومقاساتهم",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "t3": {
+      "x": 0,
+      "y": 4940,
+      "text": "المقاسات الخاصة والمال والتقارير",
+      "kind": "title1",
+      "maxW": 5354
+    },
+    "t4": {
+      "x": 0,
+      "y": 6600,
+      "text": "الفريق والباترونات والأدوات والملف",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "a1": {
+      "x": 0,
+      "y": 8240,
+      "text": "عند الضغط · الطلبات",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "a2": {
+      "x": 0,
+      "y": 9660,
+      "text": "عند الضغط · العملاء والمقاسات",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "a3": {
+      "x": 0,
+      "y": 11080,
+      "text": "عند الضغط · المال والجداول والفريق",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "a4": {
+      "x": 0,
+      "y": 12500,
+      "text": "عند الضغط · الباترونات والملف",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "p1": {
+      "x": 0,
+      "y": 13920,
+      "text": "مقترح · أدوات بتسدّ فجوات في دورة الشغل",
+      "kind": "title1",
+      "maxW": 7520
+    }
+  },
+  "designSystems": []
+}
