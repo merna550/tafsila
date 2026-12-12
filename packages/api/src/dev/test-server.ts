@@ -16,6 +16,7 @@ import { createMemoryPhotoStorage } from "../adapters/memory/photo-storage";
 import { createMemoryProfileRepository } from "../adapters/memory/profile-repository";
 import { createMemoryChatRepository } from "../adapters/memory/chat-repository";
 import { createMemoryClientRepository } from "../adapters/memory/client-repository";
+import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
 import { createMemoryPatternVersionRepository } from "../adapters/memory/pattern-version-repository";
 import { createMemoryMeasurementSetRepository } from "../adapters/memory/measurement-set-repository";
@@ -46,6 +47,7 @@ const app = createApp(
   createContainer({
     appInfo: { environment: "test", version: "test", gitSha: "test" },
     clients: createMemoryClientRepository(store),
+    orders: createMemoryOrderRepository(store),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
     chat: createMemoryChatRepository(store),
