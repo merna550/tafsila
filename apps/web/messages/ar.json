@@ -149,7 +149,8 @@
     "account": "حسابي",
     "settings": "الإعدادات",
     "admin": "الإدارة",
-    "designs": "تصاميمي"
+    "designs": "تصاميمي",
+    "orders": "الطلبات"
   },
   "measurements": {
     "unit": "سم",
@@ -1749,6 +1750,101 @@
       "workshop": "الورشة",
       "patterns": "الباترون",
       "account": "الحساب"
+    }
+  },
+  "orders": {
+    "title": "الطلبات",
+    "subtitle": "{open} طلبات جارية",
+    "new": "طلب جديد",
+    "money": "{amount} ج.م",
+    "empty": {
+      "title": "لا توجد طلبات بعد",
+      "description": "أضيفي أول طلب لتتابعيه من العربون حتى التسليم."
+    },
+    "stages": {
+      "waiting_deposit": "بانتظار العربون",
+      "measuring": "القياس والباترون",
+      "sewing": "القص والخياطة",
+      "fitting": "البروفة",
+      "ready": "جاهز",
+      "delivered": "تم التسليم"
+    },
+    "card": {
+      "due": "التسليم {date}",
+      "noDue": "بلا موعد",
+      "late": "متأخر · متبقٍّ {amount}",
+      "balance": "متبقٍّ {amount}",
+      "paid": "مدفوع"
+    },
+    "detail": {
+      "breadcrumb": "المسار",
+      "piece": "القطعة",
+      "client": "العميلة",
+      "dueDate": "موعد التسليم",
+      "noDue": "غير محدد",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "changeStage": "نقل إلى مرحلة أخرى"
+    },
+    "account": {
+      "title": "الحساب",
+      "price": "السعر المتفق عليه",
+      "paid": "المدفوع",
+      "balance": "المتبقّي",
+      "progress": "نسبة المدفوع من السعر",
+      "record": "تسجيل دفعة"
+    },
+    "form": {
+      "createTitle": "طلب جديد",
+      "editTitle": "تعديل الطلب",
+      "close": "إغلاق",
+      "client": "العميلة",
+      "clientPlaceholder": "اختاري عميلة",
+      "title": "ما هي القطعة؟",
+      "price": "السعر (ج.م)",
+      "paid": "العربون المدفوع (ج.م)",
+      "dueDate": "موعد التسليم",
+      "notes": "ملاحظات",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "created": "تمت إضافة الطلب",
+      "updated": "تم حفظ الطلب",
+      "errors": {
+        "clientRequired": "اختاري عميلة",
+        "titleRequired": "اكتبي ما هي القطعة",
+        "titleTooLong": "العنوان طويل جداً (120 حرفاً كحد أقصى)",
+        "moneyInvalid": "اكتبي مبلغاً مثل 1500 أو 1500.5",
+        "paidTooHigh": "العربون لا يمكن أن يزيد عن السعر",
+        "notesTooLong": "الملاحظات طويلة جداً (2000 حرف كحد أقصى)"
+      }
+    },
+    "stageDialog": {
+      "title": "نقل إلى مرحلة أخرى",
+      "label": "المرحلة",
+      "close": "إغلاق",
+      "cancel": "إلغاء",
+      "confirm": "نقل"
+    },
+    "paymentDialog": {
+      "title": "تسجيل دفعة",
+      "close": "إغلاق",
+      "amount": "المبلغ المستلم (ج.م)",
+      "hint": "المتبقي: {balance}",
+      "invalid": "اكتبي مبلغاً أكبر من صفر ولا يزيد عن {balance}",
+      "cancel": "إلغاء",
+      "confirm": "تسجيل"
+    },
+    "delete": {
+      "title": "حذف هذا الطلب؟",
+      "description": "سيُحذف «{title}». لا يمكن التراجع.",
+      "close": "إغلاق",
+      "cancel": "إلغاء",
+      "confirm": "حذف"
+    },
+    "toast": {
+      "stage": "تم تغيير المرحلة",
+      "payment": "تم تسجيل الدفعة",
+      "deleted": "تم حذف الطلب"
     }
   }
 }
