@@ -15,6 +15,7 @@ const SKIPPED_FOLDERS = new Set(["debug", "phone", "account", "admin"]);
 /** Folders replaced by a hand-written journey in postman/journey.json (they need ids from earlier steps). */
 const JOURNEY_FOLDERS = new Set([
   "clients",
+  "orders",
   "measurements",
   "profile",
   "designs",

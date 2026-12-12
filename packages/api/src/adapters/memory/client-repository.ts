@@ -1,5 +1,6 @@
 /** In-memory client repository for tests and `pnpm api:test`; filters by owner exactly as RLS does. */
 import type { Client, ClientSummary } from "@tafsila/schemas";
+import { AppError } from "../../domain/errors";
 import type { ClientRepository } from "../../ports/client-repository";
 import { newestFirst, type ClientRow, type MemoryOptions, type MemoryStore } from "./memory-store";
 
@@ -104,6 +105,7 @@ export function createMemoryClientRepository(
     remove(ctx, id) {
       const row = find(ctx.userId, id);
       if (!row) return Promise.resolve(false);
+      if (store.orders.some((order) => order.clientId === id)) throw new AppError("CLIENT_HAS_ORDERS");
       store.clients = store.clients.filter((existing) => existing !== row);
       store.sets = store.sets.filter((set) => set.clientId !== id);
       return Promise.resolve(true);

@@ -6,6 +6,7 @@ import type {
   FabricCalcResult,
   FabricOptions,
   FabricProperties,
+  OrderStage,
   Measurements,
   RuleCondition,
   RuleEffect,
@@ -14,6 +15,7 @@ import type {
 import {
   bigint,
   boolean,
+  date,
   foreignKey,
   index,
   integer,
@@ -37,6 +39,27 @@ export const clients = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [unique().on(table.id, table.ownerId)],
+);
+
+/** public.orders */
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull(),
+    clientId: uuid("client_id").notNull(),
+    title: text("title").notNull(),
+    stage: text("stage").$type<OrderStage>().notNull().default("waiting_deposit"),
+    pricePiastres: integer("price_piastres").notNull().default(0),
+    paidPiastres: integer("paid_piastres").notNull().default(0),
+    dueDate: date("due_date", { mode: "string" }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({ columns: [table.clientId, table.ownerId], foreignColumns: [clients.id, clients.ownerId] }),
+  ],
 );
 
 /** public.measurement_sets */
