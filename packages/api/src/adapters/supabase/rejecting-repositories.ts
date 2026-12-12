@@ -4,6 +4,7 @@ import type { AiUsageRepository } from "../../ports/ai-usage-repository";
 import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
+import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
 import type { ChatRepository } from "../../ports/chat-repository";
 import type { PatternVersionRepository } from "../../ports/pattern-version-repository";
@@ -21,6 +22,7 @@ import type { TrialEligibility } from "../../ports/trial-eligibility";
 /** The repositories and ports that need the database. */
 export interface Repositories {
   readonly clients: ClientRepository;
+  readonly orders: OrderRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly chat: ChatRepository;
@@ -65,6 +67,7 @@ export function createRejectingRepositories(): Repositories {
       update: failing(),
       remove: failing(),
     },
+    orders: { create: failing(), list: failing(), get: failing(), update: failing(), remove: failing() },
     designs: {
       create: failing(),
       list: failing(),

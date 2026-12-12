@@ -12,12 +12,18 @@ import type {
   FabricExplanation,
   MeasurementSet,
   PatternVersion,
+  Order,
   Profile,
   SizeChartResponse,
 } from "@tafsila/schemas";
 
 /** A client row plus its owner. */
 export interface ClientRow extends Omit<Client, "summary"> {
+  readonly ownerId: string;
+}
+
+/** An order row plus its owner (the client name is joined on read). */
+export interface OrderRow extends Omit<Order, "clientName"> {
   readonly ownerId: string;
 }
 
@@ -96,6 +102,8 @@ export interface AuditRow {
 export interface MemoryStore {
   /** Client rows in insertion order. */
   clients: ClientRow[];
+  /** Order rows in insertion order. */
+  orders: OrderRow[];
   /** Measurement set rows in insertion order. */
   sets: SetRow[];
   /** Design rows in insertion order. */
@@ -140,6 +148,7 @@ export interface MemoryOptions {
 export function createMemoryStore(): MemoryStore {
   return {
     clients: [],
+    orders: [],
     sets: [],
     designs: [],
     versions: [],

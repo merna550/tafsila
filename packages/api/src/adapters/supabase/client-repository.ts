@@ -1,10 +1,12 @@
 /** Drizzle client repository: every query runs as the user through withUser, so RLS decides what is visible. */
 import type { Client } from "@tafsila/schemas";
 import { desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import { AppError } from "../../domain/errors";
 import type { ClientRepository } from "../../ports/client-repository";
 import { escapeLike } from "./escape-like";
+import { sqlState } from "./sql-state";
 import { clients, measurementSets } from "./schema";
-import type { WithUser } from "./with-user";
+import type { Tx, WithUser } from "./with-user";
 
 /** Columns of `clients` plus the aggregate columns of {@link summaryColumns}. */
 type ClientDbRow = typeof clients.$inferSelect & {
@@ -51,6 +53,23 @@ function toClient(row: ClientDbRow): Client {
       lastMeasurementAt: row.lastSetAt === null ? null : new Date(row.lastSetAt).toISOString(),
     },
   };
+}
+
+/**
+ * Deletes a client row; orders still pointing at it (ON DELETE RESTRICT) become CLIENT_HAS_ORDERS.
+ *
+ * @param tx - The user's transaction.
+ * @param id - Client id.
+ * @returns True when a row was deleted.
+ */
+async function deleteClientRow(tx: Tx, id: string): Promise<boolean> {
+  try {
+    const deleted = await tx.delete(clients).where(eq(clients.id, id)).returning({ id: clients.id });
+    return deleted.length > 0;
+  } catch (error) {
+    if (sqlState(error) === "23503") throw new AppError("CLIENT_HAS_ORDERS");
+    throw error;
+  }
 }
 
 /**
@@ -111,10 +130,6 @@ export function createClientRepository(withUser: WithUser): ClientRepository {
         const [row] = await tx.select(clientColumns).from(clients).where(eq(clients.id, id));
         return row ? toClient(row) : undefined;
       }),
-    remove: (ctx, id) =>
-      withUser(ctx, async (tx) => {
-        const deleted = await tx.delete(clients).where(eq(clients.id, id)).returning({ id: clients.id });
-        return deleted.length > 0;
-      }),
+    remove: (ctx, id) => withUser(ctx, (tx) => deleteClientRow(tx, id)),
   };
 }
