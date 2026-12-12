@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/shared/i18n";
 /** One link of the bar. */
 export interface NavItem {
   /** Key under `nav` in messages. */
-  readonly key: "clients" | "designs" | "settings" | "admin";
+  readonly key: "orders" | "clients" | "designs" | "settings" | "admin";
   /** Path without the language prefix. */
   readonly href: string;
 }
@@ -16,6 +16,7 @@ export interface NavItem {
  * The links of the bar. The credits chip comes with its milestone (M7).
  */
 export const NAV_ITEMS: readonly NavItem[] = [
+  { key: "orders", href: "/orders" },
   { key: "clients", href: "/clients" },
   { key: "designs", href: "/designs" },
   { key: "settings", href: "/settings" },
