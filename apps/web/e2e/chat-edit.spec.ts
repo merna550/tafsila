@@ -35,7 +35,8 @@ test.describe("chat edit on the pattern page", () => {
     const { t } = env;
     const words = WORDS[env.locale];
     const clientId = await openSeedClient(page, env);
-    const designId = await startDesign(page, env, clientId, "dress");
+    // A skirt: the fake model suggests "make it a dress", and a suggestion that changes nothing is left out.
+    const designId = await startDesign(page, env, clientId, "skirt");
     await page.goto(`${env.prefix}/designs/${designId}/pattern?clientId=${clientId}`);
     await waitForReport(page);
     expect(await saveVersion(page)).toBe(1);
