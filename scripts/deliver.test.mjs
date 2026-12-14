@@ -167,6 +167,14 @@ describe("baseVerdict", () => {
     });
     expect(baseVerdict(ok, { status: "completed", conclusion: "failure" }).names).toEqual(["Staging"]);
   });
+
+  it("treats numbered shards such as `e2e (1)` as the required check", () => {
+    const shard = (name, conclusion = "success", status = "completed") => ({ name, status, conclusion });
+    const sharded = ok.filter((c) => c.name !== "e2e").concat([shard("e2e (1)"), shard("e2e (2)")]);
+    expect(baseVerdict(sharded, null).state).toBe("green");
+    expect(baseVerdict(sharded.concat([shard("e2e (3)", "failure")]), null).names).toEqual(["e2e (3)"]);
+    expect(baseVerdict(sharded.concat([shard("e2e (3)", null, "queued")]), null).state).toBe("pending");
+  });
 });
 
 describe("doctorProblems and summary", () => {
