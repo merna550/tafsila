@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مقاسات عميلة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1180px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="clients" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; color: #5E5C69"><a href="Clients.dc.html">العملاء</a> / <a href="ClientProfile.dc.html">سلمى عبد الرحمن</a> / المقاسات</span>
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">مقاسات سلمى</h1>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: #5E5C69">النسخة
+          <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>٣١ أكتوبر ٢٠٢٦ (الحالية)</option><option>١٢ مارس ٢٠٢٦</option><option>٤ مارس ٢٠٢٥</option></select>
+        </label>
+        <a href="NewMeasurement.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center">قياس جديد</a>
+        <a href="GeneratePattern.dc.html" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; display: inline-flex; align-items: center">توليد باترون بهذه المقاسات</a>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <aside style="flex: 1 1 300px; max-width: 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <div style="position: relative; width: 300px; height: 480px">
+          <img src="./images/mannequin.png" alt="مانيكان مع خطوط القياس" style="position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 180px; height: auto; object-fit: contain">
+          <sc-for list="{{guides}}" as="ln" hint-placeholder-count="8">
+            <div style="position: absolute; top: {{ln.y}}; right: 8px; left: 8px; display: flex; align-items: center; gap: 0; direction: ltr">
+              <span style="font-size: 11px; font-weight: 600; color: {{ln.c}}; white-space: nowrap; min-width: 50px; text-align: left; direction: rtl">{{ln.name}}</span>
+              <span style="flex: 1; border-top: 1.5px dashed {{ln.c}}; opacity: 0.6"></span>
+              <span style="width: 18px; height: 18px; border-radius: 50%; background: {{ln.c}}; color: #FFF; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0">{{ln.no}}</span>
+            </div>
+          </sc-for>
+          <!-- Vertical: back length -->
+          <div style="position: absolute; left: 6px; top: 14%; bottom: 58%; width: 16px; display: flex; flex-direction: column; align-items: center">
+            <span style="width: 1.5px; flex: 1; background: #4338CA; opacity: 0.4"></span>
+            <span style="font-size: 9px; color: #4338CA; font-weight: 600; writing-mode: vertical-rl; white-space: nowrap; padding: 2px 0">طول الظهر</span>
+            <span style="width: 1.5px; flex: 1; background: #4338CA; opacity: 0.4"></span>
+          </div>
+        </div>
+        <div style="background: #FFF4EF; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.7; color: #8A2E12; width: 100%; box-sizing: border-box">القياس ٣ (الأرداف) زاد ٢ سم عن مارس. سيُحدَّث الباترون المرتبط عند الحفظ.</div>
+      </aside>
+
+      <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">{{g.title}}</h2><span style="font-size: 13px; color: #5E5C69">{{g.count}}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px">
+              <sc-for list="{{g.items}}" as="m" hint-placeholder-count="4">
+                <label style="display: flex; flex-direction: column; gap: 6px; border: 1px solid {{m.border}}; background: {{m.bg}}; border-radius: 12px; padding: 12px 14px">
+                  <span style="font-size: 14px; color: #5E5C69; display: flex; gap: 6px; align-items: center"><span style="font-size: 12px; color: #4338CA; font-weight: 600">{{m.no}}</span>{{m.name}}</span>
+                  <span style="display: flex; align-items: baseline; gap: 6px"><input type="text" value="{{m.v}}" aria-label="{{m.name}}" style="width: 70px; border: 0; outline: 0; background: transparent; font: 700 24px Alexandria, sans-serif; color: #1C1F33; padding: 0"><span style="font-size: 13px; color: #5E5C69">سم</span></span>
+                  <span style="font-size: 12px; color: {{m.dInk}}">{{m.d}}</span>
+                </label>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const guides = [
+      { no: '١', name: 'محيط الرقبة', y: '8%', c: '#5E5C69' },
+      { no: '٢', name: 'عرض الكتف', y: '14%', c: '#5E5C69' },
+      { no: '٣', name: 'محيط الصدر', y: '22%', c: '#4338CA' },
+      { no: '٤', name: 'تحت الصدر', y: '27%', c: '#5E5C69' },
+      { no: '٥', name: 'محيط الخصر', y: '41%', c: '#4338CA' },
+      { no: '٦', name: 'الخصر المنخفض', y: '47%', c: '#5E5C69' },
+      { no: '٧', name: 'محيط الأرداف', y: '52%', c: '#E4572E' },
+      { no: '٨', name: 'نزول الأرداف', y: '57%', c: '#5E5C69' },
+    ];
+    const m = (no, name, v, d) => ({ no, name, v, d: d || 'بدون تغيير', dInk: d ? (d.startsWith('+') ? '#A8401C' : '#2B6229') : '#8E8B97', border: d && d.startsWith('+') ? '#F2B8A2' : '#E3DFD7', bg: d && d.startsWith('+') ? '#FFF8F5' : '#FFFFFF' });
+    const groups = [
+      { title: 'الجزء العلوي', items: [ m('١','محيط الصدر','٩٢','+١ عن مارس'), m('','محيط تحت الصدر','٧٨'), m('','عرض الكتف','٣٨'), m('','عرض الظهر','٣٤'), m('','نزول الصدر','٢٥'), m('','محيط الرقبة','٣٥') ] },
+      { title: 'الخصر والأرداف', items: [ m('٢','محيط الخصر','٧٤'), m('٣','محيط الأرداف','١٠٠','+٢ عن مارس'), m('','نزول الأرداف','٢٠'), m('','الخصر المنخفض','٨٤') ] },
+      { title: 'الأطوال', items: [ m('','الطول الكلي','١٦٢'), m('','طول الصدر الأمامي','٤٣'), m('','طول الظهر','٣٩'), m('','الخصر للأرض','١٠٢'), m('','طول البنطلون','١٠٠'), m('','طول الحِجر','٢٦') ] },
+      { title: 'الأكمام والذراع', items: [ m('','طول الكمّ','٥٨'), m('','محيط أعلى الذراع','٢٨','−١ عن مارس'), m('','محيط الكوع','٢٤'), m('','محيط الرسغ','١٦') ] }
+    ];
+    groups.forEach((g) => { g.count = g.items.length.toLocaleString('ar-EG') + ' قياسات'; });
+    return { groups, guides };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دعوة عضوة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 1440px; height: 1000px; overflow: hidden; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif">
+  <dc-import name="Team" hint-size="1440px,1160px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(28,31,51,.45); display: grid; place-items: center">
+    <section role="dialog" aria-label="دعوة عضوة" style="width: 580px; background: #FFFFFF; border-radius: 22px; box-shadow: 0 24px 64px rgba(28,31,51,.3); display: flex; flex-direction: column; overflow: hidden">
+      <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid #E3DFD7">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 22px; font-weight: 700">دعوة عضوة للفريق</h1>
+        <a href="Team.dc.html" aria-label="إغلاق" style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #1C1F33"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </header>
+      <div style="padding: 22px 28px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">الاسم
+            <input type="text" value="نادية" style="min-height: 44px; padding: 0 14px; border: 2px solid #4338CA; border-radius: 12px; font: 400 16px 'IBM Plex Sans Arabic', sans-serif">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">رقم واتساب
+            <input type="tel" value="0112 404 6630" dir="ltr" style="min-height: 44px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 16px 'IBM Plex Sans Arabic', sans-serif; text-align: right">
+          </label>
+        </div>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="font-size: 15px; font-weight: 500; padding-bottom: 8px">الدور</legend>
+          <label style="border: 1px solid #E3DFD7; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="r" style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">خيّاطة رئيسية</b><span style="font-size: 13px; color: #5E5C69">الطلبات والمقاسات والباترونات · بدون أسعار</span></span></label>
+          <label style="border: 2px solid #4338CA; background: #F7F7FF; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="r" checked style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">قصّاصة</b><span style="font-size: 13px; color: #5E5C69">ترى الطلبات وتنقلها وتعدّل الباترون · بدون أسعار</span></span></label>
+          <label style="border: 1px solid #E3DFD7; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="r" style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">استقبال</b><span style="font-size: 13px; color: #5E5C69">العملاء والمقاسات والدفعات والتقارير</span></span></label>
+        </fieldset>
+        <div style="display: flex; flex-direction: column; gap: 8px; background: #F5F3EF; border-radius: 12px; padding: 14px 16px">
+          <span style="font-size: 14px; color: #5E5C69">أو أرسلي رابط الدعوة بنفسك</span>
+          <div style="display: flex; gap: 8px; align-items: center"><span dir="ltr" style="flex: 1; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 10px; padding: 8px 12px; font-size: 14px">tafsila.app/join/7KQ2-M9</span><button type="button" style="min-height: 38px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">نسخ</button></div>
+          <span style="font-size: 13px; color: #5E5C69">صالح ٧ أيام ولعضوة واحدة.</span>
+        </div>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px; border-top: 1px solid #E3DFD7; background: #FAF9F6">
+        <a href="Team.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px">إلغاء</a>
+        <a href="Team.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px">إرسال الدعوة بواتساب</a>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

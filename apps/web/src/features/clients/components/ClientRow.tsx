@@ -1,4 +1,4 @@
-/** One row of the clients list: initial avatar, name, one meta line and a chevron; the whole row opens the profile. */
+/** One row of the clients list (workshop table): initial avatar, name, one meta line, the new-pattern action and a chevron; the name opens the profile. */
 import { ChevronEndIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -35,14 +35,14 @@ export function ClientRow({ row }: Readonly<ClientRowProps>): ReactElement {
   const t = useTranslations("clients.meta");
   const tNew = useTranslations("clients.newPattern");
   return (
-    <li className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-hover md:flex-nowrap">
       <Link
         href={`/clients/${row.id}`}
-        className="flex min-h-16 items-center gap-3 rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+        className="flex min-h-14 w-full min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-focus md:w-auto md:flex-1"
       >
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-semibold text-primary"
         >
           {row.initial}
         </span>
@@ -50,9 +50,14 @@ export function ClientRow({ row }: Readonly<ClientRowProps>): ReactElement {
           <strong className="truncate text-lg font-semibold text-text">{row.name}</strong>
           <span className="text-sm text-muted">{metaText(row.meta, t)}</span>
         </span>
-        <ChevronEndIcon className="size-5 shrink-0 text-muted" />
+        <ChevronEndIcon className="size-5 shrink-0 text-muted md:hidden" />
       </Link>
-      <NewPatternLink clientId={row.id} variant="secondary" label={tNew("label")} className="self-start" />
+      <NewPatternLink
+        clientId={row.id}
+        variant="secondary"
+        label={tNew("label")}
+        className="shrink-0 ms-15 md:ms-0"
+      />
     </li>
   );
 }

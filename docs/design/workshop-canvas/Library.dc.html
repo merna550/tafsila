@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>باتروناتي وتصاميمي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1060px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="library" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">باتروناتي وتصاميمي</h1>
+        <span style="font-size: 15px; color: #5E5C69">مكتبة مستقلة عن ملفات العملاء. كل باترون يُعاد استخدامه بمقاسات أي عميلة.</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="PhotoToPattern.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center">من صورة</a>
+        <a href="NewPattern.dc.html" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; display: inline-flex; align-items: center">باترون جديد</a>
+      </div>
+    </header>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+      <div style="display: inline-flex; background: #EFECE6; border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap">
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">الكل ٣٨</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">فساتين</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">عبايات</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">بنطلونات وجيب</button>
+        <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">قوالب أساسية</button>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; margin-inline-start: auto; min-width: 220px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5C69" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" placeholder="ابحثي في المكتبة" aria-label="بحث في المكتبة" style="border: 0; outline: 0; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; width: 100%; background: transparent"></label>
+    </div>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+        <article style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+          <div style="height: 170px; background: #FAF9F6; border-bottom: 1px solid #EFECE6; display: grid; place-items: center; position: relative">
+            <svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><path d="{{it.a}}" fill="#EEF0FF" stroke="#4338CA" stroke-width="1.5" stroke-linejoin="round"></path><path d="{{it.b}}" fill="#EEF0FF" stroke="#4338CA" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+            <span style="position: absolute; top: 10px; inset-inline-start: 10px; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 8px; padding: 2px 8px; font-size: 12px; color: #5E5C69">{{it.ver}}</span>
+          </div>
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+            <b style="font-size: 16px">{{it.name}}</b>
+            <span style="font-size: 13px; color: #5E5C69">{{it.meta}}</span>
+            <span style="font-size: 13px; color: #5E5C69">{{it.used}}</span>
+          </div>
+        </article>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dress = ['M20 12 L62 10 L68 38 L60 122 L12 122 L22 38 Z', 'M88 10 L130 12 L128 38 L138 122 L90 122 L82 38 Z'];
+    const pants = ['M18 10 H66 L70 122 H44 L40 50 L36 122 H14 Z', 'M84 10 H132 L136 122 H112 L108 50 L104 122 H80 Z'];
+    const abaya = ['M30 10 L60 10 L74 120 L8 120 Z', 'M90 10 L120 10 L142 120 L76 120 Z'];
+    const bodice = ['M22 20 L60 16 L66 44 L62 80 L18 80 L24 44 Z', 'M88 16 L126 20 L124 44 L130 80 L86 80 L84 44 Z'];
+    const it = (name, shape, ver, meta, used) => ({ name, a: shape[0], b: shape[1], ver, meta, used });
+    const items = [
+      it('فستان قصّة أميرة', dress, 'ن٣', 'من صورة · براح ٤ سم', 'مستخدم في ٥ طلبات'),
+      it('بنطلون واسع', pants, 'ن٢', 'قالب معدّل · بكسرة', 'مستخدم في ٧ طلبات'),
+      it('عباية فراشة', abaya, 'ن١', 'من جدول عبايات المصنع', 'مستخدم في ١٢ طلبًا'),
+      it('قالب صدر أساسي', bodice, 'أساسي', 'قالب تفصيلة · بنسة جانبية', 'أساس لـ ١٤ باترونًا'),
+      it('فستان سهرة بكشكشة', dress, 'ن٤', 'كشكشة ×١٫٨ على الذيل', 'مستخدم في طلبين'),
+      it('جيبة كلوش', abaya, 'ن١', 'ربع دائرة · ٢ قطعة', 'مستخدم في ٣ طلبات'),
+      it('بلوزة حرير', bodice, 'ن٢', 'قصّ مائل · بلا بنسات', 'مستخدم في طلب واحد'),
+      it('قفطان مغربي', abaya, 'ن١', 'من صورة · أكمام واسعة', 'لم يُستخدم بعد')
+    ];
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

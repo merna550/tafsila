@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التقارير</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 100%; min-height: 1000px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+  <dc-import name="Sidebar" active="reports" hint-size="256px,980px"></dc-import>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 30px; font-weight: 700">التقارير</h1>
+      <span style="font-size: 15px; color: #5E5C69">اختاري النوع والفترة، ثم اطبعي أو أرسلي PDF للعميلة على واتساب.</span>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 999 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 22px">
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-family: Alexandria, sans-serif; font-size: 18px; font-weight: 600; padding: 0 0 12px">نوع التقرير</legend>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+            <label style="border: 2px solid #4338CA; background: #F7F7FF; border-radius: 14px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="kind" checked style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">كشف حساب عميلة</b><span style="font-size: 14px; color: #5E5C69">طلباتها ودفعاتها والمتبقّي</span></span></label>
+            <label style="border: 1px solid #E3DFD7; border-radius: 14px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="kind" style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">بطاقة مقاسات</b><span style="font-size: 14px; color: #5E5C69">آخر مقاسات العميلة للورشة</span></span></label>
+            <label style="border: 1px solid #E3DFD7; border-radius: 14px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="kind" style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">دخل الورشة</b><span style="font-size: 14px; color: #5E5C69">كل الدفعات خلال الفترة</span></span></label>
+            <label style="border: 1px solid #E3DFD7; border-radius: 14px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="radio" name="kind" style="margin-top: 4px; accent-color: #4338CA"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">إنتاج الفريق</b><span style="font-size: 14px; color: #5E5C69">الطلبات التي أنهتها كل عضوة</span></span></label>
+          </div>
+        </fieldset>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">العميلة
+            <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; background: #FFFFFF; color: #1C1F33"><option>سلمى عبد الرحمن</option><option>نورا حسين</option></select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">من
+            <input type="date" value="2026-01-01" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">إلى
+            <input type="date" value="2026-11-14" style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">
+          </label>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 999px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">آخر شهر</button>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 999px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">آخر ٣ أشهر</button>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #1C1F33; color: #FFFFFF; font: 600 14px 'IBM Plex Sans Arabic', sans-serif">هذه السنة</button>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 999px; background: #FFFFFF; font: 500 14px 'IBM Plex Sans Arabic', sans-serif">منذ أول طلب</button>
+        </div>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px">
+          <legend style="font-size: 15px; font-weight: 500; padding: 0 0 8px">يشمل</legend>
+          <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">الطلبات</label>
+          <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">الدفعات</label>
+          <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #4338CA">المقاسات</label>
+          <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4338CA">شعار الورشة وبياناتها</label>
+        </fieldset>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; border-top: 1px solid #EFECE6; padding-top: 18px">
+          <a href="ReportPrint.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center">معاينة التقرير</a>
+          <a href="WhatsApp.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; text-decoration: none; display: inline-flex; align-items: center">إرسال واتساب</a>
+        </div>
+      </section>
+
+      <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0 0 8px; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">تقارير سابقة</h2>
+        <a href="ReportPrint.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33"><b style="font-size: 15px">كشف حساب · نورا حسين</b><span style="font-size: 13px; color: #5E5C69">أُرسل واتساب · ١٠ نوفمبر</span></a>
+        <a href="ReportPrint.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid #EFECE6; text-decoration: none; color: #1C1F33"><b style="font-size: 15px">دخل الورشة · أكتوبر</b><span style="font-size: 13px; color: #5E5C69">طُبع · ١ نوفمبر</span></a>
+        <a href="ReportPrint.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; text-decoration: none; color: #1C1F33"><b style="font-size: 15px">بطاقة مقاسات · مريم خالد</b><span style="font-size: 13px; color: #5E5C69">طُبع · ٢٨ أكتوبر</span></a>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

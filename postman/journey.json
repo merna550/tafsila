@@ -36,6 +36,62 @@
     "status": 200
   },
   {
+    "name": "04a Create an order for the client",
+    "method": "POST",
+    "path": "/api/orders",
+    "body": {
+      "clientId": "{{clientId}}",
+      "title": "Postman dress",
+      "pricePiastres": 100000,
+      "paidPiastres": 20000
+    },
+    "status": 201,
+    "has": ["id", "stage", "clientName"],
+    "capture": {
+      "orderId": "id"
+    }
+  },
+  {
+    "name": "04b List the orders of the client",
+    "method": "GET",
+    "path": "/api/orders?clientId={{clientId}}&limit=5",
+    "status": 200,
+    "has": ["items", "total", "limit", "offset"]
+  },
+  {
+    "name": "04c Read the order",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}",
+    "status": 200,
+    "has": ["id", "title", "stage", "pricePiastres", "paidPiastres", "dueDate"]
+  },
+  {
+    "name": "04d Record a payment on the order",
+    "method": "PATCH",
+    "path": "/api/orders/{{orderId}}",
+    "body": {
+      "paidPiastres": 50000
+    },
+    "status": 200,
+    "has": ["paidPiastres"]
+  },
+  {
+    "name": "04e Move the order to sewing",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/stage",
+    "body": {
+      "stage": "sewing"
+    },
+    "status": 200,
+    "has": ["stage"]
+  },
+  {
+    "name": "04f Delete the order",
+    "method": "DELETE",
+    "path": "/api/orders/{{orderId}}",
+    "status": 204
+  },
+  {
     "name": "05 Save valid measurements for the client",
     "method": "POST",
     "path": "/api/measurements",

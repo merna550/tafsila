@@ -9,6 +9,8 @@ const TOKENS_JSON = "docs/design-system/tokens.json";
 const TOKENS_CSS = "packages/ui/src/tokens.css";
 export const BEGIN = "/* BEGIN GENERATED */";
 export const END = "/* END GENERATED */";
+export const WORKSHOP_BEGIN = "/* BEGIN GENERATED WORKSHOP */";
+export const WORKSHOP_END = "/* END GENERATED WORKSHOP */";
 
 /** Hover shade of primary: not in tokens.json, so it lives here and the contrast test covers it. */
 export const DERIVED = { "primary-hover": "#0A5651" };
@@ -81,10 +83,26 @@ export function resolve(list, name) {
  */
 function colorLines(json) {
   const list = json.color.tokens;
-  const lines = ["--color-*: initial;"];
+  const lines = ["--color-*: initial;", ...brandColorLines(list, DERIVED["primary-hover"])];
+  // order stage and late-payment colours mean the same in every theme, so they are not themed
+  for (const { name } of list.filter((entry) => /^(order|late)-/.test(entry.name))) {
+    lines.push(`--color-${name}: ${resolve(list, name).toLowerCase()};`);
+  }
+  return lines;
+}
+
+/**
+ * Builds the brand colour roles (the ones a theme may override) from one token list.
+ *
+ * @param {{name: string, value: string}[]} list - Tokens of one theme.
+ * @param {string} primaryHover - Hover shade of primary for that theme.
+ * @returns {string[]} CSS declarations.
+ */
+function brandColorLines(list, primaryHover) {
+  const lines = [];
   for (const [role, token] of Object.entries(COLOR_ROLES)) {
     lines.push(`--color-${role}: ${resolve(list, token).toLowerCase()};`);
-    if (role === "primary") lines.push(`--color-primary-hover: ${DERIVED["primary-hover"].toLowerCase()};`);
+    if (role === "primary") lines.push(`--color-primary-hover: ${primaryHover.toLowerCase()};`);
   }
   return lines;
 }
@@ -130,18 +148,60 @@ export function buildBlock(json) {
 }
 
 /**
- * Replaces the generated block inside a tokens.css text.
+ * Builds the scoped workshop theme block (markers included) from tokens.json.
+ *
+ * The scope overrides only the brand roles, so everything outside `data-brand="workshop"`
+ * keeps the base theme. It also paints the scope itself, because a variable change alone
+ * would leave the page background and text colour of the surrounding body.
+ *
+ * @param {object} json - Parsed tokens.json.
+ * @returns {string} The block, at the top level of the stylesheet.
+ */
+export function buildWorkshopBlock(json) {
+  const { selector, color, primaryHover, fontHeading } = json.workshop;
+  const body = brandColorLines(color.tokens, primaryHover).map((line) => `  ${line}`);
+  const heading = `var(--font-alexandria, "${fontHeading}"), var(--font-sans)`;
+  return [
+    WORKSHOP_BEGIN,
+    `${selector} {`,
+    ...body,
+    "  background-color: var(--color-background);",
+    "  color: var(--color-text);",
+    "}",
+    `${selector} :is(h1, h2, h3, h4) {`,
+    `  font-family: ${heading};`,
+    "}",
+    WORKSHOP_END,
+  ].join("\n");
+}
+
+/**
+ * Replaces the text from one marker to another, markers included, with a new block.
+ *
+ * @param {string} css - Current tokens.css.
+ * @param {string} begin - Start marker.
+ * @param {string} end - End marker.
+ * @param {string} block - Replacement text (with its own markers).
+ * @returns {string} Updated css.
+ */
+function replaceBetween(css, begin, end, block) {
+  const start = css.indexOf(begin);
+  const stop = css.indexOf(end);
+  if (start < 0 || stop < start) throw new Error(`tokens.css is missing the ${begin} / ${end} markers`);
+  const lineStart = css.lastIndexOf("\n", start) + 1;
+  return css.slice(0, lineStart) + block + css.slice(stop + end.length);
+}
+
+/**
+ * Replaces both generated blocks (base theme and workshop theme) inside a tokens.css text.
  *
  * @param {string} css - Current tokens.css.
  * @param {object} json - Parsed tokens.json.
  * @returns {string} Updated css.
  */
 export function applyBlock(css, json) {
-  const start = css.indexOf(BEGIN);
-  const end = css.indexOf(END);
-  if (start < 0 || end < start) throw new Error("tokens.css is missing the BEGIN/END GENERATED markers");
-  const lineStart = css.lastIndexOf("\n", start) + 1;
-  return css.slice(0, lineStart) + buildBlock(json) + css.slice(end + END.length);
+  const base = replaceBetween(css, BEGIN, END, buildBlock(json));
+  return replaceBetween(base, WORKSHOP_BEGIN, WORKSHOP_END, buildWorkshopBlock(json));
 }
 
 /**

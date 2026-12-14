@@ -65,6 +65,15 @@ select
   '{"unit":"mm","height":1650,"bust":920,"highBust":860,"underBust":780,"waist":740,"hip":1000,"hipDepth":200,"neck":360,"shoulderWidth":380,"backLength":400,"frontLength":430,"bustPointDistance":190,"bustHeight":250,"armLength":590,"upperArm":290,"wrist":160,"waistToKnee":580,"waistToFloor":1050}'::jsonb
 from public.clients c;
 
+-- Orders (issue #417): the pro user has one order at every stage; money is in piastres (1 EGP = 100).
+insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, notes) values
+  ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Evening dress', 'waiting_deposit', 250000, 0, '2027-01-20', null),
+  ('00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b2', 'Wedding abaya', 'measuring', 180000, 60000, '2027-01-10', 'Wants wide sleeves'),
+  ('00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b3', 'Linen suit', 'sewing', 320000, 160000, '2026-12-01', 'Late: due date has passed'),
+  ('00000000-0000-4000-8000-0000000000c4', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b4', 'Silk blouse', 'fitting', 90000, 45000, '2026-12-30', null),
+  ('00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b5', 'Circle skirt', 'ready', 60000, 60000, '2026-12-20', null),
+  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Kaftan', 'delivered', 150000, 150000, '2026-11-15', null);
+
 -- Designs (issue #237): one dress for the trial user with two versions (v2 has long sleeves; v2 is current).
 -- spec = seedDress from @tafsila/test-fixtures; input_hash computed as described in docs/backend/seed-data.md.
 insert into public.designs (id, owner_id, category, title) values

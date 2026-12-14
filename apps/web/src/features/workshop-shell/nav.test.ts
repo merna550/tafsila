@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { isWorkshopPath, workshopSections } from "./nav";
+
+describe("workshop nav", () => {
+  it("takes every path from the app's existing nav items", () => {
+    const hrefs = workshopSections(false).flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs).toEqual(["/orders", "/clients", "/designs", "/settings"]);
+  });
+
+  it("adds admin to the account section for admins only", () => {
+    const account = (admin: boolean) =>
+      workshopSections(admin).find((s) => s.key === "account")?.items.length;
+    expect([account(false), account(true)]).toEqual([1, 2]);
+  });
+
+  it("treats /clients and what is below it as the workshop area", () => {
+    expect(isWorkshopPath("/clients")).toBe(true);
+    expect(isWorkshopPath("/clients/abc/measurements/new")).toBe(true);
+    expect(isWorkshopPath("/clientsx")).toBe(false);
+    expect(isWorkshopPath("/designs")).toBe(false);
+  });
+});

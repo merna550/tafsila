@@ -38,6 +38,7 @@ import {
 import { createBillingRepository } from "./adapters/supabase/billing-repository";
 import { createPlanLimits } from "./adapters/supabase/plan-limits";
 import { createClientRepository } from "./adapters/supabase/client-repository";
+import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
 import { createDesignRepository } from "./adapters/supabase/design-repository";
 import { createPatternVersionRepository } from "./adapters/supabase/pattern-version-repository";
@@ -74,6 +75,7 @@ import type { Clock } from "./ports/clock";
 import type { BillingRepository } from "./ports/billing-repository";
 import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
+import type { OrderRepository } from "./ports/order-repository";
 import type { DesignRepository } from "./ports/design-repository";
 import type { ErrorReporter } from "./ports/error-reporter";
 import type { FabricCalcRepository } from "./ports/fabric-calc-repository";
@@ -111,6 +113,8 @@ export interface Container {
   readonly tokenVerifier: TokenVerifier;
   /** The signed-in user's clients. */
   readonly clients: ClientRepository;
+  /** The signed-in user's orders. */
+  readonly orders: OrderRepository;
   /** The signed-in user's designs. */
   readonly designs: DesignRepository;
   /** Append-only versions of the signed-in user's designs. */
@@ -207,6 +211,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     billing: createBillingRepository(withApiRole, withUser),
     planLimits: createPlanLimits(withApiRole, chatPerDesign(source)),
     clients: createClientRepository(withUser),
+    orders: createOrderRepository(withUser),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
     chat: createChatRepository(withUser),

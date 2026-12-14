@@ -10,6 +10,7 @@ Core rule: **AI understands, the engine draws** — AI only fills/edits a valida
 ## Where to look
 
 - Screen designs (match these for any UI work): `docs/design/screens/`
+- Workshop-management canvas, **brand decided (indigo, staged), screens built issue by issue**: `docs/design/workshop-canvas/` — `renders/<Board>.desktop.png` is a picture of each screen; look at it before reading the markup. (39 boards: orders, payments, team, reports, size charts, tailor profile). Its brand differs from the shipped tokens until #407 adds the workshop theme — build with tokens, never with a board's hex values. Five boards are proposals, not Merna's design (its README). See its README.
 - UI copy rules and glossary (Arabic + English): `docs/design/copy.md`
 - Milestone briefs (goal, scope, issues per milestone): `docs/milestones/`
 - Which files to read for each task type: `docs/CONTEXT_MAP.md`
@@ -23,6 +24,7 @@ Core rule: **AI understands, the engine draws** — AI only fills/edits a valida
 - Engine docs (methods, modules, validation, units): `docs/engine/README.md`
 - Per-area agent notes (loaded with those files): `apps/web/CLAUDE.md`, `packages/api/CLAUDE.md`, `packages/engine/CLAUDE.md`
 - Path-scoped rules and task skills: `.claude/rules/**` · `.claude/skills/` (`add-page`, `add-endpoint`, `add-garment-module`)
+- Security audit before a PR: the `security` subagent (`.claude/agents/security.md`). Guardrails that run on every session: `.claude/hooks/block-secrets.sh` refuses a write containing a credential, `.claude/hooks/protect-main.sh` refuses a commit or push on `main`
 - Learn a term / technology / pattern (glossary, maps, reading paths): `docs/handbook/START_HERE.md`
 - Manual test cases: `docs/test-cases/`
 - Saved prompts: `.claude/commands/` (`/triage`, `/plan`, `/plan-milestone`, `/plan-wave`, `/build`, `/deliver`, `/review`, `/ship`, `/status`, `/release-check`, `/explain`, `/learn`, `/onboard`)
@@ -58,4 +60,4 @@ _Updated when the milestone, the next step or an open decision changes. What was
 - M3 UI built (#236–#253 merged); M3 exit #254 waits for engine bugs #229–#232
 - M4 and M5 built; their exits (#293–#296, #322–#323) are manual checks
 - M7 brief and issues drafted (#365–#383, `docs/milestones/M7-billing-and-admin.md`, ADR-365)
-- Open decisions: final product name/domain; AI provider after eval (#347); live Paymob payment (#383)
+- Open decisions: final product name/domain; AI provider after eval (#347); live Paymob payment (#383); **workshop brand** decided 2026-12-11: indigo/Alexandria, scoped theme first (#407), whole app later (stage 2, not yet planned); workshop screens: theme, shell and clients done (#407–#409); orders API #417 and screens #418; payments, team and reports (#410)

@@ -27,6 +27,26 @@
   --color-danger: #b42318;
   --color-focus: #0e6b65;
   --color-info: #0e6b65;
+  --color-order-waiting: #d99400;
+  --color-order-waiting-soft: #fff2d6;
+  --color-order-waiting-ink: #7a4a00;
+  --color-order-measuring: #3b6ff0;
+  --color-order-measuring-soft: #e5edff;
+  --color-order-measuring-ink: #1d4ed8;
+  --color-order-sewing: #7c5cf0;
+  --color-order-sewing-soft: #efeaff;
+  --color-order-sewing-ink: #5b34c7;
+  --color-order-fitting: #e2558c;
+  --color-order-fitting-soft: #fde7f0;
+  --color-order-fitting-ink: #a61f57;
+  --color-order-ready: #14a894;
+  --color-order-ready-soft: #ddf5f1;
+  --color-order-ready-ink: #0a6e64;
+  --color-order-delivered: #3f9142;
+  --color-order-delivered-soft: #e4f1e2;
+  --color-order-delivered-ink: #2b6229;
+  --color-late-soft: #fde8e6;
+  --color-late-ink: #a3271b;
   --font-sans: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --font-latin: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --text-*: initial;
@@ -74,6 +94,40 @@
   --z-modal: 1300;
   --z-toast: 1400;
 }
+
+/*
+ * Workshop theme (stage 1 of the indigo rebrand): applies only inside data-brand="workshop".
+ * Generated from the "workshop" group of tokens.json; Tailwind utilities read these variables, so bg-primary etc. follow the scope.
+ */
+/* BEGIN GENERATED WORKSHOP */
+[data-brand="workshop"] {
+  --color-background: #f5f3ef;
+  --color-surface: #ffffff;
+  --color-surface-hover: #ece9e2;
+  --color-line: #e3dfd7;
+  --color-border: #8a8896;
+  --color-text: #1c1f33;
+  --color-muted: #5e5c69;
+  --color-primary: #4338ca;
+  --color-primary-hover: #312e81;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #eef0ff;
+  --color-accent: #e4572e;
+  --color-on-accent: #12142b;
+  --color-accent-soft: #ffede6;
+  --color-saffron: #ff8a5b;
+  --color-success: #2b6229;
+  --color-warning: #7a4a00;
+  --color-danger: #a3271b;
+  --color-focus: #4338ca;
+  --color-info: #4338ca;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+[data-brand="workshop"] :is(h1, h2, h3, h4) {
+  font-family: var(--font-alexandria, "Alexandria"), var(--font-sans);
+}
+/* END GENERATED WORKSHOP */
 
 /* Utilities for the token groups Tailwind has no theme namespace for. */
 @utility z-dropdown {

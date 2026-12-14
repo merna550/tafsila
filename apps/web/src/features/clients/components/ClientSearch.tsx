@@ -20,7 +20,7 @@ interface ClientSearchProps {
 export function ClientSearch({ value, onChange }: Readonly<ClientSearchProps>): ReactElement {
   const t = useTranslations("clients.search");
   return (
-    <div className="relative max-w-xl">
+    <div className="relative max-w-2xl">
       <SearchIcon className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-muted" />
       <Input
         type="search"

@@ -222,7 +222,11 @@ describe("agent settings deny production commands (issue #58)", () => {
   });
 
   it("keeps the hooks next to the deny rules", () => {
-    expect(Object.keys(settings.hooks)).toEqual(["SessionStart", "PostToolUse", "Stop"]);
+    const events = Object.keys(settings.hooks).sort();
+    expect(events).toEqual(["PostToolUse", "PreToolUse", "SessionStart", "Stop"]);
+    const guards = settings.hooks.PreToolUse.flatMap((g) => g.hooks.map((h) => h.command)).join(" ");
+    expect(guards).toContain("block-secrets.sh");
+    expect(guards).toContain("protect-main.sh");
   });
 });
 

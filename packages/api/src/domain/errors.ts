@@ -47,6 +47,16 @@ export const ERROR_CATALOGUE = {
     messageAr: "العنصر المطلوب غير موجود",
     messageEn: "Resource not found",
   },
+  ORDER_PAID_TOO_HIGH: {
+    status: 422,
+    messageAr: "المبلغ المدفوع لا يمكن أن يزيد عن سعر الطلب",
+    messageEn: "The paid amount cannot be more than the order price",
+  },
+  CLIENT_HAS_ORDERS: {
+    status: 409,
+    messageAr: "لا يمكن حذف عميلة لها طلبات. احذفي طلباتها أولاً",
+    messageEn: "A client with orders cannot be deleted; delete the orders first",
+  },
   SIZE_CHART_NOT_FOUND: {
     status: 404,
     messageAr: "جدول المقاسات غير متاح حالياً",

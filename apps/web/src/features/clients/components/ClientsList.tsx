@@ -1,4 +1,4 @@
-/** The loaded clients as a grid of rows with a "show more" button, or the "no results" state of a search. */
+/** The loaded clients as one table card of rows with a "show more" button, or the "no results" state of a search. */
 import { Button, EmptyState } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -45,7 +45,7 @@ export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
   }
   return (
     <div className="flex flex-col items-center gap-6">
-      <ul className="grid w-full gap-4 md:grid-cols-2">
+      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-card">
         {rows.map((row) => (
           <ClientRow key={row.id} row={row} />
         ))}

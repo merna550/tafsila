@@ -411,5 +411,13 @@
     "auth": false,
     "status": 401,
     "code": "UNAUTHENTICATED"
+  },
+  {
+    "name": "ERR GET /api/orders without a token returns 401",
+    "method": "GET",
+    "path": "/api/orders",
+    "auth": false,
+    "status": 401,
+    "code": "UNAUTHENTICATED"
   }
 ]

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المكوّنات المشتركة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="width: 1440px; height: 1440px; box-sizing: border-box; background: #F5F3EF; color: #1C1F33; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; padding: 56px 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-content: start">
+
+  <header style="grid-column: span 3; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 34px; font-weight: 700">المكوّنات المشتركة</h1>
+      <p style="margin: 0; font-size: 17px; color: #5E5C69">كل شاشة تُبنى من هذه القطع فقط. أي شيء جديد يُضاف هنا أولًا.</p>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69">زوايا: ٨ · ١٢ · ١٦ · ٢٤ — مسافات: ٤ · ٨ · ١٢ · ١٦ · ٢٤ · ٣٢</span>
+  </header>
+
+  <!-- Buttons -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">الأزرار</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <button type="button" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>طلب جديد</button>
+      <button type="button" style="min-height: 44px; padding: 0 20px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; color: #1C1F33; font: 500 16px 'IBM Plex Sans Arabic', sans-serif">تعديل</button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: #4338CA; font: 600 16px 'IBM Plex Sans Arabic', sans-serif">عرض الكل</button>
+      <button type="button" style="min-height: 44px; padding: 0 20px; border: 1px solid #F3C4BE; border-radius: 12px; background: #FDE8E6; color: #A3271B; font: 600 16px 'IBM Plex Sans Arabic', sans-serif">حذف</button>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">رئيسي (واحد فقط في الشاشة) · ثانوي · نصّي · خطر. الارتفاع ٤٤ بكسل دائمًا.</span>
+  </section>
+
+  <!-- Inputs -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">الحقول</h2>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">اسم العميلة
+      <input type="text" value="سلمى عبد الرحمن" style="min-height: 44px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 16px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; background: #FFFFFF">
+    </label>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">محيط الصدر
+        <span style="display: flex; align-items: center; border: 2px solid #4338CA; border-radius: 12px; min-height: 44px; padding: 0 14px; gap: 8px"><input type="text" value="٩٢" aria-label="محيط الصدر" style="border: 0; outline: 0; width: 100%; font: 600 17px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; background: transparent"><span style="color: #5E5C69">سم</span></span>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500">نوع القطعة
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #D6D2C8; border-radius: 12px; font: 400 16px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33; background: #FFFFFF"><option>فستان سهرة</option><option>عباية</option><option>طقم</option></select>
+      </label>
+    </div>
+    <span style="font-size: 14px; color: #A3271B">رسالة خطأ تظهر تحت الحقل بالأحمر الهادئ.</span>
+  </section>
+
+  <!-- Status pills -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">شارات المرحلة والدفع</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #FFF2D6; color: #7A4A00; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D99400"></span>بانتظار العربون</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #E5EDFF; color: #1D4ED8; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3B6FF0"></span>القياس والباترون</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #EFEAFF; color: #5B34C7; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #7C5CF0"></span>القصّ والخياطة</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #FDE7F0; color: #A61F57; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E2558C"></span>البروفة</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #DDF5F1; color: #0A6E64; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #14A894"></span>جاهز للتسليم</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; background: #E4F1E2; color: #2B6229; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3F9142"></span>تمّ التسليم</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed #E3DFD7">
+      <span style="background: #E4F1E2; color: #2B6229; border-radius: 8px; padding: 4px 10px; font-size: 14px; font-weight: 600">مدفوع</span>
+      <span style="background: #FFF2D6; color: #7A4A00; border-radius: 8px; padding: 4px 10px; font-size: 14px; font-weight: 600">متبقٍّ</span>
+      <span style="background: #FDE8E6; color: #A3271B; border-radius: 8px; padding: 4px 10px; font-size: 14px; font-weight: 600">متأخر</span>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">المرحلة: كبسولة دائرية بنقطة. الدفع: مستطيل بلا نقطة، كي لا يختلطا.</span>
+  </section>
+
+  <!-- Stat tile -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">بطاقة رقم</h2>
+    <div style="border: 1px solid #E3DFD7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; color: #5E5C69">المحصّل هذا الشهر</span>
+      <span style="font-family: Alexandria, sans-serif; font-size: 34px; font-weight: 700">٤٨٬٢٠٠ <span style="font-size: 17px; font-weight: 500; color: #5E5C69">ج.م</span></span>
+      <span style="font-size: 14px; color: #2B6229; display: inline-flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>١٢٪ عن الشهر الماضي</span>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">عنوان صغير، رقم كبير، مقارنة واحدة. بلا رسوم زينة.</span>
+  </section>
+
+  <!-- Kanban card -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">بطاقة طلب (الكانبان)</h2>
+    <a href="OrderDetail.dc.html" style="text-decoration: none; color: #1C1F33; background: #FFFFFF; border: 1px solid #E3DFD7; border-top: 4px solid #E2558C; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 16px">فستان خطوبة</b><span style="font-size: 13px; color: #5E5C69">#١٠٤٢</span></span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 15px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #FDE7F0; color: #A61F57; display: grid; place-items: center; font-size: 13px; font-weight: 600">ن</span>نورا حسين</span>
+      <span style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #5E5C69"><span>البروفة: الأحد ١٦ نوفمبر</span><span style="background: #FFF2D6; color: #7A4A00; border-radius: 8px; padding: 2px 8px; font-weight: 600">متبقٍّ ١٬٢٠٠</span></span>
+    </a>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">شريط علوي بلون المرحلة فقط، والباقي أبيض هادئ.</span>
+  </section>
+
+  <!-- Avatar + list row -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">صف جدول</h2>
+    <div style="border: 1px solid #E3DFD7; border-radius: 14px; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; padding: 10px 16px; background: #F5F3EF; font-size: 13px; color: #5E5C69; font-weight: 600"><span>العميلة</span><span>الطلبات</span><span>المتبقّي</span></div>
+      <a href="ClientProfile.dc.html" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; padding: 14px 16px; align-items: center; text-decoration: none; color: #1C1F33; font-size: 15px; border-top: 1px solid #EFECE6"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EEF0FF; color: #312E81; display: grid; place-items: center; font-weight: 600">س</span>سلمى عبد الرحمن</span><span>٤</span><span>٨٠٠ ج.م</span></a>
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; padding: 14px 16px; align-items: center; font-size: 15px; border-top: 1px solid #EFECE6; background: #FAF9F6"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #DDF5F1; color: #0A6E64; display: grid; place-items: center; font-weight: 600">ر</span>ريم أشرف</span><span>٢</span><span>—</span></div>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">الصورة الرمزية: الحرف الأول على لون فاتح. الصف كله رابط.</span>
+  </section>
+
+  <!-- Tabs + segmented -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">التبويبات والفلاتر</h2>
+    <div role="tablist" style="display: flex; gap: 24px; border-bottom: 1px solid #E3DFD7">
+      <button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 3px solid #4338CA; padding: 10px 0; min-height: 44px; font: 600 16px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">المقاسات</button>
+      <button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0; min-height: 44px; font: 500 16px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">الطلبات</button>
+      <button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0; min-height: 44px; font: 500 16px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">الباترونات</button>
+    </div>
+    <div style="display: inline-flex; align-self: flex-start; background: #EFECE6; border-radius: 12px; padding: 4px; gap: 4px">
+      <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif; color: #1C1F33">هذا الشهر</button>
+      <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">٣ أشهر</button>
+      <button type="button" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: 500 15px 'IBM Plex Sans Arabic', sans-serif; color: #5E5C69">السنة</button>
+    </div>
+  </section>
+
+  <!-- Page header -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">رأس الصفحة</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px; border: 1px dashed #D6D2C8; border-radius: 14px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5E5C69">العملاء</span><b style="font-family: Alexandria, sans-serif; font-size: 24px">سلمى عبد الرحمن</b></div>
+      <div style="display: flex; gap: 8px"><button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #D6D2C8; border-radius: 12px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif">طباعة</button><button type="button" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #4338CA; color: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif">طلب لها</button></div>
+    </div>
+    <span style="font-size: 14px; color: #5E5C69; line-height: 1.7">مسار صغير فوق العنوان، والأزرار يسارًا (في العربية).</span>
+  </section>
+
+  <!-- Empty state -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">حالة فارغة</h2>
+    <div style="border: 1px dashed #D6D2C8; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#4338CA" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8c3-4 13-4 16 0M4 8v10h16V8"></path><path d="M9 13h6"></path></svg>
+      <b style="font-size: 17px">لا توجد طلبات في البروفة</b>
+      <span style="font-size: 15px; color: #5E5C69">اسحبي بطاقة إلى هنا عند تحديد موعد البروفة.</span>
+    </div>
+  </section>
+
+  <!-- Toast + dialog -->
+  <section style="background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">التنبيهات والتأكيد</h2>
+    <div role="status" style="display: flex; align-items: center; gap: 10px; background: #1C1F33; color: #FFFFFF; border-radius: 12px; padding: 12px 16px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5FD3BF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>تمّ نقل الطلب إلى «جاهز للتسليم»<button type="button" style="margin-inline-start: auto; background: none; border: 0; color: #C7C9FF; font: 600 14px 'IBM Plex Sans Arabic', sans-serif; min-height: 32px">تراجع</button></div>
+    <div style="border: 1px solid #E3DFD7; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 32px rgba(28,31,51,.12)">
+      <b style="font-size: 17px">تسليم الطلب والمتبقّي ١٬٢٠٠ ج.م؟</b>
+      <span style="font-size: 15px; color: #5E5C69">لن يُسلَّم الطلب قبل تسجيل الدفعة أو الموافقة على الدين.</span>
+      <div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid #D6D2C8; border-radius: 10px; background: #FFFFFF; font: 500 15px 'IBM Plex Sans Arabic', sans-serif">تسجيل دين</button><button type="button" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #4338CA; color: #FFFFFF; font: 600 15px 'IBM Plex Sans Arabic', sans-serif">تسجيل الدفعة</button></div>
+    </div>
+  </section>
+
+  <!-- Measurement field pattern -->
+  <section style="grid-column: span 3; background: #FFFFFF; border: 1px solid #E3DFD7; border-radius: 20px; padding: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start">
+    <div style="grid-column: span 4; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-family: Alexandria, sans-serif; font-size: 19px; font-weight: 600">خانة المقاس (النمط الأهم في التطبيق)</h2>
+      <span style="font-size: 14px; color: #5E5C69">رقم كبير، وحدة ثابتة، رسم صغير يوضّح مكان القياس، وفرق آخر قياس.</span>
+    </div>
+    <div style="border: 1px solid #E3DFD7; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+      <img src="./images/torso-chest.png" alt="" width="44" height="56" style="object-fit: contain" aria-hidden="true">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: #5E5C69">محيط الصدر</span><b style="font-family: Alexandria, sans-serif; font-size: 24px">٩٢ <span style="font-size: 14px; font-weight: 500; color: #5E5C69">سم</span></b><span style="font-size: 13px; color: #2B6229">+١ عن مارس</span></span>
+    </div>
+    <div style="border: 1px solid #E3DFD7; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+      <img src="./images/torso-waist.png" alt="" width="44" height="56" style="object-fit: contain" aria-hidden="true">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: #5E5C69">محيط الخصر</span><b style="font-family: Alexandria, sans-serif; font-size: 24px">٧٤ <span style="font-size: 14px; font-weight: 500; color: #5E5C69">سم</span></b><span style="font-size: 13px; color: #5E5C69">بدون تغيير</span></span>
+    </div>
+    <div style="border: 2px solid #4338CA; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; background: #F7F7FF">
+      <img src="./images/torso-hip.png" alt="" width="44" height="56" style="object-fit: contain" aria-hidden="true">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: #312E81; font-weight: 600">محيط الأرداف · قيد التعديل</span><b style="font-family: Alexandria, sans-serif; font-size: 24px">١٠٠ <span style="font-size: 14px; font-weight: 500; color: #5E5C69">سم</span></b><span style="font-size: 13px; color: #5E5C69">اضغطي Enter للتالي</span></span>
+    </div>
+    <div style="border: 1px dashed #D6D2C8; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+      <img src="./images/torso-plain.png" alt="" width="44" height="56" style="object-fit: contain; opacity: 0.5" aria-hidden="true">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: #5E5C69">طول الفستان</span><b style="font-size: 18px; color: #8E8B97">لم يُقَس بعد</b></span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1440}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

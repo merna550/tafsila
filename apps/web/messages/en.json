@@ -149,7 +149,8 @@
     "account": "My account",
     "settings": "Settings",
     "admin": "Admin",
-    "designs": "My designs"
+    "designs": "My designs",
+    "orders": "Orders"
   },
   "measurements": {
     "unit": "cm",
@@ -1791,6 +1792,108 @@
     "unsupported": {
       "title": "Not supported yet",
       "closest": "The closest changes we can do:"
+    }
+  },
+  "workshopShell": {
+    "sections": {
+      "workshop": "Workshop",
+      "patterns": "Patterns",
+      "account": "Account"
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "{open} open orders",
+    "new": "New order",
+    "money": "EGP {amount}",
+    "empty": {
+      "title": "No orders yet",
+      "description": "Add your first order to follow it from deposit to delivery."
+    },
+    "stages": {
+      "waiting_deposit": "Waiting for deposit",
+      "measuring": "Measuring and pattern",
+      "sewing": "Cutting and sewing",
+      "fitting": "Fitting",
+      "ready": "Ready",
+      "delivered": "Delivered"
+    },
+    "card": {
+      "due": "Due {date}",
+      "noDue": "No due date",
+      "late": "Late · {amount} left",
+      "balance": "{amount} left",
+      "paid": "Paid"
+    },
+    "detail": {
+      "breadcrumb": "Path",
+      "piece": "The piece",
+      "client": "Client",
+      "dueDate": "Due date",
+      "noDue": "Not set",
+      "edit": "Edit",
+      "delete": "Delete",
+      "changeStage": "Move to another stage"
+    },
+    "account": {
+      "title": "Account",
+      "price": "Agreed price",
+      "paid": "Paid",
+      "balance": "Remaining",
+      "progress": "Share of the price paid",
+      "record": "Record a payment"
+    },
+    "form": {
+      "createTitle": "New order",
+      "editTitle": "Edit order",
+      "close": "Close",
+      "client": "Client",
+      "clientPlaceholder": "Choose a client",
+      "title": "What is the piece?",
+      "price": "Price (EGP)",
+      "paid": "Deposit paid (EGP)",
+      "dueDate": "Due date",
+      "notes": "Notes",
+      "cancel": "Cancel",
+      "save": "Save",
+      "created": "Order added",
+      "updated": "Order saved",
+      "errors": {
+        "clientRequired": "Choose a client",
+        "titleRequired": "Write what the piece is",
+        "titleTooLong": "The title is too long (120 characters at most)",
+        "moneyInvalid": "Enter an amount like 1500 or 1500.5",
+        "paidTooHigh": "The deposit cannot be more than the price",
+        "notesTooLong": "The notes are too long (2000 characters at most)"
+      }
+    },
+    "stageDialog": {
+      "title": "Move to another stage",
+      "label": "Stage",
+      "close": "Close",
+      "cancel": "Cancel",
+      "confirm": "Move"
+    },
+    "paymentDialog": {
+      "title": "Record a payment",
+      "close": "Close",
+      "amount": "Amount received (EGP)",
+      "hint": "Remaining: {balance}",
+      "invalid": "Enter an amount above zero, up to {balance}",
+      "cancel": "Cancel",
+      "confirm": "Record"
+    },
+    "delete": {
+      "title": "Delete this order?",
+      "description": "“{title}” will be removed. This cannot be undone.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "toast": {
+      "stage": "Stage changed",
+      "payment": "Payment recorded",
+      "deleted": "Order deleted"
     }
   }
 }
