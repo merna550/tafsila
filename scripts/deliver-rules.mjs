@@ -7,6 +7,23 @@ import { findIssuePr, hasClosingKeyword } from "./issue-link.mjs";
 
 /** Check names that must be present and green (or skipped) on the head; #188 may change this one line. */
 export const REQUIRED_CHECKS = ["quality", "build", "e2e", "db-reset", "storybook"];
+
+/**
+ * Tells whether a check run name is the required check or one of its shards (`e2e (1)`).
+ *
+ * @param {string} required Required check name.
+ * @param {string} name Check run name.
+ * @returns {boolean} True for the check itself or a numbered shard of it.
+ */
+const matchesRequired = (required, name) => name === required || name.startsWith(`${required} (`);
+
+/**
+ * Tells whether a check run is one of the required checks or a shard of one.
+ *
+ * @param {string} name Check run name.
+ * @returns {boolean} True when required.
+ */
+const isRequired = (name) => REQUIRED_CHECKS.some((r) => matchesRequired(r, name));
 const REAL_STATUS = /^status:/;
 
 /**
@@ -128,7 +145,8 @@ const isFork = (pr) => Boolean(pr.head?.repo) && pr.head.repo.full_name !== pr.b
 function mustWait({ checks, statuses, pr }) {
   const names = new Set(checks.map((c) => c.name));
   const unsettled =
-    checks.some((c) => c.status !== "completed") || REQUIRED_CHECKS.some((n) => !names.has(n));
+    checks.some((c) => c.status !== "completed") ||
+    REQUIRED_CHECKS.some((r) => ![...names].some((n) => matchesRequired(r, n)));
   return (
     unsettled ||
     statuses.some((s) => s.state === "pending") ||
@@ -193,7 +211,7 @@ export function gateVerdict(input) {
  * @returns {{state: "green" | "pending" | "red", names: string[]}} Verdict with the red names.
  */
 export function baseVerdict(checks, stagingRun) {
-  const required = checks.filter((c) => REQUIRED_CHECKS.includes(c.name));
+  const required = checks.filter((c) => isRequired(c.name));
   const red = classifyChecks(required.filter((c) => c.status === "completed")).failed.map((c) => c.name);
   if (stagingRun?.status === "completed" && stagingRun.conclusion === "failure") red.push("Staging");
   if (red.length > 0) return { state: "red", names: red };
