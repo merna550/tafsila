@@ -10,7 +10,7 @@ One migration adds the access helper in the `private` schema and rewrites the th
 
 - `private.workshop_owner_ids(p_permission text) returns uuid[]` — the workshops the caller may act for with that permission. Today: `array[auth.uid()]` for a known permission, `'{}'` for an unknown one or no caller. `stable`, `security definer`, `set search_path = ''`.
 - `private.workshop_can(p_owner_id uuid, p_permission text) returns boolean` — `p_owner_id = any(private.workshop_owner_ids(p_permission))`; for services and later checks (ADR-410 point 4 name kept).
-- Policies use `owner_id = any ((select private.workshop_owner_ids('<permission>')))`: the sub-select runs once per statement (init plan) and `owner_id = any($1)` uses the index.
+- Policies use `owner_id = any (((select private.workshop_owner_ids('<permission>'))::uuid[]))`: the sub-select runs once per statement (init plan) and `owner_id = any($1)` uses the index.
 
 Permission names live in one SQL array inside `workshop_owner_ids` (ADR-410 point 4): `clients.read`, `clients.write`, `orders`, `patterns`, `money`, `reports`, `stock`, `requests`, `profile`, `team`.
 
@@ -33,7 +33,7 @@ Create:
 
 Change:
 
-- `docs/backend/tutorials/add-migration.md` step 1: "workshop tables (ADR-410) use `owner_id = any ((select private.workshop_owner_ids('<permission>')))`, never `auth.uid()` directly"; step 5 notes that `authenticated` now has usage on `private` and every new `private` function must `revoke all … from public, anon, authenticated`.
+- `docs/backend/tutorials/add-migration.md` step 1: "workshop tables (ADR-410) use `owner_id = any (((select private.workshop_owner_ids('<permission>'))::uuid[]))`, never `auth.uid()` directly"; step 5 notes that `authenticated` now has usage on `private` and every new `private` function must `revoke all … from public, anon, authenticated`.
 - `.claude/rules/backend/database.md`: one line with the same rule.
 - `docs/SRS.md` §4.17 intro: name `workshop_owner_ids` beside `workshop_can`. `docs/milestones/M10-workshop-management.md` data-model sentence: same.
 
@@ -80,3 +80,7 @@ Size **S** (label says XS: migration with 12 policies, a 20-assertion pgTAP file
 ## Decisions (the build writes them)
 
 - `docs/decisions/424-workshop-access.md`: set-returning `workshop_owner_ids` for policies (index-friendly, one call per statement) with `workshop_can` as its boolean form; per-command policies with the mapping above; `authenticated` gets usage on `private` with the privilege guard test.
+
+## Deviations
+
+One syntax change: the policy form is `owner_id = any (((select private.workshop_owner_ids('<permission>'))::uuid[]))`. Without the `::uuid[]` cast, Postgres reads `any ((select …))` as ANY over sub-query rows and fails with `uuid = uuid[]`; the cast keeps the single init plan. Otherwise none from the approved plan. (The plan's own deviation from the issue text, `workshop_owner_ids` for policies and `workshop_can` as its boolean form, is recorded in `docs/decisions/424-workshop-access.md`.)

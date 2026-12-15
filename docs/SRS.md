@@ -326,7 +326,7 @@ The engine runs these checks on every generation and returns a report (`pass | w
 | FR-FBK-02 | Feedback is stored per pattern version and engine version for quality analysis | M |
 
 ### 4.17 Workshop management (WS)
-Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-management.md), [ADR-410](decisions/410-workshop-milestone.md)); boards in `docs/design/workshop-canvas/`. Orders themselves are FR-ORD-01..05 (§4.2). The workshop is the owner's account; every table is reached through `private.workshop_can` (ADR-410 point 4). Tafsila records a workshop's money, it never moves it (ADR-410 point 5).
+Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-management.md), [ADR-410](decisions/410-workshop-milestone.md)); boards in `docs/design/workshop-canvas/`. Orders themselves are FR-ORD-01..05 (§4.2). The workshop is the owner's account; every table is reached through `private.workshop_can` and its policy form `private.workshop_owner_ids` (ADR-410 point 4, ADR-424). Tafsila records a workshop's money, it never moves it (ADR-410 point 5).
 
 | ID | Requirement | Pri |
 |---|---|---|
@@ -514,7 +514,7 @@ interface ValidationReport { status: 'pass' | 'warn' | 'fail'; checks: Array<{ i
 
 | Workshop tables (M10) | `orders` gains `number`, `garment_type`, notes, `next_appointment_at/kind`, pattern and measurement links, `photo_paths`; new `order_events`, `order_payments`, `workshop_profiles`, `portfolio_items`, `stock_items`, `stock_movements`, `incoming_requests`, `order_approvals`, `fit_corrections`, `order_quotes`, `price_templates`, `workshop_reports`, `workshop_members`, `workshop_invites`; `clients` gains `phone`, `area`, `tags`; `size_charts` gains `labelling`, `base_size`, `edited`. Columns and permissions: [M10 brief](milestones/M10-workshop-management.md#data-model-and-rls-sketch), [ADR-410](decisions/410-workshop-milestone.md) |
 
-Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`; workshop tables through `private.workshop_can(owner_id, permission)`, ADR-410); admin via role (`is_admin()`). Users cannot change `role` or `phone_verified_at` (column grants). Photos in a private bucket with signed URLs. Backlog: EU size labels are a display hint before the beta; private workshop size charts (`size_charts.owner_id`) are built in M10 (FR-WS-14, ADR-410 point 11, replacing "after launch" in ADR-24a).
+Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`; workshop tables through `private.workshop_owner_ids(permission)` / `private.workshop_can(owner_id, permission)`, ADR-410, ADR-424); admin via role (`is_admin()`). Users cannot change `role` or `phone_verified_at` (column grants). Photos in a private bucket with signed URLs. Backlog: EU size labels are a display hint before the beta; private workshop size charts (`size_charts.owner_id`) are built in M10 (FR-WS-14, ADR-410 point 11, replacing "after launch" in ADR-24a).
 
 ---
 

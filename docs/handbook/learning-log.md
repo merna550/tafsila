@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-15 | #424 | Workshop tables no longer test `auth.uid()` themselves: policies ask `private.workshop_owner_ids(permission)` once per statement, so adding team members later changes one function. A `security definer` function is never inlined, which is why the policy calls it in a sub-select and not per row. | [RLS](glossary.md#rls) |
 | 2026-11-03 | #370 | A trial that can only happen once: the grant is a SQL function that locks the user's phone row and stamps `trial_granted_at`, and it runs in the same transaction as the phone verification, so a crash or a second call can never give the credits twice or lose them. A lazy path on the credits read repairs users verified before the feature existed. | [Row Level Security](tech/supabase.md) |
 | 2026-11-03 | #369 | Consent before admins look: a boolean on the profile gates what an admin can list, the database function (not the route) does the filtering, never returns measurements, and writes an audit row on every read, so even a buggy route cannot leak more than the function returns. | [Row Level Security](tech/supabase.md) |
 | 2026-11-03 | #344 | The chat tab never changes the pattern by itself: the AI answers with a proposal card, and only the Apply button saves it as a new version. A card made on an older version asks you to ask again instead of applying quietly. | [Chat panel](glossary.md#chat-panel) |
