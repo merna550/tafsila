@@ -18,8 +18,19 @@ function client(summary: Partial<Client["summary"]> = {}, name = "سلمى عا�
     id: "00000000-0000-4000-8000-0000000000a1",
     name,
     notes: null,
+    phone: null,
+    area: null,
+    tags: [],
     createdAt: "2026-03-05T10:00:00.000Z",
-    summary: { measurementSetCount: 0, latestSizeLabel: null, lastMeasurementAt: null, ...summary },
+    summary: {
+      measurementSetCount: 0,
+      latestSizeLabel: null,
+      lastMeasurementAt: null,
+      ordersCount: 0,
+      lastOrder: null,
+      balancePiastres: 0,
+      ...summary,
+    },
   };
 }
 

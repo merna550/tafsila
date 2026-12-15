@@ -24,9 +24,32 @@ export type Database = {
         Update: { name?: string | null; locale?: string; share_designs?: boolean };
       };
       clients: {
-        Row: { id: string; owner_id: string; name: string; notes: string | null; created_at: string };
-        Insert: { id?: string; owner_id?: string; name: string; notes?: string | null };
-        Update: { name?: string; notes?: string | null };
+        Row: {
+          id: string;
+          owner_id: string;
+          name: string;
+          notes: string | null;
+          phone: string | null;
+          area: string | null;
+          tags: string[];
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id?: string;
+          name: string;
+          notes?: string | null;
+          phone?: string | null;
+          area?: string | null;
+          tags?: string[];
+        };
+        Update: {
+          name?: string;
+          notes?: string | null;
+          phone?: string | null;
+          area?: string | null;
+          tags?: string[];
+        };
       };
       measurement_sets: {
         Row: {

@@ -64,6 +64,18 @@
     "code": "UNAUTHENTICATED"
   },
   {
+    "name": "ERR POST /api/clients with an invalid phone returns 422",
+    "method": "POST",
+    "path": "/api/clients",
+    "auth": true,
+    "body": {
+      "name": "Bad phone",
+      "phone": "123"
+    },
+    "status": 422,
+    "code": "CLIENT_PHONE_INVALID"
+  },
+  {
     "name": "ERR POST /api/phone/code without a token returns 401",
     "method": "POST",
     "path": "/api/phone/code",

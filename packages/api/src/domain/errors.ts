@@ -57,6 +57,16 @@ export const ERROR_CATALOGUE = {
     messageAr: "لا يمكن حذف عميلة لها طلبات. احذفي طلباتها أولاً",
     messageEn: "A client with orders cannot be deleted; delete the orders first",
   },
+  CLIENT_PHONE_INVALID: {
+    status: 422,
+    messageAr: "رقم الهاتف غير صحيح. اكتبي رقم محمول مصري مثل 010 1234 5678 أو رقمًا دوليًا يبدأ بـ +",
+    messageEn: "Enter an Egyptian mobile such as 010 1234 5678, or an international number starting with +",
+  },
+  CLIENT_PHONE_TAKEN: {
+    status: 409,
+    messageAr: "يوجد عميلة أخرى بنفس رقم الهاتف",
+    messageEn: "Another client already has this phone number",
+  },
   SIZE_CHART_NOT_FOUND: {
     status: 404,
     messageAr: "جدول المقاسات غير متاح حالياً",

@@ -41,7 +41,14 @@ const createClientRoute = (c: Container) =>
     request: { body: { ...jsonContent(createClientInputSchema), required: true } },
     responses: {
       [HTTP_CREATED]: { description: "The new client", ...jsonContent(clientSchema) },
-      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "FORBIDDEN", "INTERNAL_ERROR"),
+      ...errorResponses(
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "CLIENT_PHONE_INVALID",
+        "CLIENT_PHONE_TAKEN",
+        "INTERNAL_ERROR",
+      ),
     },
   });
 
@@ -56,7 +63,8 @@ const listRoute = (c: Container) =>
     method: "get",
     path: "/clients",
     tags: ["clients"],
-    summary: "List clients (newest first) with name search and paging",
+    summary:
+      "List clients (newest first) with name or phone search, a filter (open, owes, old_measurements), summary and paging",
     security: SECURITY,
     middleware: [requireAuth(c.tokenVerifier)] as const,
     request: { query: listClientsQuerySchema },
@@ -98,13 +106,20 @@ const patchRoute = (c: Container) =>
     method: "patch",
     path: "/clients/{id}",
     tags: ["clients"],
-    summary: "Change a client's name and/or notes",
+    summary: "Change a client's name, notes, phone, area or tags",
     security: SECURITY,
     middleware: [requireAuth(c.tokenVerifier)] as const,
     request: { params: idParams, body: { ...jsonContent(updateClientInputSchema), required: true } },
     responses: {
       [HTTP_OK]: { description: "The updated client", ...jsonContent(clientSchema) },
-      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "NOT_FOUND", "INTERNAL_ERROR"),
+      ...errorResponses(
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "CLIENT_PHONE_INVALID",
+        "CLIENT_PHONE_TAKEN",
+        "INTERNAL_ERROR",
+      ),
     },
   });
 

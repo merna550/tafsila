@@ -96,7 +96,14 @@ describe("client summary on local Supabase", () => {
   it("counts the caller's sets and reports the newest one on get, list and update", async () => {
     const c = await clients.create(trial, { name: "Summary client" });
     created.clients.push(c.id);
-    expect(c.summary).toEqual({ measurementSetCount: 0, latestSizeLabel: null, lastMeasurementAt: null });
+    expect(c.summary).toEqual({
+      measurementSetCount: 0,
+      latestSizeLabel: null,
+      lastMeasurementAt: null,
+      ordersCount: 0,
+      lastOrder: null,
+      balancePiastres: 0,
+    });
     await sets.create(trial, { clientId: c.id, label: "old", sizeLabel: "S", measurements: sizeM });
     const newest = await sets.create(trial, {
       clientId: c.id,
@@ -105,6 +112,9 @@ describe("client summary on local Supabase", () => {
       measurements: sizeM,
     });
     const expected = {
+      ordersCount: 0,
+      lastOrder: null,
+      balancePiastres: 0,
       measurementSetCount: 2,
       latestSizeLabel: "M",
       lastMeasurementAt: newest.createdAt,

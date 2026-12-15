@@ -652,6 +652,32 @@
                     "type": "string",
                     "maxLength": 2000,
                     "example": "تفضل الأكمام الواسعة"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "example": "010 0000 0005",
+                    "description": "Egyptian mobile or international +/00 number; stored as E.164"
+                  },
+                  "area": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "example": "مدينة نصر"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "maxItems": 5,
+                    "example": [
+                      "VIP",
+                      "عروس"
+                    ]
                   }
                 },
                 "required": [
@@ -688,6 +714,32 @@
                       "maxLength": 2000,
                       "example": "تفضل الأكمام الواسعة"
                     },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "+201000000011",
+                      "description": "E.164, null when unknown"
+                    },
+                    "area": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "example": "مدينة نصر"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "VIP"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time",
@@ -717,12 +769,61 @@
                           "format": "date-time",
                           "example": "2026-10-11T10:00:00.000Z",
                           "description": "When the newest set was saved"
+                        },
+                        "ordersCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 3
+                        },
+                        "lastOrder": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "00000000-0000-4000-8000-0000000000b1"
+                            },
+                            "title": {
+                              "type": "string",
+                              "example": "فستان سهرة"
+                            },
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "waiting_deposit",
+                                "measuring",
+                                "sewing",
+                                "fitting",
+                                "ready",
+                                "delivered"
+                              ],
+                              "example": "sewing"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "title",
+                            "stage"
+                          ],
+                          "description": "Newest order by creation date; null when she has none"
+                        },
+                        "balancePiastres": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 60000,
+                          "description": "Sum of price minus paid over all her orders, in piastres"
                         }
                       },
                       "required": [
                         "measurementSetCount",
                         "latestSizeLabel",
-                        "lastMeasurementAt"
+                        "lastMeasurementAt",
+                        "ordersCount",
+                        "lastOrder",
+                        "balancePiastres"
                       ]
                     }
                   },
@@ -730,6 +831,9 @@
                     "id",
                     "name",
                     "notes",
+                    "phone",
+                    "area",
+                    "tags",
                     "createdAt",
                     "summary"
                   ]
@@ -1247,6 +1351,346 @@
               }
             }
           },
+          "409": {
+            "description": "CLIENT_PHONE_TAKEN: Another client already has this phone number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message_ar": {
+                      "type": "string"
+                    },
+                    "message_en": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "retryAfterSeconds": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message_ar": {
+                                "type": "string"
+                              },
+                              "message_en": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "fields",
+                              "message_ar",
+                              "message_en"
+                            ]
+                          }
+                        },
+                        "report": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "warn",
+                                "fail"
+                              ]
+                            },
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FR-VAL-01",
+                                      "FR-VAL-02",
+                                      "FR-VAL-03",
+                                      "FR-VAL-04",
+                                      "FR-VAL-05",
+                                      "FR-VAL-06",
+                                      "FR-VAL-07",
+                                      "FR-VAL-08",
+                                      "FR-MEAS-01"
+                                    ]
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pass",
+                                      "warn",
+                                      "fail"
+                                    ]
+                                  },
+                                  "message": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "ar",
+                                      "en"
+                                    ]
+                                  },
+                                  "measuredMm": {
+                                    "type": "number"
+                                  },
+                                  "expectedMm": {
+                                    "type": "number"
+                                  },
+                                  "refs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "status",
+                                  "message"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "checks"
+                          ]
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message_ar",
+                    "message_en",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CLIENT_PHONE_INVALID: Enter an Egyptian mobile such as 010 1234 5678, or an international number starting with +",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message_ar": {
+                      "type": "string"
+                    },
+                    "message_en": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "retryAfterSeconds": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message_ar": {
+                                "type": "string"
+                              },
+                              "message_en": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "fields",
+                              "message_ar",
+                              "message_en"
+                            ]
+                          }
+                        },
+                        "report": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "warn",
+                                "fail"
+                              ]
+                            },
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FR-VAL-01",
+                                      "FR-VAL-02",
+                                      "FR-VAL-03",
+                                      "FR-VAL-04",
+                                      "FR-VAL-05",
+                                      "FR-VAL-06",
+                                      "FR-VAL-07",
+                                      "FR-VAL-08",
+                                      "FR-MEAS-01"
+                                    ]
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pass",
+                                      "warn",
+                                      "fail"
+                                    ]
+                                  },
+                                  "message": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "ar",
+                                      "en"
+                                    ]
+                                  },
+                                  "measuredMm": {
+                                    "type": "number"
+                                  },
+                                  "expectedMm": {
+                                    "type": "number"
+                                  },
+                                  "refs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "status",
+                                  "message"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "checks"
+                          ]
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message_ar",
+                    "message_en",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "INTERNAL_ERROR: Unexpected error, please try again",
             "content": {
@@ -1423,7 +1867,7 @@
         "tags": [
           "clients"
         ],
-        "summary": "List clients (newest first) with name search and paging",
+        "summary": "List clients (newest first) with name or phone search, a filter (open, owes, old_measurements), summary and paging",
         "security": [
           {
             "bearerAuth": []
@@ -1465,11 +1909,26 @@
               "type": "string",
               "maxLength": 120,
               "example": "منى",
-              "description": "Name search"
+              "description": "Name or phone search (phone from 4 digits)"
             },
             "required": false,
-            "description": "Name search",
+            "description": "Name or phone search (phone from 4 digits)",
             "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "owes",
+                "old_measurements"
+              ],
+              "description": "open: has an undelivered order; owes: balance above zero; old_measurements: no set or newest older than 180 days"
+            },
+            "required": false,
+            "description": "open: has an undelivered order; owes: balance above zero; old_measurements: no set or newest older than 180 days",
+            "name": "filter",
             "in": "query"
           }
         ],
@@ -1505,6 +1964,32 @@
                             "maxLength": 2000,
                             "example": "تفضل الأكمام الواسعة"
                           },
+                          "phone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "+201000000011",
+                            "description": "E.164, null when unknown"
+                          },
+                          "area": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "example": "مدينة نصر"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "example": [
+                              "VIP"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time",
@@ -1534,12 +2019,61 @@
                                 "format": "date-time",
                                 "example": "2026-10-11T10:00:00.000Z",
                                 "description": "When the newest set was saved"
+                              },
+                              "ordersCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 3
+                              },
+                              "lastOrder": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "example": "00000000-0000-4000-8000-0000000000b1"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "example": "فستان سهرة"
+                                  },
+                                  "stage": {
+                                    "type": "string",
+                                    "enum": [
+                                      "waiting_deposit",
+                                      "measuring",
+                                      "sewing",
+                                      "fitting",
+                                      "ready",
+                                      "delivered"
+                                    ],
+                                    "example": "sewing"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "stage"
+                                ],
+                                "description": "Newest order by creation date; null when she has none"
+                              },
+                              "balancePiastres": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 60000,
+                                "description": "Sum of price minus paid over all her orders, in piastres"
                               }
                             },
                             "required": [
                               "measurementSetCount",
                               "latestSizeLabel",
-                              "lastMeasurementAt"
+                              "lastMeasurementAt",
+                              "ordersCount",
+                              "lastOrder",
+                              "balancePiastres"
                             ]
                           }
                         },
@@ -1547,6 +2081,9 @@
                           "id",
                           "name",
                           "notes",
+                          "phone",
+                          "area",
+                          "tags",
                           "createdAt",
                           "summary"
                         ]
@@ -2140,6 +2677,32 @@
                       "maxLength": 2000,
                       "example": "تفضل الأكمام الواسعة"
                     },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "+201000000011",
+                      "description": "E.164, null when unknown"
+                    },
+                    "area": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "example": "مدينة نصر"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "VIP"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time",
@@ -2169,12 +2732,61 @@
                           "format": "date-time",
                           "example": "2026-10-11T10:00:00.000Z",
                           "description": "When the newest set was saved"
+                        },
+                        "ordersCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 3
+                        },
+                        "lastOrder": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "00000000-0000-4000-8000-0000000000b1"
+                            },
+                            "title": {
+                              "type": "string",
+                              "example": "فستان سهرة"
+                            },
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "waiting_deposit",
+                                "measuring",
+                                "sewing",
+                                "fitting",
+                                "ready",
+                                "delivered"
+                              ],
+                              "example": "sewing"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "title",
+                            "stage"
+                          ],
+                          "description": "Newest order by creation date; null when she has none"
+                        },
+                        "balancePiastres": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 60000,
+                          "description": "Sum of price minus paid over all her orders, in piastres"
                         }
                       },
                       "required": [
                         "measurementSetCount",
                         "latestSizeLabel",
-                        "lastMeasurementAt"
+                        "lastMeasurementAt",
+                        "ordersCount",
+                        "lastOrder",
+                        "balancePiastres"
                       ]
                     }
                   },
@@ -2182,6 +2794,9 @@
                     "id",
                     "name",
                     "notes",
+                    "phone",
+                    "area",
+                    "tags",
                     "createdAt",
                     "summary"
                   ]
@@ -2875,7 +3490,7 @@
         "tags": [
           "clients"
         ],
-        "summary": "Change a client's name and/or notes",
+        "summary": "Change a client's name, notes, phone, area or tags",
         "security": [
           {
             "bearerAuth": []
@@ -2913,6 +3528,39 @@
                     ],
                     "maxLength": 2000,
                     "example": "تفضل الأكمام الواسعة"
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "example": "010 0000 0005",
+                    "description": "null clears the phone"
+                  },
+                  "area": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "example": "مدينة نصر"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "maxItems": 5,
+                    "example": [
+                      "VIP",
+                      "عروس"
+                    ],
+                    "description": "[] clears the tags"
                   }
                 }
               }
@@ -2946,6 +3594,32 @@
                       "maxLength": 2000,
                       "example": "تفضل الأكمام الواسعة"
                     },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "+201000000011",
+                      "description": "E.164, null when unknown"
+                    },
+                    "area": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "example": "مدينة نصر"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "VIP"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time",
@@ -2975,12 +3649,61 @@
                           "format": "date-time",
                           "example": "2026-10-11T10:00:00.000Z",
                           "description": "When the newest set was saved"
+                        },
+                        "ordersCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 3
+                        },
+                        "lastOrder": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "00000000-0000-4000-8000-0000000000b1"
+                            },
+                            "title": {
+                              "type": "string",
+                              "example": "فستان سهرة"
+                            },
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "waiting_deposit",
+                                "measuring",
+                                "sewing",
+                                "fitting",
+                                "ready",
+                                "delivered"
+                              ],
+                              "example": "sewing"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "title",
+                            "stage"
+                          ],
+                          "description": "Newest order by creation date; null when she has none"
+                        },
+                        "balancePiastres": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "example": 60000,
+                          "description": "Sum of price minus paid over all her orders, in piastres"
                         }
                       },
                       "required": [
                         "measurementSetCount",
                         "latestSizeLabel",
-                        "lastMeasurementAt"
+                        "lastMeasurementAt",
+                        "ordersCount",
+                        "lastOrder",
+                        "balancePiastres"
                       ]
                     }
                   },
@@ -2988,6 +3711,9 @@
                     "id",
                     "name",
                     "notes",
+                    "phone",
+                    "area",
+                    "tags",
                     "createdAt",
                     "summary"
                   ]
@@ -3337,6 +4063,346 @@
           },
           "404": {
             "description": "NOT_FOUND: Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message_ar": {
+                      "type": "string"
+                    },
+                    "message_en": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "retryAfterSeconds": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message_ar": {
+                                "type": "string"
+                              },
+                              "message_en": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "fields",
+                              "message_ar",
+                              "message_en"
+                            ]
+                          }
+                        },
+                        "report": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "warn",
+                                "fail"
+                              ]
+                            },
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FR-VAL-01",
+                                      "FR-VAL-02",
+                                      "FR-VAL-03",
+                                      "FR-VAL-04",
+                                      "FR-VAL-05",
+                                      "FR-VAL-06",
+                                      "FR-VAL-07",
+                                      "FR-VAL-08",
+                                      "FR-MEAS-01"
+                                    ]
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pass",
+                                      "warn",
+                                      "fail"
+                                    ]
+                                  },
+                                  "message": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "ar",
+                                      "en"
+                                    ]
+                                  },
+                                  "measuredMm": {
+                                    "type": "number"
+                                  },
+                                  "expectedMm": {
+                                    "type": "number"
+                                  },
+                                  "refs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "status",
+                                  "message"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "checks"
+                          ]
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message_ar",
+                    "message_en",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CLIENT_PHONE_TAKEN: Another client already has this phone number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message_ar": {
+                      "type": "string"
+                    },
+                    "message_en": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "retryAfterSeconds": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message_ar": {
+                                "type": "string"
+                              },
+                              "message_en": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "fields",
+                              "message_ar",
+                              "message_en"
+                            ]
+                          }
+                        },
+                        "report": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "warn",
+                                "fail"
+                              ]
+                            },
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FR-VAL-01",
+                                      "FR-VAL-02",
+                                      "FR-VAL-03",
+                                      "FR-VAL-04",
+                                      "FR-VAL-05",
+                                      "FR-VAL-06",
+                                      "FR-VAL-07",
+                                      "FR-VAL-08",
+                                      "FR-MEAS-01"
+                                    ]
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pass",
+                                      "warn",
+                                      "fail"
+                                    ]
+                                  },
+                                  "message": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "ar",
+                                      "en"
+                                    ]
+                                  },
+                                  "measuredMm": {
+                                    "type": "number"
+                                  },
+                                  "expectedMm": {
+                                    "type": "number"
+                                  },
+                                  "refs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "status",
+                                  "message"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "checks"
+                          ]
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message_ar",
+                    "message_en",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CLIENT_PHONE_INVALID: Enter an Egyptian mobile such as 010 1234 5678, or an international number starting with +",
             "content": {
               "application/json": {
                 "schema": {

@@ -185,7 +185,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | FR-ORD-03 | An order moves between six stages (waiting for deposit, measuring, sewing, fitting, ready, delivered) in any direction so a mistake can be undone. API: `POST /api/orders/{id}/stage` | M |
 | FR-ORD-04 | Money is stored in whole piastres; the paid amount is edited with `PATCH /api/orders/{id}` and can never exceed the price (`ORDER_PAID_TOO_HIGH`) | M |
 | FR-ORD-05 | An order can be edited and deleted; another user's order answers 404; a client with orders cannot be deleted (`CLIENT_HAS_ORDERS`) | M |
-| FR-MEAS-04 | Save measurement sets as named client profiles; a workshop user can store unlimited profiles (plan-limited). API: `/api/clients` and `/api/measurements`, paging by `limit` + `offset` (ADR-29a), impossible measurements rejected with bilingual errors, warnings returned. Screens: `/clients` (search, paging, create) and `/clients/[id]` (edit, delete, measurement sets); each client carries a `summary` (set count, newest size label and date) | M |
+| FR-MEAS-04 | Save measurement sets as named client profiles; a workshop user can store unlimited profiles (plan-limited). API: `/api/clients` and `/api/measurements`, paging by `limit` + `offset` (ADR-29a), impossible measurements rejected with bilingual errors, warnings returned. Screens: `/clients` (search, paging, create) and `/clients/[id]` (edit, delete, measurement sets); each client carries a `summary` (set count, newest size label and date, orders count, last order and its stage, balance) | M |
 | FR-MEAS-05 | Start from a standard size and override individual measurements. Built in #31: screens `/clients/[id]/measurements/new` and `/clients/[id]/measurements/[setId]`; a box that differs from the size is marked "adjusted" with "reset to size"; errors from `validateMeasurements` block saving, warnings do not | S |
 | FR-MEAS-06 | Ease preference per pattern: fitted / regular / loose (maps to ease tables). Delivered in M3 because it is chosen per pattern (ADR-024) | M |
 
@@ -330,8 +330,8 @@ Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-managemen
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-WS-01 | A client has a phone (Egyptian mobile normalised to `+20…`, unique per workshop), an area and up to 5 tags; clients are searched by name or phone | M |
-| FR-WS-02 | The clients list shows phone, last order and its stage, orders count, last measured date and balance, with filters: has an open order, owes money, measurements older than 180 days | M |
+| FR-WS-01 | A client has a phone (Egyptian mobile normalised to `+20…`, unique per workshop), an area and up to 5 tags; clients are searched by name or phone (from 4 digits). API: `phone` stored E.164, `CLIENT_PHONE_INVALID` / `CLIENT_PHONE_TAKEN` | M |
+| FR-WS-02 | The clients list shows phone, last order and its stage, orders count, last measured date and balance, with filters: has an open order, owes money, measurements older than 180 days (`GET /api/clients?filter=open|owes|old_measurements`; summary fields `ordersCount`, `lastOrder`, `balancePiastres`, `lastMeasurementAt`) | M |
 | FR-WS-03 | A client page has tabs overview (key measurements, account, patterns, notes), measurements, orders, patterns and payments, with "new order for her" and "period report" | M |
 | FR-WS-04 | Clients are imported from a CSV file or from the phone's contacts (Contact Picker API where the browser has it); an existing phone is skipped and reported | S |
 | FR-WS-05 | An order has a number per workshop (from 1001, never reused), garment type, fabric and lining notes, one next appointment (measuring, fitting or delivery, with time), and optionally the design version and measurement set it uses; a list view complements the board | M |

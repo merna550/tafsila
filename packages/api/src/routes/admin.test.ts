@@ -62,6 +62,9 @@ async function seeded(): Promise<MemoryApp> {
     ownerId: USER_A,
     name: "Client",
     notes: "secret note",
+    phone: null,
+    area: null,
+    tags: [],
     createdAt: "2026-10-11T11:00:00.000Z",
   });
   api.store.sizeCharts.push({ id: CHART_ID, name: PLACEHOLDER, sizes: demoSizeChart });

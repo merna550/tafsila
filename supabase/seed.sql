@@ -65,6 +65,15 @@ select
   '{"unit":"mm","height":1650,"bust":920,"highBust":860,"underBust":780,"waist":740,"hip":1000,"hipDepth":200,"neck":360,"shoulderWidth":380,"backLength":400,"frontLength":430,"bustPointDistance":190,"bustHeight":250,"armLength":590,"upperArm":290,"wrist":160,"waistToKnee":580,"waistToFloor":1050}'::jsonb
 from public.clients c;
 
+-- Workshop fields (issue #425): phones (test numbers only), areas and tags for the pro user's clients;
+-- Client 5's only set is 200 days old, so the old_measurements filter has a client to find.
+update public.clients set phone = '+201000000011', area = 'Nasr City', tags = array['VIP'] where id = '00000000-0000-4000-8000-0000000000b1';
+update public.clients set phone = '+201000000012', area = 'Maadi', tags = array['bride', 'urgent'] where id = '00000000-0000-4000-8000-0000000000b2';
+update public.clients set phone = '+201000000013', area = 'Heliopolis' where id = '00000000-0000-4000-8000-0000000000b3';
+update public.clients set phone = '+442079460958', area = 'London', tags = array['abroad'] where id = '00000000-0000-4000-8000-0000000000b4';
+update public.clients set phone = '+201000000015' where id = '00000000-0000-4000-8000-0000000000b5';
+update public.measurement_sets set created_at = now() - interval '200 days' where client_id = '00000000-0000-4000-8000-0000000000b5';
+
 -- Orders (issue #417): the pro user has one order at every stage; money is in piastres (1 EGP = 100).
 insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, notes) values
   ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Evening dress', 'waiting_deposit', 250000, 0, '2027-01-20', null),

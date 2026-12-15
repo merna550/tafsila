@@ -107,11 +107,14 @@ describe("update and delete", () => {
   });
 });
 
+/** Summary fields of a client without orders. */
+const NO_ORDERS = { ordersCount: 0, lastOrder: null, balancePiastres: 0 };
+
 describe("client summary", () => {
   it("is 0 / null / null for a client without sets", async () => {
     const { deps } = setup();
     const c = await createClient(deps, a, { name: "n" });
-    const expected = { measurementSetCount: 0, latestSizeLabel: null, lastMeasurementAt: null };
+    const expected = { ...NO_ORDERS, measurementSetCount: 0, latestSizeLabel: null, lastMeasurementAt: null };
     expect(c.summary).toEqual(expected);
     expect((await getClient(deps, a, c.id)).summary).toEqual(expected);
   });
@@ -135,6 +138,7 @@ describe("client summary", () => {
     });
     const second = await saveMeasurementSet(deps, a, { clientId: c.id, label: "new", measurements: sizeM });
     const expected = {
+      ...NO_ORDERS,
       measurementSetCount: 2,
       latestSizeLabel: second.sizeLabel,
       lastMeasurementAt: second.createdAt,

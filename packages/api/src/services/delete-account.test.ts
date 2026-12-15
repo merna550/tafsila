@@ -19,6 +19,9 @@ function setup() {
       ownerId,
       name: "Client",
       notes: null,
+      phone: null,
+      area: null,
+      tags: [],
       createdAt: "2026-10-12T10:00:00.000Z",
     });
     fakes.files.set(ownerId, ["photo.png"]);
