@@ -4,6 +4,7 @@ import {
   type Client,
   type ClientSummary,
   type CreateClientInput,
+  type ImportClientRow,
   type ListClientsQuery,
 } from "@tafsila/schemas";
 import { toAsciiDigits } from "@tafsila/utils";
@@ -111,6 +112,44 @@ function assertPhoneFree(rows: ClientRow[], phone: string | null | undefined, ex
 }
 
 /**
+ * Which of the phones belong to a row of the owner.
+ *
+ * @param rows - The owner's rows.
+ * @param phones - Normalised phones.
+ * @returns The phones that exist.
+ */
+function takenPhones(rows: ClientRow[], phones: readonly string[]): ReadonlySet<string> {
+  const taken = new Set(rows.flatMap((row) => (row.phone ? [row.phone] : [])));
+  return new Set(phones.filter((phone) => taken.has(phone)));
+}
+
+/**
+ * Adds the rows whose phone the owner does not have yet.
+ *
+ * @param store - Shared fake database.
+ * @param ownerId - The caller.
+ * @param rows - Import rows with a normalised phone.
+ * @param build - Builds the stored row of an import row.
+ * @returns The created client id by phone.
+ */
+function insertRows(
+  store: MemoryStore,
+  ownerId: string,
+  rows: readonly ImportClientRow[],
+  build: (row: ImportClientRow) => ClientRow,
+): ReadonlyMap<string, string> {
+  const created = new Map<string, string>();
+  for (const row of rows) {
+    if (store.clients.some((existing) => existing.ownerId === ownerId && existing.phone === row.phone))
+      continue;
+    const stored = build(row);
+    store.clients.push(stored);
+    created.set(row.phone, stored.id);
+  }
+  return created;
+}
+
+/**
  * Rows of the owner that match the search and the filter.
  *
  * @param store - Shared fake database.
@@ -211,6 +250,11 @@ export function createMemoryClientRepository(
       store.clients = store.clients.map((existing) => (existing === row ? next : existing));
       return Promise.resolve(toClient(store, next));
     },
+    existingPhones: (ctx, phones) => Promise.resolve(takenPhones(own(ctx.userId), phones)),
+    importMany: (ctx, rows) =>
+      Promise.resolve(
+        insertRows(store, ctx.userId, rows, (row) => newRow(ctx.userId, newId(), now().toISOString(), row)),
+      ),
     remove(ctx, id) {
       const row = find(ctx.userId, id);
       if (!row) return Promise.resolve(false);

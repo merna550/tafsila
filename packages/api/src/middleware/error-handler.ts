@@ -17,6 +17,7 @@ function errorDetailsBody(details: ErrorDetails): NonNullable<ApiErrorBody["deta
     fields: { ...details.fields },
     ...(details.retryAfterSeconds === undefined ? {} : { retryAfterSeconds: details.retryAfterSeconds }),
     ...(details.quota ? { used: details.quota.used, limit: details.quota.limit } : {}),
+    ...(details.clientLimit ? details.clientLimit : {}),
     ...(details.problems ? { problems: [...details.problems] } : {}),
     ...(details.report ? { report: details.report } : {}),
     ...(details.issues

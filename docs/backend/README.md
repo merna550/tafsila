@@ -40,7 +40,7 @@ Sign-up, sign-in and reset go from the browser straight to Supabase Auth; our AP
 
 ## Designs (plan #242)
 
-`/api/clients` stores phone (E.164, unique per workshop), area and tags, and the list returns a summary (sets, orders, last order, balance) with `q` (name or phone) and `filter` (`open`, `owes`, `old_measurements`) in one query per page. Details: [workshop clients](tutorials/workshop-clients.md), [ADR-425](../decisions/425-client-phone.md).
+`/api/clients` stores phone (E.164, unique per workshop), area and tags, and the list returns a summary (sets, orders, last order, balance) with `q` (name or phone) and `filter` (`open`, `owes`, `old_measurements`) in one query per page; `POST /api/clients/import` adds up to 500 clients with a dry run. Details: [workshop clients](tutorials/workshop-clients.md), [ADR-425](../decisions/425-client-phone.md).
 
 `/api/orders` adds a number per workshop (from 1001, assigned by the database), garment, fabric and lining notes, one next appointment and links to a design, pattern version and measurement set; `GET /api/orders/{id}/events` returns the history (created, stage changes), written by a trigger. Details: [workshop orders](tutorials/workshop-orders.md), [ADR-427](../decisions/427-order-details.md).
 

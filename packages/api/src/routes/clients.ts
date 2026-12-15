@@ -4,6 +4,8 @@ import {
   clientPageSchema,
   clientSchema,
   createClientInputSchema,
+  importClientsInputSchema,
+  importClientsResultSchema,
   listClientsQuerySchema,
   updateClientInputSchema,
 } from "@tafsila/schemas";
@@ -14,6 +16,7 @@ import { HTTP_CREATED, HTTP_NO_CONTENT, HTTP_OK } from "../openapi/status";
 import { createClient } from "../services/create-client";
 import { deleteClient } from "../services/delete-client";
 import { getClient } from "../services/get-client";
+import { importClients } from "../services/import-clients";
 import { listClients } from "../services/list-clients";
 import { updateClient } from "../services/update-client";
 import { jsonContent } from "./json-content";
@@ -49,6 +52,31 @@ const createClientRoute = (c: Container) =>
         "CLIENT_PHONE_TAKEN",
         "INTERNAL_ERROR",
       ),
+    },
+  });
+
+/**
+ * Describes POST /clients/import.
+ *
+ * @param c - Dependencies (token verifier).
+ * @returns The route definition.
+ */
+const importRoute = (c: Container) =>
+  createRoute({
+    method: "post",
+    path: "/clients/import",
+    tags: ["clients"],
+    summary:
+      "Import up to 500 clients (name, phone, area); dryRun reports new, taken and invalid rows without writing",
+    security: SECURITY,
+    middleware: [requireAuth(c.tokenVerifier)] as const,
+    request: { body: { ...jsonContent(importClientsInputSchema), required: true } },
+    responses: {
+      [HTTP_OK]: {
+        description: "A status per row and the counts",
+        ...jsonContent(importClientsResultSchema),
+      },
+      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "CLIENT_LIMIT_REACHED", "INTERNAL_ERROR"),
     },
   });
 
@@ -148,12 +176,15 @@ const deleteRoute = (c: Container) =>
  * Creates the /clients routes behind requireAuth.
  *
  * @param container - Dependencies (token verifier, client repository, plan limits).
- * @returns A sub-app serving the five client routes.
+ * @returns A sub-app serving the client routes.
  */
 export function clientRoutes(container: Container): OpenAPIHono<AuthedEnv> {
   return new OpenAPIHono<AuthedEnv>()
     .openapi(createClientRoute(container), async (c) =>
       c.json(await createClient(container, c.get("auth"), c.req.valid("json")), HTTP_CREATED),
+    )
+    .openapi(importRoute(container), async (c) =>
+      c.json(await importClients(container, c.get("auth"), c.req.valid("json")), HTTP_OK),
     )
     .openapi(listRoute(container), async (c) =>
       c.json(await listClients(container, c.get("auth"), c.req.valid("query")), HTTP_OK),

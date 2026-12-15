@@ -2,12 +2,13 @@
 import {
   MEASUREMENTS_STALE_DAYS,
   type Client,
+  type ImportClientRow,
   type ListClientsQuery,
   type OrderStage,
   type Page,
 } from "@tafsila/schemas";
 import { toAsciiDigits } from "@tafsila/utils";
-import { and, desc, eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { AppError } from "../../domain/errors";
 import type { ClientRepository } from "../../ports/client-repository";
 import { escapeLike } from "./escape-like";
@@ -196,6 +197,44 @@ async function listPage(tx: Tx, query: ListClientsQuery): Promise<Page<Client>> 
 }
 
 /**
+ * Finds which of the phones the caller already has.
+ *
+ * @param tx - The user's transaction.
+ * @param phones - Normalised phones.
+ * @returns The phones that exist.
+ */
+async function findExistingPhones(tx: Tx, phones: readonly string[]): Promise<ReadonlySet<string>> {
+  if (phones.length === 0) return new Set<string>();
+  const found = await tx
+    .select({ phone: clients.phone })
+    .from(clients)
+    .where(inArray(clients.phone, [...phones]));
+  return new Set(found.flatMap((row) => (row.phone ? [row.phone] : [])));
+}
+
+/**
+ * Inserts many clients in one statement; a phone the caller already has is skipped (no error).
+ *
+ * @param tx - The user's transaction.
+ * @param ownerId - The caller.
+ * @param rows - Rows with a normalised phone.
+ * @returns The created client id by phone.
+ */
+async function insertMany(
+  tx: Tx,
+  ownerId: string,
+  rows: readonly ImportClientRow[],
+): Promise<ReadonlyMap<string, string>> {
+  if (rows.length === 0) return new Map<string, string>();
+  const inserted = await tx
+    .insert(clients)
+    .values(rows.map((row) => ({ ownerId, name: row.name, phone: row.phone, area: row.area ?? null })))
+    .onConflictDoNothing()
+    .returning({ id: clients.id, phone: clients.phone });
+  return new Map(inserted.flatMap((row) => (row.phone ? [[row.phone, row.id] as const] : [])));
+}
+
+/**
  * Creates the Drizzle client repository.
  *
  * @param withUser - Transaction runner that applies the user's RLS.
@@ -256,6 +295,8 @@ export function createClientRepository(withUser: WithUser): ClientRepository {
         const [row] = await tx.select(clientColumns).from(clients).where(eq(clients.id, id));
         return row ? toClient(row) : undefined;
       }),
+    existingPhones: (ctx, phones) => withUser(ctx, (tx) => findExistingPhones(tx, phones)),
+    importMany: (ctx, rows) => withUser(ctx, (tx) => insertMany(tx, ctx.userId, rows)),
     remove: (ctx, id) => withUser(ctx, (tx) => deleteClientRow(tx, id)),
   };
 }

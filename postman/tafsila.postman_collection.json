@@ -199,6 +199,102 @@
           "response": []
         },
         {
+          "name": "01a Dry run of an import (one number is taken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has rows\", () => pm.expect(pm.response.json()).to.have.property(\"rows\"));",
+                  "pm.test(\"has createdCount\", () => pm.expect(pm.response.json()).to.have.property(\"createdCount\"));",
+                  "pm.test(\"has skippedCount\", () => pm.expect(pm.response.json()).to.have.property(\"skippedCount\"));",
+                  "pm.test(\"has remaining\", () => pm.expect(pm.response.json()).to.have.property(\"remaining\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clients\": [\n    {\n      \"name\": \"Postman client\",\n      \"phone\": \"010 0000 0093\"\n    },\n    {\n      \"name\": \"Postman import one\",\n      \"phone\": \"010 0000 0096\"\n    },\n    {\n      \"name\": \"Postman import two\",\n      \"phone\": \"+20 10 0000 0097\",\n      \"area\": \"Maadi\"\n    }\n  ],\n  \"dryRun\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "import"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "01b Import the clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has rows\", () => pm.expect(pm.response.json()).to.have.property(\"rows\"));",
+                  "pm.test(\"has createdCount\", () => pm.expect(pm.response.json()).to.have.property(\"createdCount\"));",
+                  "pm.test(\"has skippedCount\", () => pm.expect(pm.response.json()).to.have.property(\"skippedCount\"));",
+                  "pm.test(\"has remaining\", () => pm.expect(pm.response.json()).to.have.property(\"remaining\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clients\": [\n    {\n      \"name\": \"Postman client\",\n      \"phone\": \"010 0000 0093\"\n    },\n    {\n      \"name\": \"Postman import one\",\n      \"phone\": \"010 0000 0096\"\n    },\n    {\n      \"name\": \"Postman import two\",\n      \"phone\": \"+20 10 0000 0097\",\n      \"area\": \"Maadi\"\n    }\n  ],\n  \"dryRun\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "import"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "02 List clients with a name search",
           "event": [
             {
@@ -3530,6 +3626,51 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/clients/import with no rows returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is VALIDATION_FAILED\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clients\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "import"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/designs/{id}/analyze of an unknown design returns 404",
           "event": [
             {
@@ -4305,7 +4446,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "0c959143efba07ba468b7f236cee19ecf794c1ac13ea1cf83da78f9438d7a7c8"
+    "_postman_id": "f40b66e064b2ae2990ead8b93b68737e7add4bdc5e2a60923f0e7e7277810fe1"
   },
   "auth": {
     "type": "bearer",

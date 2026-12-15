@@ -30,6 +30,9 @@ export const apiErrorBodySchema = z.object({
       report: validationReportSchema.optional(),
       used: z.number().int().nonnegative().optional(),
       limit: z.number().int().positive().optional(),
+      maxClients: z.number().int().nonnegative().optional(),
+      current: z.number().int().nonnegative().optional(),
+      requested: z.number().int().nonnegative().optional(),
     })
     .optional(),
   /** Id of the failing request; users can copy it to support. */

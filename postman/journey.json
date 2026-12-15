@@ -16,6 +16,56 @@
     }
   },
   {
+    "name": "01a Dry run of an import (one number is taken)",
+    "method": "POST",
+    "path": "/api/clients/import",
+    "body": {
+      "clients": [
+        {
+          "name": "Postman client",
+          "phone": "010 0000 0093"
+        },
+        {
+          "name": "Postman import one",
+          "phone": "010 0000 0096"
+        },
+        {
+          "name": "Postman import two",
+          "phone": "+20 10 0000 0097",
+          "area": "Maadi"
+        }
+      ],
+      "dryRun": true
+    },
+    "status": 200,
+    "has": ["rows", "createdCount", "skippedCount", "remaining"]
+  },
+  {
+    "name": "01b Import the clients",
+    "method": "POST",
+    "path": "/api/clients/import",
+    "body": {
+      "clients": [
+        {
+          "name": "Postman client",
+          "phone": "010 0000 0093"
+        },
+        {
+          "name": "Postman import one",
+          "phone": "010 0000 0096"
+        },
+        {
+          "name": "Postman import two",
+          "phone": "+20 10 0000 0097",
+          "area": "Maadi"
+        }
+      ],
+      "dryRun": false
+    },
+    "status": 200,
+    "has": ["rows", "createdCount", "skippedCount", "remaining"]
+  },
+  {
     "name": "02 List clients with a name search",
     "method": "GET",
     "path": "/api/clients?q=postman&limit=5",

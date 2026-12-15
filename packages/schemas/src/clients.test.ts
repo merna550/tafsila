@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clientSummarySchema,
   createClientInputSchema,
+  importClientsInputSchema,
   listClientsQuerySchema,
   updateClientInputSchema,
 } from "./clients";
@@ -62,5 +63,20 @@ describe("client schemas", () => {
     };
     expect(clientSummarySchema.safeParse(empty).success).toBe(true);
     expect(clientSummarySchema.safeParse({ ...empty, measurementSetCount: -1 }).success).toBe(false);
+  });
+});
+
+describe("import clients body", () => {
+  const row = { name: "منى", phone: "010 1234 5678" };
+
+  it("refuses 0 rows and 501 rows, accepts 500", () => {
+    expect(importClientsInputSchema.safeParse({ clients: [] }).success).toBe(false);
+    expect(importClientsInputSchema.safeParse({ clients: Array(501).fill(row) }).success).toBe(false);
+    expect(importClientsInputSchema.safeParse({ clients: Array(500).fill(row) }).success).toBe(true);
+  });
+
+  it("defaults dryRun to false and refuses a row without a phone", () => {
+    expect(importClientsInputSchema.parse({ clients: [row] }).dryRun).toBe(false);
+    expect(importClientsInputSchema.safeParse({ clients: [{ name: "منى" }] }).success).toBe(false);
   });
 });

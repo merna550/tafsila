@@ -28,3 +28,12 @@ curl "$API/api/clients?filter=owes&q=000011" -H "Authorization: Bearer $TOKEN"
 ## Summary fields
 
 Each client carries `summary`: `measurementSetCount`, `latestSizeLabel`, `lastMeasurementAt`, `ordersCount`, `lastOrder` (`id`, `title`, `stage` of the newest order, or null) and `balancePiastres`. The whole page is one query.
+
+## Import (FR-WS-04)
+
+`POST /api/clients/import` takes up to 500 `{ name, phone, area? }` rows. Send it first with `"dryRun": true` to see what would happen and how many more clients the plan allows (`remaining`, null = unlimited); nothing is written. Send it again with `"dryRun": false` to create them. Each row gets a status: `new` (dry run) or `created`, `phone_taken` (she already has the number), `duplicate_in_file` (same number earlier in the request) or `invalid_phone` (`phone` is null). The phone is required, normalised like the single create. A real run that would pass the plan's client limit creates nothing and answers 409 `CLIENT_LIMIT_REACHED` with `details.maxClients`, `current` and `requested`. A number added by another request between the dry run and the import is reported as `phone_taken`, not as an error.
+
+```bash
+curl -X POST "$API/api/clients/import" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"clients":[{"name":"Mona","phone":"010 0000 0094"},{"name":"Salma","phone":"01112345678","area":"Maadi"}],"dryRun":true}'
+```
