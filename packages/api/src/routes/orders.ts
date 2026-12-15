@@ -4,6 +4,7 @@ import {
   changeOrderStageInputSchema,
   createOrderInputSchema,
   listOrdersQuerySchema,
+  orderEventListSchema,
   orderPageSchema,
   orderSchema,
   updateOrderInputSchema,
@@ -17,6 +18,7 @@ import {
   createOrder,
   deleteOrder,
   getOrder,
+  listOrderEvents,
   listOrders,
   updateOrder,
 } from "../services/orders";
@@ -66,7 +68,8 @@ const listRoute = (c: Container) =>
     method: "get",
     path: "/orders",
     tags: ["orders"],
-    summary: "List orders (newest first), optionally of one stage or one client",
+    summary:
+      "List orders (newest first), optionally of one stage or client, matching a search text or with an appointment on one Cairo day",
     security: SECURITY,
     middleware: [requireAuth(c.tokenVerifier)] as const,
     request: { query: listOrdersQuerySchema },
@@ -146,6 +149,27 @@ const stageRoute = (c: Container) =>
   });
 
 /**
+ * Describes GET /orders/{id}/events.
+ *
+ * @param c - Dependencies (token verifier).
+ * @returns The route definition.
+ */
+const eventsRoute = (c: Container) =>
+  createRoute({
+    method: "get",
+    path: "/orders/{id}/events",
+    tags: ["orders"],
+    summary: "Read the history of an order (created, stage changes), oldest first",
+    security: SECURITY,
+    middleware: [requireAuth(c.tokenVerifier)] as const,
+    request: { params: idParams },
+    responses: {
+      [HTTP_OK]: { description: "The events", ...jsonContent(orderEventListSchema) },
+      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "NOT_FOUND", "INTERNAL_ERROR"),
+    },
+  });
+
+/**
  * Describes DELETE /orders/{id}.
  *
  * @param c - Dependencies (token verifier).
@@ -170,7 +194,7 @@ const deleteRoute = (c: Container) =>
  * Creates the /orders routes behind requireAuth.
  *
  * @param container - Dependencies (token verifier, order and client repositories).
- * @returns A sub-app serving the six order routes.
+ * @returns A sub-app serving the seven order routes.
  */
 export function orderRoutes(container: Container): OpenAPIHono<AuthedEnv> {
   return new OpenAPIHono<AuthedEnv>()
@@ -194,6 +218,9 @@ export function orderRoutes(container: Container): OpenAPIHono<AuthedEnv> {
         await changeOrderStage(container, c.get("auth"), c.req.valid("param").id, c.req.valid("json")),
         HTTP_OK,
       ),
+    )
+    .openapi(eventsRoute(container), async (c) =>
+      c.json({ items: await listOrderEvents(container, c.get("auth"), c.req.valid("param").id) }, HTTP_OK),
     )
     .openapi(deleteRoute(container), async (c) => {
       await deleteOrder(container, c.get("auth"), c.req.valid("param").id);

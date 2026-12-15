@@ -398,7 +398,7 @@
           "response": []
         },
         {
-          "name": "04a Create an order for the client",
+          "name": "04a Create an order for the client (garment and appointment)",
           "event": [
             {
               "listen": "test",
@@ -407,9 +407,14 @@
                 "exec": [
                   "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
                   "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has number\", () => pm.expect(pm.response.json()).to.have.property(\"number\"));",
                   "pm.test(\"has stage\", () => pm.expect(pm.response.json()).to.have.property(\"stage\"));",
                   "pm.test(\"has clientName\", () => pm.expect(pm.response.json()).to.have.property(\"clientName\"));",
-                  "pm.environment.set(\"orderId\", pm.response.json().id);"
+                  "pm.test(\"has garmentType\", () => pm.expect(pm.response.json()).to.have.property(\"garmentType\"));",
+                  "pm.test(\"has nextAppointment\", () => pm.expect(pm.response.json()).to.have.property(\"nextAppointment\"));",
+                  "pm.test(\"has deliveredAt\", () => pm.expect(pm.response.json()).to.have.property(\"deliveredAt\"));",
+                  "pm.environment.set(\"orderId\", pm.response.json().id);",
+                  "pm.environment.set(\"orderNumber\", pm.response.json().number);"
                 ]
               }
             }
@@ -424,7 +429,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"title\": \"Postman dress\",\n  \"pricePiastres\": 100000,\n  \"paidPiastres\": 20000\n}",
+              "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"title\": \"Postman dress\",\n  \"pricePiastres\": 100000,\n  \"paidPiastres\": 20000,\n  \"garmentType\": \"Evening dress\",\n  \"fabricNote\": \"Black satin\",\n  \"nextAppointment\": {\n    \"at\": \"2026-12-20T09:00:00+02:00\",\n    \"kind\": \"fitting\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -439,6 +444,80 @@
               "path": [
                 "api",
                 "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04a2 Find the order by its number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?q={{orderNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{orderNumber}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04a3 List the orders with an appointment on a day",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?appointmentOn=2026-12-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "appointmentOn",
+                  "value": "2026-12-20"
+                }
               ]
             }
           },
@@ -609,6 +688,38 @@
                 "orders",
                 "{{orderId}}",
                 "stage"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e2 Read the order history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "events"
               ]
             }
           },
@@ -2735,6 +2846,38 @@
           "response": []
         },
         {
+          "name": "ERR GET /api/orders/{unknown id}/events returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/00000000-0000-4000-8000-00000000dead/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "00000000-0000-4000-8000-00000000dead",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR GET /api/phone without a token returns 401",
           "event": [
             {
@@ -3285,6 +3428,50 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/orders with an appointment without an offset returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is VALIDATION_FAILED\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": \"00000000-0000-4000-8000-00000000dead\",\n  \"title\": \"x\",\n  \"nextAppointment\": {\n    \"at\": \"2026-12-20T09:00:00\",\n    \"kind\": \"fitting\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/phone/code with a landline returns 400",
           "event": [
             {
@@ -3751,7 +3938,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "2bc1cdaa3bce881a7c1bb259c326c0b5256334b64cfd585ec39eae7b3fc9924d"
+    "_postman_id": "e575a8b24cde7be94a36e2649832cee937bc8b46f3068d2f369736192635a669"
   },
   "auth": {
     "type": "bearer",

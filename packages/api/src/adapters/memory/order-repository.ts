@@ -1,29 +1,24 @@
-/** In-memory order repository for tests and `pnpm api:test`; filters by owner exactly as RLS does. */
-import type { Order } from "@tafsila/schemas";
+/** In-memory order repository for tests and `pnpm api:test`; numbers, history and filters behave like the database. */
+import { FIRST_ORDER_NUMBER, type OrderEvent, type OrderStage } from "@tafsila/schemas";
 import type { OrderRepository } from "../../ports/order-repository";
-import { newestFirst, type MemoryOptions, type MemoryStore, type OrderRow } from "./memory-store";
+import {
+  newestFirst,
+  type MemoryOptions,
+  type MemoryStore,
+  type OrderEventRow,
+  type OrderRow,
+} from "./memory-store";
+import { byAppointment, eventRow, matchesQuery, newOrderRow, toOrder } from "./order-rows";
 
 /**
- * Joins the client name onto a stored row and drops the owner.
+ * Drops the order and owner ids of a history row.
  *
- * @param store - Shared fake database.
- * @param row - Stored row.
- * @returns The public order.
+ * @param row - Stored event.
+ * @returns The public event.
  */
-function toOrder(store: MemoryStore, row: OrderRow): Order {
-  return {
-    id: row.id,
-    clientId: row.clientId,
-    title: row.title,
-    stage: row.stage,
-    pricePiastres: row.pricePiastres,
-    paidPiastres: row.paidPiastres,
-    dueDate: row.dueDate,
-    notes: row.notes,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    clientName: store.clients.find((c) => c.id === row.clientId)?.name ?? "",
-  };
+function toEvent(row: OrderEventRow): OrderEvent {
+  const { id, kind, fromStage, toStage, actorId, data, at } = row;
+  return { id, kind, fromStage, toStage, actorId, data, at };
 }
 
 /**
@@ -46,32 +41,33 @@ export function createMemoryOrderRepository(
    * @returns Their rows.
    */
   const own = (userId: string) => store.orders.filter((row) => row.ownerId === userId);
+  /**
+   * Appends a history row.
+   *
+   * @param row - The order it belongs to.
+   * @param actorId - The caller.
+   * @param stages - From and to stage (from is null for `created`).
+   */
+  const log = (row: OrderRow, actorId: string, stages: { from: OrderStage | null; to: OrderStage }) => {
+    store.orderEvents.push(eventRow(row, { id: newId(), actorId, at: now().toISOString() }, stages));
+  };
   return {
     create(ctx, input) {
-      const stamp = now().toISOString();
-      const row: OrderRow = {
-        id: newId(),
-        ownerId: ctx.userId,
-        clientId: input.clientId,
-        title: input.title,
-        stage: "waiting_deposit",
-        pricePiastres: input.pricePiastres,
-        paidPiastres: input.paidPiastres,
-        dueDate: input.dueDate ?? null,
-        notes: input.notes ?? null,
-        createdAt: stamp,
-        updatedAt: stamp,
-      };
+      const number = (store.orderCounters.get(ctx.userId) ?? FIRST_ORDER_NUMBER - 1) + 1;
+      store.orderCounters.set(ctx.userId, number);
+      const row = newOrderRow(
+        { id: newId(), ownerId: ctx.userId, number, createdAt: now().toISOString() },
+        input,
+      );
       store.orders.push(row);
+      log(row, ctx.userId, { from: null, to: row.stage });
       return Promise.resolve(toOrder(store, row));
     },
-    list(ctx, { stage, clientId, limit, offset }) {
-      const matching = own(ctx.userId).filter(
-        (row) => (!stage || row.stage === stage) && (!clientId || row.clientId === clientId),
-      );
-      const items = newestFirst(matching)
-        .slice(offset, offset + limit)
-        .map((row) => toOrder(store, row));
+    list(ctx, query) {
+      const { appointmentOn, limit, offset } = query;
+      const matching = own(ctx.userId).filter((row) => matchesQuery(store, row, query));
+      const ordered = appointmentOn ? byAppointment(matching) : newestFirst(matching);
+      const items = ordered.slice(offset, offset + limit).map((row) => toOrder(store, row));
       return Promise.resolve({ items, total: matching.length, limit, offset });
     },
     get(ctx, id) {
@@ -83,13 +79,21 @@ export function createMemoryOrderRepository(
       if (!row) return Promise.resolve(undefined);
       const next: OrderRow = { ...row, ...patch, updatedAt: now().toISOString() };
       store.orders = store.orders.map((existing) => (existing === row ? next : existing));
+      if (next.stage !== row.stage) log(next, ctx.userId, { from: row.stage, to: next.stage });
       return Promise.resolve(toOrder(store, next));
     },
     remove(ctx, id) {
       const row = own(ctx.userId).find((r) => r.id === id);
       if (!row) return Promise.resolve(false);
       store.orders = store.orders.filter((existing) => existing !== row);
+      store.orderEvents = store.orderEvents.filter((event) => event.orderId !== id);
       return Promise.resolve(true);
+    },
+    listEvents(ctx, orderId) {
+      const events = store.orderEvents
+        .filter((event) => event.orderId === orderId && event.ownerId === ctx.userId)
+        .map((row): OrderEvent => toEvent(row));
+      return Promise.resolve(events);
     },
   };
 }

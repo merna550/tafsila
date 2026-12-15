@@ -13,6 +13,7 @@ import type {
   MeasurementSet,
   PatternVersion,
   Order,
+  OrderEvent,
   Profile,
   SizeChartResponse,
 } from "@tafsila/schemas";
@@ -22,8 +23,14 @@ export interface ClientRow extends Omit<Client, "summary"> {
   readonly ownerId: string;
 }
 
-/** An order row plus its owner (the client name is joined on read). */
-export interface OrderRow extends Omit<Order, "clientName"> {
+/** An order row plus its owner (the client name is joined on read, `deliveredAt` is derived from the events). */
+export interface OrderRow extends Omit<Order, "clientName" | "deliveredAt"> {
+  readonly ownerId: string;
+}
+
+/** An order history row plus its order and owner. */
+export interface OrderEventRow extends OrderEvent {
+  readonly orderId: string;
   readonly ownerId: string;
 }
 
@@ -104,6 +111,10 @@ export interface MemoryStore {
   clients: ClientRow[];
   /** Order rows in insertion order. */
   orders: OrderRow[];
+  /** Order history rows in insertion order (oldest first). */
+  orderEvents: OrderEventRow[];
+  /** Last order number handed out per owner; never goes back, so a deleted number is not reused. */
+  orderCounters: Map<string, number>;
   /** Measurement set rows in insertion order. */
   sets: SetRow[];
   /** Design rows in insertion order. */
@@ -149,6 +160,8 @@ export function createMemoryStore(): MemoryStore {
   return {
     clients: [],
     orders: [],
+    orderEvents: [],
+    orderCounters: new Map(),
     sets: [],
     designs: [],
     versions: [],

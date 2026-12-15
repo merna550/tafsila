@@ -53,20 +53,41 @@
     "status": 200
   },
   {
-    "name": "04a Create an order for the client",
+    "name": "04a Create an order for the client (garment and appointment)",
     "method": "POST",
     "path": "/api/orders",
     "body": {
       "clientId": "{{clientId}}",
       "title": "Postman dress",
       "pricePiastres": 100000,
-      "paidPiastres": 20000
+      "paidPiastres": 20000,
+      "garmentType": "Evening dress",
+      "fabricNote": "Black satin",
+      "nextAppointment": {
+        "at": "2026-12-20T09:00:00+02:00",
+        "kind": "fitting"
+      }
     },
     "status": 201,
-    "has": ["id", "stage", "clientName"],
+    "has": ["id", "number", "stage", "clientName", "garmentType", "nextAppointment", "deliveredAt"],
     "capture": {
-      "orderId": "id"
+      "orderId": "id",
+      "orderNumber": "number"
     }
+  },
+  {
+    "name": "04a2 Find the order by its number",
+    "method": "GET",
+    "path": "/api/orders?q={{orderNumber}}",
+    "status": 200,
+    "has": ["items", "total"]
+  },
+  {
+    "name": "04a3 List the orders with an appointment on a day",
+    "method": "GET",
+    "path": "/api/orders?appointmentOn=2026-12-20",
+    "status": 200,
+    "has": ["items", "total"]
   },
   {
     "name": "04b List the orders of the client",
@@ -101,6 +122,13 @@
     },
     "status": 200,
     "has": ["stage"]
+  },
+  {
+    "name": "04e2 Read the order history",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/events",
+    "status": 200,
+    "has": ["items"]
   },
   {
     "name": "04f Delete the order",
