@@ -3,6 +3,7 @@ import type {
   CreateOrderInput,
   ListOrdersQuery,
   Order,
+  OrderEvent,
   OrderStage,
   Page,
   UpdateOrderInput,
@@ -20,7 +21,9 @@ export interface OrderRepository {
    */
   create(ctx: AuthContext, input: CreateOrderInput): Promise<Order>;
   /**
-   * Lists the caller's orders, newest first, optionally of one stage or one client.
+   * Lists the caller's orders, newest first (soonest appointment first with `appointmentOn`), optionally of one
+   * stage or client, matching `q` in the title, the client's name or the order number, or with an appointment on
+   * one Cairo day.
    *
    * @param ctx - Verified caller.
    * @param query - Filters and paging.
@@ -56,4 +59,13 @@ export interface OrderRepository {
    * @returns True when a row was deleted.
    */
   remove(ctx: AuthContext, id: string): Promise<boolean>;
+  /**
+   * Lists the history of one order, oldest first. The caller must have read the order first (a foreign order has no
+   * visible events anyway).
+   *
+   * @param ctx - Verified caller.
+   * @param orderId - Order id.
+   * @returns The events.
+   */
+  listEvents(ctx: AuthContext, orderId: string): Promise<OrderEvent[]>;
 }

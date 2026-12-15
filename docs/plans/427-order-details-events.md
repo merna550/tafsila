@@ -133,3 +133,11 @@ Size **M**, `build:sonnet` right (the SQL is spelled out above). `needs-interact
 ## Decisions (the build writes them)
 
 `docs/decisions/427-order-details.md`: numbers from a private per-workshop counter in a `before insert` trigger, never reused, read-only after insert; existing orders numbered by `created_at`; `created` and `stage` events written by a definer trigger (not by API code) so every stage change is logged, including direct PostgREST updates; users cannot write `order_events` at all in this issue; actor is `auth.uid()` (null for seed and service role); `deliveredAt` derived, not stored; the design link is taken from the version when both are sent; composite links use `ON DELETE SET NULL (column)`; `appointmentOn` is a Cairo day and sorts by time; no new error codes.
+
+## Deviations
+
+- `pattern_versions_id_owner_key` already exists (migration `20261028120000_fabrics.sql`), so the migration does not add it again.
+- The seed design `…d1` and its set belong to the trial user, not the pro user, so the order linked to the seed dress is a new trial order `…c7`; the two appointments go on pro orders.
+- `ORDER_EVENT_KINDS`, `FIRST_ORDER_NUMBER`, `cairoDay` (shared with the design title) and `orderNumberOf` are shared helpers instead of repeated literals.
+- The Drizzle `order_events` table lives in its own file (`order-events-schema.ts`) because `schema.ts` hit the 300-line limit.
+- The web fixtures share `ORDER_DETAIL_DEFAULTS` (`features/orders/model/order-defaults.ts`) instead of repeating the new fields three times.

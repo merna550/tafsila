@@ -83,6 +83,17 @@ insert into public.orders (id, owner_id, client_id, title, stage, price_piastres
   ('00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b5', 'Circle skirt', 'ready', 60000, 60000, '2026-12-20', null),
   ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Kaftan', 'delivered', 150000, 150000, '2026-11-15', null);
 
+-- Order details (issue #427): numbers come from the trigger (1001-1006 in insert order); the history has one `created`
+-- event per order. Garment, notes and the next appointment (tomorrow 10:00 and 15:30 Cairo time) on two pro orders.
+update public.orders set garment_type = 'Evening dress', fabric_note = 'Black satin, 3 m', lining_note = 'Silk lining',
+  next_appointment_at = (date_trunc('day', now() at time zone 'Africa/Cairo') + interval '1 day 10 hours') at time zone 'Africa/Cairo',
+  next_appointment_kind = 'fitting'
+  where id = '00000000-0000-4000-8000-0000000000c2';
+update public.orders set garment_type = 'Linen suit', fabric_note = 'Linen from the client',
+  next_appointment_at = (date_trunc('day', now() at time zone 'Africa/Cairo') + interval '1 day 15 hours 30 minutes') at time zone 'Africa/Cairo',
+  next_appointment_kind = 'delivery'
+  where id = '00000000-0000-4000-8000-0000000000c3';
+
 -- Designs (issue #237): one dress for the trial user with two versions (v2 has long sleeves; v2 is current).
 -- spec = seedDress from @tafsila/test-fixtures; input_hash computed as described in docs/backend/seed-data.md.
 insert into public.designs (id, owner_id, category, title) values
@@ -104,6 +115,15 @@ where m.client_id = '00000000-0000-4000-8000-0000000000a1';
 
 update public.designs set current_version_id = '00000000-0000-4000-8000-0000000000f2'
   where id = '00000000-0000-4000-8000-0000000000d1';
+
+-- Order linked to the seed dress (issue #427): the design, its second version and the client's measurement set belong
+-- to the trial user, so the order is hers (an order can only link rows of its own workshop).
+insert into public.orders (id, owner_id, client_id, title, garment_type, price_piastres) values
+  ('00000000-0000-4000-8000-0000000000c7', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a1', 'Seed dress order', 'Dress', 120000);
+update public.orders set design_id = '00000000-0000-4000-8000-0000000000d1',
+  pattern_version_id = '00000000-0000-4000-8000-0000000000f2',
+  measurement_set_id = (select id from public.measurement_sets where client_id = '00000000-0000-4000-8000-0000000000a1' limit 1)
+  where id = '00000000-0000-4000-8000-0000000000c7';
 
 -- Billing (issue #367): the trial user has the 3-credit trial grant, a 5-credit pack that expires in 90 days and one
 -- debit for the seed dress (drawn from the pack, which expires first). Balance = 7.

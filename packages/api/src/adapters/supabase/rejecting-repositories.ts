@@ -67,7 +67,14 @@ export function createRejectingRepositories(): Repositories {
       update: failing(),
       remove: failing(),
     },
-    orders: { create: failing(), list: failing(), get: failing(), update: failing(), remove: failing() },
+    orders: {
+      create: failing(),
+      list: failing(),
+      get: failing(),
+      update: failing(),
+      remove: failing(),
+      listEvents: failing(),
+    },
     designs: {
       create: failing(),
       list: failing(),

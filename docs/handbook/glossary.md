@@ -112,6 +112,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** `apps/web/src/app/`, including the catch-all `api/[[...route]]/route.ts`. **Card:** [Next.js](tech/nextjs.md) · **Level:** beginner  
 **Learn:** <https://nextjs.org/docs/app>
 
+<a id="append-only-history"></a>
+
+### Append-only history (`order_events`)
+
+**Plain words:** A log where rows are only ever added: nothing is edited or deleted, so you can trust what happened and when.  
+**In Tafsila:** `order_events` keeps the creation and every stage change of an order. Users can only read it; a database trigger writes it, so even a direct database update cannot skip it ([ADR-427](../decisions/427-order-details.md)). **Level:** intermediate  
+**Learn:** <https://www.postgresql.org/docs/current/sql-createtrigger.html>
+
 <a id="arabic-indic-digits"></a>
 
 ### Arabic-Indic digits

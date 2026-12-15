@@ -5,6 +5,7 @@ import { renderWithIntl } from "@/shared/i18n/testing";
 import { OrderAccountCard } from "./OrderAccountCard";
 import { OrderStageTrack } from "./OrderStageTrack";
 import { OrdersBoard } from "./OrdersBoard";
+import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -18,6 +19,7 @@ vi.mock("@/shared/i18n", () => ({
  */
 function order(fields: Partial<Order>): Order {
   return {
+    ...ORDER_DETAIL_DEFAULTS,
     id: "o1",
     clientId: "c1",
     clientName: "هبة السيد",

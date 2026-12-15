@@ -4,11 +4,15 @@ import type {
   CreateOrderInput,
   ListOrdersQuery,
   Order,
+  OrderEvent,
   Page,
   UpdateOrderInput,
 } from "@tafsila/schemas";
-import { AppError, NotFoundError } from "../domain/errors";
+import { AppError, NotFoundError, ValidationError } from "../domain/errors";
 import type { ClientRepository } from "../ports/client-repository";
+import type { DesignRepository } from "../ports/design-repository";
+import type { MeasurementSetRepository } from "../ports/measurement-set-repository";
+import type { PatternVersionRepository } from "../ports/pattern-version-repository";
 import type { OrderRepository } from "../ports/order-repository";
 import type { AuthContext } from "../ports/token-verifier";
 
@@ -16,6 +20,92 @@ import type { AuthContext } from "../ports/token-verifier";
 export interface OrderDeps {
   readonly orders: OrderRepository;
   readonly clients: ClientRepository;
+  readonly designs: DesignRepository;
+  readonly versions: PatternVersionRepository;
+  readonly measurementSets: MeasurementSetRepository;
+}
+
+/** Fields of an order that link it to a design, a pattern version and a measurement set. */
+interface OrderLinks {
+  readonly designId?: string | null;
+  readonly patternVersionId?: string | null;
+  readonly measurementSetId?: string | null;
+}
+
+/**
+ * Resolves a pattern version link: the version must be visible, and the design is taken from it.
+ *
+ * @param deps - Repositories used for the visibility checks.
+ * @param ctx - Verified caller.
+ * @param links - The link fields of the request (`patternVersionId` is set).
+ * @returns The design the version belongs to.
+ * @throws {NotFoundError} When the version is missing or not the caller's.
+ * @throws {ValidationError} When a different design was sent.
+ */
+async function designOfVersion(
+  deps: Pick<OrderDeps, "versions">,
+  ctx: AuthContext,
+  links: OrderLinks & { readonly patternVersionId: string },
+): Promise<string> {
+  const version = await deps.versions.get(ctx, links.patternVersionId);
+  if (!version) throw new NotFoundError("pattern version");
+  if (links.designId && links.designId !== version.designId) {
+    throw new ValidationError({ designId: "The design is not the one of this pattern version" });
+  }
+  return version.designId;
+}
+
+/**
+ * Checks that a measurement set is visible and belongs to the order's client (or to no client).
+ *
+ * @param deps - Measurement set repository.
+ * @param ctx - Verified caller.
+ * @param setId - The set to link.
+ * @param clientId - The order's client.
+ * @throws {NotFoundError} When the set is missing or not the caller's.
+ * @throws {ValidationError} When the set belongs to another client.
+ */
+async function assertSetUsable(
+  deps: Pick<OrderDeps, "measurementSets">,
+  ctx: AuthContext,
+  setId: string,
+  clientId: string,
+): Promise<void> {
+  const set = await deps.measurementSets.get(ctx, setId);
+  if (!set) throw new NotFoundError("measurement set");
+  if (set.clientId && set.clientId !== clientId) {
+    throw new ValidationError({ measurementSetId: "The measurement set belongs to another client" });
+  }
+}
+
+/**
+ * Checks the links a request sets and fills the design from the pattern version.
+ * A version, design or set the caller cannot see is 404; a design different from the version's, or a set that
+ * belongs to another client of the caller, is 400. `null` clears a link and needs no check.
+ *
+ * @param deps - Repositories used for the visibility checks.
+ * @param ctx - Verified caller.
+ * @param links - The link fields of the request.
+ * @param clientId - The order's client.
+ * @returns The same links, with `designId` taken from the version when one is given.
+ * @throws {NotFoundError} When a linked version, design or set is missing or not the caller's.
+ * @throws {ValidationError} When the design does not match the version or the set is another client's.
+ */
+async function resolveOrderLinks<T extends OrderLinks>(
+  deps: Pick<OrderDeps, "designs" | "versions" | "measurementSets">,
+  ctx: AuthContext,
+  links: T,
+  clientId: string,
+): Promise<T> {
+  let resolved: OrderLinks = links;
+  if (links.patternVersionId) {
+    const designId = await designOfVersion(deps, ctx, { ...links, patternVersionId: links.patternVersionId });
+    resolved = { ...links, designId };
+  } else if (links.designId && !(await deps.designs.get(ctx, links.designId))) {
+    throw new NotFoundError("design");
+  }
+  if (links.measurementSetId) await assertSetUsable(deps, ctx, links.measurementSetId, clientId);
+  return resolved as T;
 }
 
 /**
@@ -32,12 +122,13 @@ function assertPaidWithinPrice(price: number, paid: number): void {
 /**
  * Creates an order for one of the caller's clients, starting at "waiting for deposit".
  *
- * @param deps - Order and client repositories.
+ * @param deps - Order, client and link repositories.
  * @param ctx - Verified caller.
  * @param input - Validated fields.
  * @returns The stored order.
- * @throws {NotFoundError} When the client is missing or not the caller's.
+ * @throws {NotFoundError} When the client, version, design or set is missing or not the caller's.
  * @throws {AppError} ORDER_PAID_TOO_HIGH when paid is above the price.
+ * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
 export async function createOrder(
   deps: OrderDeps,
@@ -46,7 +137,7 @@ export async function createOrder(
 ): Promise<Order> {
   assertPaidWithinPrice(input.pricePiastres, input.paidPiastres);
   if (!(await deps.clients.get(ctx, input.clientId))) throw new NotFoundError("client");
-  return deps.orders.create(ctx, input);
+  return deps.orders.create(ctx, await resolveOrderLinks(deps, ctx, input, input.clientId));
 }
 
 /**
@@ -85,7 +176,7 @@ export async function getOrder(
 }
 
 /**
- * Edits an order (title, price, paid amount, due date, notes), keeping paid within price.
+ * Edits an order (title, price, paid amount, due date, notes, garment, appointment, links), keeping paid within price.
  *
  * @param deps - Order repository.
  * @param ctx - Verified caller.
@@ -94,9 +185,11 @@ export async function getOrder(
  * @returns The updated order.
  * @throws {NotFoundError} When missing or not the caller's.
  * @throws {AppError} ORDER_PAID_TOO_HIGH when the result has paid above price.
+ * @throws {NotFoundError} When a linked version, design or set is not the caller's.
+ * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
 export async function updateOrder(
-  deps: Pick<OrderDeps, "orders">,
+  deps: Pick<OrderDeps, "orders" | "designs" | "versions" | "measurementSets">,
   ctx: AuthContext,
   id: string,
   patch: UpdateOrderInput,
@@ -106,7 +199,11 @@ export async function updateOrder(
     patch.pricePiastres ?? current.pricePiastres,
     patch.paidPiastres ?? current.paidPiastres,
   );
-  const updated = await deps.orders.update(ctx, id, patch);
+  const updated = await deps.orders.update(
+    ctx,
+    id,
+    await resolveOrderLinks(deps, ctx, patch, current.clientId),
+  );
   if (!updated) throw new NotFoundError("order");
   return updated;
 }
@@ -146,4 +243,22 @@ export async function deleteOrder(
   id: string,
 ): Promise<void> {
   if (!(await deps.orders.remove(ctx, id))) throw new NotFoundError("order");
+}
+
+/**
+ * Lists the history of an order, oldest first.
+ *
+ * @param deps - Order repository.
+ * @param ctx - Verified caller.
+ * @param id - Order id.
+ * @returns The events.
+ * @throws {NotFoundError} When the order is missing or not the caller's.
+ */
+export async function listOrderEvents(
+  deps: Pick<OrderDeps, "orders">,
+  ctx: AuthContext,
+  id: string,
+): Promise<OrderEvent[]> {
+  await getOrder(deps, ctx, id);
+  return deps.orders.listEvents(ctx, id);
 }

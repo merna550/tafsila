@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { PageHeader } from "@tafsila/ui";
 import { OrdersBoard } from "@/features/orders";
 import { WorkshopShell } from "@/features/workshop-shell";
+import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
 /**
  * Builds a sample order.
@@ -18,6 +19,7 @@ import { WorkshopShell } from "@/features/workshop-shell";
 function sample(id: string, fields: Pick<Order, "title" | "clientName" | "stage"> & Partial<Order>): Order {
   return {
     id,
+    ...ORDER_DETAIL_DEFAULTS,
     clientId: "client",
     pricePiastres: 200000,
     paidPiastres: 80000,

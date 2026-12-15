@@ -425,6 +425,30 @@
     "code": "UNAUTHENTICATED"
   },
   {
+    "name": "ERR GET /api/orders/{unknown id}/events returns 404",
+    "method": "GET",
+    "path": "/api/orders/00000000-0000-4000-8000-00000000dead/events",
+    "auth": true,
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/orders with an appointment without an offset returns 400",
+    "method": "POST",
+    "path": "/api/orders",
+    "auth": true,
+    "body": {
+      "clientId": "00000000-0000-4000-8000-00000000dead",
+      "title": "x",
+      "nextAppointment": {
+        "at": "2026-12-20T09:00:00",
+        "kind": "fitting"
+      }
+    },
+    "status": 400,
+    "code": "VALIDATION_FAILED"
+  },
+  {
     "name": "ERR GET /api/orders without a token returns 401",
     "method": "GET",
     "path": "/api/orders",

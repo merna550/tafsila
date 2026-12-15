@@ -1,6 +1,7 @@
 import type { Order } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
 import { balanceOf, groupByStage, isLate, parsePiastres, piastresToInput, todayText } from "./order-view";
+import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
 /**
  * Builds an order with the given fields.
@@ -10,6 +11,7 @@ import { balanceOf, groupByStage, isLate, parsePiastres, piastresToInput, todayT
  */
 function order(fields: Partial<Order> = {}): Order {
   return {
+    ...ORDER_DETAIL_DEFAULTS,
     id: "o1",
     clientId: "c1",
     clientName: "منى",
