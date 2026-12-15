@@ -1,4 +1,4 @@
-import { measurementsSchema } from "@tafsila/schemas";
+import { MEASUREMENT_FIELDS, measurementsSchema } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
 import { ALL_FIELDS, FIELD_GROUPS, isOptionalField } from "./field-groups";
 
@@ -16,5 +16,11 @@ describe("FIELD_GROUPS", () => {
 
   it("marks only underBust optional", () => {
     expect(ALL_FIELDS.filter(isOptionalField)).toEqual(["underBust"]);
+  });
+});
+
+describe("ALL_FIELDS and the shared field list", () => {
+  it("has the same members and order as MEASUREMENT_FIELDS of the schemas package (the chart CSV uses it)", () => {
+    expect([...ALL_FIELDS]).toEqual([...MEASUREMENT_FIELDS]);
   });
 });

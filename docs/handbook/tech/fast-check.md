@@ -25,7 +25,7 @@ Instead of "for size 40 the armhole is 450 mm", you state a rule ("the sleeve ca
 
 ## When we would change it
 
-Unlikely. It is a dev dependency of `packages/engine` only.
+Unlikely. It is a dev dependency of the engine, API, export and utils packages.
 
 ## Where it lives in our code
 
