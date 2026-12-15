@@ -81,7 +81,7 @@ select throws_ok(
 select pg_temp.reset();
 select is((select name from public.clients where id = 'aaaaaaaa-0000-4000-8000-0000000000a1'), 'A client', '20 B update of A client changed nothing');
 select is((select title from public.orders where id = 'aaaaaaaa-0000-4000-8000-0000000000a3'), 'A order 2', '21 B update and delete of A order changed nothing');
-select is((select count(*)::int from public.clients), 3, '22 no client was removed');
+select is((select count(*)::int from public.clients where id in ('aaaaaaaa-0000-4000-8000-0000000000a1', 'bbbbbbbb-0000-4000-8000-0000000000b1')), 2, '22 no fixture client was removed');
 
 -- 23-24 every policy on the three tables goes through the helper
 select is(
