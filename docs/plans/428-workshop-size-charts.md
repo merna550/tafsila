@@ -146,3 +146,15 @@ Size **L** rather than M: seven routes plus moving the CSV codec, `parseCm` and 
 ## Decisions (the build writes them)
 
 `docs/decisions/428-workshop-size-charts.md`: a `size_order` column (jsonb key order is not reading order); `edited` computed by the API from changed cells, base row never "edited"; grading linear per step from the base, whole mm, fields without a step untouched; workshop charts read with `clients.read`, written with `clients.write`; the system chart answers 403 to a workshop write (it is visible, so 404 would be wrong); CSV codec moved to `packages/utils` with the field list passed in; CSV errors are `SIZE_CHART_CSV_INVALID` (422), engine errors stay `SIZE_CHART_INVALID`; no cap on charts per workshop in v1.
+
+## Deviations
+
+- The workshop update schema is `updateWorkshopSizeChartInputSchema`, because `updateSizeChartInputSchema` is already the admin default-chart body (`packages/schemas/src/admin.ts`). All workshop chart schemas live in `packages/schemas/src/workshop-size-chart.ts` (they import the admin warning schema, so they cannot live in `size-chart.ts` without a cycle).
+- Name length check is 1-120, not 1-80: the admin chart name already allows 120 and the check must not break an admin rename.
+- `MeasurementField` and `MEASUREMENT_FIELDS` are exported from `packages/schemas/src/measurements.ts`; the web keeps its own `ALL_FIELDS` order and a test asserts they are equal.
+- The reader in `packages/utils` also reports the `empty` problem (the web file did before), so the web only adds the engine step.
+- `fast-check` became a dev dependency of `packages/utils` (property tests of `gradeChart`).
+- Lint limits (60 lines per function, 300 per file) made the repositories split: `adapters/memory/workshop-size-charts.ts`, `adapters/supabase/workshop-size-chart-queries.ts`, `adapters/supabase/size-charts-schema.ts`, `adapters/chart-defaults.ts`.
+- Existing pgTAP `rls.test.sql` inserts now give `size_order` and `base_size` (the new columns are `not null`).
+- `POST`, `PUT` and grade all answer `{ chart, warnings }`.
+- A graded value outside 50-2500 mm is `VALIDATION_FAILED` (`details.fields["sizes.<size>.<field>"]`).
