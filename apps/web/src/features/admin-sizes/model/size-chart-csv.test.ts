@@ -1,6 +1,6 @@
 import type { Measurements, SizeChart } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
-import { exportChartCsv, importChartCsv, parseCsvRows } from "./size-chart-csv";
+import { exportChartCsv, importChartCsv } from "./size-chart-csv";
 
 /**
  * A plausible size in millimetres.
@@ -29,31 +29,6 @@ const size = (bust: number): Measurements => ({
   waistToFloor: 1020,
 });
 const CHART: SizeChart = { L: size(1000), M: size(920), S: size(840) };
-
-describe("parseCsvRows", () => {
-  it("handles quotes, doubled quotes, a BOM and every kind of line break", () => {
-    const rows = parseCsvRows('﻿a,"b,1","say ""hi"""\r\nc,d,e\rf,g,h\n');
-    expect(rows).toEqual([
-      ["a", "b,1", 'say "hi"'],
-      ["c", "d", "e"],
-      ["f", "g", "h"],
-    ]);
-  });
-
-  it("keeps a line break inside quotes and a last row without a final newline", () => {
-    expect(parseCsvRows('"a\nb",c\nd,e')).toEqual([
-      ["a\nb", "c"],
-      ["d", "e"],
-    ]);
-  });
-
-  it("splits on semicolons when the header has no comma", () => {
-    expect(parseCsvRows("measurement;S;M\nbust;84,5;92")).toEqual([
-      ["measurement", "S", "M"],
-      ["bust", "84,5", "92"],
-    ]);
-  });
-});
 
 describe("exportChartCsv", () => {
   it("writes the header in reading order and one row per measurement in cm", () => {

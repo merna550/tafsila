@@ -1151,7 +1151,7 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 ### Grading
 
 **Plain words:** Scaling one pattern up or down into other sizes using fixed rules.  
-**In Tafsila:** Tafsila drafts each size directly from measurements instead of grading; multi-size grading export is out of scope ([SRS section 1.2](../SRS.md)). **Level:** intermediate  
+**In Tafsila:** Tafsila drafts each size directly from measurements instead of grading; multi-size grading export is out of scope ([SRS section 1.2](../SRS.md)). The one place it grades is a workshop's own size chart: `gradeChart` in `packages/utils` fills every size from a base size with a step in millimetres per measurement, and keeps cells edited by hand ([workshop size charts](../backend/tutorials/workshop-size-charts.md)). **Level:** intermediate  
 **Learn:** <https://en.wikipedia.org/wiki/Pattern_grading>
 
 <a id="grainline"></a>

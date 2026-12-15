@@ -22,6 +22,7 @@ const JOURNEY_FOLDERS = new Set([
   "versions",
   "chat",
   "fabrics",
+  "size-charts",
 ]);
 
 /**
@@ -58,6 +59,38 @@ function responseFields(spec) {
 }
 
 /**
+ * Turns every path variable (`{id}`, `:id`, `{{id}}`) into `:p`, so spec paths and Postman paths compare equal.
+ *
+ * @param path - A URL path.
+ * @returns The path with anonymous variables.
+ */
+function anonymousPath(path) {
+  return path
+    .split("/")
+    .map((part) => (/^(\{.*\}|:\w+)$/.test(part) ? ":p" : part))
+    .join("/");
+}
+
+/**
+ * Collects the whole-body JSON examples of the request bodies (`content["application/json"].example`), keyed by
+ * "METHOD /path". The converter invents random keys for open-ended records, so a route with one gives its own example.
+ *
+ * @param spec - Parsed OpenAPI document.
+ * @returns A map from "PUT /api/x/:p" to the example text.
+ */
+function bodyExamples(spec) {
+  const examples = {};
+  for (const [path, methods] of Object.entries(spec.paths)) {
+    for (const [method, operation] of Object.entries(methods)) {
+      const example = operation.requestBody?.content?.["application/json"]?.example;
+      if (example !== undefined)
+        examples[`${method.toUpperCase()} ${anonymousPath(path)}`] = JSON.stringify(example, null, 2);
+    }
+  }
+  return examples;
+}
+
+/**
  * Builds a test event asserting that the 200 body has every documented field.
  *
  * @param keys - Documented property names.
@@ -79,13 +112,18 @@ function fieldsEvent(keys) {
  *
  * @param items - Postman items (folders or requests).
  * @param fields - Documented 200 fields by URL path.
+ * @param examples - Whole-body examples by "METHOD /path".
  * @returns A cleaned copy.
  */
-function normalizeItems(items, fields) {
+function normalizeItems(items, fields, examples) {
   return items.map((item) => {
-    if (item.item) return { ...item, item: normalizeItems(item.item, fields) };
+    if (item.item) return { ...item, item: normalizeItems(item.item, fields, examples) };
     const request = { ...item.request };
     delete request.auth;
+    const requestPath = anonymousPath(`/${request.url.path.join("/")}`);
+    const example = examples[`${request.method} ${requestPath}`];
+    if (example !== undefined && request.body?.raw !== undefined)
+      request.body = { ...request.body, raw: example };
     const keys = fields[`/${request.url.path.join("/")}`];
     return { ...item, request, response: [], event: keys ? [fieldsEvent(keys)] : [] };
   });
@@ -210,6 +248,7 @@ export function buildCollection(specText) {
         col.item = normalizeItems(
           col.item.filter((item) => !SKIPPED_FOLDERS.has(item.name) && !JOURNEY_FOLDERS.has(item.name)),
           responseFields(JSON.parse(specText)),
+          bodyExamples(JSON.parse(specText)),
         );
         const errCases = JSON.parse(readFileSync("postman/err-cases.json", "utf8"));
         const journey = JSON.parse(readFileSync("postman/journey.json", "utf8"));

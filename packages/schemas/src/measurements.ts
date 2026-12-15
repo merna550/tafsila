@@ -34,6 +34,34 @@ export const measurementsSchema = z.object({
 /** Validated body measurements in millimetres. */
 export type Measurements = z.infer<typeof measurementsSchema>;
 
+/** A measurement name (every key of the contract except `unit`). */
+export type MeasurementField = Exclude<keyof Measurements, "unit">;
+
+/** Every measurement in the order the form and the chart CSV show them (upper body, arms, lengths). */
+export const MEASUREMENT_FIELDS: readonly MeasurementField[] = [
+  "bust",
+  "highBust",
+  "underBust",
+  "waist",
+  "hip",
+  "neck",
+  "shoulderWidth",
+  "bustPointDistance",
+  "bustHeight",
+  "armLength",
+  "upperArm",
+  "wrist",
+  "height",
+  "backLength",
+  "frontLength",
+  "hipDepth",
+  "waistToKnee",
+  "waistToFloor",
+];
+
+/** Measurements a chart may leave empty. */
+export const OPTIONAL_MEASUREMENT_FIELDS: readonly MeasurementField[] = ["underBust"];
+
 /** How much room the garment has over the body. */
 export const easeProfileSchema = z.enum(["fitted", "regular", "loose"]);
 

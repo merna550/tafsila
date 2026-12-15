@@ -11,7 +11,6 @@ import type {
   Measurements,
   RuleCondition,
   RuleEffect,
-  SizeChart,
 } from "@tafsila/schemas";
 import {
   bigint,
@@ -95,17 +94,6 @@ export const measurementSets = pgTable(
     foreignKey({ columns: [table.clientId, table.ownerId], foreignColumns: [clients.id, clients.ownerId] }),
   ],
 );
-
-/** public.size_charts */
-export const sizeCharts = pgTable("size_charts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  sizes: jsonb("sizes").$type<SizeChart>().notNull(),
-  isDefault: boolean("is_default").notNull().default(false),
-  ownerId: uuid("owner_id"),
-  updatedBy: uuid("updated_by"),
-  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
-});
 
 /** public.profiles. The API reads and changes only `name`, `locale` and `share_designs` (column grants); the other columns are mirrored for completeness. */
 export const profiles = pgTable("profiles", {
@@ -333,3 +321,5 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   paidAt: timestamp("paid_at", { withTimezone: true, mode: "date" }),
 });
+
+export { sizeCharts } from "./size-charts-schema";

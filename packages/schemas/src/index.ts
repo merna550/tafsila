@@ -2,6 +2,7 @@
 export * from "./design-spec";
 export * from "./measurements";
 export * from "./size-chart";
+export * from "./workshop-size-chart";
 export * from "./analytics-events";
 export * from "./api-error";
 export * from "./me";

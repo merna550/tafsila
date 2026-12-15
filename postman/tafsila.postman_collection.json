@@ -2228,6 +2228,305 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "44 List size charts (system chart first)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.environment.set(\"systemChartId\", pm.response.json().items[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "45 Create a size chart from the standard chart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has chart\", () => pm.expect(pm.response.json()).to.have.property(\"chart\"));",
+                  "pm.test(\"has warnings\", () => pm.expect(pm.response.json()).to.have.property(\"warnings\"));",
+                  "pm.environment.set(\"sizeChartId\", pm.response.json().chart.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman abayas\",\n  \"labelling\": \"letters\",\n  \"from\": {\n    \"kind\": \"standard\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "46 Preview grading (nothing saved)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has chart\", () => pm.expect(pm.response.json()).to.have.property(\"chart\"));",
+                  "pm.test(\"has warnings\", () => pm.expect(pm.response.json()).to.have.property(\"warnings\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"steps\": {\n    \"bust\": 40,\n    \"highBust\": 40,\n    \"hip\": 40\n  },\n  \"apply\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{sizeChartId}}/grade",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{sizeChartId}}",
+                "grade"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "47 Apply grading",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has chart\", () => pm.expect(pm.response.json()).to.have.property(\"chart\"));",
+                  "pm.test(\"has warnings\", () => pm.expect(pm.response.json()).to.have.property(\"warnings\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"steps\": {\n    \"bust\": 40,\n    \"highBust\": 40,\n    \"hip\": 40\n  },\n  \"apply\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{sizeChartId}}/grade",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{sizeChartId}}",
+                "grade"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "48 Export the chart as CSV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{sizeChartId}}/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{sizeChartId}}",
+                "export"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "49 Read the chart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has name\", () => pm.expect(pm.response.json()).to.have.property(\"name\"));",
+                  "pm.test(\"has sizeOrder\", () => pm.expect(pm.response.json()).to.have.property(\"sizeOrder\"));",
+                  "pm.test(\"has baseSize\", () => pm.expect(pm.response.json()).to.have.property(\"baseSize\"));",
+                  "pm.test(\"has sizes\", () => pm.expect(pm.response.json()).to.have.property(\"sizes\"));",
+                  "pm.test(\"has edited\", () => pm.expect(pm.response.json()).to.have.property(\"edited\"));",
+                  "pm.test(\"has isSystem\", () => pm.expect(pm.response.json()).to.have.property(\"isSystem\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{sizeChartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{sizeChartId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "51 Delete the chart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{sizeChartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{sizeChartId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR 50 Delete the standard chart is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/{{systemChartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "{{systemChartId}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -2938,6 +3237,37 @@
               "path": [
                 "api",
                 "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR GET /api/size-charts/{id} of another workshop returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts/00000000-0000-4000-8000-0000000000ff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts",
+                "00000000-0000-4000-8000-0000000000ff"
               ]
             }
           },
@@ -3655,6 +3985,97 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/size-charts with an unreadable CSV returns 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is SIZE_CHART_CSV_INVALID\", () => pm.expect(pm.response.json().code).to.eql(\"SIZE_CHART_CSV_INVALID\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad file\",\n  \"labelling\": \"letters\",\n  \"from\": {\n    \"kind\": \"csv\",\n    \"csv\": \"name,S\\r\\nbust,84\\r\\n\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR POST /api/size-charts without a token returns 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code is UNAUTHENTICATED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"x\",\n  \"labelling\": \"letters\",\n  \"from\": {\n    \"kind\": \"standard\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/size-charts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "size-charts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR PUT /api/admin/size-charts/default as a normal user returns 403",
           "event": [
             {
@@ -3747,60 +4168,6 @@
           "response": []
         }
       ]
-    },
-    {
-      "name": "size-charts",
-      "description": {
-        "content": "",
-        "type": "text/plain"
-      },
-      "item": [
-        {
-          "name": "Read the default size chart (every size, measurements in millimetres)",
-          "request": {
-            "name": "Read the default size chart (every size, measurements in millimetres)",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "size-charts",
-                "default"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET"
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"response has the documented fields\", () => {",
-                  "  const body = pm.response.json();",
-                  "  for (const key of [\"id\",\"name\",\"sizes\"]) pm.expect(body).to.have.property(key);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        }
-      ],
-      "event": []
     },
     {
       "name": "system",
@@ -3938,7 +4305,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "e575a8b24cde7be94a36e2649832cee937bc8b46f3068d2f369736192635a669"
+    "_postman_id": "0c959143efba07ba468b7f236cee19ecf794c1ac13ea1cf83da78f9438d7a7c8"
   },
   "auth": {
     "type": "bearer",

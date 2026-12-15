@@ -74,6 +74,19 @@ update public.clients set phone = '+442079460958', area = 'London', tags = array
 update public.clients set phone = '+201000000015' where id = '00000000-0000-4000-8000-0000000000b5';
 update public.measurement_sets set created_at = now() - interval '200 days' where client_id = '00000000-0000-4000-8000-0000000000b5';
 
+-- Workshop size chart (issue #428): the pro user's "factory abayas" chart, numbers 50-58 with base 54, graded from the
+-- standard size M by 40 mm (bust, high bust, hip) and 30 mm (waist) per size.
+insert into public.size_charts (name, sizes, labelling, size_order, base_size, owner_id)
+select 'عبايات المصنع',
+  (select jsonb_object_agg(l.label, m.sizes -> 'M' || jsonb_build_object(
+      'bust', (m.sizes -> 'M' ->> 'bust')::int + (l.pos - 3) * 40,
+      'highBust', (m.sizes -> 'M' ->> 'highBust')::int + (l.pos - 3) * 40,
+      'waist', (m.sizes -> 'M' ->> 'waist')::int + (l.pos - 3) * 30,
+      'hip', (m.sizes -> 'M' ->> 'hip')::int + (l.pos - 3) * 40))
+   from unnest(array['50', '52', '54', '56', '58']) with ordinality as l(label, pos)),
+  'numbers', array['50', '52', '54', '56', '58'], '54', '00000000-0000-4000-8000-000000000002'
+from public.size_charts m where m.is_default and m.owner_id is null;
+
 -- Orders (issue #417): the pro user has one order at every stage; money is in piastres (1 EGP = 100).
 insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, notes) values
   ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Evening dress', 'waiting_deposit', 250000, 0, '2027-01-20', null),

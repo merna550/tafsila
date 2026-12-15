@@ -3,7 +3,9 @@ import { sizeChartSchema, type UpdateSizeChartInput } from "@tafsila/schemas";
 import { and, eq, isNull } from "drizzle-orm";
 import { AppError } from "../../domain/errors";
 import type { SizeChartRecord, SizeChartRepository } from "../../ports/size-chart-repository";
+import { orderAndBase } from "../chart-defaults";
 import { adminAudit, sizeCharts } from "./schema";
+import { createWorkshopSizeChartQueries } from "./workshop-size-chart-queries";
 import type { WithUser } from "./with-user";
 
 /** Audit action written for every admin chart save. */
@@ -56,6 +58,7 @@ export function createSizeChartRepository(withUser: WithUser): SizeChartReposito
           .set({
             name: input.name ?? before.name,
             sizes: input.sizes,
+            ...orderAndBase(Object.keys(input.sizes)),
             updatedBy: admin.userId,
             updatedAt: new Date(),
           })
@@ -71,5 +74,6 @@ export function createSizeChartRepository(withUser: WithUser): SizeChartReposito
         });
         return toRecord(after);
       }),
+    ...createWorkshopSizeChartQueries(withUser),
   };
 }

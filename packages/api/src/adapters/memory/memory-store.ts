@@ -16,6 +16,7 @@ import type {
   OrderEvent,
   Profile,
   SizeChartResponse,
+  SizeLabelling,
 } from "@tafsila/schemas";
 
 /** A client row plus its owner. */
@@ -60,10 +61,16 @@ export interface ChatRow extends ChatRowFields {
   readonly proposedPatch: unknown;
 }
 
-/** A system size chart row with its edit trail (absent until an admin saves it). */
+/** A size chart row with its edit trail (absent until saved). Without `ownerId` it is a system chart; the first system chart is the default. */
 export interface ChartRow extends SizeChartResponse {
   readonly updatedAt?: string;
   readonly updatedBy?: string | null;
+  /** Workshop that owns the chart (absent for a system chart). */
+  readonly ownerId?: string;
+  readonly labelling?: SizeLabelling;
+  readonly sizeOrder?: readonly string[];
+  readonly baseSize?: string;
+  readonly edited?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** A fabric calculation row plus its owner and the hash of its options. */
@@ -123,7 +130,7 @@ export interface MemoryStore {
   versions: VersionRow[];
   /** Chat messages in insertion order. */
   chats: ChatRow[];
-  /** System size charts; the first default one is served. */
+  /** Size charts: system ones (no owner; the first is the default) and workshop ones. */
   sizeCharts: ChartRow[];
   /** The fabric catalogue; starts as the package's draft data, like the migration's seed. */
   fabrics: AdminFabric[];

@@ -11,10 +11,10 @@ update public.profiles set role = 'admin' where id = 'cccccccc-0000-4000-8000-00
 insert into public.clients (id, owner_id, name) values
   ('aaaaaaaa-0000-4000-8000-0000000000a1', 'aaaaaaaa-0000-4000-8000-000000000001', 'A client'),
   ('bbbbbbbb-0000-4000-8000-0000000000b1', 'bbbbbbbb-0000-4000-8000-000000000002', 'B client');
-insert into public.size_charts (id, name, sizes) values
-  ('11111111-0000-4000-8000-000000000001', 'system chart', '{}');
-insert into public.size_charts (id, name, sizes, owner_id) values
-  ('22222222-0000-4000-8000-000000000002', 'A private chart', '{}', 'aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.size_charts (id, name, sizes, size_order, base_size) values
+  ('11111111-0000-4000-8000-000000000001', 'system chart', '{}', '{M}', 'M');
+insert into public.size_charts (id, name, sizes, size_order, base_size, owner_id) values
+  ('22222222-0000-4000-8000-000000000002', 'A private chart', '{}', '{M}', 'M', 'aaaaaaaa-0000-4000-8000-000000000001');
 insert into public.admin_audit (who, action) values ('cccccccc-0000-4000-8000-000000000003', 'seed');
 
 -- Acts as a signed-in user: the same role and claim the API sets inside withUser.
@@ -70,16 +70,16 @@ select is((select count(*)::int from public.size_charts where name = 'A private 
 select throws_ok($$ select * from public.clients $$, '42501', null, '11 anon has no access to clients');
 
 select pg_temp.act_as('aaaaaaaa-0000-4000-8000-000000000001');
-select throws_ok($$ insert into public.size_charts (name, sizes) values ('x', '{}') $$,
+select throws_ok($$ insert into public.size_charts (name, sizes, size_order, base_size) values ('x', '{}', '{M}', 'M') $$,
   '42501', null, '12 normal user cannot create a system chart');
 update public.size_charts set name = 'hacked' where id = '11111111-0000-4000-8000-000000000001';
-select lives_ok($$ insert into public.size_charts (name, sizes, owner_id)
-  values ('mine', '{}', auth.uid()) $$, '15 user creates own private chart');
+select lives_ok($$ insert into public.size_charts (name, sizes, size_order, base_size, owner_id)
+  values ('mine', '{}', '{M}', 'M', auth.uid()) $$, '15 user creates own private chart');
 select pg_temp.reset();
 select is((select name from public.size_charts where id = '11111111-0000-4000-8000-000000000001'), 'system chart', '13 normal user cannot update a system chart');
 
 select pg_temp.act_as('cccccccc-0000-4000-8000-000000000003');
-select lives_ok($$ insert into public.size_charts (name, sizes) values ('admin chart', '{}') $$, '14 admin creates a system chart');
+select lives_ok($$ insert into public.size_charts (name, sizes, size_order, base_size) values ('admin chart', '{}', '{M}', 'M') $$, '14 admin creates a system chart');
 
 select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
 select is((select count(*)::int from public.size_charts where owner_id is not null), 0, '16 B cannot read A private chart');
