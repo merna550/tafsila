@@ -42,6 +42,8 @@ Sign-up, sign-in and reset go from the browser straight to Supabase Auth; our AP
 
 `/api/clients` stores phone (E.164, unique per workshop), area and tags, and the list returns a summary (sets, orders, last order, balance) with `q` (name or phone) and `filter` (`open`, `owes`, `old_measurements`) in one query per page. Details: [workshop clients](tutorials/workshop-clients.md), [ADR-425](../decisions/425-client-phone.md).
 
+`/api/orders` adds a number per workshop (from 1001, assigned by the database), garment, fabric and lining notes, one next appointment and links to a design, pattern version and measurement set; `GET /api/orders/{id}/events` returns the history (created, stage changes), written by a trigger. Details: [workshop orders](tutorials/workshop-orders.md), [ADR-427](../decisions/427-order-details.md).
+
 `POST/GET /api/designs`, `GET/PATCH/DELETE /api/designs/:id` (all behind `requireAuth`, rows through `withUser`, RLS is the guard). An untitled design is named by `domain/design-title.ts` (category word in the profile language + Cairo date). The list summary (version count, current status, client name) is one query; `GET /:id` returns the current version's stored inputs only. Versions are written by #245. Details: [ADR-242](../decisions/242-designs-api.md).
 
 **Pattern versions** (`routes/pattern-versions.ts`): `POST/GET /api/designs/:id/versions`, `GET /api/versions/:id`, `POST /api/versions/:id/restore`. The server re-runs the engine (`domain/run-pattern.ts`), stores only `pass`/`warn` results, appends in one `withUser` transaction with the design row locked, and restores by appending a copy (history is append-only). Details: [ADR-245](../decisions/245-pattern-versions-api.md).
