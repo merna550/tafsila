@@ -86,6 +86,7 @@ test.describe("client import", () => {
     test.skip(testInfo.project.name !== "ar-desktop");
     await signUpFreshUser(page);
     await openImport(page);
+    await page.getByRole("tab", { name: t.clients.import.tabs.contacts }).click();
     await expect(page.getByText(t.clients.import.noContacts)).toBeVisible();
 
     await page.addInitScript(() => {

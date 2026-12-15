@@ -492,7 +492,7 @@
       "pickContacts": "Pick from contacts",
       "noContacts": "Picking contacts works in Chrome on Android. On a computer, save the numbers as a CSV file",
       "useFile": "Use a CSV file",
-      "file": "CSV file",
+      "file": "Choose the file",
       "fileHint": "From Excel: Save as, CSV UTF-8. Columns: name, then phone",
       "tooMany": "The file has more than {max} rows; only the first {max} are read",
       "checking": "Checking",
