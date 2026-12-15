@@ -2672,6 +2672,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** Paymob payment webhooks (planned), verified with [HMAC](#hmac) and handled [idempotently](#idempotency). **Card:** [Paymob](tech/paymob-fawry.md) · **Level:** intermediate  
 **Learn:** <https://docs.github.com/en/webhooks/about-webhooks>
 
+<a id="wa-me-link"></a>
+
+### wa.me link
+
+**Plain words:** A web address that opens WhatsApp with a chosen number and a ready message; the person only presses send. No account with WhatsApp or payment is needed.  
+**In Tafsila:** `buildWhatsAppLink` in `packages/utils` builds it from a stored E.164 phone and a text from `messages/*.json` (FR-WS-11); a phone shares a file with the share sheet, a desktop downloads it and opens the link. **Level:** beginner  
+**Learn:** <https://faq.whatsapp.com/5913398998672934>
+
 <a id="workspace"></a>
 
 ### Workspace

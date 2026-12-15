@@ -2,3 +2,4 @@
 export * from "./units";
 export * from "./scrub-event";
 export * from "./phone";
+export * from "./whatsapp";

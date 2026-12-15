@@ -1895,5 +1895,18 @@
       "payment": "Payment recorded",
       "deleted": "Order deleted"
     }
+  },
+  "whatsapp": {
+    "templates": {
+      "stageUpdate": "Hi {client}, your {piece} is now at the {stage} stage. {workshop}",
+      "fittingAppointment": "Hi {client}, your {piece} fitting is on {date} at {time}. Reply to this message to change it. {workshop}",
+      "paymentReminder": "Hi {client}, a reminder that {remaining} is still due for your {piece}. Thank you. {workshop}",
+      "paymentReceipt": "Hi {client}, we received {amount} for your {piece} on {date}. Remaining: {remaining}. Thank you. {workshop}",
+      "reportSent": "Hi {client}, here is report {number}. {workshop}",
+      "requestAccept": "Hi {client}, we got your request ({piece}). The price is {amount}. Shall we start? Reply to confirm. {workshop}",
+      "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
+      "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
+      "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
+    }
   }
 }
