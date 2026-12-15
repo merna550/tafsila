@@ -455,5 +455,44 @@
     "auth": false,
     "status": 401,
     "code": "UNAUTHENTICATED"
+  },
+  {
+    "name": "ERR POST /api/size-charts with an unreadable CSV returns 422",
+    "method": "POST",
+    "path": "/api/size-charts",
+    "auth": true,
+    "body": {
+      "name": "Bad file",
+      "labelling": "letters",
+      "from": {
+        "kind": "csv",
+        "csv": "name,S\r\nbust,84\r\n"
+      }
+    },
+    "status": 422,
+    "code": "SIZE_CHART_CSV_INVALID"
+  },
+  {
+    "name": "ERR GET /api/size-charts/{id} of another workshop returns 404",
+    "method": "GET",
+    "path": "/api/size-charts/00000000-0000-4000-8000-0000000000d1",
+    "auth": true,
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/size-charts without a token returns 401",
+    "method": "POST",
+    "path": "/api/size-charts",
+    "auth": false,
+    "body": {
+      "name": "x",
+      "labelling": "letters",
+      "from": {
+        "kind": "standard"
+      }
+    },
+    "status": 401,
+    "code": "UNAUTHENTICATED"
   }
 ]

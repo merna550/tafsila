@@ -53,6 +53,24 @@ function failing(): () => Promise<never> {
 }
 
 /**
+ * The size chart repository whose every method rejects.
+ *
+ * @returns Rejecting size chart repository.
+ */
+function rejectingSizeCharts(): SizeChartRepository {
+  return {
+    getDefault: failing(),
+    getDefaultRecord: failing(),
+    replaceDefault: failing(),
+    listWorkshop: failing(),
+    getWorkshop: failing(),
+    createWorkshop: failing(),
+    replaceWorkshop: failing(),
+    removeWorkshop: failing(),
+  };
+}
+
+/**
  * Creates repositories whose every method rejects.
  *
  * @returns Rejecting client and measurement set repositories.
@@ -95,7 +113,7 @@ export function createRejectingRepositories(): Repositories {
       update: failing(),
       remove: failing(),
     },
-    sizeCharts: { getDefault: failing(), getDefaultRecord: failing(), replaceDefault: failing() },
+    sizeCharts: rejectingSizeCharts(),
     fabrics: { list: failing(), create: failing(), update: failing(), remove: failing() },
     fabricRules: { list: failing(), create: failing(), update: failing(), remove: failing() },
     fabricCalcs: { save: failing(), latest: failing() },

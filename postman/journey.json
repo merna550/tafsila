@@ -644,5 +644,87 @@
     "path": "/api/billing/products",
     "status": 200,
     "has": ["items"]
+  },
+  {
+    "name": "44 List size charts (system chart first)",
+    "method": "GET",
+    "path": "/api/size-charts",
+    "status": 200,
+    "has": ["items"],
+    "capture": {
+      "systemChartId": "items[0].id"
+    }
+  },
+  {
+    "name": "45 Create a size chart from the standard chart",
+    "method": "POST",
+    "path": "/api/size-charts",
+    "body": {
+      "name": "Postman abayas",
+      "labelling": "letters",
+      "from": {
+        "kind": "standard"
+      }
+    },
+    "status": 201,
+    "has": ["chart", "warnings"],
+    "capture": {
+      "sizeChartId": "chart.id"
+    }
+  },
+  {
+    "name": "46 Preview grading (nothing saved)",
+    "method": "POST",
+    "path": "/api/size-charts/{{sizeChartId}}/grade",
+    "body": {
+      "steps": {
+        "bust": 40,
+        "highBust": 40,
+        "hip": 40
+      },
+      "apply": false
+    },
+    "status": 200,
+    "has": ["chart", "warnings"]
+  },
+  {
+    "name": "47 Apply grading",
+    "method": "POST",
+    "path": "/api/size-charts/{{sizeChartId}}/grade",
+    "body": {
+      "steps": {
+        "bust": 40,
+        "highBust": 40,
+        "hip": 40
+      },
+      "apply": true
+    },
+    "status": 200,
+    "has": ["chart", "warnings"]
+  },
+  {
+    "name": "48 Export the chart as CSV",
+    "method": "GET",
+    "path": "/api/size-charts/{{sizeChartId}}/export",
+    "status": 200
+  },
+  {
+    "name": "49 Read the chart",
+    "method": "GET",
+    "path": "/api/size-charts/{{sizeChartId}}",
+    "status": 200,
+    "has": ["id", "name", "sizeOrder", "baseSize", "sizes", "edited", "isSystem"]
+  },
+  {
+    "name": "50 Delete the standard chart is refused",
+    "method": "DELETE",
+    "path": "/api/size-charts/{{systemChartId}}",
+    "status": 403
+  },
+  {
+    "name": "51 Delete the chart",
+    "method": "DELETE",
+    "path": "/api/size-charts/{{sizeChartId}}",
+    "status": 204
   }
 ]

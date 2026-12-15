@@ -26,6 +26,7 @@ export const apiErrorBodySchema = z.object({
           }),
         )
         .optional(),
+      problems: z.array(z.looseObject({ kind: z.string() })).optional(),
       report: validationReportSchema.optional(),
       used: z.number().int().nonnegative().optional(),
       limit: z.number().int().positive().optional(),

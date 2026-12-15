@@ -1,6 +1,7 @@
 /** Domain errors: every code lives in ERROR_CATALOGUE with bilingual messages; the error handler maps them to HTTP (ADR-030). */
 
 import type { MeasurementIssueDto, ValidationReport } from "@tafsila/schemas";
+import type { CsvProblem } from "@tafsila/utils";
 
 /** One entry of the error catalogue: what the user sees and what the team needs to fix it. */
 export interface ErrorDefinition {
@@ -147,6 +148,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "جدول المقاسات فيه قيم غير منطقية، راجعي الخانات المحددة",
     messageEn: "The size chart has impossible values, check the highlighted cells",
   },
+  SIZE_CHART_CSV_INVALID: {
+    status: 422,
+    messageAr: "ملف المقاسات فيه أخطاء، راجعي السطور المذكورة",
+    messageEn: "The size chart file has errors; check the listed lines",
+  },
   FABRIC_NOT_FOUND: {
     status: 404,
     messageAr: "الخامة غير موجودة في الكتالوج",
@@ -273,6 +279,8 @@ export interface ErrorDetails {
   readonly fields?: Readonly<Record<string, string>>;
   /** Bilingual measurement problems from the engine (MEASUREMENTS_INVALID), so the UI picks the language. */
   readonly issues?: readonly (MeasurementIssueDto & { readonly size?: string })[];
+  /** Problems of a chart CSV file, each with a `kind` and the line, size or measurement it is about (SIZE_CHART_CSV_INVALID). */
+  readonly problems?: readonly CsvProblem[];
   /** The failed validation report of the engine (PATTERN_INVALID). */
   readonly report?: ValidationReport;
   /** Seconds until the caller may try again (429 phone codes); also sent as the Retry-After header. */
@@ -384,6 +392,18 @@ export class SizeChartInvalidError extends AppError {
     for (const issue of issues)
       for (const field of issue.fields) fields[`${issue.size}.${field}`] ??= issue.message_en;
     super("SIZE_CHART_INVALID", { details: { fields, issues } });
+  }
+}
+
+/** Raised when a chart CSV file cannot be read; nothing is saved. */
+export class SizeChartCsvInvalidError extends AppError {
+  /**
+   * Creates the error from the reader's problems.
+   *
+   * @param problems - Everything wrong with the file, in file order.
+   */
+  constructor(problems: readonly CsvProblem[]) {
+    super("SIZE_CHART_CSV_INVALID", { details: { problems } });
   }
 }
 

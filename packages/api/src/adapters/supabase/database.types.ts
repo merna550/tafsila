@@ -78,6 +78,10 @@ export type Database = {
           sizes: Json;
           is_default: boolean;
           owner_id: string | null;
+          labelling: "letters" | "numbers" | "ages";
+          size_order: string[];
+          base_size: string;
+          edited: Json;
           updated_by: string | null;
           updated_at: string;
         };
@@ -87,9 +91,22 @@ export type Database = {
           sizes: Json;
           is_default?: boolean;
           owner_id?: string | null;
+          labelling?: "letters" | "numbers" | "ages";
+          size_order: string[];
+          base_size: string;
+          edited?: Json;
           updated_by?: string | null;
         };
-        Update: { name?: string; sizes?: Json; is_default?: boolean; updated_by?: string | null };
+        Update: {
+          name?: string;
+          sizes?: Json;
+          is_default?: boolean;
+          labelling?: "letters" | "numbers" | "ages";
+          size_order?: string[];
+          base_size?: string;
+          edited?: Json;
+          updated_by?: string | null;
+        };
       };
       fabrics: {
         Row: {
