@@ -1,6 +1,6 @@
-# 429: Client import API
+# ADR-429 · 2026-12-15 · Client import API
 
-Date: 2026-12-15 · Issue: #429 · SRS: FR-WS-04
+Issue #429 · SRS FR-WS-04
 
 - One endpoint, `POST /api/clients/import`, with a `dryRun` flag instead of loading every client in the browser to find duplicates. The server stays the only judge of phone rules and plan limits.
 - Phone is required on import (the duplicate check needs it); a row without a usable number is reported `invalid_phone`.

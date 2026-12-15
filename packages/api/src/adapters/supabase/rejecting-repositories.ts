@@ -71,20 +71,31 @@ function rejectingSizeCharts(): SizeChartRepository {
 }
 
 /**
+ * The client repository whose every method rejects.
+ *
+ * @returns Rejecting client repository.
+ */
+function rejectingClients(): ClientRepository {
+  return {
+    create: failing(),
+    list: failing(),
+    count: failing(),
+    get: failing(),
+    update: failing(),
+    remove: failing(),
+    existingPhones: failing(),
+    importMany: failing(),
+  };
+}
+
+/**
  * Creates repositories whose every method rejects.
  *
  * @returns Rejecting client and measurement set repositories.
  */
 export function createRejectingRepositories(): Repositories {
   return {
-    clients: {
-      create: failing(),
-      list: failing(),
-      count: failing(),
-      get: failing(),
-      update: failing(),
-      remove: failing(),
-    },
+    clients: rejectingClients(),
     orders: {
       create: failing(),
       list: failing(),

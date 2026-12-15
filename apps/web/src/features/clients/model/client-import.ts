@@ -1,5 +1,5 @@
 /** Turns a CSV file or the phone's picked contacts into the rows the import API takes (FR-WS-04). */
-import { MAX_IMPORT_ROWS, type ImportClientRow } from "@tafsila/schemas";
+import { MAX_IMPORT_ROWS, type ImportClientRow, type ImportRowStatus } from "@tafsila/schemas";
 import { normalizeClientPhone, parseCsvRows } from "@tafsila/utils";
 
 /** A row read from the file or a contact; `phone` may be empty, which is marked invalid on screen without asking the API. */
@@ -146,4 +146,46 @@ export function sendable(candidates: readonly ImportCandidate[]): {
     return { name, phone, ...(area ? { area } : {}) };
   });
   return { rows, positions };
+}
+
+/** One line of the import list: the candidate and what the dry run said about it. */
+export interface ImportLine {
+  /** Position in the read rows. */
+  readonly index: number;
+  /** The row. */
+  readonly row: ImportCandidate;
+  /** Verdict: `new` can be selected; the rest are greyed. */
+  readonly status: ImportRowStatus;
+  /** Normalised phone from the server, if valid. */
+  readonly phone: string | null;
+}
+
+/** What the import dialog needs from the flow hook. */
+export interface ImportFlow {
+  /** Lines in file order. */
+  readonly lines: readonly ImportLine[];
+  /** Positions of the selected lines. */
+  readonly selected: ReadonlySet<number>;
+  /** Changes one line's selection. */
+  readonly toggle: (index: number, on: boolean) => void;
+  /** Room the plan has (null = unlimited or not known yet). */
+  readonly remaining: number | null;
+  /** True when the source had more rows than one import takes. */
+  readonly tooMany: boolean;
+  /** True while a request runs. */
+  readonly pending: boolean;
+  /** Takes rows read from a source and asks the server what would happen. */
+  readonly load: (read: CsvRows) => Promise<void>;
+  /** Imports the selected lines; resolves true on success. */
+  readonly run: () => Promise<boolean>;
+  /** Forgets everything (dialog closed). */
+  readonly reset: () => void;
+}
+
+/** The Contact Picker as the dialog sees it. */
+export interface ContactPicker {
+  /** True when the browser can pick contacts. */
+  readonly supported: boolean;
+  /** Opens the picker; resolves with the chosen contacts (empty when she cancels). */
+  readonly pick: () => Promise<PickedContact[]>;
 }

@@ -5,6 +5,8 @@ import { useMemo, useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, useRouter, type AppLocale } from "@/shared/i18n";
 import { ClientFormDialog } from "./components/ClientFormDialog";
+import { ImportClients } from "./ImportClients";
+import { ClientsActions } from "./components/ClientsActions";
 import { ClientsHeading } from "./components/ClientsHeading";
 import { NewClientButton } from "./components/NewClientButton";
 import { ClientSearch } from "./components/ClientSearch";
@@ -44,7 +46,9 @@ export function ClientsScreen(): ReactElement {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <ClientsHeading
         total={list.isPending ? null : list.total}
-        action={isFirstVisit ? undefined : <NewClientButton label={t("new")} onClick={openCreate} />}
+        action={
+          <ClientsActions showNew={!isFirstVisit} onNew={openCreate} importButton={<ImportClients />} />
+        }
       />
       {isFirstVisit ? null : <ClientSearch value={text} onChange={setText} />}
       <DataState

@@ -477,6 +477,37 @@
     },
     "newPattern": {
       "label": "New pattern"
+    },
+    "import": {
+      "open": "Import",
+      "title": "Import clients",
+      "description": "Add your clients in one go from your contacts or a file.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "sources": "Where the clients are",
+      "tabs": {
+        "contacts": "Phone contacts",
+        "file": "CSV file"
+      },
+      "pickContacts": "Pick from contacts",
+      "noContacts": "Picking contacts works in Chrome on Android. On a computer, save the numbers as a CSV file",
+      "useFile": "Use a CSV file",
+      "file": "CSV file",
+      "fileHint": "From Excel: Save as, CSV UTF-8. Columns: name, then phone",
+      "tooMany": "The file has more than {max} rows; only the first {max} are read",
+      "checking": "Checking",
+      "search": "Search by name or number",
+      "selected": "{count} selected",
+      "confirm": "Import {count}",
+      "overLimit": "Your plan allows {remaining} more clients. Unselect some",
+      "done": "{created} added, {skipped} skipped",
+      "status": {
+        "new": "New",
+        "created": "Added",
+        "phone_taken": "Already added",
+        "duplicate_in_file": "Repeated in the file",
+        "invalid_phone": "Invalid number"
+      }
     }
   },
   "settings": {

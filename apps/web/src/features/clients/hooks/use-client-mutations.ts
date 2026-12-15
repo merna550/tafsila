@@ -1,6 +1,12 @@
 "use client";
 /** Hooks that create, update and delete a client; each refreshes the cached lists and profiles when it succeeds. */
-import { clientSchema, type Client } from "@tafsila/schemas";
+import {
+  clientSchema,
+  importClientsResultSchema,
+  type Client,
+  type ImportClientRow,
+  type ImportClientsResult,
+} from "@tafsila/schemas";
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiRequest } from "@/shared/api";
@@ -58,5 +64,27 @@ export function useDeleteClient(id: string): UseMutationResult<undefined, Error,
   return useMutation({
     mutationFn: () => apiRequest(`/clients/${id}`, { method: "DELETE", schema: z.undefined() }),
     onSuccess: invalidate,
+  });
+}
+
+/** What {@link useImportClients} sends. */
+export interface ImportVariables {
+  /** Rows to check or create. */
+  readonly clients: readonly ImportClientRow[];
+  /** True to only report what would happen. */
+  readonly dryRun: boolean;
+}
+
+/**
+ * Checks (dry run) or creates (real run) many clients; only a real run refreshes the lists.
+ *
+ * @returns The mutation; its result has a status per row.
+ */
+export function useImportClients(): UseMutationResult<ImportClientsResult, Error, ImportVariables> {
+  const invalidate = useInvalidateClients();
+  return useMutation({
+    mutationFn: (variables: ImportVariables) =>
+      apiRequest("/clients/import", { method: "POST", body: variables, schema: importClientsResultSchema }),
+    onSuccess: (_result, variables) => (variables.dryRun ? undefined : invalidate()),
   });
 }
