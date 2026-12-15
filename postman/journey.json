@@ -16,7 +16,7 @@
     }
   },
   {
-    "name": "01b Create another client with the same phone",
+    "name": "ERR 01b Create another client with the same phone returns 409",
     "method": "POST",
     "path": "/api/clients",
     "body": {
