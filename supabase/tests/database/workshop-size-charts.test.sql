@@ -29,7 +29,7 @@ grant execute on function pg_temp.act_as(uuid), pg_temp.act_anon(), pg_temp.rese
 
 -- 1-2 A sees the system chart and her own, not B's
 select pg_temp.act_as('aaaaaaaa-0000-4000-8000-000000000001');
-select is((select count(*)::int from public.size_charts), 2, '1 A sees the system chart and her own');
+select is((select count(*)::int from public.size_charts where name in ('system chart', 'A chart', 'B chart')), 2, '1 A sees the system chart and her own, not B''s (the seeded default is not counted)');
 select is((select count(*)::int from public.size_charts where name = 'B chart'), 0, '2 A cannot see B''s chart');
 
 -- 3-4 A writes her own chart, not B's
@@ -65,7 +65,7 @@ select throws_ok($$ insert into public.size_charts (name, sizes, size_order, bas
 -- 12-13 anonymous reads only the system chart and cannot write
 select pg_temp.reset();
 select pg_temp.act_anon();
-select is((select count(*)::int from public.size_charts), 1, '12 anon sees only the system chart');
+select is((select count(*)::int from public.size_charts where name in ('system chart', 'A chart', 'B chart')), 1, '12 anon sees only the system chart');
 select throws_ok($$ insert into public.size_charts (name, sizes, size_order, base_size) values ('x', '{}', '{S}', 'S') $$,
   '42501', null, '13 anon cannot write');
 
