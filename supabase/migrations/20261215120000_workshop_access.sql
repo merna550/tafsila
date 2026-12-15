@@ -32,7 +32,7 @@ as $$
 $$;
 
 comment on function private.workshop_owner_ids(text) is
-  'Workshops (owner ids) the caller may act for with the given permission; empty for an unknown permission or no caller. Policies use owner_id = any ((select private.workshop_owner_ids(...))).';
+  'Workshops (owner ids) the caller may act for with the given permission; empty for an unknown permission or no caller. Policies use owner_id = any (((select private.workshop_owner_ids(...))::uuid[])).';
 comment on function private.workshop_can(uuid, text) is
   'True when the caller may act for the workshop owner_id with the given permission (boolean form of workshop_owner_ids).';
 
@@ -64,35 +64,35 @@ $$;
 -- clients: read with clients.read, write with clients.write.
 drop policy clients_owner on public.clients;
 create policy clients_select on public.clients for select to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.read'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.read'))::uuid[])));
 create policy clients_insert on public.clients for insert to authenticated
-  with check (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  with check (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 create policy clients_update on public.clients for update to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.write'))))
-  with check (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])))
+  with check (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 create policy clients_delete on public.clients for delete to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 
 -- measurement_sets: same permissions as clients.
 drop policy measurement_sets_owner on public.measurement_sets;
 create policy measurement_sets_select on public.measurement_sets for select to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.read'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.read'))::uuid[])));
 create policy measurement_sets_insert on public.measurement_sets for insert to authenticated
-  with check (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  with check (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 create policy measurement_sets_update on public.measurement_sets for update to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.write'))))
-  with check (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])))
+  with check (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 create policy measurement_sets_delete on public.measurement_sets for delete to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('clients.write'))));
+  using (owner_id = any (((select private.workshop_owner_ids('clients.write'))::uuid[])));
 
 -- orders: one permission for every command.
 drop policy orders_owner on public.orders;
 create policy orders_select on public.orders for select to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('orders'))));
+  using (owner_id = any (((select private.workshop_owner_ids('orders'))::uuid[])));
 create policy orders_insert on public.orders for insert to authenticated
-  with check (owner_id = any ((select private.workshop_owner_ids('orders'))));
+  with check (owner_id = any (((select private.workshop_owner_ids('orders'))::uuid[])));
 create policy orders_update on public.orders for update to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('orders'))))
-  with check (owner_id = any ((select private.workshop_owner_ids('orders'))));
+  using (owner_id = any (((select private.workshop_owner_ids('orders'))::uuid[])))
+  with check (owner_id = any (((select private.workshop_owner_ids('orders'))::uuid[])));
 create policy orders_delete on public.orders for delete to authenticated
-  using (owner_id = any ((select private.workshop_owner_ids('orders'))));
+  using (owner_id = any (((select private.workshop_owner_ids('orders'))::uuid[])));
