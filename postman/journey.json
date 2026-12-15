@@ -716,7 +716,7 @@
     "has": ["id", "name", "sizeOrder", "baseSize", "sizes", "edited", "isSystem"]
   },
   {
-    "name": "50 Delete the standard chart is refused",
+    "name": "ERR 50 Delete the standard chart is refused",
     "method": "DELETE",
     "path": "/api/size-charts/{{systemChartId}}",
     "status": 403

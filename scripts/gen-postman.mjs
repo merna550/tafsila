@@ -22,6 +22,7 @@ const JOURNEY_FOLDERS = new Set([
   "versions",
   "chat",
   "fabrics",
+  "size-charts",
 ]);
 
 /**
