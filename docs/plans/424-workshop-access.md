@@ -80,3 +80,7 @@ Size **S** (label says XS: migration with 12 policies, a 20-assertion pgTAP file
 ## Decisions (the build writes them)
 
 - `docs/decisions/424-workshop-access.md`: set-returning `workshop_owner_ids` for policies (index-friendly, one call per statement) with `workshop_can` as its boolean form; per-command policies with the mapping above; `authenticated` gets usage on `private` with the privilege guard test.
+
+## Deviations
+
+None from the approved plan. (The plan's own deviation from the issue text, `workshop_owner_ids` for policies and `workshop_can` as its boolean form, is recorded in `docs/decisions/424-workshop-access.md`.)

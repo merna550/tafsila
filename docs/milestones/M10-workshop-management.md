@@ -79,7 +79,7 @@ Every kept board, its requirement and its issue. "Built" means already in `main`
 
 ## Data model and RLS sketch
 
-All new tables have `owner_id` (= the workshop's owner account), same-owner composite foreign keys and RLS through `private.workshop_can(owner_id, '<permission>')` (#424, ADR-410 point 4). Money is in piastres.
+All new tables have `owner_id` (= the workshop's owner account), same-owner composite foreign keys and RLS through `owner_id = any ((select private.workshop_owner_ids('<permission>')))`, with `private.workshop_can(owner_id, '<permission>')` as its boolean form (#424, ADR-410 point 4, ADR-424). Money is in piastres.
 
 | Table (issue)                                       | Key columns                                                                                                                                                               | Permission                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
