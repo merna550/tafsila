@@ -42017,7 +42017,8 @@
                         "properties": {
                           "id": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "example": "00000000-0000-4000-8000-0000000000d1"
                           },
                           "name": {
                             "type": "string",
@@ -42049,7 +42050,8 @@
                           },
                           "updatedAt": {
                             "type": "string",
-                            "format": "date-time"
+                            "format": "date-time",
+                            "example": "2026-12-16T10:00:00.000Z"
                           }
                         },
                         "required": [
@@ -42507,7 +42509,8 @@
                           },
                           "chartId": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "example": "00000000-0000-4000-8000-0000000000d1"
                           }
                         },
                         "required": [
@@ -42561,7 +42564,8 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "format": "uuid"
+                          "format": "uuid",
+                          "example": "00000000-0000-4000-8000-0000000000d1"
                         },
                         "name": {
                           "type": "string",
@@ -42716,6 +42720,29 @@
                               "waistToKnee",
                               "waistToFloor"
                             ]
+                          },
+                          "example": {
+                            "M": {
+                              "unit": "mm",
+                              "height": 1600,
+                              "bust": 960,
+                              "highBust": 910,
+                              "underBust": 800,
+                              "waist": 780,
+                              "hip": 1040,
+                              "hipDepth": 205,
+                              "neck": 365,
+                              "shoulderWidth": 385,
+                              "backLength": 395,
+                              "frontLength": 435,
+                              "bustPointDistance": 190,
+                              "bustHeight": 250,
+                              "armLength": 575,
+                              "upperArm": 295,
+                              "wrist": 160,
+                              "waistToKnee": 570,
+                              "waistToFloor": 1000
+                            }
                           }
                         },
                         "edited": {
@@ -42757,7 +42784,8 @@
                         },
                         "updatedAt": {
                           "type": "string",
-                          "format": "date-time"
+                          "format": "date-time",
+                          "example": "2026-12-16T10:00:00.000Z"
                         }
                       },
                       "required": [
@@ -43781,7 +43809,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "format": "uuid"
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1"
                     },
                     "name": {
                       "type": "string",
@@ -43936,6 +43965,29 @@
                           "waistToKnee",
                           "waistToFloor"
                         ]
+                      },
+                      "example": {
+                        "M": {
+                          "unit": "mm",
+                          "height": 1600,
+                          "bust": 960,
+                          "highBust": 910,
+                          "underBust": 800,
+                          "waist": 780,
+                          "hip": 1040,
+                          "hipDepth": 205,
+                          "neck": 365,
+                          "shoulderWidth": 385,
+                          "backLength": 395,
+                          "frontLength": 435,
+                          "bustPointDistance": 190,
+                          "bustHeight": 250,
+                          "armLength": 575,
+                          "upperArm": 295,
+                          "wrist": 160,
+                          "waistToKnee": 570,
+                          "waistToFloor": 1000
+                        }
                       }
                     },
                     "edited": {
@@ -43977,7 +44029,8 @@
                     },
                     "updatedAt": {
                       "type": "string",
-                      "format": "date-time"
+                      "format": "date-time",
+                      "example": "2026-12-16T10:00:00.000Z"
                     }
                   },
                   "required": [
@@ -44763,6 +44816,37 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "name": "عبايات المصنع",
+                "labelling": "letters",
+                "baseSize": "M",
+                "sizeOrder": [
+                  "M"
+                ],
+                "sizes": {
+                  "M": {
+                    "unit": "mm",
+                    "height": 1600,
+                    "bust": 960,
+                    "highBust": 910,
+                    "underBust": 800,
+                    "waist": 780,
+                    "hip": 1040,
+                    "hipDepth": 205,
+                    "neck": 365,
+                    "shoulderWidth": 385,
+                    "backLength": 395,
+                    "frontLength": 435,
+                    "bustPointDistance": 190,
+                    "bustHeight": 250,
+                    "armLength": 575,
+                    "upperArm": 295,
+                    "wrist": 160,
+                    "waistToKnee": 570,
+                    "waistToFloor": 1000
+                  }
+                }
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -44919,6 +45003,29 @@
                         "waistToKnee",
                         "waistToFloor"
                       ]
+                    },
+                    "example": {
+                      "M": {
+                        "unit": "mm",
+                        "height": 1600,
+                        "bust": 960,
+                        "highBust": 910,
+                        "underBust": 800,
+                        "waist": 780,
+                        "hip": 1040,
+                        "hipDepth": 205,
+                        "neck": 365,
+                        "shoulderWidth": 385,
+                        "backLength": 395,
+                        "frontLength": 435,
+                        "bustPointDistance": 190,
+                        "bustHeight": 250,
+                        "armLength": 575,
+                        "upperArm": 295,
+                        "wrist": 160,
+                        "waistToKnee": 570,
+                        "waistToFloor": 1000
+                      }
                     }
                   }
                 },
@@ -44946,7 +45053,8 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "format": "uuid"
+                          "format": "uuid",
+                          "example": "00000000-0000-4000-8000-0000000000d1"
                         },
                         "name": {
                           "type": "string",
@@ -45101,6 +45209,29 @@
                               "waistToKnee",
                               "waistToFloor"
                             ]
+                          },
+                          "example": {
+                            "M": {
+                              "unit": "mm",
+                              "height": 1600,
+                              "bust": 960,
+                              "highBust": 910,
+                              "underBust": 800,
+                              "waist": 780,
+                              "hip": 1040,
+                              "hipDepth": 205,
+                              "neck": 365,
+                              "shoulderWidth": 385,
+                              "backLength": 395,
+                              "frontLength": 435,
+                              "bustPointDistance": 190,
+                              "bustHeight": 250,
+                              "armLength": 575,
+                              "upperArm": 295,
+                              "wrist": 160,
+                              "waistToKnee": 570,
+                              "waistToFloor": 1000
+                            }
                           }
                         },
                         "edited": {
@@ -45142,7 +45273,8 @@
                         },
                         "updatedAt": {
                           "type": "string",
-                          "format": "date-time"
+                          "format": "date-time",
+                          "example": "2026-12-16T10:00:00.000Z"
                         }
                       },
                       "required": [
@@ -47426,7 +47558,8 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "format": "uuid"
+                          "format": "uuid",
+                          "example": "00000000-0000-4000-8000-0000000000d1"
                         },
                         "name": {
                           "type": "string",
@@ -47581,6 +47714,29 @@
                               "waistToKnee",
                               "waistToFloor"
                             ]
+                          },
+                          "example": {
+                            "M": {
+                              "unit": "mm",
+                              "height": 1600,
+                              "bust": 960,
+                              "highBust": 910,
+                              "underBust": 800,
+                              "waist": 780,
+                              "hip": 1040,
+                              "hipDepth": 205,
+                              "neck": 365,
+                              "shoulderWidth": 385,
+                              "backLength": 395,
+                              "frontLength": 435,
+                              "bustPointDistance": 190,
+                              "bustHeight": 250,
+                              "armLength": 575,
+                              "upperArm": 295,
+                              "wrist": 160,
+                              "waistToKnee": 570,
+                              "waistToFloor": 1000
+                            }
                           }
                         },
                         "edited": {
@@ -47622,7 +47778,8 @@
                         },
                         "updatedAt": {
                           "type": "string",
-                          "format": "date-time"
+                          "format": "date-time",
+                          "example": "2026-12-16T10:00:00.000Z"
                         }
                       },
                       "required": [

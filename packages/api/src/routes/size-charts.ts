@@ -28,6 +28,37 @@ import { jsonContent } from "./json-content";
 /** Path parameter shared by the routes that address one chart. */
 const idParams = z.object({ id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }) });
 
+/** Example body of PUT /size-charts/{id} (one size; written out so the Postman collection is the same on every run). */
+const UPDATE_EXAMPLE = {
+  name: "عبايات المصنع",
+  labelling: "letters",
+  baseSize: "M",
+  sizeOrder: ["M"],
+  sizes: {
+    M: {
+      unit: "mm",
+      height: 1600,
+      bust: 960,
+      highBust: 910,
+      underBust: 800,
+      waist: 780,
+      hip: 1040,
+      hipDepth: 205,
+      neck: 365,
+      shoulderWidth: 385,
+      backLength: 395,
+      frontLength: 435,
+      bustPointDistance: 190,
+      bustHeight: 250,
+      armLength: 575,
+      upperArm: 295,
+      wrist: 160,
+      waistToKnee: 570,
+      waistToFloor: 1000,
+    },
+  },
+};
+
 /** Radix of the percent-encoding digits. */
 const HEX_RADIX = 16;
 
@@ -156,7 +187,7 @@ const putRoute = (c: Container) =>
     middleware: [requireAuth(c.tokenVerifier)] as const,
     request: {
       params: idParams,
-      body: { ...jsonContent(updateWorkshopSizeChartInputSchema), required: true },
+      body: { ...jsonContent(updateWorkshopSizeChartInputSchema, UPDATE_EXAMPLE), required: true },
     },
     responses: {
       [HTTP_OK]: {

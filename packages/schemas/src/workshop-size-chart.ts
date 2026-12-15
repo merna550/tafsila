@@ -43,17 +43,42 @@ const measurementNameSchema = z.enum(
   MEASUREMENT_FIELDS as readonly [MeasurementField, ...MeasurementField[]],
 );
 
+/** One size as the examples show it (keeps the generated Postman collection stable: an open-ended record gets a random number of sample keys). */
+const EXAMPLE_SIZES = {
+  M: {
+    unit: "mm",
+    height: 1600,
+    bust: 960,
+    highBust: 910,
+    underBust: 800,
+    waist: 780,
+    hip: 1040,
+    hipDepth: 205,
+    neck: 365,
+    shoulderWidth: 385,
+    backLength: 395,
+    frontLength: 435,
+    bustPointDistance: 190,
+    bustHeight: 250,
+    armLength: 575,
+    upperArm: 295,
+    wrist: 160,
+    waistToKnee: 570,
+    waistToFloor: 1000,
+  },
+};
+
 /** A workshop's chart (or the system chart, `isSystem`) as the API returns it. */
 export const workshopSizeChartSchema = z.object({
-  id: z.uuid(),
+  id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }),
   name: chartNameSchema,
   labelling: sizeLabellingSchema,
   sizeOrder: sizeOrderSchema,
   baseSize: sizeLabelSchema,
-  sizes: sizeChartSchema,
+  sizes: sizeChartSchema.meta({ example: EXAMPLE_SIZES }),
   edited: z.record(z.string(), z.array(measurementNameSchema)).meta({ example: { L: ["waist"] } }),
   isSystem: z.boolean(),
-  updatedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().meta({ example: "2026-12-16T10:00:00.000Z" }),
 });
 
 /** Parsed workshop chart. */
@@ -61,13 +86,13 @@ export type WorkshopSizeChart = z.infer<typeof workshopSizeChartSchema>;
 
 /** A chart in the list: no measurements. */
 export const workshopSizeChartItemSchema = z.object({
-  id: z.uuid(),
+  id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }),
   name: chartNameSchema,
   labelling: sizeLabellingSchema,
   baseSize: sizeLabelSchema,
   sizeCount: z.number().int().min(1).max(MAX_CHART_SIZES),
   isSystem: z.boolean(),
-  updatedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().meta({ example: "2026-12-16T10:00:00.000Z" }),
 });
 
 /** Parsed list item. */
@@ -79,7 +104,10 @@ export const workshopSizeChartListSchema = z.object({ items: z.array(workshopSiz
 /** Where a new chart starts from. */
 export const sizeChartSourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("standard") }),
-  z.object({ kind: z.literal("copy"), chartId: z.uuid() }),
+  z.object({
+    kind: z.literal("copy"),
+    chartId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }),
+  }),
   z.object({
     kind: z.literal("csv"),
     csv: z.string().min(1).max(MAX_CSV_LENGTH).meta({ example: "measurement,S,M\r\nbust,84,92\r\n" }),
@@ -103,7 +131,7 @@ export const updateWorkshopSizeChartInputSchema = z.object({
   labelling: sizeLabellingSchema,
   baseSize: sizeLabelSchema,
   sizeOrder: sizeOrderSchema,
-  sizes: sizeChartSchema,
+  sizes: sizeChartSchema.meta({ example: EXAMPLE_SIZES }),
 });
 
 /** Parsed update body. */

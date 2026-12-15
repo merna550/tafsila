@@ -4528,7 +4528,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"labelling\": \"<string>\",\n  \"baseSize\": \"<string>\",\n  \"sizeOrder\": [\n    \"<string>\"\n  ],\n  \"sizes\": {\n    \"key_0\": {\n      \"unit\": \"<string>\",\n      \"height\": \"<number>\",\n      \"bust\": \"<number>\",\n      \"highBust\": \"<number>\",\n      \"waist\": \"<number>\",\n      \"hip\": \"<number>\",\n      \"hipDepth\": \"<number>\",\n      \"neck\": \"<number>\",\n      \"shoulderWidth\": \"<number>\",\n      \"backLength\": \"<number>\",\n      \"frontLength\": \"<number>\",\n      \"bustPointDistance\": \"<number>\",\n      \"bustHeight\": \"<number>\",\n      \"armLength\": \"<number>\",\n      \"upperArm\": \"<number>\",\n      \"wrist\": \"<number>\",\n      \"waistToKnee\": \"<number>\",\n      \"waistToFloor\": \"<number>\",\n      \"underBust\": \"<number>\"\n    },\n    \"key_1\": {\n      \"unit\": \"<string>\",\n      \"height\": \"<number>\",\n      \"bust\": \"<number>\",\n      \"highBust\": \"<number>\",\n      \"waist\": \"<number>\",\n      \"hip\": \"<number>\",\n      \"hipDepth\": \"<number>\",\n      \"neck\": \"<number>\",\n      \"shoulderWidth\": \"<number>\",\n      \"backLength\": \"<number>\",\n      \"frontLength\": \"<number>\",\n      \"bustPointDistance\": \"<number>\",\n      \"bustHeight\": \"<number>\",\n      \"armLength\": \"<number>\",\n      \"upperArm\": \"<number>\",\n      \"wrist\": \"<number>\",\n      \"waistToKnee\": \"<number>\",\n      \"waistToFloor\": \"<number>\",\n      \"underBust\": \"<number>\"\n    },\n    \"key_2\": {\n      \"unit\": \"<string>\",\n      \"height\": \"<number>\",\n      \"bust\": \"<number>\",\n      \"highBust\": \"<number>\",\n      \"waist\": \"<number>\",\n      \"hip\": \"<number>\",\n      \"hipDepth\": \"<number>\",\n      \"neck\": \"<number>\",\n      \"shoulderWidth\": \"<number>\",\n      \"backLength\": \"<number>\",\n      \"frontLength\": \"<number>\",\n      \"bustPointDistance\": \"<number>\",\n      \"bustHeight\": \"<number>\",\n      \"armLength\": \"<number>\",\n      \"upperArm\": \"<number>\",\n      \"wrist\": \"<number>\",\n      \"waistToKnee\": \"<number>\",\n      \"waistToFloor\": \"<number>\",\n      \"underBust\": \"<number>\"\n    }\n  }\n}",
+              "raw": "{\n  \"name\": \"عبايات المصنع\",\n  \"labelling\": \"letters\",\n  \"baseSize\": \"M\",\n  \"sizeOrder\": [\n    \"M\"\n  ],\n  \"sizes\": {\n    \"M\": {\n      \"unit\": \"mm\",\n      \"height\": 1600,\n      \"bust\": 960,\n      \"highBust\": 910,\n      \"underBust\": 800,\n      \"waist\": 780,\n      \"hip\": 1040,\n      \"hipDepth\": 205,\n      \"neck\": 365,\n      \"shoulderWidth\": 385,\n      \"backLength\": 395,\n      \"frontLength\": 435,\n      \"bustPointDistance\": 190,\n      \"bustHeight\": 250,\n      \"armLength\": 575,\n      \"upperArm\": 295,\n      \"wrist\": 160,\n      \"waistToKnee\": 570,\n      \"waistToFloor\": 1000\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4681,7 +4681,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "e54e46cc728294ad9a5d03ec682d69bb0225800c2915f512f7b954242e96eac6"
+    "_postman_id": "0c959143efba07ba468b7f236cee19ecf794c1ac13ea1cf83da78f9438d7a7c8"
   },
   "auth": {
     "type": "bearer",
