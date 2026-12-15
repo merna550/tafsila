@@ -30,6 +30,7 @@ In scope:
 - Chat-based design edits with version history.
 - Free trial (3 patterns), pay-per-pattern, monthly subscriptions (Paymob).
 - Arabic (RTL, Egyptian dialect) and English UI.
+- Workshop management for the workshop owner (§4.17, milestone M10): orders, payment records, reports, WhatsApp messages, size charts, profile, requests, approvals, fit corrections, pricing, stock and team. Workshop money is recorded, never processed.
 
 Out of scope for v1 (planned later):
 - Simplified 3D assembly preview (step-by-step, non-physical): **post-launch** (ADR-009, milestone `Post-launch`).
@@ -324,6 +325,42 @@ The engine runs these checks on every generation and returns a report (`pass | w
 | FR-FBK-01 | After a pattern is used, ask "Did it fit?" (fit rating + photo optional + which area was off) | M |
 | FR-FBK-02 | Feedback is stored per pattern version and engine version for quality analysis | M |
 
+### 4.17 Workshop management (WS)
+Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-management.md), [ADR-410](decisions/410-workshop-milestone.md)); boards in `docs/design/workshop-canvas/`. Orders themselves are FR-ORD-01..05 (§4.2). The workshop is the owner's account; every table is reached through `private.workshop_can` (ADR-410 point 4). Tafsila records a workshop's money, it never moves it (ADR-410 point 5).
+
+| ID | Requirement | Pri |
+|---|---|---|
+| FR-WS-01 | A client has a phone (Egyptian mobile normalised to `+20…`, unique per workshop), an area and up to 5 tags; clients are searched by name or phone | M |
+| FR-WS-02 | The clients list shows phone, last order and its stage, orders count, last measured date and balance, with filters: has an open order, owes money, measurements older than 180 days | M |
+| FR-WS-03 | A client page has tabs overview (key measurements, account, patterns, notes), measurements, orders, patterns and payments, with "new order for her" and "period report" | M |
+| FR-WS-04 | Clients are imported from a CSV file or from the phone's contacts (Contact Picker API where the browser has it); an existing phone is skipped and reported | S |
+| FR-WS-05 | An order has a number per workshop (from 1001, never reused), garment type, fabric and lining notes, one next appointment (measuring, fitting or delivery, with time), and optionally the design version and measurement set it uses; a list view complements the board | M |
+| FR-WS-06 | Every stage change is kept with time and who made it (`order_events`, append-only); the order page shows the date of each stage | M |
+| FR-WS-07 | An order can use a ready size from a workshop size chart with one value overridden (such as the length); it creates a measurement set labelled by chart and size | S |
+| FR-WS-08 | Each payment is a record: amount, method (cash, InstaPay, mobile wallet, bank, other), date, who received it, note; the order's paid amount is their sum and never exceeds the price; a mistaken payment is voided with a reason, never deleted | M |
+| FR-WS-09 | The payments page shows, for this month, 3 months or the year: collected and count, owed on open orders, late (remaining > 0 and due date passed or delivered) with client count, the method split, every payment with its status (deposit, partial, paid in full), and remaining per client | M |
+| FR-WS-10 | The workshop home shows collected this month against last month, owed and late, open orders and deliveries this week, new clients, orders per stage, today's appointments, collected per month for 6 months, and late payments with a WhatsApp reminder | M |
+| FR-WS-11 | Ready WhatsApp messages (stage update, payment reminder, fitting appointment, payment receipt, report, request reply, approval link, team invite) are written from templates in Arabic and English and opened through a `wa.me` link; the user presses send. No WhatsApp Business API; files are shared with the phone's share sheet | M |
+| FR-WS-12 | Reports: client statement (orders, payments, totals and remaining for a period), measurement card, workshop income, team production; period presets and include options; preview, print, send on WhatsApp; each issued report gets a number `YYYY/NNN` per workshop and appears under previous reports | M |
+| FR-WS-13 | A report prints on A4 from the browser with the workshop's name, area and phone, the client box with totals, the tables and a footer note | M |
+| FR-WS-14 | A workshop keeps private size charts (letters, numbers or ages; a base size) created from the standard chart, a copy of her own or a CSV file, edits any cell and exports CSV; the standard chart is read-only. Each size passes FR-MEAS-03 | S |
+| FR-WS-15 | Auto-grade fills a chart from the base size and a step per measurement; cells edited by hand are kept | S |
+| FR-WS-16 | A workshop profile holds name, contact for reports, bio, specialties, price range, usual lead time, area, years of experience and bulk orders; stats (delivered pieces, on-time percentage, clients) are computed and never edited | S |
+| FR-WS-17 | A portfolio of up to 24 photos chosen from delivered orders or uploaded; the owner confirms each photo and no client name is stored or shown | S |
+| FR-WS-18 | A public request link `/{locale}/w/{slug}` shows the profile summary and a form (name, phone, piece, note, needed-by date, up to 3 photos, optional measurements); rate limited, at most 20 new requests per workshop per day, off by default and off in production until the M8 legal pages | S |
+| FR-WS-19 | Incoming requests are reviewed: accept and price (the client is found by phone or created, the order starts at "waiting for deposit" with the photos), ask on WhatsApp, or decline; requests not accepted are deleted with their photos after 30 days | S |
+| FR-WS-20 | Before cutting, a client approval link (`/{locale}/a/{token}`, 30 days) shows the agreed piece, fabric, length, measurements date, price, deposit and date; the client approves or leaves a note without an account; sent, opened, note and approved are logged; approval freezes the spec and moves a "waiting for deposit" order to "measuring"; a later change needs a new approval | S |
+| FR-WS-21 | At the fitting, corrections are recorded per measurement (± in 0.5 cm steps, note, photos); applying them creates a measurement set and a new pattern version through the save-version path, or they are kept as a note only. Corrections change measurements, never pattern points (ADR-002) | S |
+| FR-WS-22 | When the same measurement was corrected in the same direction in a client's last 3 orders, the app suggests updating her stored measurement | S |
+| FR-WS-23 | Pricing from real cost: main fabric, lining, accessories, outsourced work, labour hours × hourly rate and workshop overhead %, a margin and a suggested price (cost × (1 + margin)) with rounding; the price can be set on the order or saved as a template | S |
+| FR-WS-24 | Pricing shows similar past orders with price and margin and warns about delivered orders whose margin was under 15% | S |
+| FR-WS-25 | Fabric stock: fabrics, linings and accessories with colour, width, quantity (cm or pieces), unit cost, location and a low level; purchases add, use on an order deducts (never below 0); stock value and a low-stock banner | S |
+| FR-WS-26 | Show what pattern pieces a leftover could still make (nesting on the leftover) | C |
+| FR-WS-27 | Capacity planning (hours per garment and per member, can a new order be accepted for a date). Dropped from M10 until the stage history has real data (ADR-410 point 2) | C |
+| FR-WS-28 | A workshop is shared by members with fixed roles (lead tailor, cutter, reception; the owner has everything); the database refuses what a role may not see, and tailors and cutters never see prices or payments. _Open: `needs:decision` on #442_ | S |
+| FR-WS-29 | The owner invites a member by name, WhatsApp number and role with a single-use link valid 7 days, and can revoke an invite or remove a member | S |
+| FR-WS-30 | An activity log shows stage changes, payments and measurement edits with who and when | S |
+
 ---
 
 ## 5. User Flows (v1)
@@ -475,7 +512,9 @@ interface ValidationReport { status: 'pass' | 'warn' | 'fail'; checks: Array<{ i
 | `feedback` | id, pattern_version_id, fit_rating, problem_areas (text[]), photo_path?, comment |
 | `unsupported_features` | id, design_id, owner_id (same owner as the design, composite FK), feature_text (1-500 chars), created_at. Owner and admin read; written only by the API role |
 
-Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`); admin via role (`is_admin()`). Users cannot change `role` or `phone_verified_at` (column grants). Photos in a private bucket with signed URLs. Backlog: EU size labels are a display hint before the beta; private workshop size charts (`size_charts.owner_id`) are a Pro feature after launch, with no UI yet (ADR-24a).
+| Workshop tables (M10) | `orders` gains `number`, `garment_type`, notes, `next_appointment_at/kind`, pattern and measurement links, `photo_paths`; new `order_events`, `order_payments`, `workshop_profiles`, `portfolio_items`, `stock_items`, `stock_movements`, `incoming_requests`, `order_approvals`, `fit_corrections`, `order_quotes`, `price_templates`, `workshop_reports`, `workshop_members`, `workshop_invites`; `clients` gains `phone`, `area`, `tags`; `size_charts` gains `labelling`, `base_size`, `edited`. Columns and permissions: [M10 brief](milestones/M10-workshop-management.md#data-model-and-rls-sketch), [ADR-410](decisions/410-workshop-milestone.md) |
+
+Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`; workshop tables through `private.workshop_can(owner_id, permission)`, ADR-410); admin via role (`is_admin()`). Users cannot change `role` or `phone_verified_at` (column grants). Photos in a private bucket with signed URLs. Backlog: EU size labels are a display hint before the beta; private workshop size charts (`size_charts.owner_id`) are built in M10 (FR-WS-14, ADR-410 point 11, replacing "after launch" in ADR-24a).
 
 ---
 
@@ -521,6 +560,7 @@ Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`)
 | PATCH | `/api/profile` | Also takes `shareDesigns` (boolean): the owner's consent to share designs with admins |
 | GET, PUT | `/api/admin/size-charts/default` | Admin only: read the default size chart with its last editor; replace it (every size checked by the engine, errors give 422 `SIZE_CHART_INVALID`, chart and audit row saved together) |
 | — | `/api/admin/*` (later) | Other admin endpoints (role-guarded) |
+| — | Workshop (M10) | `/api/order-payments/*`, `/api/orders/:id/{payments,events,photos,approval,fit-corrections,quote}`, `/api/workshop/{home,profile,portfolio}`, `/api/reports`, `/api/size-charts`, `/api/measurements/from-chart`, `/api/requests`, `/api/stock`, `/api/price-templates`, `/api/team`, `/api/clients/import`; public, without an account and rate limited: `/api/public/workshops/:slug`, `/api/public/workshops/:slug/requests`, `/api/public/approvals/:token`. Full list: [M10 brief](milestones/M10-workshop-management.md#api-list) (FR-WS-*) |
 
 Background jobs (Inngest): `design.analyze`, `export.pdf`, `subscription.renewal-reminder`, `files.cleanup`.
 
@@ -594,6 +634,7 @@ Milestone titles match the GitHub milestones exactly. Durations live on the mile
 | M8 - Beta & launch readiness | Production project + "Deploy to production" workflow (ADR-026), domain, production OTP channel (SMS vs WhatsApp), closed beta (20–30 sewists), feedback loop (FR-FBK), privacy policy/terms, landing page, onboarding, FAQ | Satisfaction ≥ 80%; no open fit-failure bugs; legal pages live |
 | M9 - Public launch | Production release, monitoring, launch marketing | Public sign-ups open; on-call checklist done |
 | Post-launch | 3D assembly preview (FR-3D-01…04), abaya/isdal/trousers, stretch fabrics | — |
+| M10 - Workshop management | Parallel track to M7/M8 (ADR-410): orders details and history, payments ledger, home, WhatsApp messages, reports and A4 print, workshop size charts, profile and portfolio, request link, client approval, fit corrections, pricing, fabric stock, team (if decided on #442) | One workshop week runs end to end on staging and as an e2e journey (#456) |
 
 ---
 
