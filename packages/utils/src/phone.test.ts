@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatEgyptianMobile, maskPhones, normalizeEgyptianMobile, toAsciiDigits } from "./phone";
+import {
+  formatEgyptianMobile,
+  isE164Phone,
+  maskPhones,
+  normalizeClientPhone,
+  normalizeEgyptianMobile,
+  toAsciiDigits,
+} from "./phone";
 
 describe("normalizeEgyptianMobile", () => {
   it.each([
@@ -66,5 +73,24 @@ describe("toAsciiDigits and maskPhones", () => {
   it("masks phone-shaped text", () => {
     expect(maskPhones("/x?p=+201012345678&q=010 1234 5678")).toBe("/x?p=[phone]&q=[phone]");
     expect(maskPhones("hello")).toBe("hello");
+  });
+});
+
+describe("normalizeClientPhone and isE164Phone", () => {
+  it.each([
+    ["010 1234 5678", "+201012345678"],
+    ["٠١٠١٢٣٤٥٦٧٨", "+201012345678"],
+    ["+44 20 7946 0958", "+442079460958"],
+    ["0044 20 7946 0958", "+442079460958"],
+  ])("normalises %j", (input, expected) => {
+    expect(normalizeClientPhone(input)).toBe(expected);
+  });
+  it.each(["02 2345 6789", "12345", "+0123456789", "", "abc"])("refuses %j", (input) => {
+    expect(normalizeClientPhone(input)).toBeNull();
+  });
+  it("checks E.164", () => {
+    expect(isE164Phone("+201012345678")).toBe(true);
+    expect(isE164Phone("01012345678")).toBe(false);
+    expect(isE164Phone("+1234")).toBe(false);
   });
 });

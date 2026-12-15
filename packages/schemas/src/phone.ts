@@ -6,7 +6,12 @@ const MAX_PHONE_INPUT = 40;
 const MAX_CODE_INPUT = 12;
 
 /** What the person typed; the API normalises it with `normalizeEgyptianMobile` and answers PHONE_INVALID when it is not a mobile. */
-const phoneInputSchema = z.string().trim().min(1).max(MAX_PHONE_INPUT).meta({ example: "010 0000 0005" });
+export const phoneInputSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_PHONE_INPUT)
+  .meta({ example: "010 0000 0005" });
 
 /** Body of POST /api/phone/code. */
 export const sendPhoneCodeBodySchema = z.object({ phone: phoneInputSchema }).strict();

@@ -29,13 +29,37 @@ describe("client schemas", () => {
     expect(listClientsQuerySchema.safeParse({ offset: "-1" }).success).toBe(false);
   });
 
+  it("limits tags, area and the filter, and removes duplicate tags", () => {
+    const base = { name: "منى" };
+    expect(createClientInputSchema.safeParse({ ...base, tags: ["a", "b", "c", "d", "e", "f"] }).success).toBe(
+      false,
+    );
+    expect(createClientInputSchema.safeParse({ ...base, tags: ["x".repeat(31)] }).success).toBe(false);
+    expect(createClientInputSchema.parse({ ...base, tags: ["VIP", " VIP ", "عروس"] }).tags).toEqual([
+      "VIP",
+      "عروس",
+    ]);
+    expect(createClientInputSchema.safeParse({ ...base, area: "x".repeat(61) }).success).toBe(false);
+    expect(updateClientInputSchema.safeParse({ tags: [] }).success).toBe(true);
+    expect(updateClientInputSchema.safeParse({ phone: null, area: null }).success).toBe(true);
+    expect(listClientsQuerySchema.safeParse({ filter: "owes" }).success).toBe(true);
+    expect(listClientsQuerySchema.safeParse({ filter: "bogus" }).success).toBe(false);
+  });
+
   it("builds a page schema", () => {
     const page = pageOf(z.string());
     expect(page.safeParse({ items: ["a"], total: 1, limit: 20, offset: 0 }).success).toBe(true);
   });
 
   it("accepts an empty summary and rejects a negative count", () => {
-    const empty = { measurementSetCount: 0, latestSizeLabel: null, lastMeasurementAt: null };
+    const empty = {
+      measurementSetCount: 0,
+      latestSizeLabel: null,
+      lastMeasurementAt: null,
+      ordersCount: 0,
+      lastOrder: null,
+      balancePiastres: 0,
+    };
     expect(clientSummarySchema.safeParse(empty).success).toBe(true);
     expect(clientSummarySchema.safeParse({ ...empty, measurementSetCount: -1 }).success).toBe(false);
   });

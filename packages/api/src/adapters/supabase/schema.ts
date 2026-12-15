@@ -27,6 +27,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /** public.clients */
 export const clients = pgTable(
@@ -36,6 +37,12 @@ export const clients = pgTable(
     ownerId: uuid("owner_id").notNull(),
     name: text("name").notNull(),
     notes: text("notes"),
+    phone: text("phone"),
+    area: text("area"),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [unique().on(table.id, table.ownerId)],

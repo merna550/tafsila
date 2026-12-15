@@ -125,6 +125,9 @@ describe("list-designs", () => {
       ownerId: USER_A,
       name: "منى",
       notes: null,
+      phone: null,
+      area: null,
+      tags: [],
       createdAt: "2026-10-19T09:00:00.000Z",
     });
     const set = await createMemoryMeasurementSetRepository(store).create(a, {

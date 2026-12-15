@@ -1,6 +1,16 @@
 /** Client contract for /api/clients (SRS FR-MEAS-04): a person the tailor sews for. */
 import { z } from "zod";
+import { orderStageSchema } from "./order";
 import { pageOf, pageQuerySchema } from "./pagination";
+import { phoneInputSchema } from "./phone";
+
+/** A client counts as "old measurements" when her newest set is older than this many days, or she has none. */
+export const MEASUREMENTS_STALE_DAYS = 180;
+
+/** Limits of the workshop fields. */
+const MAX_AREA_LENGTH = 60;
+const MAX_TAG_LENGTH = 30;
+const MAX_TAGS = 5;
 
 /** Longest client name and note accepted. */
 const MAX_NAME_LENGTH = 120;
@@ -12,7 +22,17 @@ const nameSchema = z.string().trim().min(1).max(MAX_NAME_LENGTH).meta({ example:
 /** Free notes about the client; null clears them. */
 const notesSchema = z.string().trim().max(MAX_NOTES_LENGTH).meta({ example: "تفضل الأكمام الواسعة" });
 
-/** What the list screen shows about a client's measurement sets, computed by the API in one aggregate query. */
+/** Area of the client (a neighbourhood or city): trimmed, 1 to 60 characters. */
+const areaSchema = z.string().trim().min(1).max(MAX_AREA_LENGTH).meta({ example: "مدينة نصر" });
+
+/** Tags: up to 5 trimmed labels of 1 to 30 characters; duplicates are removed. */
+const tagsSchema = z
+  .array(z.string().trim().min(1).max(MAX_TAG_LENGTH))
+  .max(MAX_TAGS)
+  .transform((tags) => [...new Set(tags)])
+  .meta({ example: ["VIP", "عروس"] });
+
+/** What the list screen shows about a client, computed by the API in one query per page. */
 export const clientSummarySchema = z.object({
   measurementSetCount: z.number().int().min(0).meta({ example: 2 }),
   latestSizeLabel: z
@@ -23,6 +43,20 @@ export const clientSummarySchema = z.object({
     .datetime()
     .nullable()
     .meta({ example: "2026-10-11T10:00:00.000Z", description: "When the newest set was saved" }),
+  ordersCount: z.number().int().min(0).meta({ example: 3 }),
+  lastOrder: z
+    .object({
+      id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000b1" }),
+      title: z.string().meta({ example: "فستان سهرة" }),
+      stage: orderStageSchema,
+    })
+    .nullable()
+    .meta({ description: "Newest order by creation date; null when she has none" }),
+  balancePiastres: z
+    .number()
+    .int()
+    .min(0)
+    .meta({ example: 60000, description: "Sum of price minus paid over all her orders, in piastres" }),
 });
 
 /** Parsed client summary. */
@@ -33,6 +67,9 @@ export const clientSchema = z.object({
   id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000a1" }),
   name: nameSchema,
   notes: notesSchema.nullable(),
+  phone: z.string().nullable().meta({ example: "+201000000011", description: "E.164, null when unknown" }),
+  area: areaSchema.nullable(),
+  tags: z.array(z.string()).meta({ example: ["VIP"] }),
   createdAt: z.iso.datetime().meta({ example: "2026-10-11T10:00:00.000Z" }),
   summary: clientSummarySchema,
 });
@@ -41,16 +78,30 @@ export const clientSchema = z.object({
 export type Client = z.infer<typeof clientSchema>;
 
 /** Body of POST /api/clients. */
-export const createClientInputSchema = z.object({ name: nameSchema, notes: notesSchema.optional() });
+export const createClientInputSchema = z.object({
+  name: nameSchema,
+  notes: notesSchema.optional(),
+  phone: phoneInputSchema
+    .optional()
+    .meta({ description: "Egyptian mobile or international +/00 number; stored as E.164" }),
+  area: areaSchema.optional(),
+  tags: tagsSchema.optional(),
+});
 
 /** Parsed create-client body. */
 export type CreateClientInput = z.infer<typeof createClientInputSchema>;
 
 /** Body of PATCH /api/clients/{id}: at least one field. */
 export const updateClientInputSchema = z
-  .object({ name: nameSchema.optional(), notes: notesSchema.nullable().optional() })
-  .refine((value) => value.name !== undefined || value.notes !== undefined, {
-    message: "Send at least one of name or notes",
+  .object({
+    name: nameSchema.optional(),
+    notes: notesSchema.nullable().optional(),
+    phone: phoneInputSchema.nullable().optional().meta({ description: "null clears the phone" }),
+    area: areaSchema.nullable().optional(),
+    tags: tagsSchema.optional().meta({ description: "[] clears the tags" }),
+  })
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "Send at least one of name, notes, phone, area or tags",
   });
 
 /** Parsed update-client body. */
@@ -58,7 +109,18 @@ export type UpdateClientInput = z.infer<typeof updateClientInputSchema>;
 
 /** Query of GET /api/clients. */
 export const listClientsQuerySchema = pageQuerySchema.extend({
-  q: z.string().trim().max(MAX_NAME_LENGTH).optional().meta({ example: "منى", description: "Name search" }),
+  q: z
+    .string()
+    .trim()
+    .max(MAX_NAME_LENGTH)
+    .optional()
+    .meta({ example: "منى", description: "Name or phone search (phone from 4 digits)" }),
+  filter: z
+    .enum(["open", "owes", "old_measurements"])
+    .optional()
+    .meta({
+      description: `open: has an undelivered order; owes: balance above zero; old_measurements: no set or newest older than ${MEASUREMENTS_STALE_DAYS} days`,
+    }),
 });
 
 /** Parsed list-clients query. */

@@ -8,15 +8,16 @@ export interface ClientRepository {
    * Creates a client owned by the caller (any owner in the input is ignored).
    *
    * @param ctx - Verified caller.
-   * @param input - Name and notes.
+   * @param input - Client fields; `phone` is already E.164 (the service normalised it).
+   * @throws {AppError} CLIENT_PHONE_TAKEN when the caller has another client with that phone.
    * @returns The stored client.
    */
   create(ctx: AuthContext, input: CreateClientInput): Promise<Client>;
   /**
-   * Lists the caller's clients, newest first.
+   * Lists the caller's clients, newest first, each with its summary (sets, orders, balance).
    *
    * @param ctx - Verified caller.
-   * @param query - Name search and paging.
+   * @param query - Name or phone search, optional `filter` (open, owes, old_measurements) and paging.
    * @returns One page with the total.
    */
   list(ctx: AuthContext, query: ListClientsQuery): Promise<Page<Client>>;
@@ -36,12 +37,13 @@ export interface ClientRepository {
    */
   get(ctx: AuthContext, id: string): Promise<Client | undefined>;
   /**
-   * Changes name and/or notes.
+   * Changes name, notes, phone, area and/or tags (`phone` already E.164; null clears).
    *
    * @param ctx - Verified caller.
    * @param id - Client id.
    * @param patch - Fields to change.
    * @returns The updated client, or undefined when missing or not the caller's.
+   * @throws {AppError} CLIENT_PHONE_TAKEN when another client of the caller has that phone.
    */
   update(ctx: AuthContext, id: string, patch: UpdateClientInput): Promise<Client | undefined>;
   /**

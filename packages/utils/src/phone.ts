@@ -40,6 +40,41 @@ export function normalizeEgyptianMobile(input: string): string | null {
   return national ? `+20${national}` : null;
 }
 
+/** E.164 as stored for client phones: `+`, a non-zero first digit, 8 to 15 digits in all (same rule as the database check). */
+export const E164_PHONE = /^\+[1-9]\d{7,14}$/;
+
+/** `+` or `00` then 8-15 digits not starting with 0: an international number typed with its country code. */
+const INTERNATIONAL = /^(?:\+|00)([1-9]\d{7,14})$/;
+
+/**
+ * Tells whether text is an E.164 number (`+` and 8 to 15 digits).
+ *
+ * @param text - Candidate number.
+ * @returns True when it matches E.164.
+ * @example
+ * isE164Phone("+442079460958"); // true
+ */
+export function isE164Phone(text: string): boolean {
+  return E164_PHONE.test(text);
+}
+
+/**
+ * Normalises a client's phone to E.164: an Egyptian mobile in any common form, or an international number
+ * starting with `+` or `00`. Egyptian landlines and local digits without a country code are refused.
+ *
+ * @param input - What the person typed or pasted.
+ * @returns The E.164 number, or null.
+ * @example
+ * normalizeClientPhone("0044 20 7946 0958"); // "+442079460958"
+ */
+export function normalizeClientPhone(input: string): string | null {
+  const egyptian = normalizeEgyptianMobile(input);
+  if (egyptian) return egyptian;
+  const cleaned = toAsciiDigits(input).replace(IGNORED_CHARS, "");
+  const digits = INTERNATIONAL.exec(cleaned)?.[1];
+  return digits ? `+${digits}` : null;
+}
+
 /**
  * Formats an E.164 Egyptian mobile for display as `010 1234 5678` (always rendered left-to-right).
  *

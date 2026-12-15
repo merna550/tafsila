@@ -5,7 +5,10 @@
     "path": "/api/clients",
     "body": {
       "name": "Postman client",
-      "notes": "made by the journey"
+      "notes": "made by the journey",
+      "phone": "010 0000 0093",
+      "area": "Nasr City",
+      "tags": ["VIP"]
     },
     "status": 201,
     "capture": {
@@ -18,6 +21,20 @@
     "path": "/api/clients?q=postman&limit=5",
     "status": 200,
     "has": ["items", "total", "limit", "offset"]
+  },
+  {
+    "name": "02a Search clients by phone digits",
+    "method": "GET",
+    "path": "/api/clients?q=000093",
+    "status": 200,
+    "has": ["items", "total"]
+  },
+  {
+    "name": "02b Filter clients that owe money",
+    "method": "GET",
+    "path": "/api/clients?filter=owes&limit=5",
+    "status": 200,
+    "has": ["items", "total"]
   },
   {
     "name": "03 Read the client",

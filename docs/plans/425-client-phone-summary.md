@@ -120,3 +120,7 @@ Size **M**, `build:sonnet` right. `needs-interactive`: no. No `needs:decision`.
 ## Decisions (the build writes them)
 
 `docs/decisions/425-client-phone.md`: phone accepted as an Egyptian mobile or an international `+`/`00` number, stored E.164, landlines and bare local numbers refused; unique per workshop only; `CLIENT_PHONE_INVALID` 422 (not the OTP `PHONE_INVALID` 400, which is Egyptian-only); phone search from 4 digits with one leading 0 dropped; balance = Σ(price − paid) over all orders including delivered; tags limited per tag by Zod, by count and total length in the database; `lastMeasurementAt` reused instead of a new `lastMeasuredAt`.
+
+## Deviations
+
+None beyond small ones: the memory and Drizzle adapters are split into helper functions (`matchesSearch`, `matchesFilter`, `listCondition`, `summaryFilter`) to satisfy the 60-line function limit; `database.types.ts` was edited by hand because Docker is not available in this session (CI `db-reset` checks it against the migration through `schema.test.ts`).

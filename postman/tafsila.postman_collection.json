@@ -178,7 +178,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman client\",\n  \"notes\": \"made by the journey\"\n}",
+              "raw": "{\n  \"name\": \"Postman client\",\n  \"notes\": \"made by the journey\",\n  \"phone\": \"010 0000 0093\",\n  \"area\": \"Nasr City\",\n  \"tags\": [\n    \"VIP\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -231,6 +231,84 @@
                 {
                   "key": "q",
                   "value": "postman"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02a Search clients by phone digits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients?q=000093",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "000093"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02b Filter clients that owe money",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients?filter=owes&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "owes"
                 },
                 {
                   "key": "limit",
@@ -2935,6 +3013,50 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/clients with an invalid phone returns 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is CLIENT_PHONE_INVALID\", () => pm.expect(pm.response.json().code).to.eql(\"CLIENT_PHONE_INVALID\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad phone\",\n  \"phone\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/designs/{id}/analyze of an unknown design returns 404",
           "event": [
             {
@@ -3629,7 +3751,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "8dd80a5fababe0548eb2a4d4ca227d2a1a323e3dff685c41aec2ea76cb97bc01"
+    "_postman_id": "2bc1cdaa3bce881a7c1bb259c326c0b5256334b64cfd585ec39eae7b3fc9924d"
   },
   "auth": {
     "type": "bearer",
