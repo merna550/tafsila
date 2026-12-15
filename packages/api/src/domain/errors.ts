@@ -68,6 +68,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "يوجد عميلة أخرى بنفس رقم الهاتف",
     messageEn: "Another client already has this phone number",
   },
+  CLIENT_LIMIT_REACHED: {
+    status: 409,
+    messageAr: "وصلتِ لحد العميلات في باقتك. اختاري عددًا أقل أو رقّي الباقة",
+    messageEn: "This would go over your plan's client limit; import fewer or upgrade",
+  },
   SIZE_CHART_NOT_FOUND: {
     status: 404,
     messageAr: "جدول المقاسات غير متاح حالياً",
@@ -285,6 +290,12 @@ export interface ErrorDetails {
   readonly report?: ValidationReport;
   /** Seconds until the caller may try again (429 phone codes); also sent as the Retry-After header. */
   readonly retryAfterSeconds?: number;
+  /** The client limit, how many clients she has and how many the import wanted to add (CLIENT_LIMIT_REACHED). */
+  readonly clientLimit?: {
+    readonly maxClients: number;
+    readonly current: number;
+    readonly requested: number;
+  };
   /** Messages used and allowed (CHAT_QUOTA_EXCEEDED). */
   readonly quota?: { readonly used: number; readonly limit: number };
 }

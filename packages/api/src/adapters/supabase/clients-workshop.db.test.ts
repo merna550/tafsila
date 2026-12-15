@@ -45,6 +45,20 @@ describe("client phone, filters and order summary on local Supabase", () => {
     });
   });
 
+  it("imports many in one statement and skips a phone she already has without an error", async () => {
+    const taken = await clients.create(trial, { name: "Taken", phone: "+201000000093" });
+    created.push(taken.id);
+    const made = await clients.importMany(trial, [
+      { name: "Imported", phone: "+201000000094", area: "Giza" },
+      { name: "Late duplicate", phone: "+201000000093" },
+    ]);
+    expect([...made.keys()]).toEqual(["+201000000094"]);
+    created.push(...made.values());
+    const existing = await clients.existingPhones(trial, ["+201000000093", "+201000000094", "+201000000095"]);
+    expect(existing.has("+201000000093") && existing.has("+201000000094")).toBe(true);
+    expect(existing.has("+201000000095")).toBe(false);
+  });
+
   it("finds a client by phone digits and by the owes and open filters", async () => {
     const c = await clients.create(trial, { name: "Owing client", phone: "+201000000092" });
     created.push(c.id);

@@ -128,3 +128,69 @@ export type ListClientsQuery = z.infer<typeof listClientsQuerySchema>;
 
 /** Response of GET /api/clients. */
 export const clientPageSchema = pageOf(clientSchema);
+
+/** Most rows one import call accepts. */
+export const MAX_IMPORT_ROWS = 500;
+
+/** One row of the import: a name and a phone, optionally an area. */
+export const importClientRowSchema = z.object({
+  name: nameSchema,
+  phone: phoneInputSchema.meta({ description: "Raw text from the file or contact; normalised by the API" }),
+  area: areaSchema.optional(),
+});
+
+/** Parsed import row. */
+export type ImportClientRow = z.infer<typeof importClientRowSchema>;
+
+/** Body of POST /api/clients/import. */
+export const importClientsInputSchema = z.object({
+  clients: z.array(importClientRowSchema).min(1).max(MAX_IMPORT_ROWS),
+  dryRun: z
+    .boolean()
+    .default(false)
+    .meta({ description: "true reports what would happen and writes nothing" }),
+});
+
+/** Parsed import body. */
+export type ImportClientsInput = z.infer<typeof importClientsInputSchema>;
+
+/** What happened to one import row. */
+export const importRowStatusSchema = z.enum([
+  "new",
+  "created",
+  "phone_taken",
+  "duplicate_in_file",
+  "invalid_phone",
+]);
+
+/** Status of one import row. */
+export type ImportRowStatus = z.infer<typeof importRowStatusSchema>;
+
+/** Response of POST /api/clients/import. */
+export const importClientsResultSchema = z.object({
+  rows: z.array(
+    z.object({
+      index: z.number().int().min(0).meta({ description: "Position of the row in the request" }),
+      status: importRowStatusSchema.meta({
+        description:
+          "new: would be created (dry run); created; phone_taken: she already has this number; duplicate_in_file: same number earlier in the request; invalid_phone",
+      }),
+      phone: z
+        .string()
+        .nullable()
+        .meta({ example: "+201000000011", description: "Normalised E.164; null when invalid" }),
+      clientId: z.uuid().nullable().meta({ description: "Id of the created client; null otherwise" }),
+    }),
+  ),
+  createdCount: z.number().int().min(0),
+  skippedCount: z.number().int().min(0),
+  remaining: z
+    .number()
+    .int()
+    .min(0)
+    .nullable()
+    .meta({ description: "How many more clients the plan allows after this call; null = unlimited" }),
+});
+
+/** Parsed import result. */
+export type ImportClientsResult = z.infer<typeof importClientsResultSchema>;

@@ -469,6 +469,37 @@
     },
     "newPattern": {
       "label": "باترون جديد"
+    },
+    "import": {
+      "open": "استيراد",
+      "title": "استيراد عميلات",
+      "description": "أضيفي عميلاتك دفعة واحدة من جهات الاتصال أو من ملف.",
+      "close": "إغلاق",
+      "cancel": "إلغاء",
+      "sources": "مصدر العميلات",
+      "tabs": {
+        "contacts": "جهات الاتصال",
+        "file": "ملف CSV"
+      },
+      "pickContacts": "اختيار من جهات الاتصال",
+      "noContacts": "اختيار جهات الاتصال يعمل من Chrome على أندرويد. من الكمبيوتر احفظي الأرقام كملف CSV",
+      "useFile": "استخدام ملف CSV",
+      "file": "اختيار الملف",
+      "fileHint": "من Excel: حفظ باسم ← CSV UTF-8. الأعمدة: الاسم ثم الهاتف",
+      "tooMany": "الملف أكبر من {max} صفًا، سنقرأ أول {max} فقط",
+      "checking": "جارٍ الفحص",
+      "search": "بحث بالاسم أو الرقم",
+      "selected": "تم اختيار {count}",
+      "confirm": "استيراد {count} عميلات",
+      "overLimit": "باقتك تسمح بإضافة {remaining} عميلات فقط. ألغي اختيار بعضهن",
+      "done": "تمت إضافة {created} وتخطي {skipped}",
+      "status": {
+        "new": "جديدة",
+        "created": "تمت الإضافة",
+        "phone_taken": "موجودة بالفعل",
+        "duplicate_in_file": "مكررة في الملف",
+        "invalid_phone": "رقم غير صحيح"
+      }
     }
   },
   "settings": {

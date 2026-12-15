@@ -76,6 +76,17 @@
     "code": "CLIENT_PHONE_INVALID"
   },
   {
+    "name": "ERR POST /api/clients/import with no rows returns 400",
+    "method": "POST",
+    "path": "/api/clients/import",
+    "auth": true,
+    "body": {
+      "clients": []
+    },
+    "status": 400,
+    "code": "VALIDATION_FAILED"
+  },
+  {
     "name": "ERR POST /api/phone/code without a token returns 401",
     "method": "POST",
     "path": "/api/phone/code",

@@ -107,3 +107,10 @@ Size **M**, `build:sonnet` right. `needs-interactive`: no. No `needs:decision`. 
 ## Decisions (the build writes them)
 
 `docs/decisions/429-client-import.md`: one endpoint with a dry run instead of loading every client in the browser; phone required on import; per-row statuses `created`, `phone_taken`, `duplicate_in_file`, `invalid_phone`; the plan limit is all-or-nothing with 409 `CLIENT_LIMIT_REACHED` (single create keeps 403 `FORBIDDEN` for now, aligning it is a follow-up); CSV columns found by English or Arabic header, else by position; the board's "Excel" tab is labelled CSV.
+
+## Deviations
+
+- `packages/utils/src/csv.ts` already existed (moved by #428); reused as is, nothing moved.
+- Import button is composed in `ClientsScreen` next to "new client" instead of editing `ClientsHeading` (it already takes an `action` node).
+- `CLIENT_LIMIT_REACHED` details are top-level `maxClients`, `current`, `requested` in the error body.
+- Postman error case uses an empty `clients` array (400) instead of 501 rows (a 500-row body in the file); the 501 case is in the schema and route tests. The 409 case is in route tests (Newman has no hobby user at the limit).
