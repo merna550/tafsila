@@ -209,3 +209,4 @@ Every issue and its PR carry the same milestone. Each active milestone has a one
 | M8 - Beta & launch readiness   | closed beta, feedback loop, privacy policy/terms, landing page, onboarding, FAQ                                         |
 | M9 - Public launch             | production release, monitoring, launch marketing                                                                        |
 | Post-launch                    | 3D assembly preview, abaya/isdal/trousers, stretch fabrics                                                              |
+| M10 - Workshop management      | workshop canvas features (orders, payments, reports, size charts, profile, requests, team); parallel to M7/M8, ADR-410  |

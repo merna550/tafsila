@@ -91,7 +91,9 @@ headings — it is the map of how the canvas is laid out.
 (stock and what each leftover could still make), `Pricing` (cost build-up and margin),
 `Capacity` (can this order be accepted for that date) and `ClientApproval` (agree the spec
 before cutting) were drawn while reviewing the workflow. They are **proposals**, not Merna's
-design, and have no SRS requirement yet (issue #410 decides which stay).
+design. Issue #410 decided: `FitCorrections`, `ClientApproval`, `Pricing` and `FabricStock` stay
+(FR-WS-20 to FR-WS-25), `Capacity` is dropped for now. Every board's requirement and issue is in the
+[M10 brief](../../milestones/M10-workshop-management.md#board-map) ([ADR-410](../../decisions/410-workshop-milestone.md)).
 
 ## Keeping this in sync
 
