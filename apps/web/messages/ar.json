@@ -1887,5 +1887,18 @@
       "payment": "تم تسجيل الدفعة",
       "deleted": "تم حذف الطلب"
     }
+  },
+  "whatsapp": {
+    "templates": {
+      "stageUpdate": "أهلًا {client}، {piece} الآن في مرحلة {stage}. {workshop}",
+      "fittingAppointment": "أهلًا {client}، موعد بروفة {piece} يوم {date} الساعة {time}. لتغيير الموعد يمكن الرد على هذه الرسالة. {workshop}",
+      "paymentReminder": "أهلًا {client}، نذكّركِ بأن المتبقي من حساب {piece} هو {remaining}. شكرًا لكِ. {workshop}",
+      "paymentReceipt": "أهلًا {client}، استلمنا {amount} لحساب {piece} يوم {date}. المتبقي: {remaining}. شكرًا لكِ. {workshop}",
+      "reportSent": "أهلًا {client}، مرفق التقرير رقم {number}. {workshop}",
+      "requestAccept": "أهلًا {client}، وصلنا طلبكِ ({piece}). السعر {amount}. هل نبدأ؟ للتأكيد يمكن الرد على هذه الرسالة. {workshop}",
+      "requestDecline": "أهلًا {client}، شكرًا لطلبكِ ({piece}). نعتذر، لا يمكننا تنفيذه في هذا الوقت. {workshop}",
+      "approvalLink": "أهلًا {client}، هذه تفاصيل {piece} للمراجعة والموافقة قبل القص: {link} {workshop}",
+      "teamInvite": "أهلًا {member}، دعوة للانضمام إلى {workshop} على تفصيلة بدور {role}. الرابط صالح 7 أيام: {link}"
+    }
   }
 }

@@ -89,3 +89,8 @@ Size **S**, `build:sonnet` right. Label `area:ui` fits (most code is `apps/web`)
 ## Decisions (the build writes them)
 
 `docs/decisions/426-whatsapp-messages.md`: templates in `messages/*.json` (copy rule) rather than `packages/utils`; simple Fusha with Western digits per `copy.md`/NFR-06, not dialect; the workshop name as a signature; links take only stored E.164 numbers (normalising is #425's job), `null` opens the contact picker; 2000-character limit; `shareFile` falls back to download + link.
+
+## Deviations
+
+- `isE164Phone` already existed from #425, reused as is.
+- `useWhatsAppMessage` passes a translator wrapper to `renderWhatsAppMessage` (typed as `WhatsAppTranslator`) so the renderer is testable without React.
