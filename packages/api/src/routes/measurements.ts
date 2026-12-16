@@ -1,6 +1,7 @@
 /** Measurement set routes (FR-MEAS-04): CRUD for the signed-in user's saved measurements. */
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import {
+  createSetFromChartInputSchema,
   listMeasurementSetsQuerySchema,
   measurementSetPageSchema,
   measurementSetSchema,
@@ -11,6 +12,7 @@ import type { Container } from "../container";
 import { requireAuth, type AuthedEnv } from "../middleware/auth";
 import { errorResponses } from "../openapi/responses";
 import { HTTP_CREATED, HTTP_NO_CONTENT, HTTP_OK } from "../openapi/status";
+import { createMeasurementsFromChart } from "../services/create-measurements-from-chart";
 import { deleteMeasurementSet } from "../services/delete-measurement-set";
 import { getMeasurementSet } from "../services/get-measurement-set";
 import { listMeasurementSets } from "../services/list-measurement-sets";
@@ -42,6 +44,36 @@ const saveRoute = (c: Container) =>
     responses: {
       [HTTP_CREATED]: {
         description: "The saved set with its warnings",
+        ...jsonContent(measurementSetSchema),
+      },
+      ...errorResponses(
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "MEASUREMENTS_INVALID",
+        "INTERNAL_ERROR",
+      ),
+    },
+  });
+
+/**
+ * Describes POST /measurements/from-chart.
+ *
+ * @param c - Dependencies (token verifier).
+ * @returns The route definition.
+ */
+const fromChartRoute = (c: Container) =>
+  createRoute({
+    method: "post",
+    path: "/measurements/from-chart",
+    tags: ["measurements"],
+    summary: "Create a measurement set from a workshop chart row with at most one value changed (FR-WS-07)",
+    security: SECURITY,
+    middleware: [requireAuth(c.tokenVerifier)] as const,
+    request: { body: { ...jsonContent(createSetFromChartInputSchema), required: true } },
+    responses: {
+      [HTTP_CREATED]: {
+        description: "The saved set, labelled by chart and size, with its warnings",
         ...jsonContent(measurementSetSchema),
       },
       ...errorResponses(
@@ -148,12 +180,15 @@ const deleteRoute = (c: Container) =>
  * Creates the /measurements routes behind requireAuth.
  *
  * @param container - Dependencies (token verifier, measurement set repository).
- * @returns A sub-app serving the five measurement set routes.
+ * @returns A sub-app serving the six measurement set routes.
  */
 export function measurementRoutes(container: Container): OpenAPIHono<AuthedEnv> {
   return new OpenAPIHono<AuthedEnv>()
     .openapi(saveRoute(container), async (c) =>
       c.json(await saveMeasurementSet(container, c.get("auth"), c.req.valid("json")), HTTP_CREATED),
+    )
+    .openapi(fromChartRoute(container), async (c) =>
+      c.json(await createMeasurementsFromChart(container, c.get("auth"), c.req.valid("json")), HTTP_CREATED),
     )
     .openapi(listRoute(container), async (c) =>
       c.json(await listMeasurementSets(container, c.get("auth"), c.req.valid("query")), HTTP_OK),
