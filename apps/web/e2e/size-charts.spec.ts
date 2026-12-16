@@ -40,7 +40,7 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   const grade = page.getByRole("dialog");
   await grade
     .getByLabel(`${t.measurements.labels.bust} ${t.sizeCharts.grade.step}`, { exact: true })
-    .fill("4");
+    .fill("0.5");
   await grade.getByRole("button", { name: /^(Apply|تطبيق)/ }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
