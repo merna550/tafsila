@@ -1,10 +1,9 @@
 /** The body of the order page under the header: stage track, piece and pattern cards, account and client cards. */
 import type { Order, OrderStage } from "@tafsila/schemas";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { OrderAccountCard } from "./OrderAccountCard";
 import { OrderClientCard } from "./OrderClientCard";
 import { OrderPatternCard } from "./OrderPatternCard";
-import { OrderPhotosCard } from "./OrderPhotosCard";
 import { OrderPieceCard } from "./OrderPieceCard";
 import { OrderStageTrack } from "./OrderStageTrack";
 
@@ -20,6 +19,8 @@ interface OrderDetailBodyProps {
   readonly phone: string | null | undefined;
   /** The measurement set the order uses; null when none. */
   readonly measurements: { readonly id: string; readonly createdAt: string } | null;
+  /** The photos card (wired to its data by the screen). */
+  readonly photos: ReactNode;
   /** Opens the payment dialog. */
   readonly onRecordPayment: () => void;
 }
@@ -36,6 +37,7 @@ export function OrderDetailBody({
   pattern,
   phone,
   measurements,
+  photos,
   onRecordPayment,
 }: Readonly<OrderDetailBodyProps>): ReactElement {
   return (
@@ -44,7 +46,7 @@ export function OrderDetailBody({
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <OrderPieceCard order={order} />
-          <OrderPhotosCard orderId={order.id} />
+          {photos}
           <OrderPatternCard
             designId={order.designId}
             versionId={order.patternVersionId}
