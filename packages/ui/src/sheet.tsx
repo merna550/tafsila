@@ -35,5 +35,5 @@ export function Sheet({ side = "end", width = "narrow", ...rest }: Readonly<Shee
   const base = SHEET_SIDE_CLASSES[side];
   const panel =
     width === "wide" && side !== "bottom" ? `${base.replace(/ w-4\/5 max-w-sm/, "")} ${WIDE_CLASSES}` : base;
-  return <ModalFrame {...rest} panelClassName={panel} />;
+  return <ModalFrame {...rest} panelClassName={panel} stickyFooter={width === "wide"} />;
 }
