@@ -22,13 +22,13 @@ test("create an order with a linked pattern, move its stage and find it in the l
   await page.getByRole("button", { name: t.orders.new }).first().click();
   const drawer = page.getByRole("dialog");
   await drawer.getByRole("combobox").first().click();
-  await page.getByRole("option", { name: "Salma Adel" }).click();
+  await page.getByRole("option", { name: "Salma Adel" }).press("Enter");
   await drawer.getByLabel(t.orders.form.title).fill("Evening dress");
   await drawer.getByRole("radio", { name: t.orders.form.patternLibrary }).click();
   await drawer.getByRole("combobox", { name: t.orders.form.design }).click();
-  await page.getByRole("option").first().click();
+  await page.getByRole("option").first().press("Enter");
   await drawer.getByRole("combobox", { name: t.orders.form.version }).click();
-  await page.getByRole("option").first().click();
+  await page.getByRole("option").first().press("Enter");
   await drawer.getByLabel(t.orders.form.price).fill("3200");
   await drawer.getByLabel(t.orders.form.paid).fill("800");
   await drawer.getByRole("button", { name: t.orders.form.save }).click();
@@ -43,7 +43,7 @@ test("create an order with a linked pattern, move its stage and find it in the l
   // Moving the stage puts a date under the new stage.
   await page.getByRole("button", { name: t.orders.detail.changeStage }).click();
   await page.getByRole("combobox").last().click();
-  await page.getByRole("option", { name: t.orders.stages.sewing }).click();
+  await page.getByRole("option", { name: t.orders.stages.sewing }).press("Enter");
   await page.getByRole("button", { name: t.orders.stageDialog.confirm }).click();
   await expect(page.getByTestId("stage-date-sewing")).not.toHaveText(t.orders.stageTrack.noDate);
 
