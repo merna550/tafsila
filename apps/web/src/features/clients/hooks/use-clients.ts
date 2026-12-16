@@ -1,15 +1,13 @@
 "use client";
 /** Hook that loads the signed-in user's clients: a name search and "load more" paging by limit and offset. */
-import { clientPageSchema, type Client, type ListClientsQuery } from "@tafsila/schemas";
+import { clientPageSchema, type Client } from "@tafsila/schemas";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
+import type { ClientsFilter } from "../model/client-filter";
 import { clientKeys } from "./query-keys";
 
 /** Clients per page. */
 export const CLIENTS_PAGE_SIZE = 20;
-
-/** The summary filter of the list (the API's `filter` values); undefined shows everyone. */
-export type ClientsFilter = ListClientsQuery["filter"];
 
 /** What the list screen reads. */
 export interface ClientsResult {

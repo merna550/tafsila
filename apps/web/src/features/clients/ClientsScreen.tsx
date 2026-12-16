@@ -10,7 +10,7 @@ import { ClientsActions } from "./components/ClientsActions";
 import { ClientsHeading } from "./components/ClientsHeading";
 import { NewClientButton } from "./components/NewClientButton";
 import { ClientsToolbar } from "./components/ClientsToolbar";
-import { type ClientsChip } from "./components/ClientsFilters";
+import type { ClientsChip } from "./model/client-filter";
 import { ClientsList } from "./components/ClientsList";
 import { useCreateClientDialog } from "./hooks/use-create-client-dialog";
 import { useClients } from "./hooks/use-clients";

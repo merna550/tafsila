@@ -2,10 +2,7 @@
 import { SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import type { ClientsFilter } from "../hooks/use-clients";
-
-/** One chip value: the API filter or "all". */
-export type ClientsChip = NonNullable<ClientsFilter> | "all";
+import type { ClientsChip } from "../model/client-filter";
 
 /** Props for {@link ClientsFilters}. */
 interface ClientsFiltersProps {

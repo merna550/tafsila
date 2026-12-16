@@ -3,7 +3,7 @@ export { ClientProfileScreen } from "./ClientProfileScreen";
 export { ClientsScreen } from "./ClientsScreen";
 export { ClientsHeading } from "./components/ClientsHeading";
 export { ClientsList } from "./components/ClientsList";
-export type { ClientsChip } from "./components/ClientsFilters";
+export type { ClientsChip } from "./model/client-filter";
 export type { ClientRowView } from "./model/client-view";
 export type { ClientProfileSlots } from "./components/profile/profile-slots";
 export { useClient } from "./hooks/use-client";

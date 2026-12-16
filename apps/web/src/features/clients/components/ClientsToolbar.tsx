@@ -1,7 +1,8 @@
 /** The search box and the filter chips above the clients list. */
 import type { ReactElement } from "react";
 import { ClientSearch } from "./ClientSearch";
-import { ClientsFilters, type ClientsChip } from "./ClientsFilters";
+import type { ClientsChip } from "../model/client-filter";
+import { ClientsFilters } from "./ClientsFilters";
 
 /** Props for {@link ClientsToolbar}. */
 interface ClientsToolbarProps {

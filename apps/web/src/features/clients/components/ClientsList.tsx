@@ -3,7 +3,7 @@ import { Button, EmptyState } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { ClientRowView } from "../model/client-view";
-import type { ClientsChip } from "./ClientsFilters";
+import type { ClientsChip } from "../model/client-filter";
 import { ClientsTable } from "./ClientsTable";
 
 /** Props for {@link ClientsList}. */
