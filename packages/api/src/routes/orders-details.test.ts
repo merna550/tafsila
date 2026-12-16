@@ -272,3 +272,29 @@ describe("links", () => {
     );
   });
 });
+
+describe("order messages API", () => {
+  it("records the kind only and lists it in the history", async () => {
+    const order = await newOrder(USER_A);
+    const res = await api.call(USER_A, "POST", `/orders/${order.id}/messages`, { kind: "paymentReminder" });
+    expect(res.status).toBe(201);
+    const event = (await res.json()) as { kind: string; data: Record<string, unknown> };
+    expect(event.kind).toBe("message");
+    expect(event.data).toEqual({ template: "paymentReminder" });
+    const history = (await (await api.call(USER_A, "GET", `/orders/${order.id}/events`)).json()) as {
+      items: { kind: string }[];
+    };
+    expect(history.items.map((e) => e.kind)).toContain("message");
+  });
+
+  it("refuses an unknown kind, another user's order and a missing token", async () => {
+    const order = await newOrder(USER_A);
+    expect((await api.call(USER_A, "POST", `/orders/${order.id}/messages`, { kind: "x" })).status).toBe(400);
+    expect(
+      (await api.call(USER_B, "POST", `/orders/${order.id}/messages`, { kind: "stageUpdate" })).status,
+    ).toBe(404);
+    expect(
+      (await api.call(undefined, "POST", `/orders/${order.id}/messages`, { kind: "stageUpdate" })).status,
+    ).toBe(401);
+  });
+});

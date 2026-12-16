@@ -5,6 +5,8 @@ import {
   createOrderInputSchema,
   listOrdersQuerySchema,
   orderEventListSchema,
+  orderEventSchema,
+  orderMessageInputSchema,
   orderPageSchema,
   orderSchema,
   updateOrderInputSchema,
@@ -20,6 +22,7 @@ import {
   getOrder,
   listOrderEvents,
   listOrders,
+  recordOrderMessage,
   updateOrder,
 } from "../services/orders";
 import { jsonContent } from "./json-content";
@@ -170,6 +173,27 @@ const eventsRoute = (c: Container) =>
   });
 
 /**
+ * Describes POST /orders/{id}/messages.
+ *
+ * @param c - Dependencies (token verifier).
+ * @returns The route definition.
+ */
+const messageRoute = (c: Container) =>
+  createRoute({
+    method: "post",
+    path: "/orders/{id}/messages",
+    tags: ["orders"],
+    summary: "Record that a ready WhatsApp message was opened for an order (the kind only, never the text)",
+    security: SECURITY,
+    middleware: [requireAuth(c.tokenVerifier)] as const,
+    request: { params: idParams, body: { ...jsonContent(orderMessageInputSchema), required: true } },
+    responses: {
+      [HTTP_CREATED]: { description: "The new history event", ...jsonContent(orderEventSchema) },
+      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "NOT_FOUND", "INTERNAL_ERROR"),
+    },
+  });
+
+/**
  * Describes DELETE /orders/{id}.
  *
  * @param c - Dependencies (token verifier).
@@ -194,7 +218,7 @@ const deleteRoute = (c: Container) =>
  * Creates the /orders routes behind requireAuth.
  *
  * @param container - Dependencies (token verifier, order and client repositories).
- * @returns A sub-app serving the seven order routes.
+ * @returns A sub-app serving the eight order routes.
  */
 export function orderRoutes(container: Container): OpenAPIHono<AuthedEnv> {
   return new OpenAPIHono<AuthedEnv>()
@@ -221,6 +245,12 @@ export function orderRoutes(container: Container): OpenAPIHono<AuthedEnv> {
     )
     .openapi(eventsRoute(container), async (c) =>
       c.json({ items: await listOrderEvents(container, c.get("auth"), c.req.valid("param").id) }, HTTP_OK),
+    )
+    .openapi(messageRoute(container), async (c) =>
+      c.json(
+        await recordOrderMessage(container, c.get("auth"), c.req.valid("param").id, c.req.valid("json")),
+        HTTP_CREATED,
+      ),
     )
     .openapi(deleteRoute(container), async (c) => {
       await deleteOrder(container, c.get("auth"), c.req.valid("param").id);

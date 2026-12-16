@@ -5,11 +5,13 @@ import type {
   Order,
   OrderAppointment,
   OrderEvent,
+  OrderMessageInput,
   Page,
 } from "@tafsila/schemas";
 import { and, asc, desc, eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
 import { DEFAULT_RECEIVER, DEPOSIT_METHOD, DEPOSIT_NOTE } from "../../domain/order-deposit";
 import { orderNumberOf } from "../../domain/order-search";
+import type { AuthContext } from "../../ports/token-verifier";
 import type { OrderPatch, OrderRepository } from "../../ports/order-repository";
 import { escapeLike } from "./escape-like";
 import { orderEvents } from "./order-events-schema";
@@ -230,6 +232,37 @@ async function readEvents(tx: Tx, orderId: string): Promise<OrderEvent[]> {
 }
 
 /**
+ * Appends a `message` event: the template name goes in `data`, the text is never stored.
+ *
+ * @param tx - The user's transaction.
+ * @param ctx - Verified caller (the stamp of the event).
+ * @param orderId - Order id (the caller has read it).
+ * @param kind - The message template.
+ * @returns The new event.
+ */
+async function insertMessageEvent(
+  tx: Tx,
+  ctx: AuthContext,
+  orderId: string,
+  kind: OrderMessageInput["kind"],
+): Promise<OrderEvent> {
+  const [order] = await tx.select({ ownerId: orders.ownerId }).from(orders).where(eq(orders.id, orderId));
+  if (!order) throw new Error("order not readable");
+  const [row] = await tx
+    .insert(orderEvents)
+    .values({
+      orderId,
+      ownerId: order.ownerId,
+      kind: "message",
+      actorId: ctx.userId,
+      data: { template: kind },
+    })
+    .returning();
+  if (!row) throw new Error("insert returned no row");
+  return { ...row, at: row.at.toISOString() };
+}
+
+/**
  * Creates the Drizzle order repository.
  *
  * @param withUser - Transaction runner that applies the user's RLS.
@@ -266,5 +299,6 @@ export function createOrderRepository(withUser: WithUser): OrderRepository {
         return deleted.length > 0;
       }),
     listEvents: (ctx, orderId) => withUser(ctx, (tx) => readEvents(tx, orderId)),
+    recordMessage: (ctx, orderId, kind) => withUser(ctx, (tx) => insertMessageEvent(tx, ctx, orderId, kind)),
   };
 }

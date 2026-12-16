@@ -26,7 +26,7 @@ Send `patternVersionId` (the design is taken from it) and `measurementSetId`. A 
 
 ## History
 
-`GET /api/orders/{id}/events` lists `created` and every stage change, oldest first, with the actor and time. You cannot write events: a database trigger does it, and users have no write grant on the table. `deliveredAt` on the order is the time of the last move to `delivered`, and is null in any other stage.
+`GET /api/orders/{id}/events` lists `created` and every stage change, oldest first, with the actor and time. Triggers write `created`, `stage` and payments. The one event a user may add is `message`: `POST /api/orders/{id}/messages` with `{ "kind": "stageUpdate" | "paymentReminder" | "fittingAppointment" }` stores which ready message was opened in WhatsApp (`data.template`), never its text (ADR-434); the table grant and policy allow nothing else. `deliveredAt` on the order is the time of the last move to `delivered`, and is null in any other stage.
 
 ```bash
 curl "$API/api/orders/$ORDER/events" -H "Authorization: Bearer $TOKEN"

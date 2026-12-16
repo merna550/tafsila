@@ -172,7 +172,18 @@ export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 /** Response of GET /api/orders. */
 export const orderPageSchema = pageOf(orderSchema);
 
-/** The kinds of event an order history can hold (this issue writes `created` and `stage`; the rest are written by later issues). */
+/** The ready messages the workshop can send from an order (the text itself is never stored). */
+export const ORDER_MESSAGE_KINDS = ["stageUpdate", "paymentReminder", "fittingAppointment"] as const;
+
+/** Body of POST /api/orders/{id}/messages: which message was opened in WhatsApp, never its text. */
+export const orderMessageInputSchema = z.object({
+  kind: z.enum(ORDER_MESSAGE_KINDS).meta({ example: "stageUpdate" }),
+});
+
+/** Parsed send-message body. */
+export type OrderMessageInput = z.infer<typeof orderMessageInputSchema>;
+
+/** The kinds of event an order history can hold (`created` and `stage` by triggers, `message` by the API, the rest by later issues). */
 export const ORDER_EVENT_KINDS = [
   "created",
   "stage",

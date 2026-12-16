@@ -4,6 +4,7 @@ import type {
   ListOrdersQuery,
   Order,
   OrderEvent,
+  OrderMessageInput,
   OrderStage,
   Page,
   UpdateOrderInput,
@@ -67,4 +68,13 @@ export interface OrderRepository {
    * @returns The events.
    */
   listEvents(ctx: AuthContext, orderId: string): Promise<OrderEvent[]>;
+  /**
+   * Appends a `message` event (which template was opened in WhatsApp; never the text). The caller must have read the order first.
+   *
+   * @param ctx - Verified caller.
+   * @param orderId - Order id.
+   * @param kind - The message template.
+   * @returns The new event.
+   */
+  recordMessage(ctx: AuthContext, orderId: string, kind: OrderMessageInput["kind"]): Promise<OrderEvent>;
 }

@@ -8,7 +8,15 @@ import {
   type OrderEventRow,
   type OrderRow,
 } from "./memory-store";
-import { byAppointment, recordDeposit, eventRow, matchesQuery, newOrderRow, toOrder } from "./order-rows";
+import {
+  byAppointment,
+  recordDeposit,
+  eventRow,
+  messageEventRow,
+  matchesQuery,
+  newOrderRow,
+  toOrder,
+} from "./order-rows";
 
 /**
  * Drops the order and owner ids of a history row.
@@ -19,6 +27,25 @@ import { byAppointment, recordDeposit, eventRow, matchesQuery, newOrderRow, toOr
 function toEvent(row: OrderEventRow): OrderEvent {
   const { id, kind, fromStage, toStage, actorId, data, at } = row;
   return { id, kind, fromStage, toStage, actorId, data, at };
+}
+
+/**
+ * Creates the `recordMessage` method: appends a `message` event for the caller's own order.
+ *
+ * @param store - Shared fake database.
+ * @param options - Time and id sources.
+ * @returns The repository method.
+ */
+function createRecordMessage(store: MemoryStore, options: MemoryOptions): OrderRepository["recordMessage"] {
+  const now = options.now ?? (() => new Date());
+  const newId = options.newId ?? (() => crypto.randomUUID());
+  return (ctx, orderId, kind) => {
+    const row = store.orders.find((r) => r.id === orderId && r.ownerId === ctx.userId);
+    if (!row) return Promise.reject(new Error("order not readable"));
+    const event = messageEventRow(row, { id: newId(), actorId: ctx.userId, at: now().toISOString() }, kind);
+    store.orderEvents.push(event);
+    return Promise.resolve(toEvent(event));
+  };
 }
 
 /**
@@ -93,11 +120,10 @@ export function createMemoryOrderRepository(
       store.orderPayments = store.orderPayments.filter((payment) => payment.orderId !== id);
       return Promise.resolve(true);
     },
-    listEvents(ctx, orderId) {
-      const events = store.orderEvents
-        .filter((event) => event.orderId === orderId && event.ownerId === ctx.userId)
-        .map((row): OrderEvent => toEvent(row));
-      return Promise.resolve(events);
-    },
+    listEvents: (ctx, orderId) =>
+      Promise.resolve(
+        store.orderEvents.filter((e) => e.orderId === orderId && e.ownerId === ctx.userId).map(toEvent),
+      ),
+    recordMessage: createRecordMessage(store, options),
   };
 }
