@@ -1021,6 +1021,297 @@
           "response": []
         },
         {
+          "name": "04e6a Read the quote of the order (a prefill, not saved)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has saved\", () => pm.expect(pm.response.json()).to.have.property(\"saved\"));",
+                  "pm.test(\"has lines\", () => pm.expect(pm.response.json()).to.have.property(\"lines\"));",
+                  "pm.test(\"has costPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"costPiastres\"));",
+                  "pm.test(\"has suggestedPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"suggestedPiastres\"));",
+                  "pm.test(\"has finalPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"finalPiastres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "quote"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6b Price the order: cost 4,350 EGP at 80% is 7,830 EGP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has saved\", () => pm.expect(pm.response.json()).to.have.property(\"saved\"));",
+                  "pm.test(\"has costPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"costPiastres\"));",
+                  "pm.test(\"has suggestedPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"suggestedPiastres\"));",
+                  "pm.test(\"has roundedPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"roundedPiastres\"));",
+                  "pm.test(\"has finalPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"finalPiastres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"kind\": \"main_fabric\",\n      \"label\": \"Postman crepe\",\n      \"quantityMilli\": 2500,\n      \"unitPiastres\": 100000\n    },\n    {\n      \"kind\": \"lining\",\n      \"quantityMilli\": 1000,\n      \"unitPiastres\": 50000\n    },\n    {\n      \"kind\": \"accessories\",\n      \"quantityMilli\": 7000,\n      \"unitPiastres\": 5000\n    },\n    {\n      \"kind\": \"labour\",\n      \"quantityMilli\": 4000,\n      \"unitPiastres\": 25000\n    }\n  ],\n  \"marginPercent\": 80,\n  \"overheadPercent\": 0,\n  \"rounding\": \"50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "quote"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6c Apply the quote as the order price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has pricePiastres\", () => pm.expect(pm.response.json()).to.have.property(\"pricePiastres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/quote/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "quote",
+                "apply"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6d Read the prices of similar orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/similar-prices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "similar-prices"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6e Read the loss list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/loss-list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "loss-list"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6f Save the lines as a price template",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has name\", () => pm.expect(pm.response.json()).to.have.property(\"name\"));",
+                  "pm.test(\"has lines\", () => pm.expect(pm.response.json()).to.have.property(\"lines\"));",
+                  "pm.test(\"has marginPercent\", () => pm.expect(pm.response.json()).to.have.property(\"marginPercent\"));",
+                  "pm.environment.set(\"priceTemplateId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman template\",\n  \"garmentType\": \"Abaya\",\n  \"lines\": [\n    {\n      \"kind\": \"main_fabric\",\n      \"label\": \"Postman crepe\",\n      \"quantityMilli\": 2500,\n      \"unitPiastres\": 100000\n    },\n    {\n      \"kind\": \"lining\",\n      \"quantityMilli\": 1000,\n      \"unitPiastres\": 50000\n    },\n    {\n      \"kind\": \"accessories\",\n      \"quantityMilli\": 7000,\n      \"unitPiastres\": 5000\n    },\n    {\n      \"kind\": \"labour\",\n      \"quantityMilli\": 4000,\n      \"unitPiastres\": 25000\n    }\n  ],\n  \"marginPercent\": 80\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/price-templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "price-templates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6g List the price templates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/price-templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "price-templates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e6h Delete the price template",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/price-templates/{{priceTemplateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "price-templates",
+                "{{priceTemplateId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04f Delete the order",
           "event": [
             {
@@ -5611,7 +5902,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "2e3c0f75c07f6557b85fc298d1b602e33592c750deabf4213840dba3eec8dd08"
+    "_postman_id": "cab2d4b1e5e2e5d6eb4ebb86dcfd862855682f5f332677f1266b7abead799aa0"
   },
   "auth": {
     "type": "bearer",

@@ -9,3 +9,4 @@ export * from "./size-chart-csv";
 export * from "./size-grading";
 export * from "./stock-value";
 export * from "./stock-quantity";
+export * from "./price-quote";

@@ -195,6 +195,7 @@ export const ORDER_EVENT_KINDS = [
   "approval_approved",
   "fitting",
   "message",
+  "price",
 ] as const;
 
 /** One entry of an order's history. */

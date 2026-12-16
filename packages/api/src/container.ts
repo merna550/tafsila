@@ -41,6 +41,7 @@ import { createClientRepository } from "./adapters/supabase/client-repository";
 import { createOrderPaymentReportRepository } from "./adapters/supabase/order-payment-report-repository";
 import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-repository";
 import { createStockRepository } from "./adapters/supabase/stock-repository";
+import { createQuoteRepository } from "./adapters/supabase/quote-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
@@ -82,6 +83,7 @@ import type { ClientRepository } from "./ports/client-repository";
 import type { OrderPaymentReportRepository } from "./ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "./ports/order-payment-repository";
 import type { StockRepository } from "./ports/stock-repository";
+import type { QuoteRepository } from "./ports/quote-repository";
 import type { WorkshopProfileRepository } from "./ports/workshop-profile-repository";
 import type { OrderRepository } from "./ports/order-repository";
 import type { DesignRepository } from "./ports/design-repository";
@@ -129,6 +131,8 @@ export interface Container {
   readonly orderPaymentReports: OrderPaymentReportRepository;
   /** The fabric, lining and accessories the signed-in workshop holds, and what moved them. */
   readonly stock: StockRepository;
+  /** The cost build-ups, price templates and price history of the signed-in workshop. */
+  readonly quotes: QuoteRepository;
   /** The signed-in user's workshop profile, its stats and the public read. */
   readonly workshopProfiles: WorkshopProfileRepository;
   /** The signed-in user's designs. */
@@ -233,6 +237,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     orderPayments: createOrderPaymentRepository(withUser),
     orderPaymentReports: createOrderPaymentReportRepository(withUser),
     stock: createStockRepository(withUser),
+    quotes: createQuoteRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
