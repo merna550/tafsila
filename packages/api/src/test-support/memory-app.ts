@@ -18,6 +18,7 @@ import { createMemoryAccountDeletion, type MemoryAccountDeletion } from "../adap
 import { createMemoryProfileRepository } from "../adapters/memory/profile-repository";
 import { createMemoryChatRepository } from "../adapters/memory/chat-repository";
 import { createMemoryClientRepository } from "../adapters/memory/client-repository";
+import { createMemoryOrderPaymentReportRepository } from "../adapters/memory/order-payment-report-repository";
 import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-payment-repository";
 import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
@@ -111,6 +112,7 @@ function memoryRepositories(
     clients: createMemoryClientRepository(store),
     orders: createMemoryOrderRepository(store),
     orderPayments: createMemoryOrderPaymentRepository(store),
+    orderPaymentReports: createMemoryOrderPaymentReportRepository(store),
     stock: createMemoryStockRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
     designs: createMemoryDesignRepository(store),

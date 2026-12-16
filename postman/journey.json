@@ -186,6 +186,27 @@
     "has": ["id", "voidedAt", "voidReason"]
   },
   {
+    "name": "04r1 Payments page (newest first, with status)",
+    "method": "GET",
+    "path": "/api/order-payments?limit=5",
+    "status": 200,
+    "has": ["items", "total", "limit", "offset"]
+  },
+  {
+    "name": "04r2 Payment summary of this month",
+    "method": "GET",
+    "path": "/api/order-payments/summary",
+    "status": 200,
+    "has": ["collectedPiastres", "outstandingPiastres", "late", "methodSplitPercent", "monthly"]
+  },
+  {
+    "name": "04r3 Outstanding by client",
+    "method": "GET",
+    "path": "/api/order-payments/outstanding",
+    "status": 200,
+    "has": ["items", "totalPiastres"]
+  },
+  {
     "name": "04w1 Read the workshop profile (created on first read)",
     "method": "GET",
     "path": "/api/workshop/profile",

@@ -542,6 +542,14 @@
     "code": "NOT_FOUND"
   },
   {
+    "name": "ERR GET /api/order-payments/summary with a reversed period returns 400",
+    "method": "GET",
+    "path": "/api/order-payments/summary?from=2026-12-05&to=2026-12-01",
+    "auth": true,
+    "status": 400,
+    "code": "VALIDATION_FAILED"
+  },
+  {
     "name": "ERR POST /api/order-payments/{id}/void for an unknown payment returns 404",
     "method": "POST",
     "path": "/api/order-payments/00000000-0000-4000-8000-0000000000f0/void",
