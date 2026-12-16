@@ -23,7 +23,7 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
     .replace("{measurement}", t.measurements.labels.waist)
     .replace("{size}", "L");
   const waist = page.getByRole("textbox", { name: waistLabel, exact: true });
-  await waist.fill("80");
+  await waist.fill("77.7");
   await waist.blur();
   await expect(waist).toHaveAttribute("title", t.sizeCharts.chart.editedTag);
 
@@ -31,7 +31,7 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   await waist.fill("abc");
   await waist.blur();
   await expect(page.getByRole("alert").filter({ hasText: t.sizeCharts.errors.notANumber })).toBeVisible();
-  await waist.fill("80");
+  await waist.fill("77.7");
   await waist.blur();
   await expect(appAlert(page)).toHaveCount(0);
 
