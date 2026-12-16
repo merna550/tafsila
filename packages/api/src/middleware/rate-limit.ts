@@ -72,7 +72,8 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AuthedEn
 
 /**
  * Creates a limiter for routes without an account (NFR-04); each client address has its own bucket. The address is
- * the first `x-forwarded-for` entry the platform sets, or one shared bucket when there is none.
+ * `x-real-ip` (set by the platform), else the LAST `x-forwarded-for` entry (the hop our own proxy appended; the first entry
+ * can be forged by the caller), or one shared bucket when there is none. A CDN limit is the real guarantee in production.
  *
  * @param options - Limit, window and clock.
  * @returns Middleware that throws RATE_LIMITED when the caller's bucket is empty.
@@ -82,7 +83,8 @@ export function ipRateLimit(
 ): MiddlewareHandler {
   const take = createBuckets(options);
   return async (c, next) => {
-    take(c.req.header("x-forwarded-for")?.split(",")[0]?.trim() || "unknown");
+    const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
+    take(c.req.header("x-real-ip")?.trim() || forwarded || "unknown");
     await next();
   };
 }

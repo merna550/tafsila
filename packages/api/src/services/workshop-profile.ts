@@ -120,6 +120,7 @@ export async function getPublicWorkshop(
   deps: Pick<WorkshopProfileDeps, "workshopProfiles">,
   slug: string,
 ): Promise<PublicWorkshop> {
+  if (!isValidWorkshopSlug(slug)) throw new NotFoundError("workshop");
   const record = await deps.workshopProfiles.publicBySlug(slug);
   if (!record) throw new NotFoundError("workshop");
   return { ...record, portfolio: [] };

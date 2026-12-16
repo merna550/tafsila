@@ -137,6 +137,11 @@ describe("public workshop API", () => {
     expect((await publicRead("no-such-shop", "visitor-1")).status).toBe(404);
   });
 
+  it("answers 404 for a link name of the wrong shape without asking the database", async () => {
+    expect((await publicRead("%00bad", "visitor-5")).status).toBe(404);
+    expect((await publicRead("UPPER_case", "visitor-5")).status).toBe(404);
+  });
+
   it("returns only public fields and stats, with no phone, address or client data", async () => {
     await api.call(USER_B, "PUT", "/workshop/profile", {
       slug: "open-shop",
