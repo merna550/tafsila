@@ -1,6 +1,7 @@
 "use client";
 /** Hooks that create, edit, move and delete an order; each refreshes the cached board and orders when it succeeds. */
 import {
+  measurementSetSchema,
   orderPaymentSchema,
   orderSchema,
   type CreateOrderPaymentInput,
@@ -11,7 +12,13 @@ import {
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiRequest } from "@/shared/api";
-import { toCreateBody, toUpdateBody, type OrderFormValues } from "../model/order-form.schema";
+import { clientKeys } from "@/features/clients";
+import {
+  toCreateBody,
+  toFromChartBody,
+  toUpdateBody,
+  type OrderFormValues,
+} from "../model/order-form.schema";
 import { orderKeys } from "./query-keys";
 
 /**
@@ -26,16 +33,42 @@ function useInvalidateOrders(refetchType: "active" | "inactive" = "active"): () 
 }
 
 /**
- * Creates an order from the dialog's values.
+ * Creates the order. With a chart size chosen it first saves the ready size as a measurement set (a rule error stops here and
+ * nothing is created) and links the order to it.
+ *
+ * @param values - The dialog's values.
+ * @returns The new order.
+ */
+async function createOrderFromForm(values: OrderFormValues): Promise<Order> {
+  const body = toCreateBody(values);
+  if (values.chartId === "") return apiRequest("/orders", { method: "POST", body, schema: orderSchema });
+  const set = await apiRequest("/measurements/from-chart", {
+    method: "POST",
+    body: toFromChartBody(values),
+    schema: measurementSetSchema,
+  });
+  return apiRequest("/orders", {
+    method: "POST",
+    body: { ...body, measurementSetId: set.id },
+    schema: orderSchema,
+  });
+}
+
+/**
+ * Creates an order from the dialog's values (and the ready-size set when one is chosen).
  *
  * @returns The mutation; its result is the new order.
  */
 export function useCreateOrder(): UseMutationResult<Order, Error, OrderFormValues> {
   const invalidate = useInvalidateOrders();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (values: OrderFormValues) =>
-      apiRequest("/orders", { method: "POST", body: toCreateBody(values), schema: orderSchema }),
-    onSuccess: invalidate,
+    mutationFn: createOrderFromForm,
+    onSuccess: async (_order, values) => {
+      if (values.chartId !== "")
+        await queryClient.invalidateQueries({ queryKey: clientKeys.sets(values.clientId) });
+      await invalidate();
+    },
   });
 }
 

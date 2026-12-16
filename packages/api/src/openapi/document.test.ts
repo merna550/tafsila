@@ -52,6 +52,7 @@ describe("OpenAPI document", () => {
       "/api/me/credits",
       "/api/measurements",
       "/api/measurements/{id}",
+      "/api/measurements/from-chart",
       "/api/order-payments",
       "/api/order-payments/{id}/void",
       "/api/order-payments/outstanding",
@@ -112,7 +113,7 @@ describe("OpenAPI document", () => {
     ]);
   });
 
-  it("lists the eleven client and measurement operations and the MEASUREMENTS_INVALID response", () => {
+  it("lists the twelve client and measurement operations and the MEASUREMENTS_INVALID response", () => {
     const operations = Object.entries(doc.paths)
       .filter(([path]) => path.startsWith("/api/clients") || path.startsWith("/api/measurements"))
       .flatMap(([path, item]) => Object.keys(item).map((method) => `${method.toUpperCase()} ${path}`))
@@ -128,6 +129,7 @@ describe("OpenAPI document", () => {
       "POST /api/clients",
       "POST /api/clients/import",
       "POST /api/measurements",
+      "POST /api/measurements/from-chart",
       "PUT /api/measurements/{id}",
     ]);
     const post = doc.paths["/api/measurements"]!.post!;

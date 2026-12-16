@@ -1,6 +1,6 @@
 /** Measurement set contract for /api/measurements (SRS FR-MEAS-04): saved body measurements, optionally for a client. */
 import { z } from "zod";
-import { measurementsSchema } from "./measurements";
+import { MEASUREMENT_FIELDS, measurementsSchema } from "./measurements";
 import { pageOf, pageQuerySchema } from "./pagination";
 
 /** Longest label accepted. */
@@ -64,3 +64,23 @@ export type ListMeasurementSetsQuery = z.infer<typeof listMeasurementSetsQuerySc
 
 /** Response of GET /api/measurements. */
 export const measurementSetPageSchema = pageOf(measurementSetSchema);
+
+/** Most values a ready size may change: one, so a "ready size" stays a ready size (ADR-443). */
+export const MAX_CHART_OVERRIDES = 1;
+
+/** Body of POST /api/measurements/from-chart: a chart row plus at most one value changed, all lengths in millimetres. */
+export const createSetFromChartInputSchema = z.object({
+  clientId: z.uuid().optional(),
+  chartId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }),
+  size: z.string().trim().min(1).max(MAX_LABEL_LENGTH).meta({ example: "M" }),
+  overrides: z
+    .partialRecord(z.enum(MEASUREMENT_FIELDS as [string, ...string[]]), measurementsSchema.shape.bust)
+    .refine((value) => Object.keys(value).length <= MAX_CHART_OVERRIDES, {
+      message: "At most one value can be changed",
+    })
+    .default({})
+    .meta({ example: { waistToFloor: 1050 } }),
+});
+
+/** Parsed from-chart body. */
+export type CreateSetFromChartInput = z.infer<typeof createSetFromChartInputSchema>;

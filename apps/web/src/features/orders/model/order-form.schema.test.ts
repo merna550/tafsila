@@ -3,6 +3,7 @@ import {
   EMPTY_ORDER_FORM,
   orderFormSchema,
   toCreateBody,
+  toFromChartBody,
   toUpdateBody,
   type OrderFormValues,
 } from "./order-form.schema";
@@ -87,5 +88,36 @@ describe("new order fields", () => {
     expect(orderFormSchema.safeParse({ ...VALID, designId: "d1", patternVersionId: "v1" }).success).toBe(
       true,
     );
+  });
+});
+
+describe("ready size from a chart", () => {
+  const chart: OrderFormValues = { ...VALID, chartId: "ch1", chartSize: "M" };
+
+  it("needs a size once a chart is chosen", () => {
+    const result = orderFormSchema.safeParse({ ...VALID, chartId: "ch1" });
+    expect(result.success ? [] : result.error.issues).toMatchObject([
+      { path: ["chartSize"], message: "chartSizeRequired" },
+    ]);
+  });
+
+  it("refuses a changed value that is not centimetres, or has no measurement", () => {
+    for (const bad of [
+      { overrideField: "waistToFloor", overrideCm: "abc" },
+      { overrideField: "", overrideCm: "105" },
+      { overrideField: "waist", overrideCm: "" },
+    ]) {
+      const result = orderFormSchema.safeParse({ ...chart, ...bad });
+      expect(result.success ? [] : result.error.issues).toMatchObject([
+        { path: ["overrideCm"], message: "overrideInvalid" },
+      ]);
+    }
+  });
+
+  it("sends the row alone, or the one change in millimetres", () => {
+    expect(toFromChartBody(chart)).toEqual({ clientId: "c1", chartId: "ch1", size: "M", overrides: {} });
+    expect(
+      toFromChartBody({ ...chart, overrideField: "waistToFloor", overrideCm: "105,5" }).overrides,
+    ).toEqual({ waistToFloor: 1055 });
   });
 });

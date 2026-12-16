@@ -1974,7 +1974,9 @@
         "notesTooLong": "الملاحظات طويلة جداً (2000 حرف كحد أقصى)",
         "garmentTooLong": "نوع القطعة طويل (60 حرفًا كحد أقصى)",
         "fabricTooLong": "النص طويل (200 حرف كحد أقصى)",
-        "patternIncomplete": "اختاري التصميم والنسخة معًا"
+        "patternIncomplete": "اختاري التصميم والنسخة معًا",
+        "chartSizeRequired": "اختاري مقاسًا من الجدول",
+        "overrideInvalid": "اختاري القياس واكتبي طوله مثل ١٠٥ أو ١٠٥٫٥"
       },
       "garmentType": "نوع القطعة",
       "garmentPlaceholder": "مثلاً فستان سهرة",
@@ -1997,7 +1999,17 @@
       "liningNote": "البطانة",
       "remaining": "المتبقي بعد العربون: {amount}",
       "createDescription": "يدخل اللوحة في «بانتظار العربون» حتى تسجيل العربون",
-      "saveEdit": "حفظ التعديلات"
+      "saveEdit": "حفظ التعديلات",
+      "measurementsSaved": "مقاساتها المحفوظة",
+      "measurementsFromChart": "مقاس جاهز من جدول",
+      "chart": "جدول المقاسات",
+      "chartPlaceholder": "اختاري الجدول",
+      "chartSize": "المقاس",
+      "chartSizePlaceholder": "اختاري المقاس",
+      "overrideField": "تغيير قياس واحد",
+      "overrideNone": "بدون تغيير",
+      "overrideValue": "القيمة الجديدة ({unit})",
+      "overrideChartValue": "في الجدول: {value} {unit}"
     },
     "stageDialog": {
       "title": "نقل إلى مرحلة أخرى",

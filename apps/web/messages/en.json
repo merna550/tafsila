@@ -1982,7 +1982,9 @@
         "notesTooLong": "The notes are too long (2000 characters at most)",
         "garmentTooLong": "The garment type is too long (60 characters at most)",
         "fabricTooLong": "The text is too long (200 characters at most)",
-        "patternIncomplete": "Choose the design and its version together"
+        "patternIncomplete": "Choose the design and its version together",
+        "chartSizeRequired": "Choose a size from the chart",
+        "overrideInvalid": "Choose a measurement and type its length like 105 or 105.5"
       },
       "garmentType": "Garment type",
       "garmentPlaceholder": "For example evening dress",
@@ -2005,7 +2007,17 @@
       "liningNote": "Lining",
       "remaining": "Remaining after deposit: {amount}",
       "createDescription": "It enters the board in “Waiting for deposit” until the deposit is recorded",
-      "saveEdit": "Save changes"
+      "saveEdit": "Save changes",
+      "measurementsSaved": "Her saved measurements",
+      "measurementsFromChart": "Ready size from a chart",
+      "chart": "Size chart",
+      "chartPlaceholder": "Choose a chart",
+      "chartSize": "Size",
+      "chartSizePlaceholder": "Choose a size",
+      "overrideField": "Change one value",
+      "overrideNone": "No change",
+      "overrideValue": "New value ({unit})",
+      "overrideChartValue": "In the chart: {value} {unit}"
     },
     "stageDialog": {
       "title": "Move to another stage",

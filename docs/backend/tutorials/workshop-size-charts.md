@@ -39,3 +39,12 @@ The size k places from the base gets `base + k * step` (whole millimetres, step 
 ## Who can do what
 
 The standard chart can be read, copied and previewed by everyone; changing, deleting or applying grading to it is `403 FORBIDDEN`. Another workshop's chart is `404`. Reading needs `clients.read` and writing `clients.write` on the workshop (ADR-424).
+
+## A ready size for an order (FR-WS-07)
+
+```bash
+curl -X POST "$API/api/measurements/from-chart" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"chartId":"'$CHART'","size":"M","clientId":"'$CLIENT'","overrides":{"waistToFloor":1100}}'
+```
+
+Decision: [443](../../decisions/443-size-from-chart.md). The answer is a normal measurement set (201) labelled "<chart> · <size>" with `sizeLabel` and `warnings`; pass its `id` as `measurementSetId` when creating the order. Values are millimetres (the chart stores them that way). `overrides` holds at most one measurement; a value that breaks an engine rule is `422 MEASUREMENTS_INVALID`, an unknown size, chart or client is `404`.
