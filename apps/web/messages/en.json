@@ -2000,6 +2000,18 @@
       "library": "From my library",
       "preview": "Pattern preview"
     },
+    "photos": {
+      "title": "Photos",
+      "loading": "Loading photos",
+      "empty": "No photos yet. Add the model or the finished piece.",
+      "add": "Add photos",
+      "adding": "Adding",
+      "count": "{n} of {max} photos",
+      "full": "Six photos, the most an order holds",
+      "alt": "Order photo {n}",
+      "remove": "Remove photo {n}",
+      "removed": "Photo removed"
+    },
     "clientCard": {
       "title": "Client",
       "measurements": "Measurements used",
