@@ -457,5 +457,5 @@ allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
 # Private bucket for photos sent through a workshop's public request link (M10, #441); only signed upload URLs reach it.
 [storage.buckets.request-photos]
 public = false
-file_size_limit = "10MiB"
+file_size_limit = "2MiB"
 allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]

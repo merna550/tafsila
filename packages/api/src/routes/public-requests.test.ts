@@ -127,6 +127,15 @@ describe("POST /api/public/workshops/{slug}/requests", () => {
     expect(api.store.incomingRequests).toHaveLength(0);
   });
 
+  it("keeps the request and answers ok without upload URLs when signing fails (no 500, no retry storm)", async () => {
+    const api = await appWithShops();
+    api.requestPhotos.createUploadUrls = () => Promise.reject(new Error("storage down"));
+    const res = await send(api, "shop-a", VALID, "client-sign");
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as Json).uploadUrls).toEqual([]);
+    expect(api.store.incomingRequests).toHaveLength(1);
+  });
+
   it("accepts a request without photos, note, date or measurements", async () => {
     const api = await appWithShops();
     const res = await send(

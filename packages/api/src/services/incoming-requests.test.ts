@@ -72,9 +72,13 @@ describe("expireIncomingRequests (the nightly job)", () => {
       ...createMemoryPhotoStorage(),
       removeFolder: () => Promise.reject(new Error("storage down")),
     };
-    await expect(
-      expireIncomingRequests({ incomingRequests, requestPhotoStorage: failing, clock: { now: () => now } }),
-    ).rejects.toThrow("storage down");
+    expect(
+      await expireIncomingRequests({
+        incomingRequests,
+        requestPhotoStorage: failing,
+        clock: { now: () => now },
+      }),
+    ).toBe(0);
     expect(store.incomingRequests).toHaveLength(1);
     const empty = createMemoryStore();
     expect(
@@ -84,5 +88,26 @@ describe("expireIncomingRequests (the nightly job)", () => {
         clock: { now: () => now },
       }),
     ).toBe(0);
+  });
+
+  it("goes on when one folder fails: only cleaned rows are deleted, the failing one is retried later", async () => {
+    const now = new Date("2027-03-01T01:00:00.000Z");
+    const store = createMemoryStore();
+    const past = new Date(now.getTime() - DAY_MS).toISOString();
+    store.incomingRequests.push(row(OLD, "new", past), row(FRESH, "new", past));
+    const incomingRequests = createMemoryIncomingRequestRepository(store, { now: () => now });
+    const base = createMemoryPhotoStorage();
+    const flaky = {
+      ...base,
+      removeFolder: (owner: string, id: string) =>
+        id === OLD ? Promise.reject(new Error("storage down")) : base.removeFolder(owner, id),
+    };
+    const deleted = await expireIncomingRequests({
+      incomingRequests,
+      requestPhotoStorage: flaky,
+      clock: { now: () => now },
+    });
+    expect(deleted).toBe(1);
+    expect(store.incomingRequests.map((r) => r.id)).toEqual([OLD]);
   });
 });

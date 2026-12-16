@@ -40,15 +40,17 @@ function messageOf(error: unknown): string {
  * Turns the cap refusal of the database function into the domain error.
  *
  * @param error - Thrown value.
- * @throws {AppError} REQUESTS_LIMIT_REACHED, else the original error.
+ * @throws {AppError} REQUESTS_LIMIT_REACHED.
+ * @throws {Error} Any other failure, rewritten without the driver message: it repeats the bound parameters (name, phone,
+ *   note), which must not reach logs or Sentry. Only the SQLSTATE is kept, as the cause.
  */
-function mapRefusal(error: unknown): never {
+export function mapRefusal(error: unknown): never {
   const state = (error as { code?: unknown; cause?: { code?: unknown } }).code;
   const code = typeof state === "string" ? state : (error as { cause?: { code?: unknown } }).cause?.code;
   if (code === RAISE_EXCEPTION && messageOf(error).includes("REQUESTS_LIMIT_REACHED")) {
     throw new AppError("REQUESTS_LIMIT_REACHED");
   }
-  throw error;
+  throw new Error("incoming request insert failed", { cause: { code } });
 }
 
 /**

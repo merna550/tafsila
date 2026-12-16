@@ -1,6 +1,5 @@
 /** Contract for POST /api/public/workshops/{slug}/requests (SRS FR-WS-18): a client without an account sends a request with up to 3 photos. */
 import { z } from "zod";
-import { MAX_PHOTO_BYTES } from "./design-photos";
 import { measurementsSchema } from "./measurements";
 import { phoneInputSchema } from "./phone";
 
@@ -16,8 +15,8 @@ export const MAX_REQUESTS_PER_DAY = 20;
 export const REQUEST_RETENTION_DAYS = 30;
 /** Longest honeypot text read before the request is dropped. */
 const MAX_HONEYPOT = 200;
-/** Largest photo the browser sends (same limit as every private photo bucket). */
-export const MAX_REQUEST_PHOTO_BYTES = MAX_PHOTO_BYTES;
+/** Largest photo a public request accepts, 2 MB: the browser already scales to 1600 px, and the public path must not fill free storage. */
+export const MAX_REQUEST_PHOTO_BYTES = 2_097_152;
 
 /** One measurement in millimetres, within the same plausible bounds as the pattern measurements. */
 const lengthMm = measurementsSchema.shape.bust;

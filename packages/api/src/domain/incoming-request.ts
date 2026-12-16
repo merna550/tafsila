@@ -1,5 +1,9 @@
 /** Rules for a public request's photos and measurements: what may be uploaded and what is stored. No I/O. */
-import { MAX_PHOTO_BYTES, MAX_REQUEST_PHOTOS, type CreateIncomingRequestInput } from "@tafsila/schemas";
+import {
+  MAX_REQUEST_PHOTO_BYTES,
+  MAX_REQUEST_PHOTOS,
+  type CreateIncomingRequestInput,
+} from "@tafsila/schemas";
 import { PHOTO_EXTENSIONS } from "./design-photos";
 import { AppError } from "./errors";
 
@@ -15,7 +19,7 @@ export function planRequestPhotos(photos: CreateIncomingRequestInput["photos"]):
   return photos.map((photo) => {
     const extension = PHOTO_EXTENSIONS[photo.contentType.toLowerCase()];
     if (!extension) throw new AppError("PHOTO_TYPE_NOT_ALLOWED");
-    if (photo.sizeBytes > MAX_PHOTO_BYTES) throw new AppError("PHOTO_TOO_LARGE");
+    if (photo.sizeBytes > MAX_REQUEST_PHOTO_BYTES) throw new AppError("PHOTO_TOO_LARGE");
     return extension;
   });
 }

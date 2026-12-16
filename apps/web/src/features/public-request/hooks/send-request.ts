@@ -34,5 +34,6 @@ export async function sendRequest(
   const outcomes = await Promise.allSettled(
     response.uploadUrls.map(({ index, signedUrl }) => uploadToSignedUrl(signedUrl, blobs[index] as Blob)),
   );
-  return { photosFailed: outcomes.filter((outcome) => outcome.status === "rejected").length };
+  const uploaded = outcomes.filter((outcome) => outcome.status === "fulfilled").length;
+  return { photosFailed: blobs.length - uploaded };
 }

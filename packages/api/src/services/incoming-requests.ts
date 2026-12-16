@@ -62,18 +62,28 @@ export async function createIncomingRequest(
     photoExtensions,
   });
   if (!stored) throw new NotFoundError("workshop");
-  const signed = await deps.requestPhotoStorage.createUploadUrls(stored.photoPaths);
+  // The request is stored. If signing fails it must not become a 500 (the client would retry and burn cap slots):
+  // the request stays, the answer has no upload URLs, and the page tells the client the photos did not go (ADR-441).
+  const signed = await deps.requestPhotoStorage.createUploadUrls(stored.photoPaths).catch(() => []);
   return { ok: true, uploadUrls: signed.map((upload, index) => ({ index, signedUrl: upload.signedUrl })) };
 }
 
 /**
- * Deletes the requests nobody accepted whose time is up, with their photo folders: photos first, so a storage failure can be repeated.
+ * Deletes the requests nobody accepted whose time is up, with their photo folders: photos first; a request whose folder could not be cleaned keeps its row and is retried the next night, the rest of the batch goes on.
  *
  * @param deps - Request repository, photo storage and the clock.
  * @returns How many requests were deleted.
  */
 export async function expireIncomingRequests(deps: ExpireRequestsDeps): Promise<number> {
   const expired = await deps.incomingRequests.listExpired(deps.clock.now(), EXPIRE_BATCH);
-  for (const request of expired) await deps.requestPhotoStorage.removeFolder(request.ownerId, request.id);
-  return deps.incomingRequests.deleteMany(expired.map((request) => request.id));
+  const cleaned: string[] = [];
+  for (const request of expired) {
+    try {
+      await deps.requestPhotoStorage.removeFolder(request.ownerId, request.id);
+      cleaned.push(request.id);
+    } catch {
+      // One failing folder must not stop the batch; its row stays and the next night retries it.
+    }
+  }
+  return deps.incomingRequests.deleteMany(cleaned);
 }

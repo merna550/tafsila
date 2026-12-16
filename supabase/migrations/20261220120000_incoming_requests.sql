@@ -43,7 +43,7 @@ create policy incoming_requests_update on public.incoming_requests for update to
 -- Hosted environments need the row (supabase/config.toml only creates it locally). No policy on storage.objects: the
 -- public never uploads with a token of its own, only with signed upload URLs the API mints for the paths below.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('request-photos', 'request-photos', false, 10485760, '{image/jpeg,image/png,image/webp}')
+values ('request-photos', 'request-photos', false, 2097152, '{image/jpeg,image/png,image/webp}')
 on conflict (id) do nothing;
 
 -- ------------------------------------------------------------ create (public write path)
