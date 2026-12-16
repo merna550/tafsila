@@ -45,9 +45,7 @@ select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
 select is((select count(*)::int from storage.objects where bucket_id = 'order-photos'), 0, '7 B reads no photo of A');
 select pg_temp.reset();
 select is((select count(*)::int from storage.objects where bucket_id = 'order-photos'), 1, '8 the photo of A is there for the service connection');
-select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
-select pg_temp.reset();
-select is((select count(*)::int from public.orders where photo_paths = '{}'), 2, '9 photo_paths defaults to an empty list');
+select is((select count(*)::int from public.orders where photo_paths = '{}' and id in ('aaaaaaaa-0000-4000-8000-0000000000c1', 'bbbbbbbb-0000-4000-8000-0000000000c2')), 2, '9 photo_paths defaults to an empty list');
 
 select * from finish();
 rollback;
