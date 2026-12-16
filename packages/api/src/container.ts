@@ -39,6 +39,7 @@ import { createBillingRepository } from "./adapters/supabase/billing-repository"
 import { createPlanLimits } from "./adapters/supabase/plan-limits";
 import { createClientRepository } from "./adapters/supabase/client-repository";
 import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-repository";
+import { createStockRepository } from "./adapters/supabase/stock-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
@@ -78,6 +79,7 @@ import type { BillingRepository } from "./ports/billing-repository";
 import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
 import type { OrderPaymentRepository } from "./ports/order-payment-repository";
+import type { StockRepository } from "./ports/stock-repository";
 import type { WorkshopProfileRepository } from "./ports/workshop-profile-repository";
 import type { OrderRepository } from "./ports/order-repository";
 import type { DesignRepository } from "./ports/design-repository";
@@ -121,6 +123,8 @@ export interface Container {
   readonly orders: OrderRepository;
   /** The payments of the signed-in user's orders. */
   readonly orderPayments: OrderPaymentRepository;
+  /** The fabric, lining and accessories the signed-in workshop holds, and what moved them. */
+  readonly stock: StockRepository;
   /** The signed-in user's workshop profile, its stats and the public read. */
   readonly workshopProfiles: WorkshopProfileRepository;
   /** The signed-in user's designs. */
@@ -221,6 +225,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     clients: createClientRepository(withUser),
     orders: createOrderRepository(withUser),
     orderPayments: createOrderPaymentRepository(withUser),
+    stock: createStockRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),

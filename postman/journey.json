@@ -837,5 +837,106 @@
     "method": "DELETE",
     "path": "/api/size-charts/{{sizeChartId}}",
     "status": 204
+  },
+  {
+    "name": "52 Add a stock item",
+    "method": "POST",
+    "path": "/api/stock",
+    "body": {
+      "kind": "fabric",
+      "name": "Postman crepe",
+      "colour": "Black",
+      "widthCm": 150,
+      "unit": "cm",
+      "costPiastres": 12000,
+      "lowAt": 500
+    },
+    "status": 201,
+    "has": ["id", "name", "quantity", "unit"],
+    "capture": {
+      "stockItemId": "id"
+    }
+  },
+  {
+    "name": "53 Record a purchase",
+    "method": "POST",
+    "path": "/api/stock/{{stockItemId}}/movements",
+    "body": {
+      "kind": "purchase",
+      "quantity": 3000,
+      "costPiastres": 12000
+    },
+    "status": 201,
+    "has": ["movement", "item"]
+  },
+  {
+    "name": "54 Use some for a job",
+    "method": "POST",
+    "path": "/api/stock/{{stockItemId}}/movements",
+    "body": {
+      "kind": "use",
+      "quantity": 400
+    },
+    "status": 201,
+    "has": ["movement", "item"]
+  },
+  {
+    "name": "55 Adjust after a recount",
+    "method": "POST",
+    "path": "/api/stock/{{stockItemId}}/movements",
+    "body": {
+      "kind": "adjust",
+      "quantity": -100,
+      "note": "Counted again"
+    },
+    "status": 201,
+    "has": ["movement", "item"]
+  },
+  {
+    "name": "ERR 56 Use more than is held",
+    "method": "POST",
+    "path": "/api/stock/{{stockItemId}}/movements",
+    "body": {
+      "kind": "use",
+      "quantity": 999999
+    },
+    "status": 409
+  },
+  {
+    "name": "57 Read the movements",
+    "method": "GET",
+    "path": "/api/stock/{{stockItemId}}/movements",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "58 List the stock",
+    "method": "GET",
+    "path": "/api/stock?kind=fabric&q=postman",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "59 Read the stock summary",
+    "method": "GET",
+    "path": "/api/stock/summary",
+    "status": 200,
+    "has": ["count", "lowItems", "valuePiastres"]
+  },
+  {
+    "name": "ERR 60 Delete an item that has movements",
+    "method": "DELETE",
+    "path": "/api/stock/{{stockItemId}}",
+    "status": 409
+  },
+  {
+    "name": "61 Archive the item",
+    "method": "PATCH",
+    "path": "/api/stock/{{stockItemId}}",
+    "body": {
+      "archived": true
+    },
+    "status": 200,
+    "has": ["id", "archivedAt"]
   }
 ]

@@ -134,6 +134,19 @@ insert into public.workshop_profiles (
 update public.order_events set at = '2026-11-14T10:00:00+02'
   where order_id = '00000000-0000-4000-8000-0000000000c6' and kind = 'created';
 
+-- Fabric stock (issue #432): the pro workshop holds black crepe (cm, per-metre cost), a satin lining that is running
+-- low and zips by the piece. Quantities come only from movements (a trigger keeps the item in step): crepe 2200 bought,
+-- 400 used on the linen suit = 1800 cm; lining 300 cm (low at 500); zips 40 pieces. Stock value 239500 piastres.
+insert into public.stock_items (id, owner_id, kind, name, colour, width_cm, unit, cost_piastres, location, low_at) values
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-000000000002', 'fabric', 'Black crepe', 'Black', 150, 'cm', 12000, 'Shelf 2', 500),
+  ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-000000000002', 'lining', 'Satin lining', 'Ivory', 140, 'cm', 4500, 'Shelf 3', 500),
+  ('00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-000000000002', 'accessory', 'Invisible zips 50 cm', 'Black', null, 'piece', 250, 'Drawer 1', 10);
+insert into public.stock_movements (id, item_id, owner_id, kind, quantity, order_id, cost_piastres, note) values
+  ('00000000-0000-4000-8000-0000000000a4', '00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-000000000002', 'purchase', 2200, null, 12000, null),
+  ('00000000-0000-4000-8000-0000000000a5', '00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-000000000002', 'use', -400, '00000000-0000-4000-8000-0000000000c3', null, null),
+  ('00000000-0000-4000-8000-0000000000a6', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-000000000002', 'purchase', 300, null, 4500, null),
+  ('00000000-0000-4000-8000-0000000000a7', '00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-000000000002', 'purchase', 40, null, 250, null);
+
 -- Designs (issue #237): one dress for the trial user with two versions (v2 has long sleeves; v2 is current).
 -- spec = seedDress from @tafsila/test-fixtures; input_hash computed as described in docs/backend/seed-data.md.
 insert into public.designs (id, owner_id, category, title) values

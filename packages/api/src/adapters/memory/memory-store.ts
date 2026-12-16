@@ -15,6 +15,8 @@ import type {
   Order,
   OrderEvent,
   OrderPayment,
+  StockItem,
+  StockMovement,
   Profile,
   WorkshopProfile,
   SizeChartResponse,
@@ -28,6 +30,16 @@ export interface ClientRow extends Omit<Client, "summary"> {
 
 /** An order row plus its owner (the client name is joined on read, `deliveredAt` is derived from the events). */
 export interface OrderRow extends Omit<Order, "clientName" | "deliveredAt"> {
+  readonly ownerId: string;
+}
+
+/** A stock item row plus its owner. */
+export interface StockItemRow extends StockItem {
+  readonly ownerId: string;
+}
+
+/** A stock movement row plus its owner (rows are never changed or removed). */
+export interface StockMovementRow extends StockMovement {
   readonly ownerId: string;
 }
 
@@ -129,6 +141,10 @@ export interface MemoryStore {
   orderEvents: OrderEventRow[];
   /** Order payment rows in insertion order (voided ones stay, like the ledger). */
   orderPayments: OrderPaymentRow[];
+  /** Stock items in insertion order. */
+  stockItems: StockItemRow[];
+  /** Stock movements in insertion order (oldest first). */
+  stockMovements: StockMovementRow[];
   /** Last order number handed out per owner; never goes back, so a deleted number is not reused. */
   orderCounters: Map<string, number>;
   /** Measurement set rows in insertion order. */
@@ -180,6 +196,8 @@ export function createMemoryStore(): MemoryStore {
     orders: [],
     orderEvents: [],
     orderPayments: [],
+    stockItems: [],
+    stockMovements: [],
     orderCounters: new Map(),
     sets: [],
     designs: [],
