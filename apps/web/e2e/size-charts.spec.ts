@@ -38,7 +38,9 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   // Auto-grade from the base size.
   await page.getByRole("button", { name: /^(Auto-grade|تدريج)/ }).click();
   const grade = page.getByRole("dialog");
-  await grade.getByLabel(new RegExp(`^${t.measurements.labels.bust} `)).fill("4");
+  await grade
+    .getByLabel(`${t.measurements.labels.bust} ${t.sizeCharts.grade.step}`, { exact: true })
+    .fill("4");
   await grade.getByRole("button", { name: /^(Apply|تطبيق)/ }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
