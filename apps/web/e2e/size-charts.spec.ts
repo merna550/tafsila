@@ -38,12 +38,10 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   // Auto-grade from the base size.
   await page.getByRole("button", { name: /^(Auto-grade|تدريج)/ }).click();
   const grade = page.getByRole("dialog");
-  // Bust and high bust move together: a step on the bust alone would make the high bust larger than the bust (the rule refuses it).
-  for (const field of ["bust", "highBust"] as const) {
-    await grade
-      .getByLabel(`${t.measurements.labels[field]} ${t.sizeCharts.grade.step}`, { exact: true })
-      .fill("0.5");
-  }
+  // A step on the arm length only: the engine's rules tie the body measurements to each other, so a step on the bust alone can be refused.
+  await grade
+    .getByLabel(`${t.measurements.labels.armLength} ${t.sizeCharts.grade.step}`, { exact: true })
+    .fill("0.5");
   const graded = page.waitForResponse((r) => r.url().includes("/grade"));
   await grade.getByRole("button", { name: /^(Apply|تطبيق)/ }).click();
   const response = await graded;
