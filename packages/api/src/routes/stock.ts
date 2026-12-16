@@ -4,6 +4,7 @@ import {
   createStockItemInputSchema,
   createStockMovementInputSchema,
   listStockQuerySchema,
+  orderStockUseListSchema,
   stockItemListSchema,
   stockItemSchema,
   stockMovementListSchema,
@@ -19,6 +20,7 @@ import {
   createStockItem,
   deleteStockItem,
   getStockSummary,
+  listOrderStockUses,
   listStock,
   listStockMovements,
   recordStockMovement,
@@ -197,10 +199,31 @@ const movementsRoute = (c: Container) =>
   });
 
 /**
+ * Describes GET /orders/{id}/stock-uses.
+ *
+ * @param c - Dependencies (token verifier).
+ * @returns The route definition.
+ */
+const orderUsesRoute = (c: Container) =>
+  createRoute({
+    method: "get",
+    path: "/orders/{id}/stock-uses",
+    tags: TAGS,
+    summary: "Read the stock used on an order, newest first, with the item name and colour",
+    security: SECURITY,
+    middleware: [requireAuth(c.tokenVerifier)] as const,
+    request: { params: idParams },
+    responses: {
+      [HTTP_OK]: { description: "The uses", ...jsonContent(orderStockUseListSchema) },
+      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "NOT_FOUND", "INTERNAL_ERROR"),
+    },
+  });
+
+/**
  * Creates the /stock routes behind requireAuth.
  *
  * @param container - Dependencies (token verifier, stock and order repositories).
- * @returns A sub-app serving the seven stock routes.
+ * @returns A sub-app serving the eight stock routes.
  */
 export function stockRoutes(container: Container): OpenAPIHono<AuthedEnv> {
   return new OpenAPIHono<AuthedEnv>()
@@ -231,5 +254,8 @@ export function stockRoutes(container: Container): OpenAPIHono<AuthedEnv> {
     )
     .openapi(movementsRoute(container), async (c) =>
       c.json({ items: await listStockMovements(container, c.get("auth"), c.req.valid("param").id) }, HTTP_OK),
+    )
+    .openapi(orderUsesRoute(container), async (c) =>
+      c.json({ items: await listOrderStockUses(container, c.get("auth"), c.req.valid("param").id) }, HTTP_OK),
     );
 }

@@ -186,6 +186,19 @@ export type CreateStockMovementInput = z.infer<typeof createStockMovementInputSc
 /** Response of POST /api/stock/{id}/movements: the stored movement and the item with its new quantity. */
 export const stockMovementResultSchema = z.object({ movement: stockMovementSchema, item: stockItemSchema });
 
+/** A use of stock on an order: the movement plus the item it took from (for the order page). */
+export const orderStockUseSchema = stockMovementSchema.extend({
+  itemName: nameSchema,
+  itemColour: colourSchema.nullable(),
+  itemUnit: stockUnitSchema,
+});
+
+/** Parsed use of stock on an order. */
+export type OrderStockUse = z.infer<typeof orderStockUseSchema>;
+
+/** Response of GET /api/orders/{id}/stock-uses, newest first. */
+export const orderStockUseListSchema = z.object({ items: z.array(orderStockUseSchema) });
+
 /** Response of GET /api/stock/{id}/movements, newest first. */
 export const stockMovementListSchema = z.object({ items: z.array(stockMovementSchema) });
 

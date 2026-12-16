@@ -193,7 +193,7 @@ function itemQueries(
  */
 function movementQueries(
   withUser: WithUser,
-): Pick<StockRepository, "addMovement" | "listMovements" | "canSeeMoney"> {
+): Pick<StockRepository, "addMovement" | "listMovements" | "listUses" | "canSeeMoney"> {
   return {
     addMovement: (ctx, itemId, input) =>
       mapped(() =>
@@ -220,6 +220,21 @@ function movementQueries(
           .where(eq(stockMovements.itemId, itemId))
           .orderBy(desc(stockMovements.at), desc(stockMovements.id));
         return rows.map(toMovement);
+      }),
+    listUses: (ctx, orderId) =>
+      withUser(ctx, async (tx) => {
+        const rows = await tx
+          .select({ movement: stockMovements, item: stockItems })
+          .from(stockMovements)
+          .innerJoin(stockItems, eq(stockItems.id, stockMovements.itemId))
+          .where(and(eq(stockMovements.orderId, orderId), eq(stockMovements.kind, "use")))
+          .orderBy(desc(stockMovements.at), desc(stockMovements.id));
+        return rows.map(({ movement, item }) => ({
+          ...toMovement(movement),
+          itemName: item.name,
+          itemColour: item.colour,
+          itemUnit: item.unit,
+        }));
       }),
     canSeeMoney: (ctx) =>
       withUser(ctx, async (tx) => {

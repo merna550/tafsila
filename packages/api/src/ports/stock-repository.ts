@@ -1,6 +1,7 @@
 /** Stock repository port: items the workshop holds and the movements that change them. Every method acts for `ctx` only (RLS). */
 import type {
   ListStockQuery,
+  OrderStockUse,
   StockItem,
   StockMovement,
   UpdateStockItemInput,
@@ -89,6 +90,14 @@ export interface StockRepository {
    * @returns The movements.
    */
   listMovements(ctx: AuthContext, itemId: string): Promise<StockMovement[]>;
+  /**
+   * Lists the uses of stock recorded for one order, newest first, with the item each took from.
+   *
+   * @param ctx - Verified caller.
+   * @param orderId - Order id.
+   * @returns The uses.
+   */
+  listUses(ctx: AuthContext, orderId: string): Promise<OrderStockUse[]>;
   /**
    * Whether the caller may see money amounts of her workshop (permission `money`).
    *

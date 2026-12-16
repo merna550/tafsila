@@ -104,6 +104,23 @@ describe("stock items and movements", () => {
     expect((await move(USER_B, idB, { kind: "use", quantity: 1, orderId: order.id })).status).toBe(404);
   });
 
+  it("lists the uses of an order with the item name, for the owner only", async () => {
+    const id = await newItem(USER_A, { name: "Satin", colour: "Navy" });
+    await move(USER_A, id, { kind: "purchase", quantity: 1000 });
+    const client = await body(await api.call(USER_A, "POST", "/clients", { name: "منى" }));
+    const order = await body(
+      await api.call(USER_A, "POST", "/orders", { clientId: client.id, title: "فستان", pricePiastres: 1000 }),
+    );
+    await move(USER_A, id, { kind: "use", quantity: 200, orderId: order.id });
+    await move(USER_A, id, { kind: "use", quantity: 50 });
+    const uses = (await (await api.call(USER_A, "GET", `/orders/${order.id}/stock-uses`)).json()) as {
+      items: { itemName: string; itemColour: string; quantity: number }[];
+    };
+    expect(uses.items).toHaveLength(1);
+    expect(uses.items[0]).toMatchObject({ itemName: "Satin", itemColour: "Navy", quantity: -200 });
+    expect((await api.call(USER_B, "GET", `/orders/${order.id}/stock-uses`)).status).toBe(404);
+  });
+
   it("validates movements: an adjust needs a note, a use needs a positive quantity", async () => {
     const id = await newItem(USER_A);
     expect((await move(USER_A, id, { kind: "adjust", quantity: 5 })).status).toBe(400);
