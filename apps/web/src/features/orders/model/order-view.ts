@@ -155,3 +155,62 @@ export function formatDueDate(dueDate: string, locale: string): string {
 export function formatPounds(piastres: number, locale: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(piastres / 100);
 }
+
+/**
+ * What remains to pay after a deposit, never below zero.
+ *
+ * @param price - Agreed price text as typed (pounds).
+ * @param deposit - Deposit text as typed (pounds).
+ * @returns Whole piastres, or null when the price is not a valid amount.
+ */
+export function remainingAfterDeposit(price: string, deposit: string): number | null {
+  const total = parsePiastres(price);
+  if (total === null || total === 0) return null;
+  return Math.max(0, total - (parsePiastres(deposit) ?? 0));
+}
+
+/**
+ * Tells whether an order matches a search: the order number (with or without `#`), the piece or the client's name.
+ *
+ * @param order - The order.
+ * @param query - What the user typed.
+ * @returns True for an empty query or a match.
+ */
+export function matchesSearch(order: Order, query: string): boolean {
+  const needle = query.trim().toLowerCase().replace(/^#/, "");
+  if (needle === "") return true;
+  return [String(order.number), order.title, order.clientName, order.garmentType ?? ""].some((text) =>
+    text.toLowerCase().includes(needle),
+  );
+}
+
+/** One history entry as the stage track needs it. */
+export interface StageEvent {
+  /** What happened. */
+  readonly kind: string;
+  /** Stage the order moved to (null for events that do not move it). */
+  readonly toStage: OrderStage | null;
+  /** When, ISO with offset. */
+  readonly at: string;
+}
+
+/**
+ * The moment each stage was last entered, from the history (oldest first); a stage never entered has no date.
+ *
+ * @param events - The order's history.
+ * @param deliveredAt - The order's delivery moment, used when the history lacks it.
+ * @returns Stage to ISO moment.
+ */
+export function stageDates(
+  events: readonly StageEvent[],
+  deliveredAt: string | null,
+): Partial<Record<OrderStage, string>> {
+  const dates: Partial<Record<OrderStage, string>> = {};
+  for (const event of events) {
+    if ((event.kind === "stage" || event.kind === "created") && event.toStage !== null) {
+      dates[event.toStage] = event.at;
+    }
+  }
+  if (deliveredAt !== null) dates.delivered ??= deliveredAt;
+  return dates;
+}

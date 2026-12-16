@@ -8,12 +8,12 @@ import {
 } from "./order-form.schema";
 
 const VALID: OrderFormValues = {
+  ...EMPTY_ORDER_FORM,
   clientId: "c1",
   title: "فستان",
   price: "1500",
   paid: "500",
   dueDate: "2026-12-30",
-  notes: "",
 };
 
 describe("orderFormSchema", () => {
@@ -51,5 +51,41 @@ describe("request bodies", () => {
 
   it("clears the date and notes with null when editing", () => {
     expect(toUpdateBody({ ...VALID, dueDate: "" })).toMatchObject({ dueDate: null, notes: null });
+  });
+});
+
+describe("new order fields", () => {
+  it("sends the garment, pattern link, measurements and the fitting date as an appointment", () => {
+    const body = toCreateBody({
+      ...VALID,
+      garmentType: "فستان سهرة",
+      fabricNote: "ساتان",
+      designId: "d1",
+      patternVersionId: "v1",
+      measurementSetId: "m1",
+      fittingDate: "2026-12-20",
+    });
+    expect(body).toMatchObject({
+      garmentType: "فستان سهرة",
+      fabricNote: "ساتان",
+      designId: "d1",
+      patternVersionId: "v1",
+      measurementSetId: "m1",
+      nextAppointment: { at: "2026-12-20T12:00:00+02:00", kind: "fitting" },
+    });
+  });
+
+  it("leaves empty optional fields out of a new order and clears them on an update", () => {
+    expect(toCreateBody(VALID)).not.toHaveProperty("designId");
+    expect(toCreateBody(VALID)).not.toHaveProperty("nextAppointment");
+    expect(toUpdateBody(VALID)).toMatchObject({ designId: null, nextAppointment: null, garmentType: null });
+  });
+
+  it("wants the design and its version together", () => {
+    const result = orderFormSchema.safeParse({ ...VALID, designId: "d1" });
+    expect(result.success).toBe(false);
+    expect(orderFormSchema.safeParse({ ...VALID, designId: "d1", patternVersionId: "v1" }).success).toBe(
+      true,
+    );
   });
 });

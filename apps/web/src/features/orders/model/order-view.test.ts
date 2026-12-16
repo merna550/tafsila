@@ -1,6 +1,16 @@
 import type { Order } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
-import { balanceOf, groupByStage, isLate, parsePiastres, piastresToInput, todayText } from "./order-view";
+import {
+  balanceOf,
+  groupByStage,
+  isLate,
+  matchesSearch,
+  parsePiastres,
+  piastresToInput,
+  remainingAfterDeposit,
+  stageDates,
+  todayText,
+} from "./order-view";
 import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
 /**
@@ -70,5 +80,45 @@ describe("groupByStage", () => {
     expect(groups.sewing.map((o) => o.id)).toEqual(["a", "b"]);
     expect(groups.ready).toHaveLength(1);
     expect(groups.waiting_deposit).toEqual([]);
+  });
+});
+
+describe("remainingAfterDeposit", () => {
+  it("subtracts the deposit and never goes below zero", () => {
+    expect(remainingAfterDeposit("3200", "800")).toBe(240000);
+    expect(remainingAfterDeposit("100", "500")).toBe(0);
+  });
+
+  it("is null until a price is typed", () => {
+    expect(remainingAfterDeposit("", "100")).toBeNull();
+    expect(remainingAfterDeposit("abc", "")).toBeNull();
+  });
+});
+
+describe("matchesSearch", () => {
+  it("matches the number with or without #, the client and the piece", () => {
+    const o = order({ number: 1042, clientName: "نورا حسين", title: "فستان خطوبة" });
+    expect(matchesSearch(o, "#1042")).toBe(true);
+    expect(matchesSearch(o, "1042")).toBe(true);
+    expect(matchesSearch(o, "نورا")).toBe(true);
+    expect(matchesSearch(o, "خطوبة")).toBe(true);
+    expect(matchesSearch(o, "1043")).toBe(false);
+    expect(matchesSearch(o, "  ")).toBe(true);
+  });
+});
+
+describe("stageDates", () => {
+  it("takes the last time each stage was entered and falls back to the delivery moment", () => {
+    const events = [
+      { kind: "created", toStage: "waiting_deposit" as const, at: "2026-11-02T10:00:00.000Z" },
+      { kind: "stage", toStage: "sewing" as const, at: "2026-11-06T10:00:00.000Z" },
+      { kind: "payment", toStage: null, at: "2026-11-07T10:00:00.000Z" },
+      { kind: "stage", toStage: "sewing" as const, at: "2026-11-09T10:00:00.000Z" },
+    ];
+    expect(stageDates(events, "2026-11-22T10:00:00.000Z")).toEqual({
+      waiting_deposit: "2026-11-02T10:00:00.000Z",
+      sewing: "2026-11-09T10:00:00.000Z",
+      delivered: "2026-11-22T10:00:00.000Z",
+    });
   });
 });

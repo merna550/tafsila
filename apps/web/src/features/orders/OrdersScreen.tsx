@@ -7,7 +7,7 @@ import { useClients } from "@/features/clients";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, useRouter, type AppLocale } from "@/shared/i18n";
 import { OrderFormDialog } from "./components/OrderFormDialog";
-import { OrdersBoard } from "./components/OrdersBoard";
+import { OrdersView } from "./components/OrdersView";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrders } from "./hooks/use-orders";
 import { todayText } from "./model/order-view";
@@ -57,7 +57,7 @@ export function OrdersScreen(): ReactElement {
         emptyTitle={t("empty.title")}
         emptyDescription={t("empty.description")}
       >
-        <OrdersBoard orders={items} today={todayText(new Date())} />
+        <OrdersView orders={items} today={todayText(new Date())} />
       </DataState>
       <OrderFormDialog
         open={creating}

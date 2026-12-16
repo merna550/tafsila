@@ -1,21 +1,23 @@
 "use client";
-/** The /orders/[id] screen: title and stage pill, the progress track, the piece's details, the account card, the client link and the dialogs. */
+/** The /orders/[id] screen: title, number and stage pill, the dated stage track, the piece, pattern, account and client cards and the dialogs. */
 import type { Order } from "@tafsila/schemas";
-import { Breadcrumb, Button, Card } from "@tafsila/ui";
+import { Breadcrumb, Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { useState, type ReactElement } from "react";
-import { useClients } from "@/features/clients";
+import { useClient, useClientMeasurementSets, useClients } from "@/features/clients";
+import { useVersion } from "@/features/pattern-versions";
 import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
 import { OrderActionDialogs, type OrderDialog } from "./OrderActionDialogs";
-import { OrderAccountCard } from "./components/OrderAccountCard";
+import { OrderDetailBody } from "./components/OrderDetailBody";
 import { OrderFormDialog } from "./components/OrderFormDialog";
-import { OrderStageTrack } from "./components/OrderStageTrack";
+import { useOrderDesign } from "./hooks/use-order-design";
+import { useOrderEvents } from "./hooks/use-order-events";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrder } from "./hooks/use-orders";
-import { formatDueDate, STAGE_STYLES } from "./model/order-view";
+import { STAGE_STYLES, stageDates } from "./model/order-view";
 
 /** Props for {@link OrderDetailScreen}. */
 interface OrderDetailScreenProps {
@@ -48,41 +50,6 @@ function OrderBreadcrumb({ title }: Readonly<{ title: string }>): ReactElement {
   );
 }
 
-/**
- * Shows what the piece is: client, due date and notes.
- *
- * @param props - The order.
- * @param props.order - The order.
- * @returns The card.
- */
-function PieceCard({ order }: Readonly<{ order: Order }>): ReactElement {
-  const t = useTranslations("orders.detail");
-  const locale = useLocale();
-  return (
-    <Card title={t("piece")}>
-      <dl className="grid gap-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-muted">{t("client")}</dt>
-          <dd className="font-semibold text-text">
-            <Link href={`/clients/${order.clientId}`} className="text-primary underline">
-              {order.clientName}
-            </Link>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t("dueDate")}</dt>
-          <dd className="font-semibold text-text">
-            {order.dueDate === null ? t("noDue") : formatDueDate(order.dueDate, locale)}
-          </dd>
-        </div>
-      </dl>
-      {order.notes ? (
-        <p className="rounded-md bg-surface-hover p-3 text-sm text-text">{order.notes}</p>
-      ) : null}
-    </Card>
-  );
-}
-
 /** Props for {@link OrderHeader}. */
 interface OrderHeaderProps {
   /** The order. */
@@ -107,7 +74,12 @@ function OrderHeader({ order, onDelete, onEdit, onStage }: Readonly<OrderHeaderP
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-text">{order.title}</h1>
+        <h1 className="text-2xl font-bold text-text">
+          {order.title}
+          <span className="ms-2 text-base font-normal text-muted">
+            {t("card.number", { number: order.number })}
+          </span>
+        </h1>
         <span
           className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}
         >
@@ -138,6 +110,12 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const locale = useLocale() as AppLocale;
   const dir = DIRECTION[locale];
   const clients = useClients("", 100);
+  const events = useOrderEvents(order.id);
+  const design = useOrderDesign(order.designId);
+  const version = useVersion(order.patternVersionId ?? "");
+  const client = useClient(order.clientId);
+  const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
+  const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
   const [dialog, setDialog] = useState<OrderDialog>(null);
   /**
    * Closes whichever dialog is open.
@@ -158,13 +136,14 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
         }}
         onStage={() => setDialog("stage")}
       />
-      <OrderStageTrack stage={order.stage} />
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <PieceCard order={order} />
-        </div>
-        <OrderAccountCard order={order} onRecordPayment={() => setDialog("payment")} />
-      </div>
+      <OrderDetailBody
+        order={order}
+        dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
+        pattern={{ designTitle: design.data?.design.title, versionNo: version.data?.version.versionNo }}
+        phone={client.data?.phone}
+        measurements={measurements}
+        onRecordPayment={() => setDialog("payment")}
+      />
       <OrderFormDialog
         open={dialog === "edit"}
         onOpenChange={(next) => (next ? setDialog("edit") : close())}
