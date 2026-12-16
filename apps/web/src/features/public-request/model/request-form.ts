@@ -124,3 +124,19 @@ export function buildRequest(values: RequestValues): BuiltRequest {
 export function addPhotos(current: readonly File[], added: readonly File[]): File[] {
   return [...current, ...added].slice(0, MAX_REQUEST_PHOTOS);
 }
+
+/** What the form screen reads. */
+export interface RequestFormState {
+  readonly values: RequestValues;
+  readonly photos: readonly File[];
+  readonly errors: Partial<Record<RequestField, RequestProblem>>;
+  /** A refusal or failure to show above the button, or null. */
+  readonly problem: string | null;
+  readonly pending: boolean;
+  /** Set once the request arrived: how many photos did not upload. */
+  readonly sent: { readonly photosFailed: number } | null;
+  readonly edit: (patch: Partial<RequestValues>) => void;
+  readonly pickPhotos: (files: readonly File[]) => void;
+  readonly removePhoto: (index: number) => void;
+  readonly submit: () => Promise<void>;
+}

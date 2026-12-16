@@ -45,11 +45,11 @@ describe("storage files remover", () => {
     expect(del?.body).toEqual({ prefixes: [`${USER}/a.png`, `${USER}/sub/b.png`] });
   });
 
-  it("cleans the order-photos bucket too by default, so account removal takes order photos with it", async () => {
+  it("cleans the order and request photo buckets too by default, so account removal takes order photos with it", async () => {
     const { calls, fetchImpl } = fakeStorage({ [`${USER}@0`]: [{ name: "o.png", id: "1" }] });
     await createStorageFilesRemover({ ...base, fetchImpl }).removeAll(USER);
     const deleted = calls.filter((c) => c.method === "DELETE").map((c) => c.url.split("/").pop());
-    expect(deleted).toEqual(["design-photos", "order-photos"]);
+    expect(deleted).toEqual(["design-photos", "order-photos", "request-photos"]);
   });
 
   it("does nothing when the user has no files (repeat is safe)", async () => {

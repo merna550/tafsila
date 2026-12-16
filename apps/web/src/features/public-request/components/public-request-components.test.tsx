@@ -1,8 +1,7 @@
 import type { PublicWorkshop } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
 import { renderWithIntl } from "@/shared/i18n/testing";
-import type { RequestForm as RequestFormState } from "../hooks/use-request-form";
-import { EMPTY_REQUEST } from "../model/request-form";
+import { EMPTY_REQUEST, type RequestFormState } from "../model/request-form";
 import { PublicWorkshopCard } from "./PublicWorkshopCard";
 import { RequestForm } from "./RequestForm";
 import { RequestSent } from "./RequestSent";

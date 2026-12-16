@@ -9,6 +9,7 @@ import {
   buildRequest,
   EMPTY_REQUEST,
   type RequestField,
+  type RequestFormState,
   type RequestProblem,
   type RequestValues,
 } from "../model/request-form";
@@ -21,29 +22,13 @@ const PREPARE_ERROR_KEYS: Record<ImagePrepareCode, "heic" | "tooLarge" | "unread
   unreadable: "unreadable",
 };
 
-/** What the form screen reads. */
-export interface RequestForm {
-  readonly values: RequestValues;
-  readonly photos: readonly File[];
-  readonly errors: Partial<Record<RequestField, RequestProblem>>;
-  /** A refusal or failure to show above the button, or null. */
-  readonly problem: string | null;
-  readonly pending: boolean;
-  /** Set once the request arrived: how many photos did not upload. */
-  readonly sent: { readonly photosFailed: number } | null;
-  readonly edit: (patch: Partial<RequestValues>) => void;
-  readonly pickPhotos: (files: readonly File[]) => void;
-  readonly removePhoto: (index: number) => void;
-  readonly submit: () => Promise<void>;
-}
-
 /**
  * Holds the state of the public request form.
  *
  * @param slug - The workshop's link name.
  * @returns The state and the actions.
  */
-export function useRequestForm(slug: string): RequestForm {
+export function useRequestForm(slug: string): RequestFormState {
   const t = useTranslations("uploadDesign.errors");
   const locale = useLocale() as Locale;
   const [values, setValues] = useState<RequestValues>(EMPTY_REQUEST);
@@ -51,7 +36,7 @@ export function useRequestForm(slug: string): RequestForm {
   const [errors, setErrors] = useState<Partial<Record<RequestField, RequestProblem>>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [sent, setSent] = useState<RequestForm["sent"]>(null);
+  const [sent, setSent] = useState<RequestFormState["sent"]>(null);
   /**
    * Turns a failure into the message shown above the button; a refused phone is also marked on its field.
    *

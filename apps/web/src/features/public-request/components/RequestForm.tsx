@@ -4,8 +4,7 @@ import { MAX_REQUEST_NOTE } from "@tafsila/schemas";
 import { Button, FormField, Input, Textarea } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import type { RequestForm as RequestFormState } from "../hooks/use-request-form";
-import { MEASUREMENT_FIELDS, type RequestField } from "../model/request-form";
+import { MEASUREMENT_FIELDS, type RequestField, type RequestFormState } from "../model/request-form";
 import { PhotoPicker } from "./PhotoPicker";
 
 /** Props for {@link RequestForm}. */
