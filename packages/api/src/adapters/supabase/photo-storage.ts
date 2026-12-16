@@ -8,6 +8,9 @@ export const DESIGN_PHOTOS_BUCKET = "design-photos";
 /** The private bucket that holds order photos (FR-WS-17). */
 export const ORDER_PHOTOS_BUCKET = "order-photos";
 
+/** The private bucket that holds photos sent through public request links (FR-WS-18). */
+export const REQUEST_PHOTOS_BUCKET = "request-photos";
+
 /** A UUID segment; user and design ids are checked before they build a listing prefix. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

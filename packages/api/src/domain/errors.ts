@@ -247,6 +247,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "طلبات كتير، حاولي مرة أخرى بعد شوية",
     messageEn: "Too many requests, retry later",
   },
+  REQUESTS_LIMIT_REACHED: {
+    status: 429,
+    messageAr: "الورشة وصلت للحد اليومي من الطلبات، جربي بكرة",
+    messageEn: "This workshop reached today's limit of requests, try again tomorrow",
+  },
   PHOTO_FRONT_REQUIRED: {
     status: 422,
     messageAr: "الصورة الأمامية مطلوبة، أضيفي صورة أمامية للقطعة",

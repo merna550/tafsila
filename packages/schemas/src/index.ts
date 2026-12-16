@@ -14,6 +14,7 @@ export * from "./order-payment";
 export * from "./order-payment-reports";
 export * from "./order-photos";
 export * from "./workshop-profile";
+export * from "./incoming-request";
 export * from "./clients";
 export * from "./designs";
 export * from "./pattern-versions";

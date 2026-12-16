@@ -22,6 +22,7 @@ import { createMemoryOrderPaymentReportRepository } from "../adapters/memory/ord
 import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-payment-repository";
 import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryQuoteRepository } from "../adapters/memory/quote-repository";
+import { createMemoryIncomingRequestRepository } from "../adapters/memory/incoming-request-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
 import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
@@ -79,6 +80,8 @@ export interface MemoryApp {
   readonly deletion: MemoryAccountDeletion;
   /** Memory photo storage; shares its objects with `deletion.objects` so account deletion can be checked. */
   readonly photos: MemoryPhotoStorage;
+  /** Memory storage of request photos (shares its objects with `deletion.objects`). */
+  readonly requestPhotos: MemoryPhotoStorage;
   /** Memory AI usage rows. */
   readonly aiUsage: MemoryAiUsage;
   /** Memory unsupported feature rows. */
@@ -117,6 +120,7 @@ function memoryRepositories(
     stock: createMemoryStockRepository(store),
     quotes: createMemoryQuoteRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
+    incomingRequests: createMemoryIncomingRequestRepository(store, { now: () => new Date() }),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
     chat: createMemoryChatRepository(store),
@@ -156,6 +160,8 @@ export interface MemoryAppOptions {
   readonly ai?: AiDeps;
   /** Changes to the jobs configuration (the daily cap, the rate limit). */
   readonly jobsConfig?: Partial<JobsConfig>;
+  /** Whether public request links are served (default true; tests of the off state pass false). */
+  readonly requestLinkPublicEnabled?: boolean;
   /** Credits every user has on top of her lots (default 0; tests that save versions will need some). */
   readonly startingCredits?: number;
 }
@@ -203,6 +209,30 @@ function memoryBilling(phones: MemoryPhoneVerification, options: MemoryAppOption
 }
 
 /**
+ * The three private photo storages, all on one object set so account deletion can be checked across them.
+ *
+ * @param objects - Shared object set.
+ * @returns The design and request storages (for the test helpers) and the container parts.
+ */
+function memoryPhotoStorages(objects: Set<string>): {
+  photos: MemoryPhotoStorage;
+  requestPhotos: MemoryPhotoStorage;
+  parts: Pick<Container, "photoStorage" | "orderPhotoStorage" | "requestPhotoStorage">;
+} {
+  const photos = createMemoryPhotoStorage(objects);
+  const requestPhotos = createMemoryPhotoStorage(objects);
+  return {
+    photos,
+    requestPhotos,
+    parts: {
+      photoStorage: photos,
+      orderPhotoStorage: createMemoryPhotoStorage(objects),
+      requestPhotoStorage: requestPhotos,
+    },
+  };
+}
+
+/**
  * Creates the app with memory repositories.
  *
  * @param overrides - Container parts to replace (e.g. plan limits that deny).
@@ -219,7 +249,7 @@ export async function createMemoryApp(
   const phones = createMemoryPhoneVerification({ now: () => new Date() });
   const billing = memoryBilling(phones, options);
   const deletion = createMemoryAccountDeletion(store);
-  const photos = createMemoryPhotoStorage(deletion.objects);
+  const { photos, requestPhotos, parts } = memoryPhotoStorages(deletion.objects);
   const { aiUsage, unsupported, downloader } = memoryAiParts();
   const jobs = createInlineJobQueue((_name, payload) => runDesignAnalysis(container, payload), {
     deferred: options.deferredJobs,
@@ -237,8 +267,8 @@ export async function createMemoryApp(
     userFilesRemover: deletion.userFilesRemover,
     identityEraser: deletion.identityEraser,
     accountAudit: deletion.accountAudit,
-    photoStorage: photos,
-    orderPhotoStorage: createMemoryPhotoStorage(deletion.objects),
+    ...parts,
+    requestLinkPublicEnabled: options.requestLinkPublicEnabled !== false,
     aiUsage,
     planLimits: billing,
     billing,
@@ -259,6 +289,7 @@ export async function createMemoryApp(
     billing,
     deletion,
     photos,
+    requestPhotos,
     aiUsage,
     unsupported,
     downloader,

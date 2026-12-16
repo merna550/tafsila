@@ -94,6 +94,7 @@ const baseServerEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   DATABASE_URL: z.string().min(1).optional(),
   AUTH_GOOGLE_ENABLED: z.stringbool().default(false),
+  REQUEST_LINK_PUBLIC_ENABLED: z.stringbool().optional(),
   AI_PROVIDER: z.enum(AI_PROVIDERS).default("fake"),
   AI_MODEL_ANALYZE: z.string().min(1).optional(),
   AI_MODEL_CHAT: z.string().min(1).optional(),
@@ -216,6 +217,21 @@ export function loadBuildInfo(source: Record<string, string | undefined> = proce
   };
 }
 
+/**
+ * Tells whether workshops' public request links are on (ADR-441). An explicit REQUEST_LINK_PUBLIC_ENABLED wins; without it
+ * the links are off in production (until the M8 legal pages, ADR-410 point 7) and on everywhere else.
+ *
+ * @param source - Key/value map to read from (defaults to process.env).
+ * @returns True when the public request page and API are served.
+ * @example
+ * isRequestLinkPublic({ APP_ENV: "production" }); // false
+ */
+export function isRequestLinkPublic(source: Record<string, string | undefined> = process.env): boolean {
+  const flag = source.REQUEST_LINK_PUBLIC_ENABLED;
+  if (flag === "true" || flag === "false") return flag === "true";
+  return (source.APP_ENV || "local") !== "production";
+}
+
 /** Browser-safe configuration handed to client components at request time (the DSN and project key are public by design). */
 export interface PublicConfig {
   /** Sentry DSN, or undefined when error reporting is off. */
@@ -230,6 +246,8 @@ export interface PublicConfig {
   readonly supabaseAnonKey: string | undefined;
   /** Whether the Google sign-in button is shown (AUTH_GOOGLE_ENABLED, default false). */
   readonly authGoogleEnabled: boolean;
+  /** Whether workshops' public request links work (REQUEST_LINK_PUBLIC_ENABLED; on in dev and test, off in production until the M8 legal pages). */
+  readonly requestLinkPublicEnabled: boolean;
   /** Deployment environment name. */
   readonly appEnv: string;
   /** Release identifier (git SHA) so events map to a deploy. */
@@ -253,6 +271,7 @@ export function loadPublicConfig(source: Record<string, string | undefined> = pr
     supabaseUrl: source.SUPABASE_URL || undefined,
     supabaseAnonKey: source.SUPABASE_ANON_KEY || undefined,
     authGoogleEnabled: source.AUTH_GOOGLE_ENABLED === "true",
+    requestLinkPublicEnabled: isRequestLinkPublic(source),
     appEnv: source.APP_ENV || "local",
     release: loadBuildInfo(source).gitSha,
   };
