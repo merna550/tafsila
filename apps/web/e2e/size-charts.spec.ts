@@ -19,7 +19,10 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   await expect(page.getByRole("heading", { name: "Summer blouses" })).toBeVisible();
 
   // Edit one cell: it is saved on blur and marked as edited by hand.
-  const waist = page.getByRole("textbox", { name: new RegExp(`^${t.measurements.labels.waist}.*L$`) });
+  const waistLabel = t.sizeCharts.chart.cellLabel
+    .replace("{measurement}", t.measurements.labels.waist)
+    .replace("{size}", "L");
+  const waist = page.getByRole("textbox", { name: waistLabel, exact: true });
   await waist.fill("80");
   await waist.blur();
   await expect(waist).toHaveAttribute("title", t.sizeCharts.chart.editedTag);
