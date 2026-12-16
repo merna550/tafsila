@@ -9,12 +9,28 @@ const SIZES = {
   M: { unit: "mm", bust: 920 },
   L: { unit: "mm", bust: 960 },
 } as unknown as ChartSizes;
-const CHART = { sizes: SIZES, sizeOrder: ["S", "M", "L"], baseSize: "M", edited: { L: ["bust"] } };
+const CHART = {
+  sizes: SIZES,
+  sizeOrder: ["S", "M", "L"],
+  baseSize: "M",
+  edited: { L: ["bust"] },
+} as unknown as Pick<WorkshopSizeChart, "sizes" | "sizeOrder" | "baseSize" | "edited">;
+
+/**
+ * Reads the bust of a size.
+ *
+ * @param sizes - The chart.
+ * @param size - Size label.
+ * @returns Millimetres.
+ */
+function bust(sizes: ChartSizes, size: string): number {
+  return (sizes[size] as unknown as Record<string, number>).bust as number;
+}
 
 describe("editCell", () => {
   it("returns a new chart for a changed value in centimetres, Arabic digits included", () => {
     const result = editCell(SIZES, "S", "bust", "٩٠٫٥");
-    expect(result.kind === "changed" && (result.sizes.S as Record<string, number>).bust).toBe(905);
+    expect(result.kind === "changed" && bust(result.sizes, "S")).toBe(905);
   });
   it("reports unchanged, bad text and an empty required cell", () => {
     expect(editCell(SIZES, "S", "bust", "88").kind).toBe("unchanged");
@@ -31,7 +47,7 @@ describe("table helpers", () => {
   it("shows centimetres and the step from the base to its neighbour", () => {
     expect(cellText(SIZES, "M", "bust")).toBe("92");
     expect(cellText(SIZES, "M", "waist")).toBe("");
-    expect(stepText(CHART as unknown as WorkshopSizeChart, "bust")).toBe("4");
+    expect(stepText(CHART, "bust")).toBe("4");
   });
   it("drops one key without changing the record", () => {
     expect(without({ a: 1, b: 2 }, "a")).toEqual({ b: 2 });
@@ -42,7 +58,7 @@ describe("previewGrade", () => {
   it("equals the grading the server runs and keeps hand-edited cells", () => {
     const steps = { bust: 50 };
     expect(previewGrade(CHART, steps)).toEqual(gradeChart({ ...CHART, steps }));
-    expect((previewGrade(CHART, steps).S as Record<string, number>).bust).toBe(870);
-    expect((previewGrade(CHART, steps).L as Record<string, number>).bust).toBe(960);
+    expect(bust(previewGrade(CHART, steps), "S")).toBe(870);
+    expect(bust(previewGrade(CHART, steps), "L")).toBe(960);
   });
 });
