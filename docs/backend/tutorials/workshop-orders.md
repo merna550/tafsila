@@ -31,3 +31,21 @@ Send `patternVersionId` (the design is taken from it) and `measurementSetId`. A 
 ```bash
 curl "$API/api/orders/$ORDER/events" -H "Authorization: Bearer $TOKEN"
 ```
+
+## Photos
+
+An order keeps up to 6 private photos in the bucket `order-photos` (paths `<owner>/<order>/<n>.<ext>`). The browser scales a photo to at most 1600 px first; the API never touches the bytes.
+
+```bash
+# 1. Ask for a signed upload (type and size of the scaled file); the path is recorded on the order
+curl -X POST "$API/api/orders/$ORDER/photos" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"contentType":"image/jpeg","sizeBytes":420000}'
+# 2. PUT the file to the returned signedUrl (no sign-in needed, short-lived)
+curl -X PUT --data-binary @model.jpg -H "Content-Type: image/jpeg" "$SIGNED_URL"
+# 3. List with signed read URLs (valid 5 minutes)
+curl "$API/api/orders/$ORDER/photos" -H "Authorization: Bearer $TOKEN"
+# 4. Remove the photo at position 0 (the others move up)
+curl -X DELETE "$API/api/orders/$ORDER/photos/0" -H "Authorization: Bearer $TOKEN"
+```
+
+`index` in the answers is the 0-based position, the `n` of the delete. A seventh photo answers 409 `ORDER_PHOTO_LIMIT`; a position with no photo answers 404 `ORDER_PHOTO_NOT_FOUND`; another user's order answers 404. Deleting the order or the account removes the files. If the PUT fails, call DELETE for that position, or the empty place counts against the 6.

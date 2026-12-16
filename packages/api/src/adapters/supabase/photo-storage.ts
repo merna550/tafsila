@@ -1,9 +1,12 @@
-/** PhotoStorage on the Supabase Storage REST API (private bucket design-photos): signed upload and read URLs and removal. */
+/** PhotoStorage on the Supabase Storage REST API (a private bucket: design-photos or order-photos): signed upload and read URLs and removal. */
 import type { PhotoStorage } from "../../ports/photo-storage";
 import { encodeObjectPath, type StorageRest } from "./storage-rest";
 
 /** The private bucket that holds design photos (ADR-021). */
 export const DESIGN_PHOTOS_BUCKET = "design-photos";
+
+/** The private bucket that holds order photos (FR-WS-17). */
+export const ORDER_PHOTOS_BUCKET = "order-photos";
 
 /** A UUID segment; user and design ids are checked before they build a listing prefix. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,13 +18,17 @@ interface SignedEntry {
 }
 
 /**
- * Creates the Storage-backed PhotoStorage.
+ * Creates the Storage-backed PhotoStorage for one bucket.
  *
  * @param storage - The admin Storage client.
+ * @param bucketName - Private bucket to use (defaults to design photos).
  * @returns A PhotoStorage.
  */
-export function createSupabasePhotoStorage(storage: StorageRest): PhotoStorage {
-  const bucket = encodeURIComponent(DESIGN_PHOTOS_BUCKET);
+export function createSupabasePhotoStorage(
+  storage: StorageRest,
+  bucketName: string = DESIGN_PHOTOS_BUCKET,
+): PhotoStorage {
+  const bucket = encodeURIComponent(bucketName);
   return {
     createUploadUrls: (paths) =>
       Promise.all(
@@ -47,11 +54,11 @@ export function createSupabasePhotoStorage(storage: StorageRest): PhotoStorage {
         entry.signedURL ? [{ path: entry.path, url: `${storage.root}${entry.signedURL}` }] : [],
       );
     },
-    remove: (paths) => storage.removePaths(DESIGN_PHOTOS_BUCKET, paths),
-    async removeDesign(userId, designId) {
-      if (!UUID.test(userId) || !UUID.test(designId)) throw new Error("removeDesign needs UUID ids");
-      const prefix = `${userId}/${designId}`;
-      await storage.removePaths(DESIGN_PHOTOS_BUCKET, await storage.listFiles(DESIGN_PHOTOS_BUCKET, prefix));
+    remove: (paths) => storage.removePaths(bucketName, paths),
+    async removeFolder(userId, folderId) {
+      if (!UUID.test(userId) || !UUID.test(folderId)) throw new Error("removeFolder needs UUID ids");
+      const prefix = `${userId}/${folderId}`;
+      await storage.removePaths(bucketName, await storage.listFiles(bucketName, prefix));
     },
   };
 }

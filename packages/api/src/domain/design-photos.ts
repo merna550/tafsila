@@ -3,7 +3,7 @@ import { MAX_PHOTO_BYTES, MAX_PHOTOS, type CreatePhotoUploadsInput, type PhotoSl
 import { AppError } from "./errors";
 
 /** File extension per accepted content type (HEIC is converted to JPEG in the browser, so it is not listed). */
-const EXTENSIONS: Readonly<Record<string, string>> = {
+export const PHOTO_EXTENSIONS: Readonly<Record<string, string>> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -58,7 +58,7 @@ export function planPhotoUploads(
 ): PlannedPhoto[] {
   if (input.photos.length > MAX_PHOTOS) throw new AppError("PHOTO_LIMIT_REACHED");
   const planned = input.photos.map((item): PlannedPhoto => {
-    const extension = EXTENSIONS[item.contentType.toLowerCase()];
+    const extension = PHOTO_EXTENSIONS[item.contentType.toLowerCase()];
     if (!extension) throw new AppError("PHOTO_TYPE_NOT_ALLOWED");
     if (item.sizeBytes > MAX_PHOTO_BYTES) throw new AppError("PHOTO_TOO_LARGE");
     return { slot: item.slot, path: photoPath(userId, designId, item.slot, extension) };

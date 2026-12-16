@@ -75,7 +75,7 @@ export interface MemoryApp {
   readonly billing: MemoryBilling;
   /** Memory account deletion ports (call log, failure switch, fake storage). */
   readonly deletion: MemoryAccountDeletion;
-  /** Memory photo storage; shares its objects with `deletion.files` so account deletion can be checked. */
+  /** Memory photo storage; shares its objects with `deletion.objects` so account deletion can be checked. */
   readonly photos: MemoryPhotoStorage;
   /** Memory AI usage rows. */
   readonly aiUsage: MemoryAiUsage;
@@ -234,6 +234,7 @@ export async function createMemoryApp(
     identityEraser: deletion.identityEraser,
     accountAudit: deletion.accountAudit,
     photoStorage: photos,
+    orderPhotoStorage: createMemoryPhotoStorage(deletion.objects),
     aiUsage,
     planLimits: billing,
     billing,

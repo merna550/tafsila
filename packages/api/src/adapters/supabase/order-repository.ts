@@ -300,5 +300,22 @@ export function createOrderRepository(withUser: WithUser): OrderRepository {
       }),
     listEvents: (ctx, orderId) => withUser(ctx, (tx) => readEvents(tx, orderId)),
     recordMessage: (ctx, orderId, kind) => withUser(ctx, (tx) => insertMessageEvent(tx, ctx, orderId, kind)),
+    getPhotoPaths: (ctx, id) =>
+      withUser(ctx, async (tx) => {
+        const [row] = await tx
+          .select({ photoPaths: orders.photoPaths })
+          .from(orders)
+          .where(eq(orders.id, id));
+        return row?.photoPaths;
+      }),
+    setPhotoPaths: (ctx, id, paths) =>
+      withUser(ctx, async (tx) => {
+        const updated = await tx
+          .update(orders)
+          .set({ photoPaths: [...paths] })
+          .where(eq(orders.id, id))
+          .returning({ id: orders.id });
+        return updated.length > 0;
+      }),
   };
 }

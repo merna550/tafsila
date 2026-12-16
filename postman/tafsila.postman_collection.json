@@ -908,6 +908,119 @@
           "response": []
         },
         {
+          "name": "04e3 Get a signed upload URL for an order photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has index\", () => pm.expect(pm.response.json()).to.have.property(\"index\"));",
+                  "pm.test(\"has path\", () => pm.expect(pm.response.json()).to.have.property(\"path\"));",
+                  "pm.test(\"has signedUrl\", () => pm.expect(pm.response.json()).to.have.property(\"signedUrl\"));",
+                  "pm.test(\"has token\", () => pm.expect(pm.response.json()).to.have.property(\"token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"image/jpeg\",\n  \"sizeBytes\": 120000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "photos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e4 List the order photos (uploaded)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has photos\", () => pm.expect(pm.response.json()).to.have.property(\"photos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "photos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e5 Remove the first order photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/photos/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "photos",
+                "0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04f Delete the order",
           "event": [
             {
@@ -4767,6 +4880,52 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/orders/{id}/photos of an unknown order returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"image/jpeg\",\n  \"sizeBytes\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/00000000-0000-4000-8000-00000000dead/photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "00000000-0000-4000-8000-00000000dead",
+                "photos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/phone/code with a landline returns 400",
           "event": [
             {
@@ -5315,7 +5474,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "9aa75218480dc2ab257092f63e40c09cd27f098e85b7b28d14deb3c09bb31e7d"
+    "_postman_id": "8756bc4f3ceda48c6a2a46954e8c25ce7f60ef7a55a3311801aa01541f49ec4a"
   },
   "auth": {
     "type": "bearer",

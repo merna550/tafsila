@@ -22,7 +22,7 @@ import { createUnsupportedFeatureRepository } from "./adapters/supabase/unsuppor
 import { createNoopIdentityEraser } from "./adapters/noop/noop-identity-eraser";
 import { createPosthogIdentityEraser } from "./adapters/posthog/posthog-identity-eraser";
 import { createAiUsageRepository } from "./adapters/supabase/ai-usage-repository";
-import { createSupabasePhotoStorage } from "./adapters/supabase/photo-storage";
+import { createSupabasePhotoStorage, ORDER_PHOTOS_BUCKET } from "./adapters/supabase/photo-storage";
 import { createStorageRest } from "./adapters/supabase/storage-rest";
 import { createAdminRepository } from "./adapters/supabase/admin-repository";
 import { createAccountAudit } from "./adapters/supabase/account-audit";
@@ -169,6 +169,8 @@ export interface Container {
   readonly userFilesRemover: UserFilesRemover;
   /** Signed upload and read URLs and removal for design photos (service role, inside the adapter only). */
   readonly photoStorage: PhotoStorage;
+  /** Signed upload and read URLs and removal for order photos (service role, inside the adapter only). */
+  readonly orderPhotoStorage: PhotoStorage;
   /** One row per AI call and the daily counts (written through the API role). */
   readonly aiUsage: AiUsageRepository;
   /** Unsupported garment features the analysis saw, for product research (written through the API role). */
@@ -253,7 +255,10 @@ export function createRepositories(source: Record<string, string | undefined> = 
  */
 export function createAccountErasure(
   source: Record<string, string | undefined> = process.env,
-): Pick<Container, "accountDeleter" | "userFilesRemover" | "identityEraser" | "photoStorage"> {
+): Pick<
+  Container,
+  "accountDeleter" | "userFilesRemover" | "identityEraser" | "photoStorage" | "orderPhotoStorage"
+> {
   const config = loadAccountErasureConfig(source);
   const admin =
     config.supabaseUrl && config.serviceRoleKey
@@ -266,12 +271,19 @@ export function createAccountErasure(
    */
   const missing = (): Promise<never> =>
     Promise.reject(new Error("SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured"));
+  const unavailable: PhotoStorage = {
+    createUploadUrls: missing,
+    signedReadUrls: missing,
+    remove: missing,
+    removeFolder: missing,
+  };
   return {
     accountDeleter: admin ? createGotrueAccountDeleter(admin) : { deleteUser: missing },
     userFilesRemover: admin ? createStorageFilesRemover(admin) : { removeAll: missing },
-    photoStorage: admin
-      ? createSupabasePhotoStorage(createStorageRest(admin))
-      : { createUploadUrls: missing, signedReadUrls: missing, remove: missing, removeDesign: missing },
+    photoStorage: admin ? createSupabasePhotoStorage(createStorageRest(admin)) : unavailable,
+    orderPhotoStorage: admin
+      ? createSupabasePhotoStorage(createStorageRest(admin), ORDER_PHOTOS_BUCKET)
+      : unavailable,
     identityEraser: config.posthog ? createPosthogIdentityEraser(config.posthog) : createNoopIdentityEraser(),
   };
 }

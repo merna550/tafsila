@@ -49,6 +49,34 @@ function createRecordMessage(store: MemoryStore, options: MemoryOptions): OrderR
 }
 
 /**
+ * Creates the photo path methods: the paths of the caller's own orders only.
+ *
+ * @param store - Shared fake database.
+ * @returns The two methods.
+ */
+function createPhotoPathMethods(
+  store: MemoryStore,
+): Pick<OrderRepository, "getPhotoPaths" | "setPhotoPaths"> {
+  /**
+   * Whether the user owns the order.
+   *
+   * @param userId - The caller.
+   * @param id - Order id.
+   * @returns True when the row exists and is theirs.
+   */
+  const owns = (userId: string, id: string) => store.orders.some((r) => r.id === id && r.ownerId === userId);
+  return {
+    getPhotoPaths: (ctx, id) =>
+      Promise.resolve(owns(ctx.userId, id) ? [...(store.orderPhotoPaths.get(id) ?? [])] : undefined),
+    setPhotoPaths(ctx, id, paths) {
+      if (!owns(ctx.userId, id)) return Promise.resolve(false);
+      store.orderPhotoPaths.set(id, [...paths]);
+      return Promise.resolve(true);
+    },
+  };
+}
+
+/**
  * Creates the in-memory order repository.
  *
  * @param store - Shared fake database.
@@ -125,5 +153,6 @@ export function createMemoryOrderRepository(
         store.orderEvents.filter((e) => e.orderId === orderId && e.ownerId === ctx.userId).map(toEvent),
       ),
     recordMessage: createRecordMessage(store, options),
+    ...createPhotoPathMethods(store),
   };
 }

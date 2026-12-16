@@ -10,6 +10,7 @@ export * from "./health";
 export * from "./pagination";
 export * from "./order";
 export * from "./order-payment";
+export * from "./order-photos";
 export * from "./workshop-profile";
 export * from "./clients";
 export * from "./designs";

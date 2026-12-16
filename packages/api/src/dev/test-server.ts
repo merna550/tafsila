@@ -45,6 +45,7 @@ store.sizeCharts.push({ id: "00000000-0000-4000-8000-0000000000d1", name: "Demo"
 const deletion = createMemoryAccountDeletion(store);
 const phones = createMemoryPhoneVerification({ now: () => new Date() });
 const photos = createMemoryPhotoStorage(deletion.objects);
+const orderPhotos = createMemoryPhotoStorage(deletion.objects);
 const billing = createMemoryBilling({ clock: { now: () => new Date() }, phones, chatPerDesign: 10 });
 const app = createApp(
   createContainer({
@@ -74,6 +75,13 @@ const app = createApp(
       createUploadUrls: (paths) => {
         for (const path of paths) photos.put(path);
         return photos.createUploadUrls(paths);
+      },
+    },
+    orderPhotoStorage: {
+      ...orderPhotos,
+      createUploadUrls: (paths) => {
+        for (const path of paths) orderPhotos.put(path);
+        return orderPhotos.createUploadUrls(paths);
       },
     },
     photoDownloader: createMemoryPhotoDownloader(),

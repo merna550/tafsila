@@ -13,6 +13,7 @@ import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
 import { OrderActionDialogs, type OrderDialog } from "./OrderActionDialogs";
 import { SendUpdateButton } from "./OrderWhatsAppActions";
 import { OrderDetailBody } from "./components/OrderDetailBody";
+import { OrderPhotosSection } from "./OrderPhotosSection";
 import { OrderFormDialog } from "./components/OrderFormDialog";
 import { useOrderDesign } from "./hooks/use-order-design";
 import { useOrderEvents } from "./hooks/use-order-events";
@@ -146,6 +147,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
         }}
         phone={phone}
         measurements={measurements}
+        photos={<OrderPhotosSection orderId={order.id} />}
         onRecordPayment={() => setDialog("payment")}
       />
       <OrderFormDialog

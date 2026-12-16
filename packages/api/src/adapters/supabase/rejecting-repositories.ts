@@ -137,6 +137,8 @@ export function createRejectingRepositories(): Repositories {
       remove: failing(),
       listEvents: failing(),
       recordMessage: failing(),
+      getPhotoPaths: failing(),
+      setPhotoPaths: failing(),
     },
     orderPayments: { create: failing(), list: failing(), void: failing() },
     stock: rejectingStock(),

@@ -272,6 +272,16 @@ export const ERROR_CATALOGUE = {
     messageAr: "الصورة غير موجودة",
     messageEn: "That photo does not exist",
   },
+  ORDER_PHOTO_LIMIT: {
+    status: 409,
+    messageAr: "الحد الأقصى 6 صور لكل طلب، احذفي صورة قبل إضافة غيرها",
+    messageEn: "An order holds at most 6 photos, remove one before adding another",
+  },
+  ORDER_PHOTO_NOT_FOUND: {
+    status: 404,
+    messageAr: "صورة الطلب غير موجودة",
+    messageEn: "That order photo does not exist",
+  },
   CATEGORY_NOT_SUPPORTED: {
     status: 422,
     messageAr: "النوع ده لسه مش متاح، هنضيفه قريبا. جربي فستان أو جيبة أو بلوزة",

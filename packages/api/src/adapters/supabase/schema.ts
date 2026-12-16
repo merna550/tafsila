@@ -70,6 +70,7 @@ export const orders = pgTable(
     designId: uuid("design_id"),
     patternVersionId: uuid("pattern_version_id"),
     measurementSetId: uuid("measurement_set_id"),
+    photoPaths: text("photo_paths").array().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
