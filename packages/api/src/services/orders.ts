@@ -176,7 +176,7 @@ export async function getOrder(
 }
 
 /**
- * Edits an order (title, price, paid amount, due date, notes, garment, appointment, links), keeping paid within price.
+ * Edits an order (title, price, due date, notes, garment, appointment, links), keeping the paid amount within the price. The paid amount itself is changed only by payments.
  *
  * @param deps - Order repository.
  * @param ctx - Verified caller.
@@ -184,7 +184,7 @@ export async function getOrder(
  * @param patch - Fields to change.
  * @returns The updated order.
  * @throws {NotFoundError} When missing or not the caller's.
- * @throws {AppError} ORDER_PAID_TOO_HIGH when the result has paid above price.
+ * @throws {AppError} ORDER_PAID_TOO_HIGH when the new price is below what was paid; PAID_FIELD_MOVED when `paidPiastres` is sent.
  * @throws {NotFoundError} When a linked version, design or set is not the caller's.
  * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
@@ -194,15 +194,14 @@ export async function updateOrder(
   id: string,
   patch: UpdateOrderInput,
 ): Promise<Order> {
+  const { paidPiastres, ...editable } = patch;
+  if (paidPiastres !== undefined) throw new AppError("PAID_FIELD_MOVED");
   const current = await getOrder(deps, ctx, id);
-  assertPaidWithinPrice(
-    patch.pricePiastres ?? current.pricePiastres,
-    patch.paidPiastres ?? current.paidPiastres,
-  );
+  assertPaidWithinPrice(patch.pricePiastres ?? current.pricePiastres, current.paidPiastres);
   const updated = await deps.orders.update(
     ctx,
     id,
-    await resolveOrderLinks(deps, ctx, patch, current.clientId),
+    await resolveOrderLinks(deps, ctx, editable, current.clientId),
   );
   if (!updated) throw new NotFoundError("order");
   return updated;

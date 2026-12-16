@@ -72,7 +72,7 @@ export function OrderActionDialogs({
         open={dialog === "payment"}
         onOpenChange={change}
         balance={balanceOf(order)}
-        onConfirm={(piastres) => void finish(() => actions.recordPayment(piastres))}
+        onConfirm={(payment) => void finish(() => actions.recordPayment(payment))}
         pending={actions.pending}
         dir={dir}
       />

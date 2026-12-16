@@ -53,6 +53,27 @@ export const ERROR_CATALOGUE = {
     messageAr: "المبلغ المدفوع لا يمكن أن يزيد عن سعر الطلب",
     messageEn: "The paid amount cannot be more than the order price",
   },
+  PAID_FIELD_MOVED: {
+    status: 422,
+    messageAr: "المدفوع لا يتغير من تعديل الطلب. سجّلي دفعة جديدة من صفحة الطلب",
+    messageEn:
+      "The paid amount is no longer edited on the order; record a payment with POST /api/orders/{id}/payments",
+  },
+  ORDER_PAYMENT_NOT_FOUND: {
+    status: 404,
+    messageAr: "الدفعة غير موجودة",
+    messageEn: "Payment not found",
+  },
+  ORDER_PAYMENT_VOIDED: {
+    status: 409,
+    messageAr: "هذه الدفعة ملغاة بالفعل",
+    messageEn: "This payment is already voided",
+  },
+  PAYMENT_DATE_IN_FUTURE: {
+    status: 422,
+    messageAr: "تاريخ الدفعة لا يمكن أن يكون في المستقبل",
+    messageEn: "The payment date cannot be in the future",
+  },
   CLIENT_HAS_ORDERS: {
     status: 409,
     messageAr: "لا يمكن حذف عميلة لها طلبات. احذفي طلباتها أولاً",

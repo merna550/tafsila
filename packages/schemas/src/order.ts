@@ -121,12 +121,14 @@ export const createOrderInputSchema = z.object({
 /** Parsed create-order body. */
 export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;
 
-/** Body of PATCH /api/orders/{id}: at least one field. */
+/** Body of PATCH /api/orders/{id}: at least one field. `paidPiastres` is only parsed so the API can answer 422 with a pointer to the payments route. */
 export const updateOrderInputSchema = z
   .object({
     title: titleSchema.optional(),
     pricePiastres: piastres.optional(),
-    paidPiastres: piastres.optional(),
+    paidPiastres: piastres
+      .optional()
+      .meta({ deprecated: true, description: "Refused with PAID_FIELD_MOVED: record a payment instead" }),
     dueDate: dueDateSchema.nullable().optional(),
     notes: notesSchema.nullable().optional(),
     garmentType: garmentSchema.nullable().optional(),

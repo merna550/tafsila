@@ -93,7 +93,7 @@ export function toCreateBody(values: OrderFormValues): CreateOrderInput {
 }
 
 /**
- * Body of PATCH /api/orders/{id} (empty date and notes clear the field with null).
+ * Body of PATCH /api/orders/{id} (empty date and notes clear the field with null). The paid amount is not part of it: payments change it.
  *
  * @param values - Validated form values.
  * @returns The update body.
@@ -102,7 +102,6 @@ export function toUpdateBody(values: OrderFormValues): UpdateOrderInput {
   return {
     title: values.title,
     pricePiastres: parsePiastres(values.price) ?? 0,
-    paidPiastres: parsePiastres(values.paid) ?? 0,
     dueDate: values.dueDate === "" ? null : values.dueDate,
     notes: values.notes === "" ? null : values.notes,
   };

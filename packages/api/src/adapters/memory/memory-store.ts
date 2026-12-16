@@ -14,6 +14,7 @@ import type {
   PatternVersion,
   Order,
   OrderEvent,
+  OrderPayment,
   Profile,
   SizeChartResponse,
   SizeLabelling,
@@ -26,6 +27,11 @@ export interface ClientRow extends Omit<Client, "summary"> {
 
 /** An order row plus its owner (the client name is joined on read, `deliveredAt` is derived from the events). */
 export interface OrderRow extends Omit<Order, "clientName" | "deliveredAt"> {
+  readonly ownerId: string;
+}
+
+/** A payment row plus its owner. */
+export interface OrderPaymentRow extends OrderPayment {
   readonly ownerId: string;
 }
 
@@ -120,6 +126,8 @@ export interface MemoryStore {
   orders: OrderRow[];
   /** Order history rows in insertion order (oldest first). */
   orderEvents: OrderEventRow[];
+  /** Order payment rows in insertion order (voided ones stay, like the ledger). */
+  orderPayments: OrderPaymentRow[];
   /** Last order number handed out per owner; never goes back, so a deleted number is not reused. */
   orderCounters: Map<string, number>;
   /** Measurement set rows in insertion order. */
@@ -168,6 +176,7 @@ export function createMemoryStore(): MemoryStore {
     clients: [],
     orders: [],
     orderEvents: [],
+    orderPayments: [],
     orderCounters: new Map(),
     sets: [],
     designs: [],

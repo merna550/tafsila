@@ -6,15 +6,15 @@ import type {
   OrderAppointment,
   OrderEvent,
   Page,
-  OrderStage,
-  UpdateOrderInput,
 } from "@tafsila/schemas";
 import { and, asc, desc, eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
+import { DEFAULT_RECEIVER, DEPOSIT_METHOD, DEPOSIT_NOTE } from "../../domain/order-deposit";
 import { orderNumberOf } from "../../domain/order-search";
-import type { OrderRepository } from "../../ports/order-repository";
+import type { OrderPatch, OrderRepository } from "../../ports/order-repository";
 import { escapeLike } from "./escape-like";
 import { orderEvents } from "./order-events-schema";
-import { clients, orders } from "./schema";
+import { orderPayments } from "./order-payments-schema";
+import { clients, orders, profiles } from "./schema";
 import type { Tx, WithUser } from "./with-user";
 
 /** Order columns plus the client name from the join and the time of the last move to delivered (while delivered). */
@@ -90,8 +90,30 @@ function appointmentColumns(
  * @returns Column values for `values`.
  */
 function toInsertValues(ownerId: string, input: CreateOrderInput): typeof orders.$inferInsert {
+  // The deposit is not an order column: it becomes the first payment (see `create`).
   const { nextAppointment, ...rest } = input;
-  return { ...rest, ownerId, ...appointmentColumns(nextAppointment ?? null) };
+  return { ...rest, paidPiastres: 0, ownerId, ...appointmentColumns(nextAppointment ?? null) };
+}
+
+/**
+ * Records a deposit taken while creating an order as its first payment; the trigger sets the order's paid amount.
+ *
+ * @param tx - The user's transaction.
+ * @param ownerId - The caller.
+ * @param orderId - The new order.
+ * @param amount - The deposit in piastres.
+ */
+async function insertDeposit(tx: Tx, ownerId: string, orderId: string, amount: number): Promise<void> {
+  const [profile] = await tx.select({ name: profiles.name }).from(profiles).where(eq(profiles.id, ownerId));
+  await tx.insert(orderPayments).values({
+    orderId,
+    ownerId,
+    amountPiastres: amount,
+    method: DEPOSIT_METHOD,
+    receivedBy: profile?.name || DEFAULT_RECEIVER,
+    note: DEPOSIT_NOTE,
+    paidOn: sql`(now() at time zone 'Africa/Cairo')::date`,
+  });
 }
 
 /**
@@ -100,7 +122,7 @@ function toInsertValues(ownerId: string, input: CreateOrderInput): typeof orders
  * @param patch - Fields to change.
  * @returns Column values for `set`.
  */
-function toColumns(patch: UpdateOrderInput & { stage?: OrderStage }): Partial<typeof orders.$inferInsert> {
+function toColumns(patch: OrderPatch): Partial<typeof orders.$inferInsert> {
   const { nextAppointment, ...rest } = patch;
   return nextAppointment === undefined ? rest : { ...rest, ...appointmentColumns(nextAppointment) };
 }
@@ -222,6 +244,7 @@ export function createOrderRepository(withUser: WithUser): OrderRepository {
           .values(toInsertValues(ctx.userId, input))
           .returning({ id: orders.id });
         if (!row) throw new Error("insert returned no row");
+        if (input.paidPiastres > 0) await insertDeposit(tx, ctx.userId, row.id, input.paidPiastres);
         const order = await readOne(tx, row.id);
         if (!order) throw new Error("inserted order not readable");
         return order;

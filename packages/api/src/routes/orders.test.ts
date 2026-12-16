@@ -84,12 +84,19 @@ describe("orders API", () => {
     expect((await body(res)).code).toBe("ORDER_PAID_TOO_HIGH");
   });
 
-  it("records a payment and refuses an overpayment", async () => {
+  it("refuses a paid amount on PATCH with PAID_FIELD_MOVED and keeps the order", async () => {
     const order = await newOrder(USER_A);
-    const ok = await api.call(USER_A, "PATCH", `/orders/${order.id}`, { paidPiastres: 40000 });
-    expect((await body(ok)).paidPiastres).toBe(40000);
-    const over = await api.call(USER_A, "PATCH", `/orders/${order.id}`, { paidPiastres: 100001 });
-    expect(over.status).toBe(422);
+    const res = await api.call(USER_A, "PATCH", `/orders/${order.id}`, { paidPiastres: 40000 });
+    expect(res.status).toBe(422);
+    expect((await body(res)).code).toBe("PAID_FIELD_MOVED");
+    expect((await body(await api.call(USER_A, "GET", `/orders/${order.id}`))).paidPiastres).toBe(0);
+  });
+
+  it("refuses a price below what was already paid", async () => {
+    const order = await newOrder(USER_A, { paidPiastres: 50000 });
+    const res = await api.call(USER_A, "PATCH", `/orders/${order.id}`, { pricePiastres: 40000 });
+    expect(res.status).toBe(422);
+    expect((await body(res)).code).toBe("ORDER_PAID_TOO_HIGH");
   });
 
   it("moves an order to any stage", async () => {

@@ -10,6 +10,9 @@ import type {
 } from "@tafsila/schemas";
 import type { AuthContext } from "./token-verifier";
 
+/** What an order edit may change: every editable field and the stage, never the paid amount (payments own it). */
+export type OrderPatch = Omit<UpdateOrderInput, "paidPiastres"> & { stage?: OrderStage };
+
 /** Stores and reads the caller's orders. Another user's row behaves as if it did not exist. */
 export interface OrderRepository {
   /**
@@ -46,11 +49,7 @@ export interface OrderRepository {
    * @param patch - Fields to change.
    * @returns The updated order, or undefined when missing or not the caller's.
    */
-  update(
-    ctx: AuthContext,
-    id: string,
-    patch: UpdateOrderInput & { stage?: OrderStage },
-  ): Promise<Order | undefined>;
+  update(ctx: AuthContext, id: string, patch: OrderPatch): Promise<Order | undefined>;
   /**
    * Deletes an order.
    *

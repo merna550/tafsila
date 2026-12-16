@@ -1912,7 +1912,17 @@
       "hint": "Remaining: {balance}",
       "invalid": "Enter an amount above zero, up to {balance}",
       "cancel": "Cancel",
-      "confirm": "Record"
+      "confirm": "Record",
+      "method": "Method",
+      "paidOn": "Date received",
+      "paidOnHint": "Leave empty for today",
+      "methods": {
+        "cash": "Cash",
+        "instapay": "InstaPay",
+        "wallet": "Mobile wallet",
+        "bank": "Bank transfer",
+        "other": "Other"
+      }
     },
     "delete": {
       "title": "Delete this order?",

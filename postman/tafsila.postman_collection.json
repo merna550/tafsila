@@ -699,21 +699,26 @@
           "response": []
         },
         {
-          "name": "04d Record a payment on the order",
+          "name": "04d Record a payment on the order (adds to the 20000 deposit)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"has paidPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"paidPiastres\"));"
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has amountPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"amountPiastres\"));",
+                  "pm.test(\"has method\", () => pm.expect(pm.response.json()).to.have.property(\"method\"));",
+                  "pm.test(\"has paidOn\", () => pm.expect(pm.response.json()).to.have.property(\"paidOn\"));",
+                  "pm.test(\"has receivedBy\", () => pm.expect(pm.response.json()).to.have.property(\"receivedBy\"));",
+                  "pm.environment.set(\"paymentId\", pm.response.json().id);"
                 ]
               }
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
@@ -722,7 +727,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"paidPiastres\": 50000\n}",
+              "raw": "{\n  \"amountPiastres\": 30000,\n  \"method\": \"instapay\",\n  \"note\": \"second payment\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -730,14 +735,95 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/payments",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "orders",
-                "{{orderId}}"
+                "{{orderId}}",
+                "payments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d3 Read the payments of the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "payments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d5 Void the second payment with a reason",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has voidedAt\", () => pm.expect(pm.response.json()).to.have.property(\"voidedAt\"));",
+                  "pm.test(\"has voidReason\", () => pm.expect(pm.response.json()).to.have.property(\"voidReason\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Entered by mistake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments/{{paymentId}}/void",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments",
+                "{{paymentId}}",
+                "void"
               ]
             }
           },
@@ -3493,6 +3579,51 @@
           "response": []
         },
         {
+          "name": "ERR PATCH /api/orders/{id} with paidPiastres returns 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is PAID_FIELD_MOVED\", () => pm.expect(pm.response.json().code).to.eql(\"PAID_FIELD_MOVED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paidPiastres\": 90000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/00000000-0000-4000-8000-0000000000f0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "00000000-0000-4000-8000-0000000000f0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR PATCH /api/profile with an empty body returns 400",
           "event": [
             {
@@ -3899,6 +4030,52 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/order-payments/{id}/void for an unknown payment returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is ORDER_PAYMENT_NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"ORDER_PAYMENT_NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments/00000000-0000-4000-8000-0000000000f0/void",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments",
+                "00000000-0000-4000-8000-0000000000f0",
+                "void"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/orders with an appointment without an offset returns 400",
           "event": [
             {
@@ -3937,6 +4114,52 @@
               "path": [
                 "api",
                 "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR POST /api/orders/{id}/payments for an unknown order returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountPiastres\": 1000,\n  \"method\": \"cash\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/00000000-0000-4000-8000-0000000000f0/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "00000000-0000-4000-8000-0000000000f0",
+                "payments"
               ]
             }
           },
@@ -4446,7 +4669,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "f40b66e064b2ae2990ead8b93b68737e7add4bdc5e2a60923f0e7e7277810fe1"
+    "_postman_id": "93b325905866a23fdbf35ad37d9bc5ef3a682b9c87188838a09643f26058d2ae"
   },
   "auth": {
     "type": "bearer",

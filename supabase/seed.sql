@@ -88,13 +88,27 @@ select 'عبايات المصنع',
 from public.size_charts m where m.is_default and m.owner_id is null;
 
 -- Orders (issue #417): the pro user has one order at every stage; money is in piastres (1 EGP = 100).
-insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, notes) values
-  ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Evening dress', 'waiting_deposit', 250000, 0, '2027-01-20', null),
-  ('00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b2', 'Wedding abaya', 'measuring', 180000, 60000, '2027-01-10', 'Wants wide sleeves'),
-  ('00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b3', 'Linen suit', 'sewing', 320000, 160000, '2026-12-01', 'Late: due date has passed'),
-  ('00000000-0000-4000-8000-0000000000c4', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b4', 'Silk blouse', 'fitting', 90000, 45000, '2026-12-30', null),
-  ('00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b5', 'Circle skirt', 'ready', 60000, 60000, '2026-12-20', null),
-  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Kaftan', 'delivered', 150000, 150000, '2026-11-15', null);
+insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, due_date, notes) values
+  ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Evening dress', 'waiting_deposit', 250000, '2027-01-20', null),
+  ('00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b2', 'Wedding abaya', 'measuring', 180000, '2027-01-10', 'Wants wide sleeves'),
+  ('00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b3', 'Linen suit', 'sewing', 320000, '2026-12-01', 'Late: due date has passed'),
+  ('00000000-0000-4000-8000-0000000000c4', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b4', 'Silk blouse', 'fitting', 90000, '2026-12-30', null),
+  ('00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b5', 'Circle skirt', 'ready', 60000, '2026-12-20', null),
+  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Kaftan', 'delivered', 150000, '2026-11-15', null);
+
+-- Order payments (issue #430): the paid amounts of the orders above are payments (the order total is their sum, kept by
+-- a trigger). The abaya has a deposit and a second payment that was voided as a mistake (so paid stays 60000).
+insert into public.order_payments (id, order_id, owner_id, amount_piastres, method, paid_on, received_by, note) values
+  ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', 60000, 'cash', '2026-12-01', 'Pro workshop', 'deposit'),
+  ('00000000-0000-4000-8000-0000000000e2', '00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', 100000, 'instapay', '2026-11-20', 'Pro workshop', 'deposit'),
+  ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', 60000, 'wallet', '2026-12-05', 'Pro workshop', null),
+  ('00000000-0000-4000-8000-0000000000e4', '00000000-0000-4000-8000-0000000000c4', '00000000-0000-4000-8000-000000000002', 45000, 'cash', '2026-12-02', 'Pro workshop', 'deposit'),
+  ('00000000-0000-4000-8000-0000000000e5', '00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', 60000, 'bank', '2026-12-10', 'Pro workshop', 'paid in full'),
+  ('00000000-0000-4000-8000-0000000000e6', '00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 150000, 'cash', '2026-11-15', 'Pro workshop', 'paid on delivery');
+insert into public.order_payments (id, order_id, owner_id, amount_piastres, method, paid_on, received_by, note) values
+  ('00000000-0000-4000-8000-0000000000e7', '00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', 20000, 'cash', '2026-12-03', 'Pro workshop', 'entered twice');
+update public.order_payments set void_reason = 'Entered twice by mistake'
+  where id = '00000000-0000-4000-8000-0000000000e7';
 
 -- Order details (issue #427): numbers come from the trigger (1001-1006 in insert order); the history has one `created`
 -- event per order. Garment, notes and the next appointment (tomorrow 10:00 and 15:30 Cairo time) on two pro orders.
