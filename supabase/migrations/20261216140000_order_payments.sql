@@ -72,7 +72,8 @@ begin
 end;
 $$;
 
-create trigger order_payments_sync_paid after insert or update of voided_at on public.order_payments
+-- No column list: the guard trigger sets voided_at itself, and a column list only looks at the statement's own SET list.
+create trigger order_payments_sync_paid after insert or update on public.order_payments
   for each row execute function private.sync_order_paid();
 
 /** Refuses a direct change of `orders.paid_piastres`: only the payments trigger (trigger depth 2) may write it. */
@@ -148,7 +149,7 @@ begin
 end;
 $$;
 
-create trigger order_payments_log_event after insert or update of voided_at on public.order_payments
+create trigger order_payments_log_event after insert or update on public.order_payments
   for each row execute function private.log_payment_event();
 
 -- Private functions stay closed to users and anon.
