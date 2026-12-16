@@ -3,8 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Order } from "@tafsila/schemas";
 import { useToast } from "@tafsila/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm, type UseFormReturn } from "react-hook-form";
+import { ApiError } from "@/shared/api";
 import { useApiErrorHandler } from "@/shared/error-display";
 import {
   EMPTY_ORDER_FORM,
@@ -49,6 +50,8 @@ const FIELDS: readonly string[] = [
   "designId",
   "patternVersionId",
   "measurementSetId",
+  "chartId",
+  "chartSize",
 ];
 
 /**
@@ -60,6 +63,7 @@ const FIELDS: readonly string[] = [
 export function useOrderForm({ order, onSaved }: Readonly<OrderFormOptions>): OrderForm {
   const t = useTranslations("orders.form");
   const { showToast } = useToast();
+  const locale = useLocale();
   const handleError = useApiErrorHandler();
   const create = useCreateOrder();
   const update = useUpdateOrder(order?.id ?? "");
@@ -76,6 +80,11 @@ export function useOrderForm({ order, onSaved }: Readonly<OrderFormOptions>): Or
       showToast({ title: order ? t("updated") : t("created"), tone: "success" });
       onSaved(saved);
     } catch (error) {
+      const rule = error instanceof ApiError && values.chartId !== "" ? error.issues[0] : undefined;
+      if (rule) {
+        form.setError("overrideCm", { message: locale === "ar" ? rule.message_ar : rule.message_en });
+        return;
+      }
       const route = handleError(error, "action");
       for (const [field, message] of Object.entries(route.fieldErrors)) {
         if (FIELDS.includes(field)) form.setError(field as keyof OrderFormValues, { message });

@@ -188,7 +188,7 @@ function OrderFormFields(props: Readonly<OrderFormFieldsProps>): ReactElement {
       />
       <GarmentFields form={form} text={text} />
       <OrderPatternField form={form} dir={dir} error={text(errors.patternVersionId?.message)} />
-      <OrderMeasurementsField form={form} dir={dir} editing={editing} />
+      <OrderMeasurementsField form={form} dir={dir} editing={editing} text={text} />
       <MoneyDateFields form={form} text={text} editing={editing} />
       <FormField label={t("notes")} error={text(errors.notes?.message)}>
         {(control) => <Textarea {...control} {...form.register("notes")} />}

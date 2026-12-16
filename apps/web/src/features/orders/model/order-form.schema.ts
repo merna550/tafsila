@@ -1,5 +1,6 @@
 /** Form schema of the create/edit order dialog. Messages are keys of `orders.form.errors`, translated by the form. */
-import type { CreateOrderInput, Order, UpdateOrderInput } from "@tafsila/schemas";
+import type { CreateOrderInput, CreateSetFromChartInput, Order, UpdateOrderInput } from "@tafsila/schemas";
+import { parseCm } from "@tafsila/utils";
 import { z } from "zod";
 import { parsePiastres, piastresToInput } from "./order-view";
 
@@ -23,6 +24,8 @@ export const ORDER_FORM_ERROR_KEYS = [
   "garmentTooLong",
   "fabricTooLong",
   "patternIncomplete",
+  "chartSizeRequired",
+  "overrideInvalid",
 ] as const;
 
 /** One key of `orders.form.errors`. */
@@ -36,6 +39,17 @@ export type OrderFormErrorKey = (typeof ORDER_FORM_ERROR_KEYS)[number];
  */
 export function isOrderFormErrorKey(message: string): message is OrderFormErrorKey {
   return (ORDER_FORM_ERROR_KEYS as readonly string[]).includes(message);
+}
+
+/**
+ * Tells what is wrong with the changed value of a ready size: a value without a measurement, or text that is not centimetres.
+ *
+ * @param v - The chart fields of the form.
+ * @returns A short reason, or null when the change is fine or absent.
+ */
+function overrideProblem(v: { readonly overrideField: string; readonly overrideCm: string }): string | null {
+  if (v.overrideField === "" && v.overrideCm.trim() === "") return null;
+  return v.overrideField !== "" && parseCm(v.overrideCm).kind === "value" ? null : "invalid";
 }
 
 /** The dialog's fields; money is pounds as typed, the date is `YYYY-MM-DD` or "". */
@@ -53,12 +67,21 @@ export const orderFormSchema = z
     designId: z.string(),
     patternVersionId: z.string(),
     measurementSetId: z.string(),
+    chartId: z.string(),
+    chartSize: z.string(),
+    overrideField: z.string(),
+    overrideCm: z.string(),
     notes: z.string().trim().max(MAX_NOTES_LENGTH, "notesTooLong"),
   })
   .refine((v) => (v.designId === "") === (v.patternVersionId === ""), {
     path: ["patternVersionId"],
     message: "patternIncomplete",
   })
+  .refine((v) => v.chartId === "" || v.chartSize !== "", {
+    path: ["chartSize"],
+    message: "chartSizeRequired",
+  })
+  .refine((v) => overrideProblem(v) === null, { path: ["overrideCm"], message: "overrideInvalid" })
   .refine((v) => (parsePiastres(v.paid) ?? 0) <= (parsePiastres(v.price) ?? 0), {
     path: ["paid"],
     message: "paidTooHigh",
@@ -81,6 +104,10 @@ export const EMPTY_ORDER_FORM: OrderFormValues = {
   designId: "",
   patternVersionId: "",
   measurementSetId: "",
+  chartId: "",
+  chartSize: "",
+  overrideField: "",
+  overrideCm: "",
   notes: "",
 };
 
@@ -102,6 +129,10 @@ export function orderToForm(order: Order): OrderFormValues {
     liningNote: order.liningNote ?? "",
     fittingDate: fittingDay(order),
     ...linksToForm(order),
+    chartId: "",
+    chartSize: "",
+    overrideField: "",
+    overrideCm: "",
     notes: order.notes ?? "",
   };
 }
@@ -201,5 +232,23 @@ export function toUpdateBody(values: OrderFormValues): UpdateOrderInput {
     patternVersionId: values.patternVersionId === "" ? null : values.patternVersionId,
     measurementSetId: values.measurementSetId === "" ? null : values.measurementSetId,
     nextAppointment: fittingAppointment(values.fittingDate),
+  };
+}
+
+/**
+ * Body of POST /api/measurements/from-chart for a new order's "ready size" choice (the changed value in millimetres).
+ *
+ * @param values - Validated form values with a chart chosen.
+ * @returns The from-chart body.
+ */
+export function toFromChartBody(values: OrderFormValues): CreateSetFromChartInput {
+  const parsed = parseCm(values.overrideCm);
+  const changed =
+    values.overrideField !== "" && parsed.kind === "value" ? { [values.overrideField]: parsed.mm } : {};
+  return {
+    clientId: values.clientId,
+    chartId: values.chartId,
+    size: values.chartSize,
+    overrides: changed,
   };
 }
