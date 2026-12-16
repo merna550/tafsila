@@ -74,6 +74,24 @@ export const ERROR_CATALOGUE = {
     messageAr: "تاريخ الدفعة لا يمكن أن يكون في المستقبل",
     messageEn: "The payment date cannot be in the future",
   },
+  WORKSHOP_SLUG_TAKEN: {
+    status: 409,
+    messageAr: "رابط الورشة ده مستخدم، اختاري رابطًا آخر",
+    messageEn: "This workshop link is already taken, choose another",
+  },
+  WORKSHOP_SLUG_INVALID: {
+    status: 422,
+    messageAr:
+      "رابط الورشة لازم يكون من 3 إلى 30 حرفًا إنجليزيًا صغيرًا أو أرقامًا أو شرطة، وليس كلمة محجوزة",
+    messageEn:
+      "The workshop link must be 3 to 30 lower case letters, digits or hyphens, and not a reserved word",
+  },
+  WORKSHOP_SLUG_LOCKED: {
+    status: 409,
+    messageAr: "رابط الورشة لا يتغير بعد تشغيل رابط الطلبات، حتى لا تتعطل الروابط المشاركة",
+    messageEn:
+      "The workshop link cannot change once the request link has been on, so shared links keep working",
+  },
   CLIENT_HAS_ORDERS: {
     status: 409,
     messageAr: "لا يمكن حذف عميلة لها طلبات. احذفي طلباتها أولاً",

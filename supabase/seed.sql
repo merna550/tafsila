@@ -121,6 +121,19 @@ update public.orders set garment_type = 'Linen suit', fabric_note = 'Linen from 
   next_appointment_kind = 'delivery'
   where id = '00000000-0000-4000-8000-0000000000c3';
 
+-- Workshop profile (issue #431): the pro user's workshop with the request link on. The Kaftan (delivered, due
+-- 2026-11-15) was delivered the day before, so the stats are 1 delivered piece, 100% on time and 5 clients.
+insert into public.workshop_profiles (
+  owner_id, slug, display_name, phone, area, address, bio, specialties, price_min_piastres, price_max_piastres,
+  lead_days_min, lead_days_max, years_experience, accepts_bulk, request_link_enabled, hourly_rate_piastres, overhead_percent
+) values (
+  '00000000-0000-4000-8000-000000000002', 'pro-workshop', 'ورشة الأناقة', '+201000000002', 'Nasr City',
+  '12 Makram Ebeid, Nasr City', 'عبايات وفساتين سهرة بالمقاس', array['عبايات', 'فساتين سهرة'], 50000, 400000,
+  7, 21, 8, true, true, 15000, 10
+);
+update public.order_events set at = '2026-11-14T10:00:00+02'
+  where order_id = '00000000-0000-4000-8000-0000000000c6' and kind = 'created';
+
 -- Designs (issue #237): one dress for the trial user with two versions (v2 has long sleeves; v2 is current).
 -- spec = seedDress from @tafsila/test-fixtures; input_hash computed as described in docs/backend/seed-data.md.
 insert into public.designs (id, owner_id, category, title) values

@@ -186,6 +186,45 @@
     "has": ["id", "voidedAt", "voidReason"]
   },
   {
+    "name": "04w1 Read the workshop profile (created on first read)",
+    "method": "GET",
+    "path": "/api/workshop/profile",
+    "status": 200,
+    "has": ["slug", "displayName", "requestLinkEnabled", "overheadPercent"]
+  },
+  {
+    "name": "04w2 Change the profile and turn the request link on",
+    "method": "PUT",
+    "path": "/api/workshop/profile",
+    "body": {
+      "slug": "postman-workshop",
+      "bio": "Abayas and evening dresses",
+      "specialties": ["abayas"],
+      "priceMinPiastres": 50000,
+      "priceMaxPiastres": 400000,
+      "leadDaysMin": 7,
+      "leadDaysMax": 21,
+      "requestLinkEnabled": true,
+      "overheadPercent": 10
+    },
+    "status": 200,
+    "has": ["slug", "bio", "requestLinkEnabled", "slugLocked"]
+  },
+  {
+    "name": "04w3 Read the computed stats",
+    "method": "GET",
+    "path": "/api/workshop/profile/stats",
+    "status": 200,
+    "has": ["deliveredPieces", "onTimePercent", "clientsCount"]
+  },
+  {
+    "name": "04w4 Read the public card without a token fields only",
+    "method": "GET",
+    "path": "/api/public/workshops/postman-workshop",
+    "status": 200,
+    "has": ["slug", "displayName", "stats", "portfolio"]
+  },
+  {
     "name": "04e Move the order to sewing",
     "method": "POST",
     "path": "/api/orders/{{orderId}}/stage",

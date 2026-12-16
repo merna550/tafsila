@@ -62,6 +62,7 @@ describe("OpenAPI document", () => {
       "/api/phone/code",
       "/api/phone/verify",
       "/api/profile",
+      "/api/public/workshops/{slug}",
       "/api/size-charts",
       "/api/size-charts/{id}",
       "/api/size-charts/{id}/export",
@@ -70,6 +71,8 @@ describe("OpenAPI document", () => {
       "/api/versions/{id}",
       "/api/versions/{id}/fabric",
       "/api/versions/{id}/restore",
+      "/api/workshop/profile",
+      "/api/workshop/profile/stats",
     ]);
   });
 
