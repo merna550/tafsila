@@ -27,7 +27,7 @@ curl "$API/api/clients?filter=owes&q=000011" -H "Authorization: Bearer $TOKEN"
 
 ## Summary fields
 
-Each client carries `summary`: `measurementSetCount`, `latestSizeLabel`, `lastMeasurementAt`, `ordersCount`, `lastOrder` (`id`, `title`, `stage` of the newest order, or null) and `balancePiastres`. The whole page is one query.
+Each client carries `summary`: `measurementSetCount`, `latestSizeLabel`, `lastMeasurementAt`, `ordersCount`, `lastOrder` (`id`, `title`, `stage` of the newest order, or null) `balancePiastres` and `overdue` (true when one of her orders has late money: remaining above 0 and the order is delivered or its due date in Cairo has passed). The whole page is one query.
 
 ## Import (FR-WS-04)
 
