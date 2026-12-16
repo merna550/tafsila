@@ -83,14 +83,15 @@ function GradeRow({ field, chart, text, onText, previewText }: Readonly<GradeRow
       <td className="p-2">
         <span className="flex items-center gap-2">
           <span aria-hidden="true">±</span>
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            aria-label={`${labels(field)} ${t("step")}`}
-            className="w-20 text-center"
-            value={text}
-            onChange={(e) => onText(e.target.value)}
-          />
+          <span className="w-24">
+            <Input
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={`${labels(field)} ${t("step")}`}
+              value={text}
+              onChange={(e) => onText(e.target.value)}
+            />
+          </span>
           <span className="text-sm text-muted">{t("cm")}</span>
         </span>
       </td>
@@ -179,6 +180,7 @@ export function AutoGradeDialog({ open, dir, ...rest }: Readonly<AutoGradeDialog
       open={open}
       onOpenChange={rest.onOpenChange}
       dir={dir}
+      width="wide"
       title={t("title", { base: rest.chart.baseSize })}
       description={t("subtitle")}
       closeLabel={t("close")}

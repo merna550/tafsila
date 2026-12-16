@@ -72,9 +72,9 @@ export function SizeChartsScreen(): ReactElement {
         isEmpty={false}
         onRetry={() => void list.refetch()}
       >
-        <div className="grid gap-6 lg:grid-cols-4">
+        <div className="grid gap-6 lg:grid-cols-5">
           <SizeChartList items={items} selectedId={selectedId} onSelect={setPicked} />
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-4">
             <DataState
               isPending={chart.isPending}
               error={chart.error}

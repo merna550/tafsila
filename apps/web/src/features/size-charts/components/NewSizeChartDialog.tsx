@@ -57,10 +57,10 @@ function SourceFields({ form, dir }: Readonly<PartProps>): ReactElement {
         options={(["standard", "copy", "csv"] as const).map((kind) => ({
           value: kind,
           label: t(`sources.${kind}.title`),
-          illustration: <span className="text-sm text-muted">{t(`sources.${kind}.hint`)}</span>,
           ...(kind === "copy" && form.own.length === 0 ? { disabledReason: t("sources.copy.hint") } : {}),
         }))}
       />
+      <p className="text-sm text-muted">{t(`sources.${form.source}.hint`)}</p>
       {form.source === "copy" ? (
         <FormField label={t("copyOf")}>
           {(control) => (
@@ -215,6 +215,7 @@ export function NewSizeChartDialog({ open, ...rest }: Readonly<NewSizeChartDialo
   const t = useTranslations("sizeCharts.newDialog");
   return (
     <Dialog
+      width="wide"
       open={open}
       onOpenChange={rest.onOpenChange}
       dir={rest.dir}

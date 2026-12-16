@@ -64,3 +64,21 @@ describe("apiErrorFromBody", () => {
     expect(error.report).toEqual(report);
   });
 });
+
+describe("ApiError issues", () => {
+  it("carries the bilingual rule messages of the body", () => {
+    const issue = { code: "r", fields: ["bust"], message_ar: "ا", message_en: "a", size: "S" };
+    const error = apiErrorFromBody(
+      {
+        code: "SIZE_CHART_INVALID",
+        message_ar: "ا",
+        message_en: "a",
+        details: { issues: [issue] },
+        request_id: "r1",
+      },
+      422,
+    );
+    expect(error.issues).toEqual([issue]);
+    expect(clientApiError("network").issues).toEqual([]);
+  });
+});

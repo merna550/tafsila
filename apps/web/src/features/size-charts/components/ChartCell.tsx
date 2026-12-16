@@ -41,7 +41,7 @@ export function ChartCell(props: Readonly<ChartCellProps>): ReactElement {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onBlur={(e) => onBlur(e.target.value)}
-      className={`h-11 w-20 rounded-md border bg-surface px-2 text-center text-base focus-visible:outline-2 focus-visible:outline-focus ${cellTone({ invalid, edited })}`}
+      className={`h-11 w-16 rounded-md border bg-surface px-2 text-center text-base focus-visible:outline-2 focus-visible:outline-focus ${cellTone({ invalid, edited })}`}
     />
   );
 }

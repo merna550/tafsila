@@ -99,7 +99,7 @@ export function SizeChartPanel({
     onDeleted();
   };
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-6">
+    <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold">{chart.isSystem ? t("standard.title") : chart.name}</h2>

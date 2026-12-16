@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AppShell } from "./app-shell";
-import { Dialog } from "./dialog";
+import { DIALOG_WIDTH, Dialog } from "./dialog";
 import { SHEET_SIDE_CLASSES, Sheet } from "./sheet";
 import { Table } from "./table";
 import { Tabs } from "./tabs";
@@ -15,6 +15,11 @@ describe("Dialog", () => {
     expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('role="dialog"');
+  });
+
+  it("has a wider panel for tables and forms", () => {
+    expect(DIALOG_WIDTH.wide).toBe("max-w-2xl");
+    expect(DIALOG_WIDTH.narrow).toBe("max-w-md");
   });
 });
 
