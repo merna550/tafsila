@@ -67,7 +67,7 @@ function RemainingCell({ item }: Readonly<{ item: StockItem }>): ReactElement {
   const low = isLowStock(item);
   return (
     <strong
-      className={low ? "font-bold text-danger" : "font-bold text-text"}
+      className={low ? "whitespace-nowrap font-bold text-danger" : "whitespace-nowrap font-bold text-text"}
       data-low={low ? "true" : undefined}
     >
       {quantity(item)}
@@ -88,11 +88,12 @@ function RowActions({
   const t = useTranslations("stock.actions");
   const name = [item.name, item.colour].filter(Boolean).join(" · ");
   return (
-    <span className="flex flex-wrap gap-1">
+    <span className="flex flex-wrap justify-end">
       {(["purchase", "use", "adjust", "archive"] as const).map((action) => (
         <Button
           key={action}
-          variant="secondary"
+          variant="ghost"
+          className="px-2 whitespace-nowrap"
           onClick={() => onAction(action, item)}
           aria-label={t(`${action}For`, { name })}
         >
@@ -117,7 +118,12 @@ function useColumns(onAction: StockTableProps["onAction"]): TableColumn<StockIte
     {
       id: "width",
       header: t("width"),
-      cell: (item) => (item.widthCm === null ? "—" : t("widthValue", { width: item.widthCm })),
+      cell: (item) =>
+        item.widthCm === null ? (
+          "—"
+        ) : (
+          <span className="whitespace-nowrap">{t("widthValue", { width: item.widthCm })}</span>
+        ),
     },
     { id: "remaining", header: t("remaining"), cell: (item) => <RemainingCell item={item} /> },
     {

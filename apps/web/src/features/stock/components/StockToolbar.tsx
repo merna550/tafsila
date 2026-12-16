@@ -36,6 +36,7 @@ export function StockToolbar({
     <div className="flex flex-wrap items-center gap-3">
       <SegmentedControl
         label={t("kinds.label")}
+        className="max-w-full overflow-x-auto whitespace-nowrap"
         value={kind}
         onChange={onKind}
         options={[
