@@ -110,9 +110,9 @@ export function OrderPatternField(props: Readonly<OrderPatternFieldProps>): Reac
           }
         }}
         options={[
-          { value: "library", label: `${t("patternLibrary")} · ${t("patternLibraryHint")}` },
-          { value: "photo", label: `${t("patternPhoto")} · ${t("patternPhotoHint")}` },
-          { value: "later", label: `${t("patternLater")} · ${t("patternLaterHint")}` },
+          { value: "library", label: t("patternLibrary") },
+          { value: "photo", label: t("patternPhoto") },
+          { value: "later", label: t("patternLater") },
         ]}
       />
       {mode === "library" ? <LibraryPickers {...props} /> : null}

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { useState, type ReactElement } from "react";
 import { useClient, useClientMeasurementSets, useClients } from "@/features/clients";
-import { useVersion } from "@/features/pattern-versions";
+import { useVersions } from "@/features/pattern-versions";
 import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
@@ -26,13 +26,13 @@ interface OrderDetailScreenProps {
 }
 
 /**
- * Shows the path "Orders / title".
+ * Shows the path "Orders / #number".
  *
- * @param props - The order title.
- * @param props.title - Title of the current order.
+ * @param props - The order number.
+ * @param props.number - Short number of the current order.
  * @returns The breadcrumb.
  */
-function OrderBreadcrumb({ title }: Readonly<{ title: string }>): ReactElement {
+function OrderBreadcrumb({ number }: Readonly<{ number: number }>): ReactElement {
   const t = useTranslations("orders");
   const link = (
     <Link href="/orders" className="font-semibold text-primary underline">
@@ -44,7 +44,7 @@ function OrderBreadcrumb({ title }: Readonly<{ title: string }>): ReactElement {
       label={t("detail.breadcrumb")}
       items={[
         { key: "orders", content: link },
-        { key: "order", content: title },
+        { key: "order", content: t("card.number", { number }) },
       ]}
     />
   );
@@ -73,16 +73,11 @@ function OrderHeader({ order, onDelete, onEdit, onStage }: Readonly<OrderHeaderP
   const tStages = useTranslations("orders.stages");
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold text-text">
-          {order.title}
-          <span className="ms-2 text-base font-normal text-muted">
-            {t("card.number", { number: order.number })}
-          </span>
+          {order.title} · {order.clientName}
         </h1>
-        <span
-          className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}
-        >
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}>
           {tStages(order.stage)}
         </span>
       </div>
@@ -112,7 +107,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const clients = useClients("", 100);
   const events = useOrderEvents(order.id);
   const design = useOrderDesign(order.designId);
-  const version = useVersion(order.patternVersionId ?? "");
+  const versions = useVersions(order.designId ?? "");
   const client = useClient(order.clientId);
   const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
   const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
@@ -126,7 +121,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const { form, onSubmit, pending, reset } = useOrderForm({ order, onSaved: close });
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      <OrderBreadcrumb title={order.title} />
+      <OrderBreadcrumb number={order.number} />
       <OrderHeader
         order={order}
         onDelete={() => setDialog("delete")}
@@ -139,7 +134,10 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
       <OrderDetailBody
         order={order}
         dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
-        pattern={{ designTitle: design.data?.design.title, versionNo: version.data?.version.versionNo }}
+        pattern={{
+          designTitle: design.data?.design.title,
+          versionNo: versions.versions.find((v) => v.id === order.patternVersionId)?.versionNo,
+        }}
         phone={client.data?.phone}
         measurements={measurements}
         onRecordPayment={() => setDialog("payment")}

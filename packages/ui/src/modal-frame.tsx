@@ -76,7 +76,11 @@ export function ModalFrame({
             <RadixDialog.Description className="text-base text-muted">{description}</RadixDialog.Description>
           ) : null}
           <div className="text-base text-text">{children}</div>
-          {footer ? <div className="flex flex-wrap items-center justify-end gap-2">{footer}</div> : null}
+          {footer ? (
+            <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3">
+              {footer}
+            </div>
+          ) : null}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

@@ -31,13 +31,14 @@ export interface VersionsResult {
 /**
  * Loads the versions of a design.
  *
- * @param designId - Design id.
+ * @param designId - Design id; "" waits (no request), for a screen whose design may not be chosen yet.
  * @returns The versions and the paging controls.
  */
 export function useVersions(designId: string): VersionsResult {
   const query = useInfiniteQuery({
     queryKey: versionKeys.list(designId),
     initialPageParam: 0,
+    enabled: designId !== "",
     queryFn: ({ pageParam, signal }) =>
       apiRequest(`/designs/${designId}/versions`, {
         schema: patternVersionPageSchema,
