@@ -2,7 +2,8 @@
 import { ORDER_STAGES, type Order } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { groupByStage, STAGE_STYLES } from "../model/order-view";
+import { STAGE_STYLES } from "@/entities/order";
+import { groupByStage } from "../model/order-view";
 import { OrderCard } from "./OrderCard";
 
 /** Props for {@link OrdersBoard}. */

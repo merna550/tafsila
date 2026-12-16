@@ -57,6 +57,11 @@ export const clientSummarySchema = z.object({
     .int()
     .min(0)
     .meta({ example: 60000, description: "Sum of price minus paid over all her orders, in piastres" }),
+  overdue: z.boolean().meta({
+    example: false,
+    description:
+      "True when one of her orders is late: remaining above 0 and (due date passed or delivered), ADR-410 point 5",
+  }),
 });
 
 /** Parsed client summary. */

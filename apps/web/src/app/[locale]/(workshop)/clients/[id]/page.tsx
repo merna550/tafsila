@@ -1,7 +1,7 @@
 /** The client profile route: composes the clients feature with the id from the URL. */
 import type { ReactElement } from "react";
 import { ClientProfileScreen } from "@/features/clients";
-import { ClientMessageAction } from "@/features/orders";
+import { clientOrderSlots } from "@/features/orders";
 
 /**
  * Renders one client's profile.
@@ -14,5 +14,5 @@ export default async function ClientProfilePage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>): Promise<ReactElement> {
   const { id } = await params;
-  return <ClientProfileScreen id={id} actions={<ClientMessageAction clientId={id} />} />;
+  return <ClientProfileScreen id={id} slots={clientOrderSlots(id)} />;
 }

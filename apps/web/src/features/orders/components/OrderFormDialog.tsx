@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { isOrderFormErrorKey, type OrderFormValues } from "../model/order-form.schema";
-import { formatPounds, remainingAfterDeposit } from "../model/order-view";
+import { formatPounds } from "@/entities/order";
+import { remainingAfterDeposit } from "../model/order-view";
 import { OrderMeasurementsField } from "./OrderMeasurementsField";
 import { OrderPatternField } from "./OrderPatternField";
 

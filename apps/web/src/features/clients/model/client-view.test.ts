@@ -1,7 +1,13 @@
 import type { Client, MeasurementSet } from "@tafsila/schemas";
 import { sizeM } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
-import { initialOf, toClientProfileView, toClientRow, toMeasurementSetView } from "./client-view";
+import {
+  initialOf,
+  toClientProfileView,
+  toClientRow,
+  toLastMeasured,
+  toMeasurementSetView,
+} from "./client-view";
 
 const NOW = new Date("2026-10-12T12:00:00.000Z");
 const DAY = 86_400_000;
@@ -29,6 +35,7 @@ function client(summary: Partial<Client["summary"]> = {}, name = "سلمى عا�
       ordersCount: 0,
       lastOrder: null,
       balancePiastres: 0,
+      overdue: false,
       ...summary,
     },
   };
@@ -42,27 +49,31 @@ describe("initialOf", () => {
   });
 });
 
-describe("toClientRow meta line", () => {
-  it("says there are no sets", () => {
-    expect(toClientRow(client(), NOW, "ar").meta).toEqual({ kind: "none" });
+describe("toClientRow", () => {
+  it("carries phone, area, orders, balance and the late flag", () => {
+    const summary = {
+      ordersCount: 4,
+      lastOrder: { id: "o1", title: "فستان", stage: "sewing" as const },
+      balancePiastres: 80000,
+      overdue: true,
+    };
+    const row = toClientRow({ ...client(summary), phone: "+201008124471", area: "مدينة نصر" }, NOW, "ar");
+    expect(row).toMatchObject({
+      phone: "010 0812 4471",
+      area: "مدينة نصر",
+      ordersCount: 4,
+      lastOrder: { title: "فستان", stage: "sewing" },
+      balancePiastres: 80000,
+      overdue: true,
+    });
   });
 
-  it("shows the size and when it was saved", () => {
-    const summary = {
-      measurementSetCount: 1,
-      latestSizeLabel: "M",
-      lastMeasurementAt: new Date(NOW.getTime() - DAY).toISOString(),
-    };
-    expect(toClientRow(client(summary), NOW, "ar").meta).toEqual({ kind: "size", size: "M", when: "أمس" });
-  });
-
-  it("shows custom measurements when the newest set has no size label", () => {
-    const summary = {
-      measurementSetCount: 2,
-      latestSizeLabel: null,
-      lastMeasurementAt: new Date(NOW.getTime() - 3 * DAY).toISOString(),
-    };
-    expect(toClientRow(client(summary), NOW, "en").meta).toEqual({ kind: "custom", when: "3 days ago" });
+  it("marks the last measured as never, recent or old (more than 180 days)", () => {
+    const at = (days: number): string => new Date(NOW.getTime() - days * DAY).toISOString();
+    expect(toClientRow(client(), NOW, "en").lastMeasured).toEqual({ state: "never", when: "" });
+    expect(toLastMeasured(at(3), NOW, "en")).toEqual({ state: "recent", when: "3 days ago" });
+    expect(toLastMeasured(at(180), NOW, "en").state).toBe("recent");
+    expect(toLastMeasured(at(181), NOW, "en").state).toBe("old");
   });
 });
 

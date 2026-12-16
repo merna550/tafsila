@@ -1,19 +1,19 @@
 "use client";
-/** The /clients/[id] screen: breadcrumb, client card with edit and delete, and her measurement sets. */
+/** The /clients/[id] screen: breadcrumb, header card with actions, and the five tabs. */
 import { Breadcrumb } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, useRouter, type AppLocale } from "@/shared/i18n";
 import type { Client } from "@tafsila/schemas";
 import { toDesignRow, useDesigns } from "@/entities/design";
-import { ClientDesignsSection } from "./components/ClientDesignsSection";
 import { ClientFormDialog } from "./components/ClientFormDialog";
-import { ClientProfileCard } from "./components/ClientProfileCard";
+import { ClientProfileHeader } from "./components/profile/ClientProfileHeader";
+import { ClientProfileTabs } from "./components/profile/ClientProfileTabs";
+import type { ClientProfileSlots } from "./components/profile/profile-slots";
 import { DeleteClientDialog } from "./components/DeleteClientDialog";
-import { MeasurementSetsSection } from "./components/MeasurementSetsSection";
 import { useClient } from "./hooks/use-client";
 import { useClientForm } from "./hooks/use-client-form";
 import { useClientMeasurementSets } from "./hooks/use-client-measurement-sets";
@@ -25,16 +25,16 @@ import { toKeyValues } from "./model/measurement-summary";
 interface ClientProfileScreenProps {
   /** Client id from the URL. */
   readonly id: string;
-  /** Extra actions the page composes under the profile card (the WhatsApp message button lives in the orders feature). */
-  readonly actions?: ReactNode;
+  /** The order parts (new order, account, latest orders, orders and payments tabs) the page composes from the orders feature, which this feature must not import. */
+  readonly slots: ClientProfileSlots;
 }
 
 /** Props for the inner content, which exists once the client has loaded. */
 interface ContentProps {
   /** The loaded client. */
   readonly client: Client;
-  /** Extra actions under the profile card. */
-  readonly actions?: ReactNode;
+  /** The order parts and the extra actions of the page. */
+  readonly slots: ClientProfileSlots;
 }
 
 /**
@@ -63,57 +63,52 @@ function ClientBreadcrumb({ name }: Readonly<{ name: string }>): ReactElement {
   );
 }
 
+/** Latest designs loaded for a profile. */
+const PROFILE_DESIGNS_LIMIT = 5;
+
 /**
- * Loads and shows the client's measurement sets.
+ * Loads her sets and designs and draws the tabs with them.
  *
- * @param props - Client id.
- * @param props.clientId - Client id.
- * @returns The sets section, or its loading or error state.
+ * @param props - The client, her order slots and the page direction.
+ * @returns The tabs, or the loading or error state.
  */
-function ClientSets({ clientId }: Readonly<{ clientId: string }>): ReactElement {
+function ClientTabs({
+  client,
+  slots,
+  dir,
+}: Readonly<{ client: Client; slots: ClientProfileSlots; dir: "rtl" | "ltr" }>): ReactElement {
   const locale = useLocale() as AppLocale;
-  const sets = useClientMeasurementSets(clientId);
+  const sets = useClientMeasurementSets(client.id);
+  const list = useDesigns({ clientId: client.id, limit: PROFILE_DESIGNS_LIMIT });
   const views = useMemo(
     () => (sets.data?.items ?? []).map((set) => toMeasurementSetView(set, new Date(), locale)),
     [sets.data, locale],
   );
-  const latest = sets.data?.items[0];
-  return (
-    <DataState
-      isPending={sets.isPending}
-      error={sets.error}
-      isEmpty={false}
-      onRetry={() => void sets.refetch()}
-    >
-      <MeasurementSetsSection
-        clientId={clientId}
-        sets={views}
-        latestValues={latest ? toKeyValues(latest.measurements) : []}
-      />
-    </DataState>
-  );
-}
-
-/** Latest designs shown on a profile. */
-const PROFILE_DESIGNS_LIMIT = 5;
-
-/**
- * Loads and shows the client's latest designs.
- *
- * @param props - Client id.
- * @param props.clientId - Client id.
- * @returns The designs section, or its loading or error state.
- */
-function ClientDesigns({ clientId }: Readonly<{ clientId: string }>): ReactElement {
-  const locale = useLocale() as AppLocale;
-  const list = useDesigns({ clientId, limit: PROFILE_DESIGNS_LIMIT });
   const rows = useMemo(
     () => list.designs.map((design) => toDesignRow(design, new Date(), locale)),
     [list.designs, locale],
   );
+  const newest = sets.data?.items[0];
   return (
-    <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>
-      <ClientDesignsSection clientId={clientId} designs={rows} total={list.total} />
+    <DataState
+      isPending={sets.isPending || list.isPending}
+      error={sets.error ?? list.error}
+      isEmpty={false}
+      onRetry={() => {
+        void sets.refetch();
+        list.refetch();
+      }}
+    >
+      <ClientProfileTabs
+        clientId={client.id}
+        notes={client.notes}
+        ordersCount={client.summary.ordersCount}
+        sets={views}
+        latestValues={newest ? toKeyValues(newest.measurements) : []}
+        dir={dir}
+        designs={{ rows, total: list.total }}
+        slots={slots}
+      />
     </DataState>
   );
 }
@@ -124,7 +119,7 @@ function ClientDesigns({ clientId }: Readonly<{ clientId: string }>): ReactEleme
  * @param props - The client.
  * @returns The content.
  */
-function ClientProfileContent({ client, actions }: Readonly<ContentProps>): ReactElement {
+function ClientProfileContent({ client, slots }: Readonly<ContentProps>): ReactElement {
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -135,23 +130,21 @@ function ClientProfileContent({ client, actions }: Readonly<ContentProps>): Reac
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
       <ClientBreadcrumb name={client.name} />
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="min-w-0">
-          <ClientProfileCard
-            client={view}
-            onEdit={() => {
-              reset();
-              setEditing(true);
-            }}
-            onDelete={() => setDeleting(true)}
-          />
-          {actions ? <div className="mt-4 flex flex-col gap-2">{actions}</div> : null}
-        </div>
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-          <ClientSets clientId={client.id} />
-          <ClientDesigns clientId={client.id} />
-        </div>
-      </div>
+      <ClientProfileHeader
+        client={view}
+        actions={
+          <>
+            {slots.newOrder}
+            {slots.actions}
+          </>
+        }
+        onEdit={() => {
+          reset();
+          setEditing(true);
+        }}
+        onDelete={() => setDeleting(true)}
+      />
+      <ClientTabs client={client} slots={slots} dir={DIRECTION[locale]} />
       <ClientFormDialog
         open={editing}
         onOpenChange={setEditing}
@@ -179,7 +172,7 @@ function ClientProfileContent({ client, actions }: Readonly<ContentProps>): Reac
  * @param props - The client id.
  * @returns The screen.
  */
-export function ClientProfileScreen({ id, actions }: Readonly<ClientProfileScreenProps>): ReactElement {
+export function ClientProfileScreen({ id, slots }: Readonly<ClientProfileScreenProps>): ReactElement {
   const client = useClient(id);
   const error = client.error;
   if (error instanceof ApiError && (error.kind === "not-found" || error.kind === "validation")) notFound();
@@ -190,7 +183,7 @@ export function ClientProfileScreen({ id, actions }: Readonly<ClientProfileScree
       isEmpty={false}
       onRetry={() => void client.refetch()}
     >
-      {client.data ? <ClientProfileContent client={client.data} actions={actions} /> : null}
+      {client.data ? <ClientProfileContent client={client.data} slots={slots} /> : null}
     </DataState>
   );
 }

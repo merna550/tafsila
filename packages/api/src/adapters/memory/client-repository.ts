@@ -8,7 +8,9 @@ import {
   type ListClientsQuery,
 } from "@tafsila/schemas";
 import { toAsciiDigits } from "@tafsila/utils";
+import { cairoDay } from "../../domain/cairo-day";
 import { AppError } from "../../domain/errors";
+import { isLatePayment } from "../../domain/payment-reports";
 import type { ClientRepository } from "../../ports/client-repository";
 import { newestFirst, type ClientRow, type MemoryOptions, type MemoryStore } from "./memory-store";
 
@@ -39,6 +41,16 @@ function summarize(store: MemoryStore, clientId: string): ClientSummary {
     ordersCount: clientOrders.length,
     lastOrder: last ? { id: last.id, title: last.title, stage: last.stage } : null,
     balancePiastres: clientOrders.reduce((sum, order) => sum + order.pricePiastres - order.paidPiastres, 0),
+    overdue: clientOrders.some((order) =>
+      isLatePayment(
+        {
+          stage: order.stage,
+          dueDate: order.dueDate,
+          remainingPiastres: order.pricePiastres - order.paidPiastres,
+        },
+        cairoDay(new Date()),
+      ),
+    ),
   };
 }
 

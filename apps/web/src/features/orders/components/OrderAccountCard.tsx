@@ -3,7 +3,7 @@ import type { Order } from "@tafsila/schemas";
 import { Button, Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { useMoney } from "../model/use-money";
+import { useMoney } from "@/entities/order";
 import { balanceOf } from "../model/order-view";
 
 /** Props for {@link OrderAccountCard}. */

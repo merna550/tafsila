@@ -1,12 +1,26 @@
 /** Pure view-models of the clients screens: what a list row and the profile card show, derived from API data. */
-import type { Client, MeasurementSet } from "@tafsila/schemas";
+import { MEASUREMENTS_STALE_DAYS, type Client, type MeasurementSet, type OrderStage } from "@tafsila/schemas";
+import { formatEgyptianMobile } from "@tafsila/utils";
 import { formatMonthYear, formatRelativeTime, type DateLocale } from "@/shared/format";
 
-/** The three forms of the one-line description under a client's name. */
-export type ClientMeta =
-  | { readonly kind: "none" }
-  | { readonly kind: "size"; readonly size: string; readonly when: string }
-  | { readonly kind: "custom"; readonly when: string };
+/** How fresh the newest measurements are: never taken, recent, or older than {@link MEASUREMENTS_STALE_DAYS} days. */
+export type MeasuredState = "never" | "recent" | "old";
+
+/** The "last measured" cell: its state and, when she was measured, how long ago. */
+export interface LastMeasured {
+  /** Freshness of the newest set. */
+  readonly state: MeasuredState;
+  /** Relative time such as "2 weeks ago"; empty when never measured. */
+  readonly when: string;
+}
+
+/** The newest order of a client as the list shows it. */
+export interface LastOrderView {
+  /** Piece title. */
+  readonly title: string;
+  /** Stage, for the coloured dot. */
+  readonly stage: OrderStage;
+}
 
 /** One row of the clients list. */
 export interface ClientRowView {
@@ -16,8 +30,20 @@ export interface ClientRowView {
   readonly name: string;
   /** Letter shown in the round avatar. */
   readonly initial: string;
-  /** What to say under the name. */
-  readonly meta: ClientMeta;
+  /** Phone grouped for reading, or null when unknown. */
+  readonly phone: string | null;
+  /** Area (neighbourhood or city), or null. */
+  readonly area: string | null;
+  /** Newest order, or null when she has none. */
+  readonly lastOrder: LastOrderView | null;
+  /** Number of her orders. */
+  readonly ordersCount: number;
+  /** Freshness of her newest measurements. */
+  readonly lastMeasured: LastMeasured;
+  /** What she still owes, in piastres. */
+  readonly balancePiastres: number;
+  /** True when one of her orders is late (the pill takes the late colours). */
+  readonly overdue: boolean;
 }
 
 /** What the profile side card shows. */
@@ -32,6 +58,12 @@ export interface ClientProfileView {
   readonly notes: string | null;
   /** Month and year she was added, for "client since March 2026". */
   readonly since: string;
+  /** Phone grouped for reading, or null. */
+  readonly phone: string | null;
+  /** Area, or null. */
+  readonly area: string | null;
+  /** Tags, in the order saved. */
+  readonly tags: readonly string[];
 }
 
 /**
@@ -45,20 +77,26 @@ export function initialOf(name: string): string {
   return first ? first.toLocaleUpperCase() : "";
 }
 
+/** Milliseconds in a day. */
+const DAY_MS = 86_400_000;
+
 /**
- * Builds the meta line data of a client from the API summary.
+ * Tells how fresh a client's newest measurements are.
  *
- * @param summary - The client's summary.
+ * @param lastMeasurementAt - ISO time of the newest set, or null.
  * @param now - The current time.
  * @param locale - App language.
- * @returns "none" without sets, "size" when the newest set has a size label, otherwise "custom".
+ * @returns "never" without sets, "old" beyond the stale limit, otherwise "recent"; with the relative time.
  */
-export function toClientMeta(summary: Client["summary"], now: Date, locale: DateLocale): ClientMeta {
-  if (summary.measurementSetCount === 0 || summary.lastMeasurementAt === null) return { kind: "none" };
-  const when = formatRelativeTime(new Date(summary.lastMeasurementAt), now, locale);
-  return summary.latestSizeLabel === null
-    ? { kind: "custom", when }
-    : { kind: "size", size: summary.latestSizeLabel, when };
+export function toLastMeasured(
+  lastMeasurementAt: string | null,
+  now: Date,
+  locale: DateLocale,
+): LastMeasured {
+  if (lastMeasurementAt === null) return { state: "never", when: "" };
+  const at = new Date(lastMeasurementAt);
+  const old = now.getTime() - at.getTime() > MEASUREMENTS_STALE_DAYS * DAY_MS;
+  return { state: old ? "old" : "recent", when: formatRelativeTime(at, now, locale) };
 }
 
 /**
@@ -74,7 +112,13 @@ export function toClientRow(client: Client, now: Date, locale: DateLocale): Clie
     id: client.id,
     name: client.name,
     initial: initialOf(client.name),
-    meta: toClientMeta(client.summary, now, locale),
+    phone: client.phone === null ? null : formatEgyptianMobile(client.phone),
+    area: client.area,
+    lastOrder: client.summary.lastOrder,
+    ordersCount: client.summary.ordersCount,
+    lastMeasured: toLastMeasured(client.summary.lastMeasurementAt, now, locale),
+    balancePiastres: client.summary.balancePiastres,
+    overdue: client.summary.overdue,
   };
 }
 
@@ -92,6 +136,9 @@ export function toClientProfileView(client: Client, locale: DateLocale): ClientP
     initial: initialOf(client.name),
     notes: client.notes,
     since: formatMonthYear(new Date(client.createdAt), locale),
+    phone: client.phone === null ? null : formatEgyptianMobile(client.phone),
+    area: client.area,
+    tags: client.tags,
   };
 }
 

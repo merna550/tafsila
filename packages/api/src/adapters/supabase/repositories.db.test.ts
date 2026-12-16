@@ -103,6 +103,7 @@ describe("client summary on local Supabase", () => {
       ordersCount: 0,
       lastOrder: null,
       balancePiastres: 0,
+      overdue: false,
     });
     await sets.create(trial, { clientId: c.id, label: "old", sizeLabel: "S", measurements: sizeM });
     const newest = await sets.create(trial, {
@@ -115,6 +116,7 @@ describe("client summary on local Supabase", () => {
       ordersCount: 0,
       lastOrder: null,
       balancePiastres: 0,
+      overdue: false,
       measurementSetCount: 2,
       latestSizeLabel: "M",
       lastMeasurementAt: newest.createdAt,

@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DesignRow } from "@/entities/design";
 import { renderWithIntl } from "@/shared/i18n/testing";
 import { ClientDesignsSection } from "./ClientDesignsSection";
-import { ClientProfileCard } from "./ClientProfileCard";
-import { ClientRow } from "./ClientRow";
+import { ClientProfileHeader } from "./profile/ClientProfileHeader";
 
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -21,18 +20,19 @@ const DESIGN: DesignRow = {
 };
 
 describe("client entry points to new patterns", () => {
-  it("gives each clients-page row a New pattern link carrying her id", () => {
+  it("gives the profile header a New pattern link carrying her id", () => {
     const html = renderWithIntl(
-      <ClientRow row={{ id: "c1", name: "سلمى", initial: "س", meta: { kind: "none" } }} />,
-    );
-    expect(html).toContain('href="/designs/new?clientId=c1"');
-    expect(html).toContain('href="/clients/c1"');
-  });
-
-  it("gives the profile card a New pattern link carrying her id", () => {
-    const html = renderWithIntl(
-      <ClientProfileCard
-        client={{ id: "c1", name: "سلمى", initial: "س", notes: null, since: "مارس 2026" }}
+      <ClientProfileHeader
+        client={{
+          id: "c1",
+          name: "سلمى",
+          initial: "س",
+          notes: null,
+          since: "مارس 2026",
+          phone: null,
+          area: null,
+          tags: [],
+        }}
         onEdit={() => undefined}
         onDelete={() => undefined}
       />,

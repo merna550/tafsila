@@ -24,6 +24,7 @@ type ClientDbRow = typeof clients.$inferSelect & {
   readonly ordersCount: number;
   readonly lastOrder: { id: string; title: string; stage: OrderStage } | null;
   readonly balance: number;
+  readonly overdue: boolean;
 };
 
 /** Fewest digits a search must have before it also matches phones (shorter text searches names only). */
@@ -40,6 +41,12 @@ const newestSetAt = sql`(select max(${measurementSets.createdAt}) from ${measure
 
 /** Sum of price minus paid over all the client's orders, in piastres (0 when she has none). */
 const balanceSql = sql`coalesce((select sum(${orders.pricePiastres} - ${orders.paidPiastres}) from ${orders} where ${ofClientOrders}), 0)::int`;
+
+/** Today in Cairo, the workshop's day (the due date is a plain date). */
+const cairoToday = sql`(now() at time zone 'Africa/Cairo')::date`;
+
+/** True when one of the client's orders is late: remaining above 0 and (delivered or the due date passed), ADR-410 point 5. */
+const overdueSql = sql`exists (select 1 from ${orders} where ${ofClientOrders} and ${orders.pricePiastres} - ${orders.paidPiastres} > 0 and (${orders.stage} = 'delivered' or ${orders.dueDate} < ${cairoToday}))`;
 
 /**
  * Aggregate columns read together with each client row: one query per page, never one per client.
@@ -58,6 +65,18 @@ const summaryColumns = {
     stage: OrderStage;
   } | null>`(select json_build_object('id', ${orders.id}, 'title', ${orders.title}, 'stage', ${orders.stage}) from ${orders} where ${ofClientOrders} order by ${orders.createdAt} desc, ${orders.id} desc limit 1)`,
   balance: sql<number>`${balanceSql}`,
+  overdue: sql<boolean>`${overdueSql}`,
+};
+
+/** The summary of a client created a moment ago: no sets, no orders. */
+const NO_SUMMARY = {
+  setCount: 0,
+  latestSizeLabel: null,
+  lastSetAt: null,
+  ordersCount: 0,
+  lastOrder: null,
+  balance: 0,
+  overdue: false,
 };
 
 /** What every client read selects: the table columns and the summary. */
@@ -85,6 +104,7 @@ function toClient(row: ClientDbRow): Client {
       ordersCount: row.ordersCount,
       lastOrder: row.lastOrder,
       balancePiastres: row.balance,
+      overdue: row.overdue,
     },
   };
 }
@@ -258,15 +278,7 @@ export function createClientRepository(withUser: WithUser): ClientRepository {
             .returning(),
         );
         if (!row) throw new Error("insert returned no row");
-        return toClient({
-          ...row,
-          setCount: 0,
-          latestSizeLabel: null,
-          lastSetAt: null,
-          ordersCount: 0,
-          lastOrder: null,
-          balance: 0,
-        });
+        return toClient({ ...row, ...NO_SUMMARY });
       }),
     list: (ctx, query) => withUser(ctx, (tx) => listPage(tx, query)),
     count: (ctx) =>

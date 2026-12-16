@@ -7,7 +7,7 @@ import {
 import { Button, Dialog, FormField, Input, Select } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
-import { useMoney } from "../model/use-money";
+import { useMoney } from "@/entities/order";
 import { parsePiastres } from "../model/order-view";
 
 /** Props for {@link RecordPaymentDialog}. */
