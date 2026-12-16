@@ -10,7 +10,8 @@ insert into public.clients (id, owner_id, name) values
   ('bbbbbbbb-0000-4000-8000-0000000000b1', 'bbbbbbbb-0000-4000-8000-000000000002', 'B client');
 insert into public.orders (id, owner_id, client_id, title, price_piastres) values
   ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A order', 100000),
-  ('bbbbbbbb-0000-4000-8000-0000000000c2', 'bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-0000000000b1', 'B order', 100000);
+  ('bbbbbbbb-0000-4000-8000-0000000000c2', 'bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-0000000000b1', 'B order', 100000),
+  ('bbbbbbbb-0000-4000-8000-0000000000c3', 'bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-0000000000b1', 'B order 2', 100000);
 insert into public.order_quotes (order_id, owner_id, lines, overhead_percent, cost_piastres, margin_percent, suggested_piastres, final_piastres) values
   ('bbbbbbbb-0000-4000-8000-0000000000c2', 'bbbbbbbb-0000-4000-8000-000000000002', '[]', 0, 1000, 10, 1100, 1100);
 
@@ -40,7 +41,7 @@ select throws_ok($$update public.order_quotes set lines = '{}'::jsonb$$, '23514'
 -- 7-8 another workshop
 select is((select count(*)::int from public.order_quotes where order_id = 'bbbbbbbb-0000-4000-8000-0000000000c2'), 0, '7 another workshop quote is invisible');
 select throws_ok($$insert into public.order_quotes (order_id, owner_id, lines, overhead_percent, cost_piastres, margin_percent, suggested_piastres, final_piastres) values
-  ('bbbbbbbb-0000-4000-8000-0000000000c2', 'aaaaaaaa-0000-4000-8000-000000000001', '[]', 0, 1, 0, 1, 1)$$, '23503', null, '8 a quote on another workshop order is refused');
+  ('bbbbbbbb-0000-4000-8000-0000000000c3', 'aaaaaaaa-0000-4000-8000-000000000001', '[]', 0, 1, 0, 1, 1)$$, '23503', null, '8 a quote on another workshop order is refused');
 
 -- 9-11 templates: own, deletable, invisible to others
 insert into public.price_templates (id, owner_id, name, garment_type, lines, margin_percent) values
