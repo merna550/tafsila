@@ -5,6 +5,7 @@ import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
+import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
 import type { ChatRepository } from "../../ports/chat-repository";
@@ -25,6 +26,7 @@ export interface Repositories {
   readonly clients: ClientRepository;
   readonly orders: OrderRepository;
   readonly orderPayments: OrderPaymentRepository;
+  readonly workshopProfiles: WorkshopProfileRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly chat: ChatRepository;
@@ -91,6 +93,15 @@ function rejectingClients(): ClientRepository {
 }
 
 /**
+ * The workshop profile repository whose every method rejects.
+ *
+ * @returns Rejecting workshop profile repository.
+ */
+function rejectingWorkshopProfiles(): WorkshopProfileRepository {
+  return { get: failing(), create: failing(), update: failing(), stats: failing(), publicBySlug: failing() };
+}
+
+/**
  * Creates repositories whose every method rejects.
  *
  * @returns Rejecting client and measurement set repositories.
@@ -107,6 +118,7 @@ export function createRejectingRepositories(): Repositories {
       listEvents: failing(),
     },
     orderPayments: { create: failing(), list: failing(), void: failing() },
+    workshopProfiles: rejectingWorkshopProfiles(),
     designs: {
       create: failing(),
       list: failing(),

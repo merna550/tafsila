@@ -23,6 +23,7 @@ const JOURNEY_FOLDERS = new Set([
   "chat",
   "fabrics",
   "size-charts",
+  "workshop",
 ]);
 
 /**

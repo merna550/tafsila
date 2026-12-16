@@ -539,5 +539,24 @@
     },
     "status": 404,
     "code": "ORDER_PAYMENT_NOT_FOUND"
+  },
+  {
+    "name": "ERR GET /api/public/workshops/{slug} for an unknown or closed workshop returns 404",
+    "method": "GET",
+    "path": "/api/public/workshops/no-such-workshop",
+    "auth": false,
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR PUT /api/workshop/profile with a reserved slug returns 422",
+    "method": "PUT",
+    "path": "/api/workshop/profile",
+    "auth": true,
+    "body": {
+      "slug": "admin"
+    },
+    "status": 422,
+    "code": "WORKSHOP_SLUG_INVALID"
   }
 ]

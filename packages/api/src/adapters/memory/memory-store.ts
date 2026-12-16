@@ -16,6 +16,7 @@ import type {
   OrderEvent,
   OrderPayment,
   Profile,
+  WorkshopProfile,
   SizeChartResponse,
   SizeLabelling,
 } from "@tafsila/schemas";
@@ -154,6 +155,8 @@ export interface MemoryStore {
   audit: AuditRow[];
   /** Profile rows by user id; a missing row means the account does not exist (or was deleted). */
   profiles: Map<string, Pick<Profile, "name" | "locale"> & { shareDesigns?: boolean }>;
+  /** Workshop profile rows by owner id (one per workshop). */
+  workshopProfiles: Map<string, WorkshopProfile>;
   /** Users whose account was deleted: they have no profile any more even if their token is still valid. */
   deletedUsers: Set<string>;
 }
@@ -190,6 +193,7 @@ export function createMemoryStore(): MemoryStore {
     users: [],
     audit: [],
     profiles: new Map(),
+    workshopProfiles: new Map(),
     deletedUsers: new Set(),
   };
 }
