@@ -67,7 +67,7 @@ select is(
 
 -- 11-13 users cannot write the history
 select throws_ok(
-  $$insert into public.order_events (order_id, owner_id, kind) values ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'message')$$,
+  $$insert into public.order_events (order_id, owner_id, kind) values ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'payment')$$,
   '42501', null, '11 a user cannot insert an event');
 select throws_ok(
   $$update public.order_events set kind = 'message'$$, '42501', null, '12 a user cannot update an event');

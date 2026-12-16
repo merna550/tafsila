@@ -187,6 +187,32 @@ export function eventRow(
 }
 
 /**
+ * Builds a `message` history row: the template name only, never the text.
+ *
+ * @param row - The order it belongs to.
+ * @param meta - Event id, caller and time.
+ * @param template - Which ready message was opened.
+ * @returns The history row.
+ */
+export function messageEventRow(
+  row: OrderRow,
+  meta: { readonly id: string; readonly actorId: string; readonly at: string },
+  template: string,
+): OrderEventRow {
+  return {
+    id: meta.id,
+    orderId: row.id,
+    ownerId: row.ownerId,
+    kind: "message",
+    fromStage: null,
+    toStage: null,
+    actorId: meta.actorId,
+    data: { template },
+    at: meta.at,
+  };
+}
+
+/**
  * Builds the history row of a payment, like the database trigger: `payment` when added, `payment_void` when voided.
  *
  * @param payment - The payment that was added or voided.

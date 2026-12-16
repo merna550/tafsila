@@ -136,6 +136,7 @@ export function createRejectingRepositories(): Repositories {
       update: failing(),
       remove: failing(),
       listEvents: failing(),
+      recordMessage: failing(),
     },
     orderPayments: { create: failing(), list: failing(), void: failing() },
     stock: rejectingStock(),

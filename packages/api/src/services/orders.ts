@@ -5,6 +5,7 @@ import type {
   ListOrdersQuery,
   Order,
   OrderEvent,
+  OrderMessageInput,
   Page,
   UpdateOrderInput,
 } from "@tafsila/schemas";
@@ -260,4 +261,24 @@ export async function listOrderEvents(
 ): Promise<OrderEvent[]> {
   await getOrder(deps, ctx, id);
   return deps.orders.listEvents(ctx, id);
+}
+
+/**
+ * Records that a ready message was opened in WhatsApp for an order (the kind only, never the text).
+ *
+ * @param deps - Order repository.
+ * @param ctx - Verified caller.
+ * @param id - Order id.
+ * @param input - Which message.
+ * @returns The new `message` event.
+ * @throws {NotFoundError} When the order is missing or not the caller's.
+ */
+export async function recordOrderMessage(
+  deps: Pick<OrderDeps, "orders">,
+  ctx: AuthContext,
+  id: string,
+  input: OrderMessageInput,
+): Promise<OrderEvent> {
+  await getOrder(deps, ctx, id);
+  return deps.orders.recordMessage(ctx, id, input.kind);
 }

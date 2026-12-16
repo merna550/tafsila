@@ -103,4 +103,18 @@ describe("order details on local Supabase", () => {
     expect(day.items.map((o) => o.id)).toEqual([order.id]);
     expect((await orders.list(trial, { ...base, appointmentOn: "2031-03-04" })).total).toBe(0);
   });
+
+  it("records a message event with the template only", async () => {
+    const clientId = await newClient();
+    const order = await orders.create(trial, {
+      clientId,
+      title: "Message order",
+      pricePiastres: 1000,
+      paidPiastres: 0,
+    });
+    created.orders.push(order.id);
+    const event = await orders.recordMessage(trial, order.id, "stageUpdate");
+    expect(event).toMatchObject({ kind: "message", actorId: TRIAL, data: { template: "stageUpdate" } });
+    expect((await orders.listEvents(trial, order.id)).map((e) => e.kind)).toContain("message");
+  });
 });

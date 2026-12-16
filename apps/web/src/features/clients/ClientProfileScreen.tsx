@@ -3,7 +3,7 @@
 import { Breadcrumb } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, useRouter, type AppLocale } from "@/shared/i18n";
@@ -25,12 +25,16 @@ import { toKeyValues } from "./model/measurement-summary";
 interface ClientProfileScreenProps {
   /** Client id from the URL. */
   readonly id: string;
+  /** Extra actions the page composes under the profile card (the WhatsApp message button lives in the orders feature). */
+  readonly actions?: ReactNode;
 }
 
 /** Props for the inner content, which exists once the client has loaded. */
 interface ContentProps {
   /** The loaded client. */
   readonly client: Client;
+  /** Extra actions under the profile card. */
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -120,7 +124,7 @@ function ClientDesigns({ clientId }: Readonly<{ clientId: string }>): ReactEleme
  * @param props - The client.
  * @returns The content.
  */
-function ClientProfileContent({ client }: Readonly<ContentProps>): ReactElement {
+function ClientProfileContent({ client, actions }: Readonly<ContentProps>): ReactElement {
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -141,6 +145,7 @@ function ClientProfileContent({ client }: Readonly<ContentProps>): ReactElement 
             }}
             onDelete={() => setDeleting(true)}
           />
+          {actions ? <div className="mt-4 flex flex-col gap-2">{actions}</div> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <ClientSets clientId={client.id} />
@@ -174,7 +179,7 @@ function ClientProfileContent({ client }: Readonly<ContentProps>): ReactElement 
  * @param props - The client id.
  * @returns The screen.
  */
-export function ClientProfileScreen({ id }: Readonly<ClientProfileScreenProps>): ReactElement {
+export function ClientProfileScreen({ id, actions }: Readonly<ClientProfileScreenProps>): ReactElement {
   const client = useClient(id);
   const error = client.error;
   if (error instanceof ApiError && (error.kind === "not-found" || error.kind === "validation")) notFound();
@@ -185,7 +190,7 @@ export function ClientProfileScreen({ id }: Readonly<ClientProfileScreenProps>):
       isEmpty={false}
       onRetry={() => void client.refetch()}
     >
-      {client.data ? <ClientProfileContent client={client.data} /> : null}
+      {client.data ? <ClientProfileContent client={client.data} actions={actions} /> : null}
     </DataState>
   );
 }
