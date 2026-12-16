@@ -1805,6 +1805,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** A database trigger recomputes `orders.paid_piastres` from the live payments and locks the order first, so two payments at once cannot pass the price ([ADR-430](../decisions/430-order-payments.md)). **Level:** intermediate  
 **Learn:** <https://www.postgresql.org/docs/current/explicit-locking.html>
 
+<a id="markup-margin"></a>
+
+### Margin as a markup on cost
+
+**Plain words:** The percent you add on top of what a piece cost you. A piece that cost 4,350 EGP sold with an 80% margin is 7,830 EGP. It is not the share of the price that is profit.  
+**In Tafsila:** `priceQuote` in `packages/utils` works in whole piastres and thousandths of a unit, so the board's example is exact; a delivered order whose markup was under 15% is on the loss list ([ADR-446](../decisions/446-pricing.md)). **Level:** beginner  
+**Learn:** <https://www.investopedia.com/terms/m/markup.asp>
+
 <a id="stock-movement"></a>
 
 ### Stock movement (`stock_movements`)

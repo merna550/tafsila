@@ -2,6 +2,7 @@
 import type { ChatRowFields } from "../../domain/chat-message-row";
 import { DRAFT, DRAFT_CATALOGUE, DRAFT_RULES } from "@tafsila/fabric-kb";
 import { patternVersionSchema } from "@tafsila/schemas";
+import type { StoredQuote } from "../../ports/quote-repository";
 import type {
   AdminFabric,
   AdminFabricRule,
@@ -15,6 +16,7 @@ import type {
   Order,
   OrderEvent,
   OrderPayment,
+  PriceTemplate,
   StockItem,
   StockMovement,
   Profile,
@@ -40,6 +42,16 @@ export interface StockItemRow extends StockItem {
 
 /** A stock movement row plus its owner (rows are never changed or removed). */
 export interface StockMovementRow extends StockMovement {
+  readonly ownerId: string;
+}
+
+/** A quote row plus its owner (one per order). */
+export interface OrderQuoteRow extends StoredQuote {
+  readonly ownerId: string;
+}
+
+/** A price template row plus its owner. */
+export interface PriceTemplateRow extends PriceTemplate {
   readonly ownerId: string;
 }
 
@@ -141,6 +153,10 @@ export interface MemoryStore {
   orderEvents: OrderEventRow[];
   /** Order payment rows in insertion order (voided ones stay, like the ledger). */
   orderPayments: OrderPaymentRow[];
+  /** Order quotes in insertion order (one per order). */
+  orderQuotes: OrderQuoteRow[];
+  /** Price templates in insertion order. */
+  priceTemplates: PriceTemplateRow[];
   /** Stock items in insertion order. */
   stockItems: StockItemRow[];
   /** Stock movements in insertion order (oldest first). */
@@ -198,6 +214,8 @@ export function createMemoryStore(): MemoryStore {
     orders: [],
     orderEvents: [],
     orderPayments: [],
+    orderQuotes: [],
+    priceTemplates: [],
     stockItems: [],
     stockMovements: [],
     orderCounters: new Map(),

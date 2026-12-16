@@ -15,6 +15,7 @@ import { orderPaymentReportRoutes } from "./routes/order-payment-reports";
 import { orderPaymentRoutes } from "./routes/order-payments";
 import { stockRoutes } from "./routes/stock";
 import { orderRoutes } from "./routes/orders";
+import { orderQuoteRoutes } from "./routes/order-quotes";
 import { orderPhotoRoutes } from "./routes/order-photos";
 import { designAnalysisRoutes } from "./routes/design-analysis";
 import { designChatRoutes } from "./routes/design-chat";
@@ -60,6 +61,8 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", healthRoutes(container));
   app.route("/", meRoutes(container));
   app.route("/", clientRoutes(container));
+  // Static paths such as /orders/loss-list must be mounted before /orders/{id}, or the id route answers first with 400.
+  app.route("/", orderQuoteRoutes(container));
   app.route("/", orderRoutes(container));
   app.route("/", orderPhotoRoutes(container));
   app.route("/", orderPaymentReportRoutes(container));

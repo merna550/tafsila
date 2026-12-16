@@ -24,6 +24,7 @@ const JOURNEY_FOLDERS = new Set([
   "fabrics",
   "size-charts",
   "stock",
+  "pricing",
   "workshop",
 ]);
 

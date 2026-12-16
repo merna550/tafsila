@@ -117,7 +117,7 @@ async function resolveOrderLinks<T extends OrderLinks>(
  * @param paid - Paid amount in piastres.
  * @throws {AppError} ORDER_PAID_TOO_HIGH.
  */
-function assertPaidWithinPrice(price: number, paid: number): void {
+export function assertPaidWithinPrice(price: number, paid: number): void {
   if (paid > price) throw new AppError("ORDER_PAID_TOO_HIGH");
 }
 

@@ -187,6 +187,73 @@ export function eventRow(
 }
 
 /**
+ * Builds a `price` history row, like the database trigger does: the old and the new price.
+ *
+ * @param row - The order it belongs to (already holding the new price).
+ * @param meta - Event id, caller and time.
+ * @param from - The price before the change.
+ * @returns The history row.
+ */
+export function priceEventRow(
+  row: OrderRow,
+  meta: { readonly id: string; readonly actorId: string; readonly at: string },
+  from: number,
+): OrderEventRow {
+  return {
+    id: meta.id,
+    orderId: row.id,
+    ownerId: row.ownerId,
+    kind: "price",
+    fromStage: null,
+    toStage: null,
+    actorId: meta.actorId,
+    data: { fromPiastres: from, toPiastres: row.pricePiastres },
+    at: meta.at,
+  };
+}
+
+/**
+ * Deletes an order and everything that hangs on it (history, payments, quote), like the database cascade.
+ *
+ * @param store - Shared fake database.
+ * @param row - The order to delete.
+ */
+export function removeOrderRows(store: MemoryStore, row: OrderRow): void {
+  store.orders = store.orders.filter((existing) => existing !== row);
+  store.orderEvents = store.orderEvents.filter((event) => event.orderId !== row.id);
+  store.orderPayments = store.orderPayments.filter((payment) => payment.orderId !== row.id);
+  store.orderQuotes = store.orderQuotes.filter((quote) => quote.orderId !== row.id);
+}
+
+/**
+ * Appends the history rows an edit causes, like the database trigger: a `stage` row when the stage moved and a `price`
+ * row when the price changed.
+ *
+ * @param store - Shared fake database.
+ * @param change - The row before and after.
+ * @param meta - Event id source, caller and time.
+ */
+export function logOrderChanges(
+  store: MemoryStore,
+  change: { readonly before: OrderRow; readonly after: OrderRow },
+  meta: { readonly newId: () => string; readonly actorId: string; readonly at: string },
+): void {
+  const { before, after } = change;
+  /**
+   * A fresh event stamp.
+   *
+   * @returns Id, caller and time of the next row.
+   */
+  const stamp = () => ({ id: meta.newId(), actorId: meta.actorId, at: meta.at });
+  if (after.stage !== before.stage) {
+    store.orderEvents.push(eventRow(after, stamp(), { from: before.stage, to: after.stage }));
+  }
+  if (after.pricePiastres !== before.pricePiastres) {
+    store.orderEvents.push(priceEventRow(after, stamp(), before.pricePiastres));
+  }
+}
+
+/**
  * Builds a `message` history row: the template name only, never the text.
  *
  * @param row - The order it belongs to.

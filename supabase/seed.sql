@@ -148,6 +148,23 @@ insert into public.stock_movements (id, item_id, owner_id, kind, quantity, order
   ('00000000-0000-4000-8000-0000000000a6', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-000000000002', 'purchase', 300, null, 4500, null),
   ('00000000-0000-4000-8000-0000000000a7', '00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-000000000002', 'purchase', 40, null, 250, null);
 
+-- Pricing (issue #446): the delivered Kaftan has a saved quote that cost more than it sold for, so it is on the loss
+-- list. Lines: 3 m crepe at 250 EGP, 2 m lining at 45 EGP, 3 h labour at 150 EGP, overhead 10% (12900) = cost 141900;
+-- a 6% markup suggests 150414 and the workshop sold at 150000 (markup 6%, under 15%). One price template for abayas.
+insert into public.order_quotes (order_id, owner_id, lines, overhead_percent, cost_piastres, margin_percent, suggested_piastres, final_piastres) values
+  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002',
+   '[{"kind":"main_fabric","label":"Black crepe","quantityMilli":3000,"unitPiastres":25000,"totalPiastres":75000},
+     {"kind":"lining","label":null,"quantityMilli":2000,"unitPiastres":4500,"totalPiastres":9000},
+     {"kind":"labour","label":null,"quantityMilli":3000,"unitPiastres":15000,"totalPiastres":45000},
+     {"kind":"overhead","label":null,"quantityMilli":1000,"unitPiastres":12900,"totalPiastres":12900}]'::jsonb,
+   10, 141900, 6, 150414, 150000);
+insert into public.price_templates (id, owner_id, name, garment_type, lines, margin_percent) values
+  ('00000000-0000-4000-8000-0000000000e9', '00000000-0000-4000-8000-000000000002', 'Abaya, standard', 'Abaya',
+   '[{"kind":"main_fabric","label":"Black crepe","quantityMilli":3500,"unitPiastres":12000},
+     {"kind":"accessories","label":"Zip","quantityMilli":1000,"unitPiastres":250},
+     {"kind":"labour","label":null,"quantityMilli":8000,"unitPiastres":null}]'::jsonb,
+   60);
+
 -- Designs (issue #237): one dress for the trial user with two versions (v2 has long sleeves; v2 is current).
 -- spec = seedDress from @tafsila/test-fixtures; input_hash computed as described in docs/backend/seed-data.md.
 insert into public.designs (id, owner_id, category, title) values

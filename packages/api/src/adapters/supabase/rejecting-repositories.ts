@@ -7,6 +7,7 @@ import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentReportRepository } from "../../ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { StockRepository } from "../../ports/stock-repository";
+import type { QuoteRepository } from "../../ports/quote-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
@@ -30,6 +31,7 @@ export interface Repositories {
   readonly orderPayments: OrderPaymentRepository;
   readonly orderPaymentReports: OrderPaymentReportRepository;
   readonly stock: StockRepository;
+  readonly quotes: QuoteRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
@@ -80,6 +82,24 @@ function rejectingStock(): StockRepository {
 }
 
 /**
+ * A quote repository whose every method fails.
+ *
+ * @returns The rejecting quote repository.
+ */
+function rejectingQuotes(): QuoteRepository {
+  return {
+    get: failing(),
+    save: failing(),
+    listTemplates: failing(),
+    createTemplate: failing(),
+    removeTemplate: failing(),
+    listSimilar: failing(),
+    listDelivered: failing(),
+    canSeeMoney: failing(),
+  };
+}
+
+/**
  * The size chart repository whose every method rejects.
  *
  * @returns Rejecting size chart repository.
@@ -125,6 +145,25 @@ function rejectingWorkshopProfiles(): WorkshopProfileRepository {
 }
 
 /**
+ * An order repository whose every method fails.
+ *
+ * @returns The rejecting order repository.
+ */
+function rejectingOrders(): OrderRepository {
+  return {
+    create: failing(),
+    list: failing(),
+    get: failing(),
+    update: failing(),
+    remove: failing(),
+    listEvents: failing(),
+    recordMessage: failing(),
+    getPhotoPaths: failing(),
+    setPhotoPaths: failing(),
+  };
+}
+
+/**
  * Creates repositories whose every method rejects.
  *
  * @returns Rejecting client and measurement set repositories.
@@ -132,20 +171,11 @@ function rejectingWorkshopProfiles(): WorkshopProfileRepository {
 export function createRejectingRepositories(): Repositories {
   return {
     clients: rejectingClients(),
-    orders: {
-      create: failing(),
-      list: failing(),
-      get: failing(),
-      update: failing(),
-      remove: failing(),
-      listEvents: failing(),
-      recordMessage: failing(),
-      getPhotoPaths: failing(),
-      setPhotoPaths: failing(),
-    },
+    orders: rejectingOrders(),
     orderPayments: { create: failing(), list: failing(), void: failing() },
     orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
     stock: rejectingStock(),
+    quotes: rejectingQuotes(),
     workshopProfiles: rejectingWorkshopProfiles(),
     designs: {
       create: failing(),

@@ -263,6 +263,120 @@
     "has": ["items"]
   },
   {
+    "name": "04e6a Read the quote of the order (a prefill, not saved)",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/quote",
+    "status": 200,
+    "has": ["saved", "lines", "costPiastres", "suggestedPiastres", "finalPiastres"]
+  },
+  {
+    "name": "04e6b Price the order: cost 4,350 EGP at 80% is 7,830 EGP",
+    "method": "PUT",
+    "path": "/api/orders/{{orderId}}/quote",
+    "body": {
+      "lines": [
+        {
+          "kind": "main_fabric",
+          "label": "Postman crepe",
+          "quantityMilli": 2500,
+          "unitPiastres": 100000
+        },
+        {
+          "kind": "lining",
+          "quantityMilli": 1000,
+          "unitPiastres": 50000
+        },
+        {
+          "kind": "accessories",
+          "quantityMilli": 7000,
+          "unitPiastres": 5000
+        },
+        {
+          "kind": "labour",
+          "quantityMilli": 4000,
+          "unitPiastres": 25000
+        }
+      ],
+      "marginPercent": 80,
+      "overheadPercent": 0,
+      "rounding": "50"
+    },
+    "status": 200,
+    "has": ["saved", "costPiastres", "suggestedPiastres", "roundedPiastres", "finalPiastres"]
+  },
+  {
+    "name": "04e6c Apply the quote as the order price",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/quote/apply",
+    "status": 200,
+    "has": ["id", "pricePiastres"]
+  },
+  {
+    "name": "04e6d Read the prices of similar orders",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/similar-prices",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "04e6e Read the loss list",
+    "method": "GET",
+    "path": "/api/orders/loss-list",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "04e6f Save the lines as a price template",
+    "method": "POST",
+    "path": "/api/price-templates",
+    "body": {
+      "name": "Postman template",
+      "garmentType": "Abaya",
+      "lines": [
+        {
+          "kind": "main_fabric",
+          "label": "Postman crepe",
+          "quantityMilli": 2500,
+          "unitPiastres": 100000
+        },
+        {
+          "kind": "lining",
+          "quantityMilli": 1000,
+          "unitPiastres": 50000
+        },
+        {
+          "kind": "accessories",
+          "quantityMilli": 7000,
+          "unitPiastres": 5000
+        },
+        {
+          "kind": "labour",
+          "quantityMilli": 4000,
+          "unitPiastres": 25000
+        }
+      ],
+      "marginPercent": 80
+    },
+    "status": 201,
+    "has": ["id", "name", "lines", "marginPercent"],
+    "capture": {
+      "priceTemplateId": "id"
+    }
+  },
+  {
+    "name": "04e6g List the price templates",
+    "method": "GET",
+    "path": "/api/price-templates",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "04e6h Delete the price template",
+    "method": "DELETE",
+    "path": "/api/price-templates/{{priceTemplateId}}",
+    "status": 204
+  },
+  {
     "name": "04e3 Get a signed upload URL for an order photo",
     "method": "POST",
     "path": "/api/orders/{{orderId}}/photos",
