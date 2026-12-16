@@ -1805,6 +1805,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** A database trigger recomputes `orders.paid_piastres` from the live payments and locks the order first, so two payments at once cannot pass the price ([ADR-430](../decisions/430-order-payments.md)). **Level:** intermediate  
 **Learn:** <https://www.postgresql.org/docs/current/explicit-locking.html>
 
+<a id="stock-movement"></a>
+
+### Stock movement (`stock_movements`)
+
+**Plain words:** One line in the fabric store book: bought 30 m, used 4 m for an order, or corrected after a recount. The amount on the shelf is not typed in, it is what all the lines add up to, and a line is never edited.  
+**In Tafsila:** A trigger locks the item and applies each movement, refusing one that would take the quantity below 0, so two uses at once cannot take the same cloth ([ADR-432](../decisions/432-fabric-stock.md)). **Level:** intermediate  
+**Learn:** <https://www.postgresql.org/docs/current/explicit-locking.html>
+
 <a id="paymob"></a>
 
 ### Paymob

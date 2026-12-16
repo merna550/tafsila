@@ -354,7 +354,7 @@ Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-managemen
 | FR-WS-22 | When the same measurement was corrected in the same direction in a client's last 3 orders, the app suggests updating her stored measurement | S |
 | FR-WS-23 | Pricing from real cost: main fabric, lining, accessories, outsourced work, labour hours × hourly rate and workshop overhead %, a margin and a suggested price (cost × (1 + margin)) with rounding; the price can be set on the order or saved as a template | S |
 | FR-WS-24 | Pricing shows similar past orders with price and margin and warns about delivered orders whose margin was under 15% | S |
-| FR-WS-25 | Fabric stock: fabrics, linings and accessories with colour, width, quantity (cm or pieces), unit cost, location and a low level; purchases add, use on an order deducts (never below 0); stock value and a low-stock banner | S |
+| FR-WS-25 | Fabric stock: fabrics, linings and accessories with colour, width, quantity (cm or pieces), unit cost, location and a low level; purchases add, use on an order deducts (never below 0, `STOCK_NOT_ENOUGH`); the quantity is the sum of append-only movements (`/api/stock`, ADR-432); stock value and a low-stock banner | S |
 | FR-WS-26 | Show what pattern pieces a leftover could still make (nesting on the leftover) | C |
 | FR-WS-27 | Capacity planning (hours per garment and per member, can a new order be accepted for a date). Dropped from M10 until the stage history has real data (ADR-410 point 2) | C |
 | FR-WS-28 | A workshop is shared by members with fixed roles (lead tailor, cutter, reception; the owner has everything); the database refuses what a role may not see, and tailors and cutters never see prices or payments. _Open: `needs:decision` on #442_ | S |
