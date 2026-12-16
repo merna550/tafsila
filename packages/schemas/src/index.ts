@@ -9,6 +9,7 @@ export * from "./me";
 export * from "./health";
 export * from "./pagination";
 export * from "./order";
+export * from "./order-payment";
 export * from "./clients";
 export * from "./designs";
 export * from "./pattern-versions";

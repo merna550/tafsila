@@ -1797,6 +1797,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** [SRS section 6.3](../SRS.md); `patternResultSchema` in `packages/schemas/src/pattern.ts`. See [pattern journey](map/pattern-journey.md). **Level:** intermediate  
 **Learn:** <https://json-schema.org/understanding-json-schema>
 
+<a id="payment-ledger"></a>
+
+### Payment ledger (`order_payments`)
+
+**Plain words:** The list of every payment a client made on an order. The "paid so far" number is not typed in, it is the sum of this list, and a wrong payment is crossed out with a reason, never erased.  
+**In Tafsila:** A database trigger recomputes `orders.paid_piastres` from the live payments and locks the order first, so two payments at once cannot pass the price ([ADR-430](../decisions/430-order-payments.md)). **Level:** intermediate  
+**Learn:** <https://www.postgresql.org/docs/current/explicit-locking.html>
+
 <a id="paymob"></a>
 
 ### Paymob

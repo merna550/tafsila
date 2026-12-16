@@ -1,6 +1,13 @@
 "use client";
 /** Hooks that create, edit, move and delete an order; each refreshes the cached board and orders when it succeeds. */
-import { orderSchema, type Order, type OrderStage } from "@tafsila/schemas";
+import {
+  orderPaymentSchema,
+  orderSchema,
+  type CreateOrderPaymentInput,
+  type Order,
+  type OrderPayment,
+  type OrderStage,
+} from "@tafsila/schemas";
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiRequest } from "@/shared/api";
@@ -48,16 +55,18 @@ export function useUpdateOrder(id: string): UseMutationResult<Order, Error, Orde
 }
 
 /**
- * Sets the paid amount of an order (a payment is the new total paid).
+ * Records a payment on an order; the server adds it to the ledger and moves the paid amount.
  *
  * @param id - Order id.
- * @returns The mutation; its variable is the total paid in piastres.
+ * @returns The mutation; its variable is the payment, its result the stored payment.
  */
-export function useSetPaid(id: string): UseMutationResult<Order, Error, number> {
+export function useRecordPayment(
+  id: string,
+): UseMutationResult<OrderPayment, Error, CreateOrderPaymentInput> {
   const invalidate = useInvalidateOrders();
   return useMutation({
-    mutationFn: (paidPiastres: number) =>
-      apiRequest(`/orders/${id}`, { method: "PATCH", body: { paidPiastres }, schema: orderSchema }),
+    mutationFn: (payment: CreateOrderPaymentInput) =>
+      apiRequest(`/orders/${id}/payments`, { method: "POST", body: payment, schema: orderPaymentSchema }),
     onSuccess: invalidate,
   });
 }

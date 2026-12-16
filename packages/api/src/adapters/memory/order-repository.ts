@@ -8,7 +8,7 @@ import {
   type OrderEventRow,
   type OrderRow,
 } from "./memory-store";
-import { byAppointment, eventRow, matchesQuery, newOrderRow, toOrder } from "./order-rows";
+import { byAppointment, recordDeposit, eventRow, matchesQuery, newOrderRow, toOrder } from "./order-rows";
 
 /**
  * Drops the order and owner ids of a history row.
@@ -61,6 +61,9 @@ export function createMemoryOrderRepository(
       );
       store.orders.push(row);
       log(row, ctx.userId, { from: null, to: row.stage });
+      if (input.paidPiastres > 0) {
+        recordDeposit(store, row, { paymentId: newId(), eventId: newId(), at: now().toISOString() });
+      }
       return Promise.resolve(toOrder(store, row));
     },
     list(ctx, query) {
@@ -87,6 +90,7 @@ export function createMemoryOrderRepository(
       if (!row) return Promise.resolve(false);
       store.orders = store.orders.filter((existing) => existing !== row);
       store.orderEvents = store.orderEvents.filter((event) => event.orderId !== id);
+      store.orderPayments = store.orderPayments.filter((payment) => payment.orderId !== id);
       return Promise.resolve(true);
     },
     listEvents(ctx, orderId) {

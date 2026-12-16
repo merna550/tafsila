@@ -505,5 +505,39 @@
     },
     "status": 401,
     "code": "UNAUTHENTICATED"
+  },
+  {
+    "name": "ERR PATCH /api/orders/{id} with paidPiastres returns 422",
+    "method": "PATCH",
+    "path": "/api/orders/00000000-0000-4000-8000-0000000000f0",
+    "auth": true,
+    "body": {
+      "paidPiastres": 90000
+    },
+    "status": 422,
+    "code": "PAID_FIELD_MOVED"
+  },
+  {
+    "name": "ERR POST /api/orders/{id}/payments for an unknown order returns 404",
+    "method": "POST",
+    "path": "/api/orders/00000000-0000-4000-8000-0000000000f0/payments",
+    "auth": true,
+    "body": {
+      "amountPiastres": 1000,
+      "method": "cash"
+    },
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/order-payments/{id}/void for an unknown payment returns 404",
+    "method": "POST",
+    "path": "/api/order-payments/00000000-0000-4000-8000-0000000000f0/void",
+    "auth": true,
+    "body": {
+      "reason": "x"
+    },
+    "status": 404,
+    "code": "ORDER_PAYMENT_NOT_FOUND"
   }
 ]

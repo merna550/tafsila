@@ -1,8 +1,9 @@
 /** Row helpers of the in-memory order repository: building, showing, filtering and sorting order rows like the database does. */
 import type { CreateOrderInput, ListOrdersQuery, Order, OrderStage } from "@tafsila/schemas";
 import { cairoDay } from "../../domain/cairo-day";
+import { DEFAULT_RECEIVER, DEPOSIT_METHOD, DEPOSIT_NOTE } from "../../domain/order-deposit";
 import { orderNumberOf } from "../../domain/order-search";
-import type { MemoryStore, OrderEventRow, OrderRow } from "./memory-store";
+import type { MemoryStore, OrderEventRow, OrderPaymentRow, OrderRow } from "./memory-store";
 
 /**
  * A link as the API shows it: a deleted design, version or set reads as null (ON DELETE SET NULL).
@@ -183,4 +184,73 @@ export function eventRow(
     data: {},
     at: meta.at,
   };
+}
+
+/**
+ * Builds the history row of a payment, like the database trigger: `payment` when added, `payment_void` when voided.
+ *
+ * @param payment - The payment that was added or voided.
+ * @param meta - Event id, caller and time.
+ * @returns The history row.
+ */
+export function paymentEventRow(
+  payment: OrderPaymentRow,
+  meta: { readonly id: string; readonly actorId: string; readonly at: string },
+): OrderEventRow {
+  const voided = payment.voidedAt !== null;
+  return {
+    id: meta.id,
+    orderId: payment.orderId,
+    ownerId: payment.ownerId,
+    kind: voided ? "payment_void" : "payment",
+    fromStage: null,
+    toStage: null,
+    actorId: meta.actorId,
+    data: voided
+      ? { paymentId: payment.id, amountPiastres: payment.amountPiastres, reason: payment.voidReason }
+      : { paymentId: payment.id, amountPiastres: payment.amountPiastres, method: payment.method },
+    at: meta.at,
+  };
+}
+
+/**
+ * The sum of the live payments of an order, which is its paid amount.
+ *
+ * @param store - Shared fake database.
+ * @param orderId - Order id.
+ * @returns Piastres.
+ */
+export function livePaymentsTotal(store: MemoryStore, orderId: string): number {
+  return store.orderPayments
+    .filter((payment) => payment.orderId === orderId && payment.voidedAt === null)
+    .reduce((sum, payment) => sum + payment.amountPiastres, 0);
+}
+
+/**
+ * Stores the payment (cash, receiver = the account name) and its history row that a deposit becomes when an order is created.
+ *
+ * @param store - Shared fake database.
+ * @param order - The new order row; its paid amount is the deposit.
+ * @param meta - Ids of the payment and the event, and the time.
+ */
+export function recordDeposit(
+  store: MemoryStore,
+  order: OrderRow,
+  meta: { readonly paymentId: string; readonly eventId: string; readonly at: string },
+): void {
+  const payment: OrderPaymentRow = {
+    id: meta.paymentId,
+    orderId: order.id,
+    ownerId: order.ownerId,
+    amountPiastres: order.paidPiastres,
+    method: DEPOSIT_METHOD,
+    paidOn: cairoDay(new Date(meta.at)),
+    receivedBy: store.profiles.get(order.ownerId)?.name || DEFAULT_RECEIVER,
+    note: DEPOSIT_NOTE,
+    voidedAt: null,
+    voidReason: null,
+    createdAt: meta.at,
+  };
+  store.orderPayments.push(payment);
+  store.orderEvents.push(paymentEventRow(payment, { id: meta.eventId, actorId: order.ownerId, at: meta.at }));
 }

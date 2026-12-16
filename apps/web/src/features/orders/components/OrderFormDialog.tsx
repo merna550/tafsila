@@ -113,9 +113,11 @@ export function OrderFormDialog(props: Readonly<OrderFormDialogProps>): ReactEle
           <FormField label={t("price")} error={text(errors.price?.message)}>
             {(control) => <Input inputMode="decimal" {...control} {...form.register("price")} />}
           </FormField>
-          <FormField label={t("paid")} error={text(errors.paid?.message)}>
-            {(control) => <Input inputMode="decimal" {...control} {...form.register("paid")} />}
-          </FormField>
+          {editing ? null : (
+            <FormField label={t("paid")} error={text(errors.paid?.message)}>
+              {(control) => <Input inputMode="decimal" {...control} {...form.register("paid")} />}
+            </FormField>
+          )}
         </div>
         <FormField label={t("dueDate")} error={text(errors.dueDate?.message)}>
           {(control) => <Input type="date" {...control} {...form.register("dueDate")} />}

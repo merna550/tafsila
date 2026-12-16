@@ -154,14 +154,36 @@
     "has": ["id", "title", "stage", "pricePiastres", "paidPiastres", "dueDate"]
   },
   {
-    "name": "04d Record a payment on the order",
-    "method": "PATCH",
-    "path": "/api/orders/{{orderId}}",
+    "name": "04d Record a payment on the order (adds to the 20000 deposit)",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/payments",
     "body": {
-      "paidPiastres": 50000
+      "amountPiastres": 30000,
+      "method": "instapay",
+      "note": "second payment"
+    },
+    "status": 201,
+    "has": ["id", "amountPiastres", "method", "paidOn", "receivedBy"],
+    "capture": {
+      "paymentId": "id"
+    }
+  },
+  {
+    "name": "04d3 Read the payments of the order",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/payments",
+    "status": 200,
+    "has": ["items"]
+  },
+  {
+    "name": "04d5 Void the second payment with a reason",
+    "method": "POST",
+    "path": "/api/order-payments/{{paymentId}}/void",
+    "body": {
+      "reason": "Entered by mistake"
     },
     "status": 200,
-    "has": ["paidPiastres"]
+    "has": ["id", "voidedAt", "voidReason"]
   },
   {
     "name": "04e Move the order to sewing",

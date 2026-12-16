@@ -9,6 +9,7 @@ import { adminFabricRoutes } from "./routes/admin-fabrics";
 import { fabricRoutes } from "./routes/fabrics";
 import { accountRoutes } from "./routes/account";
 import { clientRoutes } from "./routes/clients";
+import { orderPaymentRoutes } from "./routes/order-payments";
 import { orderRoutes } from "./routes/orders";
 import { designAnalysisRoutes } from "./routes/design-analysis";
 import { designChatRoutes } from "./routes/design-chat";
@@ -55,6 +56,7 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", meRoutes(container));
   app.route("/", clientRoutes(container));
   app.route("/", orderRoutes(container));
+  app.route("/", orderPaymentRoutes(container));
   app.route("/", designRoutes(container));
   app.route("/", designPhotoRoutes(container));
   app.route("/", designAnalysisRoutes(container));

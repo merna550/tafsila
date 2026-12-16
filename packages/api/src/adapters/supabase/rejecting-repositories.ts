@@ -4,6 +4,7 @@ import type { AiUsageRepository } from "../../ports/ai-usage-repository";
 import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
+import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
 import type { ChatRepository } from "../../ports/chat-repository";
@@ -23,6 +24,7 @@ import type { TrialEligibility } from "../../ports/trial-eligibility";
 export interface Repositories {
   readonly clients: ClientRepository;
   readonly orders: OrderRepository;
+  readonly orderPayments: OrderPaymentRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly chat: ChatRepository;
@@ -104,6 +106,7 @@ export function createRejectingRepositories(): Repositories {
       remove: failing(),
       listEvents: failing(),
     },
+    orderPayments: { create: failing(), list: failing(), void: failing() },
     designs: {
       create: failing(),
       list: failing(),
