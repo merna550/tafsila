@@ -2019,6 +2019,36 @@
       "requestDecline": "أهلًا {client}، شكرًا لطلبكِ ({piece}). نعتذر، لا يمكننا تنفيذه في هذا الوقت. {workshop}",
       "approvalLink": "أهلًا {client}، هذه تفاصيل {piece} للمراجعة والموافقة قبل القص: {link} {workshop}",
       "teamInvite": "أهلًا {member}، دعوة للانضمام إلى {workshop} على تفصيلة بدور {role}. الرابط صالح 7 أيام: {link}"
+    },
+    "dialog": {
+      "title": "رسالة إلى {name}",
+      "close": "إغلاق",
+      "kindLabel": "نوع الرسالة",
+      "kinds": {
+        "stageUpdate": "تحديث الحالة",
+        "paymentReminder": "تذكير بدفعة",
+        "fittingAppointment": "موعد بروفة"
+      },
+      "unavailable": {
+        "stageUpdate": "غير متاح",
+        "paymentReminder": "لا يوجد مبلغ متبقٍّ على هذا الطلب",
+        "fittingAppointment": "لا يوجد موعد بروفة محدد لهذا الطلب"
+      },
+      "textLabel": "النص",
+      "previewLabel": "معاينة",
+      "open": "فتح في واتساب",
+      "copy": "نسخ النص",
+      "copied": "تم نسخ الرسالة",
+      "copyFailed": "تعذّر نسخ الرسالة، انسخيها يدويًا",
+      "help": "يُفتح واتساب برسالة جاهزة، وتضغطين «إرسال» من هناك.",
+      "noPhone": "لا يوجد رقم هاتف لهذه العميلة. أضيفي الرقم من صفحتها لفتح واتساب، ويمكنك نسخ النص الآن.",
+      "workshopFallback": "تفصيلة"
+    },
+    "entry": {
+      "sendUpdate": "إرسال تحديث للعميلة",
+      "remind": "تذكير بالدفعة",
+      "messageClient": "رسالة واتساب",
+      "noOpenOrder": "لا يوجد طلب مفتوح لهذه العميلة لإرسال رسالة عنه."
     }
   },
   "sizeCharts": {

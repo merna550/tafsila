@@ -11,6 +11,7 @@ import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
 import { OrderActionDialogs, type OrderDialog } from "./OrderActionDialogs";
+import { SendUpdateButton } from "./OrderWhatsAppActions";
 import { OrderDetailBody } from "./components/OrderDetailBody";
 import { OrderFormDialog } from "./components/OrderFormDialog";
 import { useOrderDesign } from "./hooks/use-order-design";
@@ -60,6 +61,8 @@ interface OrderHeaderProps {
   readonly onEdit: () => void;
   /** Opens the stage dialog. */
   readonly onStage: () => void;
+  /** The client's phone, once loaded. */
+  readonly phone: string | null | undefined;
 }
 
 /**
@@ -68,7 +71,7 @@ interface OrderHeaderProps {
  * @param props - The order and the handlers.
  * @returns The header.
  */
-function OrderHeader({ order, onDelete, onEdit, onStage }: Readonly<OrderHeaderProps>): ReactElement {
+function OrderHeader({ order, onDelete, onEdit, onStage, phone }: Readonly<OrderHeaderProps>): ReactElement {
   const t = useTranslations("orders");
   const tStages = useTranslations("orders.stages");
   return (
@@ -88,6 +91,7 @@ function OrderHeader({ order, onDelete, onEdit, onStage }: Readonly<OrderHeaderP
         <Button variant="secondary" onClick={onEdit}>
           {t("detail.edit")}
         </Button>
+        <SendUpdateButton order={order} phone={phone} />
         <Button onClick={onStage}>{t("detail.changeStage")}</Button>
       </div>
     </header>
@@ -109,6 +113,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const design = useOrderDesign(order.designId);
   const versions = useVersions(order.designId ?? "");
   const client = useClient(order.clientId);
+  const phone = client.data?.phone;
   const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
   const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
   const [dialog, setDialog] = useState<OrderDialog>(null);
@@ -130,6 +135,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
           setDialog("edit");
         }}
         onStage={() => setDialog("stage")}
+        phone={phone}
       />
       <OrderDetailBody
         order={order}
@@ -138,7 +144,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
           designTitle: design.data?.design.title,
           versionNo: versions.versions.find((v) => v.id === order.patternVersionId)?.versionNo,
         }}
-        phone={client.data?.phone}
+        phone={phone}
         measurements={measurements}
         onRecordPayment={() => setDialog("payment")}
       />

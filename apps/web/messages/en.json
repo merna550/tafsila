@@ -2027,6 +2027,36 @@
       "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
       "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
       "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
+    },
+    "dialog": {
+      "title": "Message to {name}",
+      "close": "Close",
+      "kindLabel": "Message type",
+      "kinds": {
+        "stageUpdate": "Stage update",
+        "paymentReminder": "Payment reminder",
+        "fittingAppointment": "Fitting appointment"
+      },
+      "unavailable": {
+        "stageUpdate": "Not available",
+        "paymentReminder": "Nothing is left to pay on this order",
+        "fittingAppointment": "This order has no fitting appointment"
+      },
+      "textLabel": "Text",
+      "previewLabel": "Preview",
+      "open": "Open in WhatsApp",
+      "copy": "Copy text",
+      "copied": "Message copied",
+      "copyFailed": "Could not copy the message, copy it by hand",
+      "help": "WhatsApp opens with the message ready; press send there.",
+      "noPhone": "This client has no phone number. Add it on her page to open WhatsApp; you can still copy the text.",
+      "workshopFallback": "Tafsila"
+    },
+    "entry": {
+      "sendUpdate": "Send update to client",
+      "remind": "Remind about payment",
+      "messageClient": "WhatsApp message",
+      "noOpenOrder": "This client has no open order to message about."
     }
   },
   "sizeCharts": {
