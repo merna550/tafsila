@@ -1854,7 +1854,8 @@
       "noDue": "No due date",
       "late": "Late · {amount} left",
       "balance": "{amount} left",
-      "paid": "Paid"
+      "paid": "Paid",
+      "number": "#{number}"
     },
     "detail": {
       "breadcrumb": "Path",
@@ -1864,7 +1865,14 @@
       "noDue": "Not set",
       "edit": "Edit",
       "delete": "Delete",
-      "changeStage": "Move to another stage"
+      "changeStage": "Move to another stage",
+      "garment": "Type",
+      "fabric": "Fabric",
+      "lining": "Lining",
+      "notes": "Notes",
+      "fitting": "Fitting date",
+      "phone": "Phone",
+      "number": "Order number"
     },
     "account": {
       "title": "Account",
@@ -1880,13 +1888,13 @@
       "close": "Close",
       "client": "Client",
       "clientPlaceholder": "Choose a client",
-      "title": "What is the piece?",
+      "title": "Short name",
       "price": "Price (EGP)",
-      "paid": "Deposit paid (EGP)",
-      "dueDate": "Due date",
+      "paid": "Deposit paid now (EGP)",
+      "dueDate": "Delivery date",
       "notes": "Notes",
       "cancel": "Cancel",
-      "save": "Save",
+      "save": "Create order",
       "created": "Order added",
       "updated": "Order saved",
       "errors": {
@@ -1895,8 +1903,33 @@
         "titleTooLong": "The title is too long (120 characters at most)",
         "moneyInvalid": "Enter an amount like 1500 or 1500.5",
         "paidTooHigh": "The deposit cannot be more than the price",
-        "notesTooLong": "The notes are too long (2000 characters at most)"
-      }
+        "notesTooLong": "The notes are too long (2000 characters at most)",
+        "garmentTooLong": "The garment type is too long (60 characters at most)",
+        "fabricTooLong": "The text is too long (200 characters at most)",
+        "patternIncomplete": "Choose the design and its version together"
+      },
+      "garmentType": "Garment type",
+      "garmentPlaceholder": "For example evening dress",
+      "pattern": "Pattern",
+      "patternLibrary": "From my library",
+      "patternPhoto": "From a photo",
+      "patternLater": "Later",
+      "patternPhotoLink": "Start by uploading a photo",
+      "design": "Design",
+      "designPlaceholder": "Choose a design",
+      "version": "Version",
+      "versionPlaceholder": "Choose a version",
+      "versionLabel": "Version {n}",
+      "measurements": "Measurements",
+      "measurementsNone": "No measurements for now",
+      "measurementsPlaceholder": "Choose a measurement set",
+      "measurementsNewest": "{label} (newest)",
+      "fittingDate": "Fitting date",
+      "fabricNote": "Fabric",
+      "liningNote": "Lining",
+      "remaining": "Remaining after deposit: {amount}",
+      "createDescription": "It enters the board in “Waiting for deposit” until the deposit is recorded",
+      "saveEdit": "Save changes"
     },
     "stageDialog": {
       "title": "Move to another stage",
@@ -1935,6 +1968,51 @@
       "stage": "Stage changed",
       "payment": "Payment recorded",
       "deleted": "Order deleted"
+    },
+    "views": {
+      "label": "View",
+      "board": "Board",
+      "list": "List"
+    },
+    "list": {
+      "search": "Search by order number, client or piece",
+      "caption": "Orders list",
+      "number": "No.",
+      "piece": "Piece",
+      "client": "Client",
+      "stage": "Stage",
+      "due": "Due",
+      "remaining": "Remaining",
+      "none": "No orders match your search"
+    },
+    "stageTrack": {
+      "label": "Order stages",
+      "noDate": "—"
+    },
+    "pattern": {
+      "title": "Linked pattern",
+      "none": "No pattern is linked to this order",
+      "version": "{design} · version {n}",
+      "open": "Open in the editor",
+      "print": "Print PDF",
+      "projector": "Show on the projector",
+      "library": "From my library",
+      "preview": "Pattern preview"
+    },
+    "clientCard": {
+      "title": "Client",
+      "measurements": "Measurements used",
+      "measurementsOn": "Measurements used ({date})",
+      "noPhone": "No phone number"
+    },
+    "garments": {
+      "dress": "Dress",
+      "abaya": "Abaya",
+      "blouse": "Blouse",
+      "skirt": "Skirt",
+      "trousers": "Trousers",
+      "jacket": "Jacket",
+      "kaftan": "Kaftan"
     }
   },
   "whatsapp": {

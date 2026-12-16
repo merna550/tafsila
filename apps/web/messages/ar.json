@@ -1846,7 +1846,8 @@
       "noDue": "بلا موعد",
       "late": "متأخر · متبقٍّ {amount}",
       "balance": "متبقٍّ {amount}",
-      "paid": "مدفوع"
+      "paid": "مدفوع",
+      "number": "#{number}"
     },
     "detail": {
       "breadcrumb": "المسار",
@@ -1856,7 +1857,14 @@
       "noDue": "غير محدد",
       "edit": "تعديل",
       "delete": "حذف",
-      "changeStage": "نقل إلى مرحلة أخرى"
+      "changeStage": "نقل إلى مرحلة أخرى",
+      "garment": "النوع",
+      "fabric": "القماش",
+      "lining": "البطانة",
+      "notes": "ملاحظات",
+      "fitting": "موعد البروفة",
+      "phone": "الهاتف",
+      "number": "رقم الطلب"
     },
     "account": {
       "title": "الحساب",
@@ -1872,13 +1880,13 @@
       "close": "إغلاق",
       "client": "العميلة",
       "clientPlaceholder": "اختاري عميلة",
-      "title": "ما هي القطعة؟",
+      "title": "اسم مختصر",
       "price": "السعر (ج.م)",
-      "paid": "العربون المدفوع (ج.م)",
+      "paid": "العربون المدفوع الآن (ج.م)",
       "dueDate": "موعد التسليم",
       "notes": "ملاحظات",
       "cancel": "إلغاء",
-      "save": "حفظ",
+      "save": "إنشاء الطلب",
       "created": "تمت إضافة الطلب",
       "updated": "تم حفظ الطلب",
       "errors": {
@@ -1887,8 +1895,33 @@
         "titleTooLong": "العنوان طويل جداً (120 حرفاً كحد أقصى)",
         "moneyInvalid": "اكتبي مبلغاً مثل 1500 أو 1500.5",
         "paidTooHigh": "العربون لا يمكن أن يزيد عن السعر",
-        "notesTooLong": "الملاحظات طويلة جداً (2000 حرف كحد أقصى)"
-      }
+        "notesTooLong": "الملاحظات طويلة جداً (2000 حرف كحد أقصى)",
+        "garmentTooLong": "نوع القطعة طويل (60 حرفًا كحد أقصى)",
+        "fabricTooLong": "النص طويل (200 حرف كحد أقصى)",
+        "patternIncomplete": "اختاري التصميم والنسخة معًا"
+      },
+      "garmentType": "نوع القطعة",
+      "garmentPlaceholder": "مثلاً فستان سهرة",
+      "pattern": "الباترون",
+      "patternLibrary": "من مكتبتي",
+      "patternPhoto": "من صورة",
+      "patternLater": "لاحقًا",
+      "patternPhotoLink": "ابدئي برفع صورة",
+      "design": "التصميم",
+      "designPlaceholder": "اختاري تصميمًا",
+      "version": "النسخة",
+      "versionPlaceholder": "اختاري نسخة",
+      "versionLabel": "نسخة {n}",
+      "measurements": "المقاسات",
+      "measurementsNone": "بدون مقاسات الآن",
+      "measurementsPlaceholder": "اختاري مجموعة مقاسات",
+      "measurementsNewest": "{label} (الأحدث)",
+      "fittingDate": "موعد البروفة",
+      "fabricNote": "القماش",
+      "liningNote": "البطانة",
+      "remaining": "المتبقي بعد العربون: {amount}",
+      "createDescription": "يدخل اللوحة في «بانتظار العربون» حتى تسجيل العربون",
+      "saveEdit": "حفظ التعديلات"
     },
     "stageDialog": {
       "title": "نقل إلى مرحلة أخرى",
@@ -1927,6 +1960,51 @@
       "stage": "تم تغيير المرحلة",
       "payment": "تم تسجيل الدفعة",
       "deleted": "تم حذف الطلب"
+    },
+    "views": {
+      "label": "طريقة العرض",
+      "board": "لوحة",
+      "list": "قائمة"
+    },
+    "list": {
+      "search": "ابحثي برقم الطلب أو اسم العميلة أو القطعة",
+      "caption": "قائمة الطلبات",
+      "number": "الرقم",
+      "piece": "القطعة",
+      "client": "العميلة",
+      "stage": "المرحلة",
+      "due": "التسليم",
+      "remaining": "المتبقي",
+      "none": "لا طلبات تطابق بحثك"
+    },
+    "stageTrack": {
+      "label": "مراحل الطلب",
+      "noDate": "—"
+    },
+    "pattern": {
+      "title": "الباترون المرتبط",
+      "none": "لا يوجد باترون مرتبط بهذا الطلب",
+      "version": "{design} · نسخة {n}",
+      "open": "فتح في المحرر",
+      "print": "طباعة PDF",
+      "projector": "عرض بالبروجكتر",
+      "library": "من مكتبتي",
+      "preview": "معاينة الباترون"
+    },
+    "clientCard": {
+      "title": "العميلة",
+      "measurements": "مقاساتها المستخدمة",
+      "measurementsOn": "مقاساتها المستخدمة ({date})",
+      "noPhone": "لا يوجد رقم هاتف"
+    },
+    "garments": {
+      "dress": "فستان",
+      "abaya": "عباية",
+      "blouse": "بلوزة",
+      "skirt": "جيبة",
+      "trousers": "بنطلون",
+      "jacket": "جاكيت",
+      "kaftan": "قفطان"
     }
   },
   "whatsapp": {

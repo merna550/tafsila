@@ -58,7 +58,10 @@ export function OrderCard({ order, today }: Readonly<OrderCardProps>): ReactElem
         href={`/orders/${order.id}`}
         className={`flex flex-col gap-2 rounded-md border border-border border-t-4 bg-surface p-3 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus ${style.edge}`}
       >
-        <strong className="text-base font-semibold text-text">{order.title}</strong>
+        <span className="flex items-baseline justify-between gap-2">
+          <strong className="text-base font-semibold text-text">{order.title}</strong>
+          <span className="text-xs text-muted">{t("number", { number: order.number })}</span>
+        </span>
         <span className="flex items-center gap-2 text-sm text-muted">
           <span
             aria-hidden="true"

@@ -31,6 +31,8 @@ export interface ModalProps {
 export interface ModalFrameProps extends ModalProps {
   /** Classes that position and size the panel. */
   readonly panelClassName: string;
+  /** Keeps the footer in view at the bottom of a long, scrolling panel (wide forms). */
+  readonly stickyFooter?: boolean;
 }
 
 /**
@@ -50,6 +52,7 @@ export function ModalFrame({
   footer,
   dir,
   panelClassName,
+  stickyFooter = false,
 }: Readonly<ModalFrameProps>): ReactElement {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -76,7 +79,16 @@ export function ModalFrame({
             <RadixDialog.Description className="text-base text-muted">{description}</RadixDialog.Description>
           ) : null}
           <div className="text-base text-text">{children}</div>
-          {footer ? <div className="flex flex-wrap items-center justify-end gap-2">{footer}</div> : null}
+          {footer ? (
+            <div
+              className={cx(
+                "flex flex-wrap items-center justify-end gap-2",
+                stickyFooter && "sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-surface px-5 py-3",
+              )}
+            >
+              {footer}
+            </div>
+          ) : null}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

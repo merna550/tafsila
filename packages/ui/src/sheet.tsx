@@ -9,6 +9,8 @@ export type SheetSide = "start" | "end" | "bottom";
 export interface SheetProps extends ModalProps {
   /** Edge to attach to; defaults to "end". */
   readonly side?: SheetSide;
+  /** "wide" widens a start or end drawer to a form width (36rem on large screens); defaults to "narrow". */
+  readonly width?: "narrow" | "wide";
 }
 
 /** Panel classes per edge (logical properties, so RTL mirrors automatically). */
@@ -18,6 +20,9 @@ export const SHEET_SIDE_CLASSES: Record<SheetSide, string> = {
   bottom: "inset-x-0 bottom-0 max-h-4/5 rounded-t-xl",
 };
 
+/** Panel classes of a wide side drawer: full width on a phone, a form width from the small breakpoint. */
+const WIDE_CLASSES = "w-full sm:max-w-xl";
+
 /**
  * Renders a drawer attached to one edge.
  *
@@ -26,6 +31,9 @@ export const SHEET_SIDE_CLASSES: Record<SheetSide, string> = {
  * @example
  * <Sheet side="start" trigger={<IconButton label={t("nav.open")}>...</IconButton>} title={t("nav.menu")} closeLabel={t("common.close")}>...</Sheet>
  */
-export function Sheet({ side = "end", ...rest }: Readonly<SheetProps>): ReactElement {
-  return <ModalFrame {...rest} panelClassName={SHEET_SIDE_CLASSES[side]} />;
+export function Sheet({ side = "end", width = "narrow", ...rest }: Readonly<SheetProps>): ReactElement {
+  const base = SHEET_SIDE_CLASSES[side];
+  const panel =
+    width === "wide" && side !== "bottom" ? `${base.replace(/ w-4\/5 max-w-sm/, "")} ${WIDE_CLASSES}` : base;
+  return <ModalFrame {...rest} panelClassName={panel} stickyFooter={width === "wide"} />;
 }

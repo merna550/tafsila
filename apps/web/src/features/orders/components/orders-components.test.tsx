@@ -3,10 +3,16 @@ import type { AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/shared/i18n/testing";
 import { OrderAccountCard } from "./OrderAccountCard";
+import { OrderClientCard } from "./OrderClientCard";
+import { OrderPatternCard } from "./OrderPatternCard";
+import { OrderPieceCard } from "./OrderPieceCard";
 import { OrderStageTrack } from "./OrderStageTrack";
+import { OrdersView } from "./OrdersView";
 import { OrdersBoard } from "./OrdersBoard";
 import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
+let viewParam: string | null = null;
+vi.mock("next/navigation", () => ({ useSearchParams: () => ({ get: () => viewParam }) }));
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
@@ -99,5 +105,74 @@ describe("OrderAccountCard", () => {
       "en",
     );
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Record a payment/);
+  });
+});
+
+describe("order cards", () => {
+  it("shows #number on a board card", () => {
+    const html = renderWithIntl(<OrdersBoard orders={[order({ number: 1042 })]} today="2026-12-12" />, "en");
+    expect(html).toContain("#1042");
+  });
+
+  it("shows a date under each reached stage and a dash under the others", () => {
+    const html = renderWithIntl(
+      <OrderStageTrack stage="measuring" dates={{ measuring: "2026-11-03T10:00:00.000Z" }} />,
+      "en",
+    );
+    expect(html).toContain("November 3");
+    expect(html).toMatch(/data-testid="stage-date-sewing"[^>]*>—/);
+  });
+
+  it("shows the piece facts and the notes", () => {
+    const html = renderWithIntl(
+      <OrderPieceCard order={order({ garmentType: "فستان سهرة", fabricNote: "ساتان", notes: "كم طويل" })} />,
+      "en",
+    );
+    expect(html).toContain("فستان سهرة");
+    expect(html).toContain("ساتان");
+    expect(html).toContain("كم طويل");
+  });
+
+  it("links the pattern card to the version, its projector page, or says there is none", () => {
+    const linked = renderWithIntl(
+      <OrderPatternCard designId="d1" versionId="v1" designTitle="قصة أميرة" versionNo={3} />,
+      "en",
+    );
+    expect(linked).toContain('href="/designs/d1/versions/v1"');
+    expect(linked).toContain('href="/designs/d1/versions/v1/projector"');
+    expect(linked).toContain("قصة أميرة · version 3");
+    const none = renderWithIntl(
+      <OrderPatternCard designId={null} versionId={null} designTitle={undefined} versionNo={undefined} />,
+      "en",
+    );
+    expect(none).toContain("No pattern is linked");
+  });
+
+  it("shows the client phone and the measurement set the order uses", () => {
+    const html = renderWithIntl(
+      <OrderClientCard
+        clientId="c1"
+        name="نورا حسين"
+        phone="+201012345678"
+        measurements={{ id: "m1", createdAt: "2026-11-03T10:00:00.000Z" }}
+      />,
+      "en",
+    );
+    expect(html).toContain("+201012345678");
+    expect(html).toContain('href="/clients/c1/measurements/m1"');
+    expect(html).toContain("November 3");
+  });
+});
+
+describe("OrdersView", () => {
+  it("opens as a board by default and as the table with a search box for ?view=list", () => {
+    const orders = [order({ number: 1042 })];
+    viewParam = null;
+    expect(renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en")).not.toContain("<table");
+    viewParam = "list";
+    const html = renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en");
+    expect(html).toContain("<table");
+    expect(html).toContain('type="search"');
+    expect(html).toContain("#1042");
   });
 });

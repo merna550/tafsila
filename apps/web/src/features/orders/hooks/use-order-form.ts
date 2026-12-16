@@ -35,7 +35,21 @@ export interface OrderFormOptions {
 }
 
 /** Form fields that an API validation error can point at. */
-const FIELDS: readonly string[] = ["clientId", "title", "price", "paid", "dueDate", "notes"];
+const FIELDS: readonly string[] = [
+  "clientId",
+  "title",
+  "price",
+  "paid",
+  "dueDate",
+  "notes",
+  "garmentType",
+  "fabricNote",
+  "liningNote",
+  "fittingDate",
+  "designId",
+  "patternVersionId",
+  "measurementSetId",
+];
 
 /**
  * Wires the dialog's form to the create or update mutation.

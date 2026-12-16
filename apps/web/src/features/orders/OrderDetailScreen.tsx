@@ -1,21 +1,23 @@
 "use client";
-/** The /orders/[id] screen: title and stage pill, the progress track, the piece's details, the account card, the client link and the dialogs. */
+/** The /orders/[id] screen: title, number and stage pill, the dated stage track, the piece, pattern, account and client cards and the dialogs. */
 import type { Order } from "@tafsila/schemas";
-import { Breadcrumb, Button, Card } from "@tafsila/ui";
+import { Breadcrumb, Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { useState, type ReactElement } from "react";
-import { useClients } from "@/features/clients";
+import { useClient, useClientMeasurementSets, useClients } from "@/features/clients";
+import { useVersions } from "@/features/pattern-versions";
 import { ApiError } from "@/shared/api";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
 import { OrderActionDialogs, type OrderDialog } from "./OrderActionDialogs";
-import { OrderAccountCard } from "./components/OrderAccountCard";
+import { OrderDetailBody } from "./components/OrderDetailBody";
 import { OrderFormDialog } from "./components/OrderFormDialog";
-import { OrderStageTrack } from "./components/OrderStageTrack";
+import { useOrderDesign } from "./hooks/use-order-design";
+import { useOrderEvents } from "./hooks/use-order-events";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrder } from "./hooks/use-orders";
-import { formatDueDate, STAGE_STYLES } from "./model/order-view";
+import { STAGE_STYLES, stageDates } from "./model/order-view";
 
 /** Props for {@link OrderDetailScreen}. */
 interface OrderDetailScreenProps {
@@ -24,13 +26,13 @@ interface OrderDetailScreenProps {
 }
 
 /**
- * Shows the path "Orders / title".
+ * Shows the path "Orders / #number".
  *
- * @param props - The order title.
- * @param props.title - Title of the current order.
+ * @param props - The order number.
+ * @param props.number - Short number of the current order.
  * @returns The breadcrumb.
  */
-function OrderBreadcrumb({ title }: Readonly<{ title: string }>): ReactElement {
+function OrderBreadcrumb({ number }: Readonly<{ number: number }>): ReactElement {
   const t = useTranslations("orders");
   const link = (
     <Link href="/orders" className="font-semibold text-primary underline">
@@ -42,44 +44,9 @@ function OrderBreadcrumb({ title }: Readonly<{ title: string }>): ReactElement {
       label={t("detail.breadcrumb")}
       items={[
         { key: "orders", content: link },
-        { key: "order", content: title },
+        { key: "order", content: t("card.number", { number }) },
       ]}
     />
-  );
-}
-
-/**
- * Shows what the piece is: client, due date and notes.
- *
- * @param props - The order.
- * @param props.order - The order.
- * @returns The card.
- */
-function PieceCard({ order }: Readonly<{ order: Order }>): ReactElement {
-  const t = useTranslations("orders.detail");
-  const locale = useLocale();
-  return (
-    <Card title={t("piece")}>
-      <dl className="grid gap-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-muted">{t("client")}</dt>
-          <dd className="font-semibold text-text">
-            <Link href={`/clients/${order.clientId}`} className="text-primary underline">
-              {order.clientName}
-            </Link>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t("dueDate")}</dt>
-          <dd className="font-semibold text-text">
-            {order.dueDate === null ? t("noDue") : formatDueDate(order.dueDate, locale)}
-          </dd>
-        </div>
-      </dl>
-      {order.notes ? (
-        <p className="rounded-md bg-surface-hover p-3 text-sm text-text">{order.notes}</p>
-      ) : null}
-    </Card>
   );
 }
 
@@ -106,11 +73,11 @@ function OrderHeader({ order, onDelete, onEdit, onStage }: Readonly<OrderHeaderP
   const tStages = useTranslations("orders.stages");
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-text">{order.title}</h1>
-        <span
-          className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}
-        >
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold text-text">
+          {order.title} · {order.clientName}
+        </h1>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}>
           {tStages(order.stage)}
         </span>
       </div>
@@ -138,6 +105,12 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const locale = useLocale() as AppLocale;
   const dir = DIRECTION[locale];
   const clients = useClients("", 100);
+  const events = useOrderEvents(order.id);
+  const design = useOrderDesign(order.designId);
+  const versions = useVersions(order.designId ?? "");
+  const client = useClient(order.clientId);
+  const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
+  const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
   const [dialog, setDialog] = useState<OrderDialog>(null);
   /**
    * Closes whichever dialog is open.
@@ -148,7 +121,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
   const { form, onSubmit, pending, reset } = useOrderForm({ order, onSaved: close });
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      <OrderBreadcrumb title={order.title} />
+      <OrderBreadcrumb number={order.number} />
       <OrderHeader
         order={order}
         onDelete={() => setDialog("delete")}
@@ -158,13 +131,17 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
         }}
         onStage={() => setDialog("stage")}
       />
-      <OrderStageTrack stage={order.stage} />
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <PieceCard order={order} />
-        </div>
-        <OrderAccountCard order={order} onRecordPayment={() => setDialog("payment")} />
-      </div>
+      <OrderDetailBody
+        order={order}
+        dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
+        pattern={{
+          designTitle: design.data?.design.title,
+          versionNo: versions.versions.find((v) => v.id === order.patternVersionId)?.versionNo,
+        }}
+        phone={client.data?.phone}
+        measurements={measurements}
+        onRecordPayment={() => setDialog("payment")}
+      />
       <OrderFormDialog
         open={dialog === "edit"}
         onOpenChange={(next) => (next ? setDialog("edit") : close())}

@@ -1,5 +1,5 @@
 /** The orders board route: composes the orders feature. */
-import type { ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import { OrdersScreen } from "@/features/orders";
 
 /**
@@ -8,5 +8,9 @@ import { OrdersScreen } from "@/features/orders";
  * @returns The page.
  */
 export default function OrdersPage(): ReactElement {
-  return <OrdersScreen />;
+  return (
+    <Suspense>
+      <OrdersScreen />
+    </Suspense>
+  );
 }

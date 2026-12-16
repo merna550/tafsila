@@ -6,6 +6,11 @@ import { parsePiastres, piastresToInput } from "./order-view";
 /** Longest title and notes, as in the API contract (`@tafsila/schemas` order.ts). */
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_NOTES_LENGTH = 2000;
+/** Longest garment type and fabric or lining note, as in the API contract. */
+export const MAX_GARMENT_LENGTH = 60;
+export const MAX_FABRIC_NOTE_LENGTH = 200;
+/** Hour (Cairo winter time, UTC+2) a fitting date is stored at: noon keeps the Cairo day right all year. */
+const FITTING_TIME = "T12:00:00+02:00";
 
 /** Keys of `orders.form.errors` that the schema uses as messages. */
 export const ORDER_FORM_ERROR_KEYS = [
@@ -15,6 +20,9 @@ export const ORDER_FORM_ERROR_KEYS = [
   "moneyInvalid",
   "paidTooHigh",
   "notesTooLong",
+  "garmentTooLong",
+  "fabricTooLong",
+  "patternIncomplete",
 ] as const;
 
 /** One key of `orders.form.errors`. */
@@ -38,7 +46,18 @@ export const orderFormSchema = z
     price: z.string().refine((value) => parsePiastres(value) !== null, "moneyInvalid"),
     paid: z.string().refine((value) => parsePiastres(value) !== null, "moneyInvalid"),
     dueDate: z.string(),
+    garmentType: z.string().trim().max(MAX_GARMENT_LENGTH, "garmentTooLong"),
+    fabricNote: z.string().trim().max(MAX_FABRIC_NOTE_LENGTH, "fabricTooLong"),
+    liningNote: z.string().trim().max(MAX_FABRIC_NOTE_LENGTH, "fabricTooLong"),
+    fittingDate: z.string(),
+    designId: z.string(),
+    patternVersionId: z.string(),
+    measurementSetId: z.string(),
     notes: z.string().trim().max(MAX_NOTES_LENGTH, "notesTooLong"),
+  })
+  .refine((v) => (v.designId === "") === (v.patternVersionId === ""), {
+    path: ["patternVersionId"],
+    message: "patternIncomplete",
   })
   .refine((v) => (parsePiastres(v.paid) ?? 0) <= (parsePiastres(v.price) ?? 0), {
     path: ["paid"],
@@ -55,6 +74,13 @@ export const EMPTY_ORDER_FORM: OrderFormValues = {
   price: "",
   paid: "",
   dueDate: "",
+  garmentType: "",
+  fabricNote: "",
+  liningNote: "",
+  fittingDate: "",
+  designId: "",
+  patternVersionId: "",
+  measurementSetId: "",
   notes: "",
 };
 
@@ -71,8 +97,64 @@ export function orderToForm(order: Order): OrderFormValues {
     price: order.pricePiastres === 0 ? "" : piastresToInput(order.pricePiastres),
     paid: order.paidPiastres === 0 ? "" : piastresToInput(order.paidPiastres),
     dueDate: order.dueDate ?? "",
+    garmentType: order.garmentType ?? "",
+    fabricNote: order.fabricNote ?? "",
+    liningNote: order.liningNote ?? "",
+    fittingDate: fittingDay(order),
+    ...linksToForm(order),
     notes: order.notes ?? "",
   };
+}
+
+/** Length of a `YYYY-MM-DD` date. */
+const DATE_LENGTH = 10;
+
+/**
+ * The fitting day of an order's next appointment, as `YYYY-MM-DD`.
+ *
+ * @param order - The order.
+ * @returns The day, or "" when the next appointment is not a fitting.
+ */
+function fittingDay(order: Order): string {
+  const next = order.nextAppointment;
+  return next?.kind === "fitting" ? next.at.slice(0, DATE_LENGTH) : "";
+}
+
+/**
+ * The pattern and measurement links of an order as form text.
+ *
+ * @param order - The order.
+ * @returns The three link fields ("" when not linked).
+ */
+function linksToForm(
+  order: Order,
+): Pick<OrderFormValues, "designId" | "patternVersionId" | "measurementSetId"> {
+  return {
+    designId: order.designId ?? "",
+    patternVersionId: order.patternVersionId ?? "",
+    measurementSetId: order.measurementSetId ?? "",
+  };
+}
+
+/**
+ * The text of an optional field as an API value: left out when empty.
+ *
+ * @param key - API field name.
+ * @param value - Field text.
+ * @returns An object with the one key, or an empty object.
+ */
+function optional<K extends string>(key: K, value: string): Partial<Record<K, string>> {
+  return value === "" ? {} : ({ [key]: value } as Record<K, string>);
+}
+
+/**
+ * The fitting date as the order's next appointment (nothing when empty).
+ *
+ * @param fittingDate - `YYYY-MM-DD` or "".
+ * @returns The appointment or null.
+ */
+function fittingAppointment(fittingDate: string): { at: string; kind: "fitting" } | null {
+  return fittingDate === "" ? null : { at: `${fittingDate}${FITTING_TIME}`, kind: "fitting" };
 }
 
 /**
@@ -82,13 +164,21 @@ export function orderToForm(order: Order): OrderFormValues {
  * @returns The create body.
  */
 export function toCreateBody(values: OrderFormValues): CreateOrderInput {
+  const fitting = fittingAppointment(values.fittingDate);
   return {
     clientId: values.clientId,
     title: values.title,
     pricePiastres: parsePiastres(values.price) ?? 0,
     paidPiastres: parsePiastres(values.paid) ?? 0,
-    ...(values.dueDate === "" ? {} : { dueDate: values.dueDate }),
-    ...(values.notes === "" ? {} : { notes: values.notes }),
+    ...optional("dueDate", values.dueDate),
+    ...optional("notes", values.notes),
+    ...optional("garmentType", values.garmentType),
+    ...optional("fabricNote", values.fabricNote),
+    ...optional("liningNote", values.liningNote),
+    ...optional("designId", values.designId),
+    ...optional("patternVersionId", values.patternVersionId),
+    ...optional("measurementSetId", values.measurementSetId),
+    ...(fitting === null ? {} : { nextAppointment: fitting }),
   };
 }
 
@@ -104,5 +194,12 @@ export function toUpdateBody(values: OrderFormValues): UpdateOrderInput {
     pricePiastres: parsePiastres(values.price) ?? 0,
     dueDate: values.dueDate === "" ? null : values.dueDate,
     notes: values.notes === "" ? null : values.notes,
+    garmentType: values.garmentType === "" ? null : values.garmentType,
+    fabricNote: values.fabricNote === "" ? null : values.fabricNote,
+    liningNote: values.liningNote === "" ? null : values.liningNote,
+    designId: values.designId === "" ? null : values.designId,
+    patternVersionId: values.patternVersionId === "" ? null : values.patternVersionId,
+    measurementSetId: values.measurementSetId === "" ? null : values.measurementSetId,
+    nextAppointment: fittingAppointment(values.fittingDate),
   };
 }
