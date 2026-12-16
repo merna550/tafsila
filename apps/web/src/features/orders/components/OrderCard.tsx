@@ -3,8 +3,8 @@ import type { Order } from "@tafsila/schemas";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
-import { useMoney } from "../model/use-money";
-import { balanceOf, formatDueDate, isLate, STAGE_STYLES } from "../model/order-view";
+import { STAGE_STYLES, useMoney } from "@/entities/order";
+import { balanceOf, formatDueDate, isLate } from "../model/order-view";
 
 /** Props for {@link OrderCard}. */
 interface OrderCardProps {

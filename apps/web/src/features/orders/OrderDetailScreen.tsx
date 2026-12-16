@@ -19,7 +19,8 @@ import { useOrderDesign } from "./hooks/use-order-design";
 import { useOrderEvents } from "./hooks/use-order-events";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrder } from "./hooks/use-orders";
-import { STAGE_STYLES, stageDates } from "./model/order-view";
+import { STAGE_STYLES } from "@/entities/order";
+import { stageDates } from "./model/order-view";
 
 /** Props for {@link OrderDetailScreen}. */
 interface OrderDetailScreenProps {

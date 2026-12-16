@@ -1,7 +1,8 @@
-/** Public surface of the orders feature: the two screens and the hook the client profile uses. */
+/** Public surface of the orders feature: the two screens, the hook the client profile uses and the order parts of a profile. */
 export { OrderDetailScreen } from "./OrderDetailScreen";
 export { OrdersBoard } from "./components/OrdersBoard";
 export { OrdersView } from "./components/OrdersView";
 export { OrdersScreen } from "./OrdersScreen";
 export { useOrders } from "./hooks/use-orders";
 export { ClientMessageAction, LatePaymentReminder } from "./OrderWhatsAppActions";
+export { clientOrderSlots } from "./client-order-slots";

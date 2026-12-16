@@ -1,4 +1,4 @@
-/** Dialog to create or edit a client: a required name and optional notes; used for both so the list context stays visible. */
+/** Dialog to create or edit a client: a required name, optional phone, area, tags and notes; used for both so the list context stays visible. */
 import { Button, Dialog, FormField, Input, Textarea } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -54,6 +54,26 @@ export function ClientFormDialog(props: Readonly<ClientFormDialogProps>): ReactE
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormField label={t("name")} error={text(errors.name?.message)}>
           {(control) => <Input autoComplete="off" {...control} {...form.register("name")} />}
+        </FormField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label={t("phone")} hint={t("phoneHint")} error={text(errors.phone?.message)}>
+            {(control) => (
+              <Input
+                type="tel"
+                inputMode="tel"
+                dir="ltr"
+                autoComplete="off"
+                {...control}
+                {...form.register("phone")}
+              />
+            )}
+          </FormField>
+          <FormField label={t("area")} error={text(errors.area?.message)}>
+            {(control) => <Input autoComplete="off" {...control} {...form.register("area")} />}
+          </FormField>
+        </div>
+        <FormField label={t("tags")} hint={t("tagsHint")} error={text(errors.tags?.message)}>
+          {(control) => <Input autoComplete="off" {...control} {...form.register("tags")} />}
         </FormField>
         <FormField label={t("notes")} hint={t("notesHint")} error={text(errors.notes?.message)}>
           {(control) => <Textarea {...control} {...form.register("notes")} />}

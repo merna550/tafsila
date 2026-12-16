@@ -3,7 +3,7 @@ import { loadPublicConfig } from "@tafsila/config";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { ClientProfileScreen } from "@/features/clients";
-import { ClientMessageAction } from "@/features/orders";
+import { clientOrderSlots } from "@/features/orders";
 import { WorkshopShell } from "@/features/workshop-shell";
 
 /**
@@ -20,7 +20,7 @@ export default async function ClientDevPage({
   const { id } = await params;
   return (
     <WorkshopShell initial="M" isAdmin>
-      <ClientProfileScreen id={id} actions={<ClientMessageAction clientId={id} />} />
+      <ClientProfileScreen id={id} slots={clientOrderSlots(id)} />
     </WorkshopShell>
   );
 }

@@ -8,10 +8,15 @@ const ALL = ["clients"] as const;
  *
  * @param q - Name search.
  * @param limit - Page size.
+ * @param filter - Summary filter, if any.
  * @returns The query key.
  */
-function list(q: string, limit: number): readonly ["clients", { q: string; limit: number }] {
-  return ["clients", { q, limit }] as const;
+function list(
+  q: string,
+  limit: number,
+  filter?: string,
+): readonly ["clients", { q: string; limit: number; filter: string | undefined }] {
+  return ["clients", { q, limit, filter }] as const;
 }
 
 /**

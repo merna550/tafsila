@@ -60,6 +60,7 @@ describe("client schemas", () => {
       ordersCount: 0,
       lastOrder: null,
       balancePiastres: 0,
+      overdue: false,
     };
     expect(clientSummarySchema.safeParse(empty).success).toBe(true);
     expect(clientSummarySchema.safeParse({ ...empty, measurementSetCount: -1 }).success).toBe(false);

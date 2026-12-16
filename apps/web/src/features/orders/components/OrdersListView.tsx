@@ -4,8 +4,8 @@ import { Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
 import { Link } from "@/shared/i18n";
-import { balanceOf, formatDueDate, STAGE_STYLES } from "../model/order-view";
-import { useMoney } from "../model/use-money";
+import { STAGE_STYLES, useMoney } from "@/entities/order";
+import { balanceOf, formatDueDate } from "../model/order-view";
 
 /** Props for {@link OrdersListView}. */
 interface OrdersListViewProps {

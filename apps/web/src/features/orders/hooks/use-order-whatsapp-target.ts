@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { WhatsAppTarget } from "@/features/whatsapp-send";
 import { formatCairoDate, formatCairoTime, type DateLocale } from "@/shared/format";
 import { balanceOf } from "../model/order-view";
-import { useMoney } from "../model/use-money";
+import { useMoney } from "@/entities/order";
 
 /**
  * Builds the dialog target for an order.

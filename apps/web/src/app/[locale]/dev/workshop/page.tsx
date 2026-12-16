@@ -7,11 +7,44 @@ import { Button } from "@tafsila/ui";
 import { ClientsHeading, ClientsList, type ClientRowView } from "@/features/clients";
 import { WorkshopShell } from "@/features/workshop-shell";
 
-/** Sample rows: the three meta forms of the real list (size, custom measurements, none). */
+/** Sample rows: an owing client, a late one with old measurements, and one never measured. */
 const SAMPLE_ROWS: readonly ClientRowView[] = [
-  { id: "a", name: "سلمى عبد الرحمن", initial: "س", meta: { kind: "size", size: "M", when: "منذ أسبوعين" } },
-  { id: "b", name: "نورا حسين", initial: "ن", meta: { kind: "custom", when: "منذ 3 أيام" } },
-  { id: "c", name: "هبة السيد", initial: "ه", meta: { kind: "none" } },
+  {
+    id: "a",
+    name: "سلمى عبد الرحمن",
+    initial: "س",
+    phone: "010 0812 4471",
+    area: "مدينة نصر",
+    lastOrder: { title: "طقم بنطلون", stage: "sewing" },
+    ordersCount: 4,
+    lastMeasured: { state: "recent", when: "منذ أسبوعين" },
+    balancePiastres: 80000,
+    overdue: false,
+  },
+  {
+    id: "b",
+    name: "منة الله فاروق",
+    initial: "م",
+    phone: "011 2900 3318",
+    area: "الدقي",
+    lastOrder: { title: "فستان سهرة", stage: "fitting" },
+    ordersCount: 6,
+    lastMeasured: { state: "old", when: "منذ 5 أشهر" },
+    balancePiastres: 180000,
+    overdue: true,
+  },
+  {
+    id: "c",
+    name: "هبة السيد",
+    initial: "ه",
+    phone: "010 9771 2050",
+    area: "شبرا",
+    lastOrder: null,
+    ordersCount: 0,
+    lastMeasured: { state: "never", when: "" },
+    balancePiastres: 0,
+    overdue: false,
+  },
 ];
 
 /** The six order stages, as token names, so the page proves the shared colours exist. */
@@ -51,6 +84,7 @@ export default async function WorkshopGalleryPage(): Promise<ReactElement> {
         <ClientsList
           rows={SAMPLE_ROWS}
           query=""
+          filter="all"
           hasMore={false}
           isLoadingMore={false}
           onLoadMore={() => undefined}

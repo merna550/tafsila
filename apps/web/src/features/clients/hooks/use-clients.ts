@@ -3,6 +3,7 @@
 import { clientPageSchema, type Client } from "@tafsila/schemas";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
+import type { ClientsFilter } from "../model/client-filter";
 import { clientKeys } from "./query-keys";
 
 /** Clients per page. */
@@ -33,18 +34,23 @@ export interface ClientsResult {
  *
  * @param q - Name search; empty for everyone.
  * @param limit - Page size.
+ * @param filter - Only clients with an open order, a balance or old measurements; leave out for everyone.
  * @returns The clients and the paging controls.
  */
-export function useClients(q: string, limit: number = CLIENTS_PAGE_SIZE): ClientsResult {
+export function useClients(
+  q: string,
+  limit: number = CLIENTS_PAGE_SIZE,
+  filter?: ClientsFilter,
+): ClientsResult {
   const query = useInfiniteQuery({
-    queryKey: clientKeys.list(q, limit),
+    queryKey: clientKeys.list(q, limit, filter),
     initialPageParam: 0,
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam, signal }) =>
       apiRequest("/clients", {
         schema: clientPageSchema,
         signal,
-        query: { q: q || undefined, limit, offset: pageParam },
+        query: { q: q || undefined, filter, limit, offset: pageParam },
       }),
     getNextPageParam: (last) => {
       const next = last.offset + last.items.length;

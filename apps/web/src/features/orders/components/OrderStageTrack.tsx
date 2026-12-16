@@ -3,7 +3,7 @@ import { ORDER_STAGES, type OrderStage } from "@tafsila/schemas";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { formatCairoDate, type DateLocale } from "@/shared/format";
-import { STAGE_STYLES } from "../model/order-view";
+import { STAGE_STYLES } from "@/entities/order";
 
 /** Props for {@link OrderStageTrack}. */
 interface OrderStageTrackProps {

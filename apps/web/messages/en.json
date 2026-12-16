@@ -405,13 +405,8 @@
     "count": "({count})",
     "new": "New client",
     "search": {
-      "label": "Search by name",
+      "label": "Name or phone number",
       "clear": "Clear search"
-    },
-    "meta": {
-      "size": "Size {size} · {when}",
-      "custom": "Custom measurements · {when}",
-      "none": "No measurements yet"
     },
     "empty": {
       "title": "No clients yet",
@@ -430,12 +425,47 @@
       "notes": "Notes",
       "edit": "Edit details",
       "delete": "Delete client",
-      "initialLabel": "First letter of the client's name",
       "newPattern": "New pattern for her",
       "designs": {
         "title": "Designs",
         "empty": "No designs for this client yet.",
         "seeAll": "See all {count} designs"
+      },
+      "tags": "Tags",
+      "newOrder": "New order for her",
+      "noNotes": "No notes.",
+      "tabs": {
+        "label": "Client page sections",
+        "overview": "Overview",
+        "measurements": "Measurements",
+        "orders": "Orders ({count})",
+        "patterns": "Patterns",
+        "payments": "Payments"
+      },
+      "keyMeasurements": {
+        "title": "Key measurements",
+        "empty": "No measurements saved for her yet.",
+        "last": "Last measured {when}: {label}",
+        "all": "All measurements ({count})"
+      },
+      "account": {
+        "title": "Account with her",
+        "paid": "Total paid",
+        "remaining": "Remaining now",
+        "average": "Average order"
+      },
+      "recentOrders": {
+        "title": "Orders",
+        "empty": "No orders for her yet.",
+        "due": "Due {date}"
+      },
+      "payments": {
+        "caption": "Her payments by order",
+        "order": "Order",
+        "price": "Price",
+        "paid": "Paid",
+        "remaining": "Remaining",
+        "empty": "No payments yet."
       }
     },
     "sets": {
@@ -463,10 +493,17 @@
       "errors": {
         "nameRequired": "Enter the client's name",
         "nameTooLong": "The name is longer than 120 characters",
-        "notesTooLong": "The notes are longer than 2000 characters"
+        "notesTooLong": "The notes are longer than 2000 characters",
+        "areaTooLong": "The area is longer than 60 characters",
+        "tagsInvalid": "Up to 5 tags of at most 30 characters each"
       },
       "created": "Client added",
-      "updated": "Changes saved"
+      "updated": "Changes saved",
+      "phone": "Phone",
+      "phoneHint": "Optional, like 010 1234 5678",
+      "area": "Area",
+      "tags": "Tags",
+      "tagsHint": "Optional, separate with commas (up to 5)"
     },
     "delete": {
       "title": "Delete client",
@@ -509,6 +546,43 @@
         "duplicate_in_file": "Repeated in the file",
         "invalid_phone": "Invalid number"
       }
+    },
+    "filters": {
+      "label": "Filter clients",
+      "all": "All",
+      "open": "Has an open order",
+      "owes": "Owes money",
+      "old_measurements": "Old measurements",
+      "reset": "Show everyone"
+    },
+    "filterEmpty": {
+      "open": {
+        "title": "No client has an open order",
+        "description": "Every order of your clients has been delivered."
+      },
+      "owes": {
+        "title": "No client owes money",
+        "description": "All your clients have paid what they owe."
+      },
+      "old_measurements": {
+        "title": "All measurements are recent",
+        "description": "No client has measurements older than six months or none at all."
+      }
+    },
+    "table": {
+      "caption": "Clients",
+      "client": "Client",
+      "phone": "Phone",
+      "lastOrder": "Last order",
+      "orders": "Orders",
+      "lastMeasured": "Last measured",
+      "remaining": "Remaining"
+    },
+    "lastMeasured": {
+      "never": "Not measured"
+    },
+    "balance": {
+      "late": "Late {amount}"
     }
   },
   "settings": {

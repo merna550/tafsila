@@ -6,7 +6,7 @@ import { useToast } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
-import { useApiErrorHandler } from "@/shared/error-display";
+import { toApiError, useApiErrorHandler } from "@/shared/error-display";
 import { clientFormSchema, EMPTY_CLIENT_FORM, type ClientFormValues } from "../model/client-form.schema";
 import { useCreateClient, useUpdateClient } from "./use-client-mutations";
 
@@ -30,14 +30,24 @@ export interface ClientFormOptions {
   readonly onSaved: (client: Client) => void;
 }
 
+/** Form fields an API validation error can point at. */
+const FIELDS: readonly string[] = ["name", "notes", "phone", "area", "tags"];
+
 /**
  * Builds the dialog's starting values.
  *
  * @param client - The client being edited, if any.
- * @returns Name and notes (empty for a new client).
+ * @returns The client's fields (all empty for a new client).
  */
 function startingValues(client: Client | undefined): ClientFormValues {
-  return client ? { name: client.name, notes: client.notes ?? "" } : EMPTY_CLIENT_FORM;
+  if (!client) return EMPTY_CLIENT_FORM;
+  return {
+    name: client.name,
+    notes: client.notes ?? "",
+    phone: client.phone ?? "",
+    area: client.area ?? "",
+    tags: client.tags.join(", "),
+  };
 }
 
 /**
@@ -68,7 +78,11 @@ export function useClientForm({ client, onSaved }: Readonly<ClientFormOptions>):
       } catch (error) {
         const route = handleError(error, "action");
         for (const [field, message] of Object.entries(route.fieldErrors)) {
-          if (field === "name" || field === "notes") form.setError(field, { message });
+          if (FIELDS.includes(field)) form.setError(field as keyof ClientFormValues, { message });
+        }
+        const code = toApiError(error).code;
+        if (code === "CLIENT_PHONE_INVALID" || code === "CLIENT_PHONE_TAKEN") {
+          form.setError("phone", { message: route.message });
         }
       }
     },

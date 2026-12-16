@@ -108,7 +108,7 @@ describe("update and delete", () => {
 });
 
 /** Summary fields of a client without orders. */
-const NO_ORDERS = { ordersCount: 0, lastOrder: null, balancePiastres: 0 };
+const NO_ORDERS = { ordersCount: 0, lastOrder: null, balancePiastres: 0, overdue: false };
 
 describe("client summary", () => {
   it("is 0 / null / null for a client without sets", async () => {
