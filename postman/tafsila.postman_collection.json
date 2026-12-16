@@ -1051,6 +1051,112 @@
           "response": []
         },
         {
+          "name": "04r1 Payments page (newest first, with status)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));",
+                  "pm.test(\"has limit\", () => pm.expect(pm.response.json()).to.have.property(\"limit\"));",
+                  "pm.test(\"has offset\", () => pm.expect(pm.response.json()).to.have.property(\"offset\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04r2 Payment summary of this month",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has collectedPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"collectedPiastres\"));",
+                  "pm.test(\"has outstandingPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"outstandingPiastres\"));",
+                  "pm.test(\"has late\", () => pm.expect(pm.response.json()).to.have.property(\"late\"));",
+                  "pm.test(\"has methodSplitPercent\", () => pm.expect(pm.response.json()).to.have.property(\"methodSplitPercent\"));",
+                  "pm.test(\"has monthly\", () => pm.expect(pm.response.json()).to.have.property(\"monthly\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04r3 Outstanding by client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has totalPiastres\", () => pm.expect(pm.response.json()).to.have.property(\"totalPiastres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments/outstanding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments",
+                "outstanding"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04w1 Read the workshop profile (created on first read)",
           "event": [
             {
@@ -3973,6 +4079,37 @@
           "response": []
         },
         {
+          "name": "ERR GET /api/order-payments/summary with a reversed period returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is VALIDATION_FAILED\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/order-payments/summary?from=2026-12-05&to=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order-payments",
+                "summary?from=2026-12-05&to=2026-12-01"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR GET /api/orders without a token returns 401",
           "event": [
             {
@@ -5474,7 +5611,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "8756bc4f3ceda48c6a2a46954e8c25ce7f60ef7a55a3311801aa01541f49ec4a"
+    "_postman_id": "16d25356ff83fcb31329fbf38bf9d0bd1521fe43d3d6c384f3f790bb422d00fa"
   },
   "auth": {
     "type": "bearer",

@@ -97,14 +97,15 @@ insert into public.orders (id, owner_id, client_id, title, stage, price_piastres
   ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000b1', 'Kaftan', 'delivered', 150000, '2026-11-15', null);
 
 -- Order payments (issue #430): the paid amounts of the orders above are payments (the order total is their sum, kept by
--- a trigger). The abaya has a deposit and a second payment that was voided as a mistake (so paid stays 60000).
+-- a trigger). The Kaftan is delivered with 50000 still owed (a late payment by ADR-410 point 5, issue #438) and its
+-- deposit is from October, so the reports span Oct-Dec. The abaya has a deposit and a second payment that was voided as a mistake (so paid stays 60000).
 insert into public.order_payments (id, order_id, owner_id, amount_piastres, method, paid_on, received_by, note) values
   ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', 60000, 'cash', '2026-12-01', 'Pro workshop', 'deposit'),
   ('00000000-0000-4000-8000-0000000000e2', '00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', 100000, 'instapay', '2026-11-20', 'Pro workshop', 'deposit'),
   ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-000000000002', 60000, 'wallet', '2026-12-05', 'Pro workshop', null),
   ('00000000-0000-4000-8000-0000000000e4', '00000000-0000-4000-8000-0000000000c4', '00000000-0000-4000-8000-000000000002', 45000, 'cash', '2026-12-02', 'Pro workshop', 'deposit'),
   ('00000000-0000-4000-8000-0000000000e5', '00000000-0000-4000-8000-0000000000c5', '00000000-0000-4000-8000-000000000002', 60000, 'bank', '2026-12-10', 'Pro workshop', 'paid in full'),
-  ('00000000-0000-4000-8000-0000000000e6', '00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 150000, 'cash', '2026-11-15', 'Pro workshop', 'paid on delivery');
+  ('00000000-0000-4000-8000-0000000000e6', '00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 100000, 'cash', '2026-10-30', 'Pro workshop', 'deposit');
 insert into public.order_payments (id, order_id, owner_id, amount_piastres, method, paid_on, received_by, note) values
   ('00000000-0000-4000-8000-0000000000e7', '00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000002', 20000, 'cash', '2026-12-03', 'Pro workshop', 'entered twice');
 update public.order_payments set void_reason = 'Entered twice by mistake'
