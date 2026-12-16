@@ -74,6 +74,7 @@ function rejectingStock(): StockRepository {
     remove: failing(),
     addMovement: failing(),
     listMovements: failing(),
+    listUses: failing(),
     canSeeMoney: failing(),
   };
 }

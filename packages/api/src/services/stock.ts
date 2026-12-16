@@ -3,6 +3,7 @@ import type {
   CreateStockItemInput,
   CreateStockMovementInput,
   ListStockQuery,
+  OrderStockUse,
   StockItem,
   StockMovement,
   StockSummary,
@@ -134,6 +135,24 @@ export async function listStockMovements(
 ): Promise<StockMovement[]> {
   if (!(await deps.stock.get(ctx, itemId))) throw new AppError("STOCK_ITEM_NOT_FOUND");
   return deps.stock.listMovements(ctx, itemId);
+}
+
+/**
+ * Lists the stock used on one of the caller's orders, newest first.
+ *
+ * @param deps - Stock and order repositories.
+ * @param ctx - Verified caller.
+ * @param orderId - Order id.
+ * @returns The uses with the item name and colour.
+ * @throws {NotFoundError} When the order is missing or not the caller's.
+ */
+export async function listOrderStockUses(
+  deps: StockDeps,
+  ctx: AuthContext,
+  orderId: string,
+): Promise<OrderStockUse[]> {
+  if (!(await deps.orders.get(ctx, orderId))) throw new NotFoundError("order");
+  return deps.stock.listUses(ctx, orderId);
 }
 
 /**

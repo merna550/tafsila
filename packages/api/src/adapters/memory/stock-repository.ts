@@ -166,7 +166,7 @@ function movementOperations({
   now,
   newId,
   mine,
-}: Parts): Pick<StockRepository, "addMovement" | "listMovements"> {
+}: Parts): Pick<StockRepository, "addMovement" | "listMovements" | "listUses"> {
   return {
     addMovement(ctx, itemId, input) {
       const row = mine(ctx.userId, itemId);
@@ -195,6 +195,17 @@ function movementOperations({
           .map(toMovement)
           .reverse(),
       );
+    },
+    listUses(ctx, orderId) {
+      const uses = store.stockMovements
+        .filter((row) => row.orderId === orderId && row.kind === "use" && row.ownerId === ctx.userId)
+        .flatMap((row) => {
+          const item = store.stockItems.find((candidate) => candidate.id === row.itemId);
+          return item
+            ? [{ ...toMovement(row), itemName: item.name, itemColour: item.colour, itemUnit: item.unit }]
+            : [];
+        });
+      return Promise.resolve(uses.toReversed());
     },
   };
 }

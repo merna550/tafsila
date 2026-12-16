@@ -20,7 +20,7 @@ curl -X POST "$API/api/stock/$ITEM/movements" ... -d '{"kind":"use","quantity":4
 curl -X POST "$API/api/stock/$ITEM/movements" ... -d '{"kind":"adjust","quantity":-100,"note":"Counted again"}'
 ```
 
-Send a positive quantity for a purchase or a use (the API stores a use as negative). An adjust is signed, not zero, and needs a note. Using more than is held answers 409 `STOCK_NOT_ENOUGH`, even when two uses arrive together (the database locks the item). An order of another workshop answers 404. `GET /api/stock/{id}/movements` lists the history, newest first; movements are never edited or deleted.
+Send a positive quantity for a purchase or a use (the API stores a use as negative). An adjust is signed, not zero, and needs a note. Using more than is held answers 409 `STOCK_NOT_ENOUGH`, even when two uses arrive together (the database locks the item). An order of another workshop answers 404. `GET /api/stock/{id}/movements` lists the history, newest first; movements are never edited or deleted. `GET /api/orders/{id}/stock-uses` lists what was used on one order (newest first, with `itemName`, `itemColour` and `itemUnit`); it is what the order page's "fabric from stock" card reads. Another workshop's order answers 404.
 
 ## Low items, value, archive
 
