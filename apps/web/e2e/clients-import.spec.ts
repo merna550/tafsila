@@ -65,7 +65,7 @@ test.describe("client import", () => {
     });
     await expect(page.getByText("منى أحمد")).toBeVisible();
     await page.getByRole("button", { name: "استيراد 3", exact: false }).click();
-    await expect(page.getByText("تمت إضافة 3 وتخطي 0")).toBeVisible();
+    await expect(page.getByText("تمت إضافة 3 وتخطي 0").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /منى أحمد/ })).toBeVisible();
 
     await openImport(page);
