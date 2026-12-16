@@ -47,6 +47,22 @@ export interface ApiErrorInit {
   readonly retryAfterSeconds?: number;
   /** The failed validation report the server attached (PATTERN_INVALID). */
   readonly report?: ValidationReport;
+  /** Bilingual rule messages the server attached (MEASUREMENTS_INVALID, SIZE_CHART_INVALID). */
+  readonly issues?: readonly ApiIssue[];
+}
+
+/** One rule message with the fields it is about; `size` is set for a chart. */
+export interface ApiIssue {
+  /** Stable rule code. */
+  readonly code: string;
+  /** Measurement names the rule is about. */
+  readonly fields: readonly string[];
+  /** Arabic message. */
+  readonly message_ar: string;
+  /** English message. */
+  readonly message_en: string;
+  /** Size label, for a chart. */
+  readonly size?: string;
 }
 
 /** A failed API call, already normalised: components read this and never a raw response. */
@@ -60,6 +76,7 @@ export class ApiError extends Error {
   public readonly requestId?: string;
   public readonly retryAfterSeconds?: number;
   public readonly report?: ValidationReport;
+  public readonly issues: readonly ApiIssue[];
 
   /**
    * Creates an ApiError.
@@ -78,6 +95,7 @@ export class ApiError extends Error {
     this.requestId = init.requestId;
     this.retryAfterSeconds = init.retryAfterSeconds;
     this.report = init.report;
+    this.issues = init.issues ?? [];
   }
 
   /**
@@ -129,6 +147,7 @@ export function apiErrorFromBody(body: ApiErrorBody, status: number): ApiError {
     requestId: body.request_id,
     retryAfterSeconds: body.details?.retryAfterSeconds,
     report: body.details?.report,
+    issues: body.details?.issues,
   });
 }
 

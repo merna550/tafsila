@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/shared/i18n";
 /** One link of the bar. */
 export interface NavItem {
   /** Key under `nav` in messages. */
-  readonly key: "orders" | "clients" | "designs" | "settings" | "admin";
+  readonly key: "orders" | "clients" | "sizeCharts" | "designs" | "settings" | "admin";
   /** Path without the language prefix. */
   readonly href: string;
 }
@@ -19,6 +19,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "orders", href: "/orders" },
   { key: "clients", href: "/clients" },
   { key: "designs", href: "/designs" },
+  { key: "sizeCharts", href: "/size-charts" },
   { key: "settings", href: "/settings" },
 ];
 

@@ -150,7 +150,8 @@
     "settings": "Settings",
     "admin": "Admin",
     "designs": "My designs",
-    "orders": "Orders"
+    "orders": "Orders",
+    "sizeCharts": "Size charts"
   },
   "measurements": {
     "unit": "cm",
@@ -2026,6 +2027,106 @@
       "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
       "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
       "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
+    }
+  },
+  "sizeCharts": {
+    "title": "Size charts",
+    "subtitle": "Your own charts for the shop or the factory, used to sew with ready sizes and to produce in quantity.",
+    "new": "New chart",
+    "listLabel": "Charts",
+    "meta": "{count} sizes",
+    "standard": {
+      "title": "The standard chart from Tafsila",
+      "hint": "Read only · copy it and edit the copy"
+    },
+    "emptyMine": "You have no charts of your own yet.",
+    "chart": {
+      "baseLine": "In centimetres · base size {base}",
+      "caption": "Size chart {name}",
+      "measurement": "Measurement",
+      "step": "Step between sizes",
+      "baseTag": "base",
+      "editedTag": "edited by hand",
+      "legend": "Base size · cells you edited by hand are marked",
+      "note": "When you pick a ready size on an order, the pattern engine takes the values from this chart instead of the client's measurements. You can change one measurement only (such as length).",
+      "copyEdit": "Copy and edit",
+      "autoGrade": "Auto-grade from {base}",
+      "export": "Export Excel",
+      "exportNote": "The file opens in Excel.",
+      "delete": "Delete",
+      "readOnly": "This chart is read only.",
+      "cellLabel": "{measurement}, size {size}",
+      "saving": "Saving…"
+    },
+    "errors": {
+      "notANumber": "Enter a number in cm",
+      "tooManyDecimals": "One digit after the point at most",
+      "required": "This value is required",
+      "saveFailed": "The change was not saved",
+      "ruleIn": "Size {size}: {message}"
+    },
+    "toast": {
+      "created": "The chart was created",
+      "saved": "Saved",
+      "graded": "The chart was graded",
+      "deleted": "The chart was deleted",
+      "exported": "The file was downloaded"
+    },
+    "deleteDialog": {
+      "title": "Delete this chart?",
+      "body": "The chart \"{name}\" will be removed. Orders already made from it are not changed.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "newDialog": {
+      "title": "New size chart",
+      "close": "Close",
+      "name": "Chart name",
+      "namePlaceholder": "For example: summer blouses",
+      "from": "Start from",
+      "sources": {
+        "standard": {
+          "title": "The standard chart",
+          "hint": "From Tafsila, you edit it"
+        },
+        "copy": {
+          "title": "Copy of mine",
+          "hint": "One of your charts"
+        },
+        "csv": {
+          "title": "Excel file",
+          "hint": "A CSV file of your factory chart"
+        }
+      },
+      "copyOf": "Chart to copy",
+      "labelling": "Naming",
+      "labellings": {
+        "letters": "Letters (S, M, L)",
+        "numbers": "Numbers (36, 38, 40)",
+        "ages": "Ages (4, 6, 8 years)"
+      },
+      "base": "Base size",
+      "baseAuto": "Automatic (M or the middle size)",
+      "sizes": "Sizes in the chart",
+      "sizesHint": "They come from the chart you start from.",
+      "file": "CSV file",
+      "fileHint": "First row: measurement, then the sizes. Values in cm.",
+      "fileProblem": "The file has problems: {count}. Fix them and choose it again.",
+      "create": "Create the chart",
+      "cancel": "Cancel"
+    },
+    "grade": {
+      "title": "Auto-grade from {base}",
+      "subtitle": "Set the difference between a size and the next, and we fill the rest.",
+      "close": "Close",
+      "measurement": "Measurement",
+      "baseValue": "{base} value",
+      "step": "Step between sizes",
+      "cm": "cm",
+      "keep": "Values you edited by hand in the chart will not be replaced.",
+      "apply": "Apply to {count} sizes",
+      "cancel": "Cancel",
+      "previewLabel": "Preview of the last size"
     }
   }
 }
