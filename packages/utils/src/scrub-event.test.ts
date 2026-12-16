@@ -43,4 +43,12 @@ describe("SENTRY_PRIVACY_OPTIONS", () => {
     expect(SENTRY_PRIVACY_OPTIONS.dataCollection.httpBodies).toEqual([]);
     expect(SENTRY_PRIVACY_OPTIONS.beforeSend({ user: { id: "u", email: "e" } }).user).toEqual({ id: "u" });
   });
+
+  it("masks the token of an approval link in the page and the API path", () => {
+    const token = "AbCdEfGhIjKlMnOpQrStUv";
+    const page = scrubEvent({ request: { url: `https://x.test/en/a/${token}?x=1`, method: "GET" } });
+    const api = scrubEvent({ request: { url: `/api/public/approvals/${token}/approve`, method: "POST" } });
+    expect(JSON.stringify([page, api])).not.toContain(token);
+    expect(api.request).toEqual({ url: "/api/public/approvals/[token]/approve", method: "POST" });
+  });
 });

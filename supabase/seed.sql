@@ -140,6 +140,15 @@ insert into public.incoming_requests (id, owner_id, client_name, client_phone, p
   ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-000000000002', 'Mona Adel', '+201012345678', 'Black abaya',
    'Same embroidery as the photo, a little wider', '2027-02-01', '{"bust": 900, "waist": 700}', now() - interval '2 hours', now() + interval '30 days' - interval '2 hours');
 
+-- Client approval (issue #444): a live link for the pro workshop's "Evening dress" order, token `SeedApprovalTokenDev01`
+-- (only its SHA-256 is stored; the page is /a/SeedApprovalTokenDev01). Dev only: it expires in ten years.
+insert into public.order_approvals (order_id, owner_id, token_hash, snapshot, expires_at) values
+  ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000002',
+   encode(sha256('SeedApprovalTokenDev01'::bytea), 'hex'),
+   '{"title": "Evening dress", "garmentType": null, "fabricNote": null, "liningNote": null, "measurementsOn": null,
+     "pricePiastres": 250000, "depositPiastres": 0, "dueDate": "2027-01-20", "photoPath": null}',
+   now() + interval '3650 days');
+
 -- Fabric stock (issue #432): the pro workshop holds black crepe (cm, per-metre cost), a satin lining that is running
 -- low and zips by the piece. Quantities come only from movements (a trigger keeps the item in step): crepe 2200 bought,
 -- 400 used on the linen suit = 1800 cm; lining 300 cm (low at 500); zips 40 pieces. Stock value 239500 piastres.

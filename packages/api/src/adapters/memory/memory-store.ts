@@ -23,6 +23,7 @@ import type {
   WorkshopProfile,
   SizeChartResponse,
   SizeLabelling,
+  StoredApprovalSnapshot,
 } from "@tafsila/schemas";
 
 /** A client row plus its owner. */
@@ -193,8 +194,22 @@ export interface MemoryStore {
   workshopProfiles: Map<string, WorkshopProfile>;
   /** Requests sent through public request links (the fake of `incoming_requests`). */
   incomingRequests: IncomingRequestRow[];
+  /** Client approval links (the fake of `order_approvals`). */
+  orderApprovals: OrderApprovalRow[];
   /** Users whose account was deleted: they have no profile any more even if their token is still valid. */
   deletedUsers: Set<string>;
+}
+
+/** A stored client approval link. */
+export interface OrderApprovalRow {
+  id: string;
+  orderId: string;
+  ownerId: string;
+  tokenHash: string;
+  snapshot: StoredApprovalSnapshot;
+  status: "sent" | "opened" | "noted" | "approved" | "superseded";
+  note: string | null;
+  expiresAt: string;
 }
 
 /** A stored incoming request. */
@@ -252,6 +267,7 @@ export function createMemoryStore(): MemoryStore {
     profiles: new Map(),
     workshopProfiles: new Map(),
     incomingRequests: [],
+    orderApprovals: [],
     deletedUsers: new Set(),
   };
 }

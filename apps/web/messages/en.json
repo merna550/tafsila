@@ -2264,6 +2264,47 @@
       "previewLabel": "Preview of the last size"
     }
   },
+  "clientApproval": {
+    "title": "Review your order before we cut",
+    "photoAlt": "Photo of the design",
+    "approve": "Approve · start cutting",
+    "approving": "Sending",
+    "approveFailed": "We could not record your approval. Please try again in a moment.",
+    "caution": "Your approval means these specs. Any later change may change the price and the date.",
+    "spec": {
+      "piece": "Piece",
+      "garment": "Type",
+      "fabric": "Fabric",
+      "lining": "Lining",
+      "measurements": "Measurements",
+      "measuredOn": "Taken on {date}",
+      "price": "Price",
+      "deposit": "Deposit",
+      "due": "Delivery",
+      "money": "{amount} EGP"
+    },
+    "approved": {
+      "title": "Approved",
+      "body": "You approved these specs. {workshop} will start preparing the piece and will contact you."
+    },
+    "note": {
+      "open": "I have a note",
+      "label": "Your note",
+      "hint": "Up to {max} characters. The workshop reads it before cutting.",
+      "send": "Send the note",
+      "sending": "Sending",
+      "failed": "We could not send the note. Please try again.",
+      "thanks": "Your note reached the workshop. You can still approve."
+    },
+    "invalid": {
+      "title": "This link no longer works",
+      "body": "It may have expired or been replaced by a newer one. Ask the workshop for a new link."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "We could not open the page right now. Please try again in a moment."
+    }
+  },
   "publicRequest": {
     "workshop": {
       "price": "Prices from {min} to {max} EGP",

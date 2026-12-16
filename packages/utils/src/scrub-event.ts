@@ -10,9 +10,24 @@ export interface ScrubbableEvent {
   request?: object;
 }
 
+/** Capability tokens in a URL: `/a/<token>` (the client's page) and `/approvals/<token>` (the API). They are credentials, so they never leave the app. */
+const APPROVAL_PATH = /\/(a|approvals)\/[A-Za-z0-9_-]{16,}/g;
+
+/**
+ * Hides the token of an approval link in a URL.
+ *
+ * @param url - A URL or path.
+ * @returns The same text with the token replaced by `[token]`.
+ * @example
+ * maskApprovalTokens("/api/public/approvals/abcdefghijklmnopqrstuv/approve"); // "/api/public/approvals/[token]/approve"
+ */
+export function maskApprovalTokens(url: string): string {
+  return url.replace(APPROVAL_PATH, "/$1/[token]");
+}
+
 /**
  * Keeps only the opaque user id and drops the request body, cookies, headers and query string;
- * anything shaped like an Egyptian mobile number in the kept URL is masked.
+ * anything shaped like an Egyptian mobile number or an approval token in the kept URL is masked.
  *
  * @param event - Error event about to be sent.
  * @returns The same event, scrubbed.
@@ -26,7 +41,7 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
   }
   if (event.request) {
     const { url, method } = event.request as { url?: unknown; method?: unknown };
-    event.request = { url: typeof url === "string" ? maskPhones(url) : url, method };
+    event.request = { url: typeof url === "string" ? maskApprovalTokens(maskPhones(url)) : url, method };
   }
   return event;
 }

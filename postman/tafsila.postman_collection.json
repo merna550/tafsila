@@ -1,6 +1,200 @@
 {
   "item": [
     {
+      "name": "approval",
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "item": [
+        {
+          "name": "Approve the spec (idempotent; moves an order in waiting_deposit to measuring once)",
+          "request": {
+            "name": "Approve the spec (idempotent; moves an order in waiting_deposit to measuring once)",
+            "description": {
+              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                ":token",
+                "approve"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "disabled": false,
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "token",
+                  "description": "(Required) "
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Leave a note of up to 500 characters (the last one wins; ignored once approved)",
+          "request": {
+            "name": "Leave a note of up to 500 characters (the last one wins; ignored once approved)",
+            "description": {
+              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                ":token",
+                "note"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "disabled": false,
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "token",
+                  "description": "(Required) "
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"<string>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Make the client approval link of an order (freezes the spec; an older link stops working; 404 when public links are off)",
+          "request": {
+            "name": "Make the client approval link of an order (freezes the spec; an older link stops working; 404 when public links are off)",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "orders",
+                ":id",
+                "approval"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "disabled": false,
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "description": "(Required) "
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Read the spec the client is asked to approve (marks the link opened the first time)",
+          "request": {
+            "name": "Read the spec the client is asked to approve (marks the link opened the first time)",
+            "description": {
+              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                ":token"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "disabled": false,
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "token",
+                  "description": "(Required) "
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ],
+      "event": []
+    },
+    {
       "name": "auth",
       "description": {
         "content": "",
@@ -5902,7 +6096,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "b4837ae888ba4a294878f5db8c88f4eeaac9681aa84faf25aef2779681a251bd"
+    "_postman_id": "7eefe18483e2e00c1d72e5acc20dd7316445a27ee918a8b53a5944a0b31e34fd"
   },
   "auth": {
     "type": "bearer",

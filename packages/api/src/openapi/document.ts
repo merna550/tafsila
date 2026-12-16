@@ -34,6 +34,7 @@ const DOCUMENT_CONTAINER: Container = {
   orderPhotoStorage: createMemoryPhotoStorage(),
   requestPhotoStorage: createMemoryPhotoStorage(),
   requestLinkPublicEnabled: true,
+  appUrl: "https://tafsila.example",
   photoDownloader: createMemoryPhotoDownloader(),
   jobsConfig: loadJobsConfig({}),
   jobQueue: createInlineJobQueue(() => Promise.resolve()),
