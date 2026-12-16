@@ -6,3 +6,4 @@ export { OrdersScreen } from "./OrdersScreen";
 export { useOrders } from "./hooks/use-orders";
 export { ClientMessageAction, LatePaymentReminder } from "./OrderWhatsAppActions";
 export { clientOrderSlots } from "./client-order-slots";
+export { StockWithOrders } from "./OrderStockSection";

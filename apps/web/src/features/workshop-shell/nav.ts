@@ -30,14 +30,20 @@ function entry(key: NavItem["key"]): NavItem {
  */
 export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
   return [
-    { key: "workshop", items: [entry("orders"), entry("clients"), entry("sizeCharts")] },
+    { key: "workshop", items: [entry("orders"), entry("clients"), entry("sizeCharts"), entry("stock")] },
     { key: "patterns", items: [entry("designs")] },
     { key: "account", items: [entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },
   ];
 }
 
 /** Paths (without the language prefix) that are drawn inside the workshop shell. */
-export const WORKSHOP_PATHS: readonly string[] = ["/orders", "/clients", "/size-charts", "/dev/workshop"];
+export const WORKSHOP_PATHS: readonly string[] = [
+  "/orders",
+  "/clients",
+  "/size-charts",
+  "/stock",
+  "/dev/workshop",
+];
 
 /**
  * Tells whether a page belongs to the workshop area, which draws its own frame.

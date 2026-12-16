@@ -151,7 +151,8 @@
     "admin": "Admin",
     "designs": "My designs",
     "orders": "Orders",
-    "sizeCharts": "Size charts"
+    "sizeCharts": "Size charts",
+    "stock": "Fabric stock"
   },
   "measurements": {
     "unit": "cm",
@@ -2100,6 +2101,12 @@
       "trousers": "Trousers",
       "jacket": "Jacket",
       "kaftan": "Kaftan"
+    },
+    "stock": {
+      "title": "Fabric from stock",
+      "use": "Use from stock",
+      "loading": "Loading",
+      "empty": "No stock used on this order yet."
     }
   },
   "whatsapp": {
@@ -2243,6 +2250,151 @@
       "apply": "Apply to {count} sizes",
       "cancel": "Cancel",
       "previewLabel": "Preview of the last size"
+    }
+  },
+  "stock": {
+    "title": "Fabric and leftovers",
+    "summary": {
+      "count": "{count, plural, one {# item} other {# items}}",
+      "ok": "{count} in stock",
+      "value": "stock worth {value}"
+    },
+    "logPurchase": "Log a purchase",
+    "addItem": "Add item",
+    "archived": "Item hidden from the list",
+    "empty": {
+      "title": "Nothing in stock yet",
+      "description": "Add the fabrics, linings and accessories you hold, then log purchases and uses.",
+      "action": "Add the first item"
+    },
+    "noResults": {
+      "title": "No items found",
+      "description": "Try another word or another tab."
+    },
+    "search": "Type or colour",
+    "kinds": {
+      "label": "Item kind",
+      "all": "All",
+      "allCount": "All {count}",
+      "fabric": "Fabrics",
+      "lining": "Linings",
+      "accessory": "Accessories",
+      "fabricOne": "Fabric",
+      "liningOne": "Lining",
+      "accessoryOne": "Accessory"
+    },
+    "quantity": {
+      "metres": "{amount} m",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}"
+    },
+    "low": {
+      "label": "Items running low",
+      "title": "{count, plural, one {# item is almost gone} other {# items are almost gone}}"
+    },
+    "table": {
+      "caption": "Stock items",
+      "item": "Item",
+      "width": "Width",
+      "widthValue": "{width} cm",
+      "remaining": "Remaining",
+      "cost": "Cost / m or piece",
+      "location": "Place",
+      "actions": "Actions"
+    },
+    "actions": {
+      "purchase": "Purchase",
+      "use": "Use",
+      "adjust": "Adjust",
+      "archive": "Hide",
+      "purchaseFor": "Log a purchase of {name}",
+      "useFor": "Use {name} on an order",
+      "adjustFor": "Adjust the count of {name}",
+      "archiveFor": "Hide {name}"
+    },
+    "movement": {
+      "close": "Close",
+      "cancel": "Cancel",
+      "item": "Item",
+      "pickItem": "Choose an item",
+      "order": "Order",
+      "pickOrder": "Choose an order",
+      "title": {
+        "purchase": "Log a purchase",
+        "use": "Use on an order",
+        "adjust": "Adjust the count"
+      },
+      "quantity": {
+        "purchase": {
+          "cm": "Metres bought",
+          "piece": "Pieces bought"
+        },
+        "use": {
+          "cm": "Metres used",
+          "piece": "Pieces used"
+        },
+        "adjust": {
+          "cm": "Difference in metres",
+          "piece": "Difference in pieces"
+        }
+      },
+      "adjustHint": "Use a minus to take off, for example -0.5",
+      "cost": {
+        "cm": "Price per metre (EGP)",
+        "piece": "Price per piece (EGP)"
+      },
+      "costHint": "Optional",
+      "note": "Reason",
+      "noteHint": "For example: counted the shelf again",
+      "done": {
+        "purchase": "Purchase logged",
+        "use": "Used from stock",
+        "adjust": "Count adjusted"
+      },
+      "confirm": {
+        "purchase": "Log purchase",
+        "use": "Take from stock",
+        "adjust": "Adjust"
+      }
+    },
+    "add": {
+      "title": "Add an item",
+      "close": "Close",
+      "cancel": "Cancel",
+      "save": "Add item",
+      "done": "Item added",
+      "kind": "Kind",
+      "unit": "Counted in",
+      "kinds": {
+        "fabric": "Fabric",
+        "lining": "Lining",
+        "accessory": "Accessory"
+      },
+      "units": {
+        "cm": "Metres",
+        "piece": "Pieces"
+      },
+      "fields": {
+        "name": "Name",
+        "colour": "Colour",
+        "width": "Width (cm)",
+        "cost": "Price (EGP)",
+        "location": "Place",
+        "lowAt": "Running-low level"
+      },
+      "hints": {
+        "cost": {
+          "cm": "Per metre, optional",
+          "piece": "Per piece, optional"
+        },
+        "lowAt": {
+          "cm": "In metres: you are warned at or below it",
+          "piece": "In pieces: you are warned at or below it"
+        }
+      }
+    },
+    "errors": {
+      "required": "This field is required",
+      "invalid": "Enter a valid number"
     }
   }
 }

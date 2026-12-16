@@ -21,6 +21,8 @@ interface OrderDetailBodyProps {
   readonly measurements: { readonly id: string; readonly createdAt: string } | null;
   /** The photos card (wired to its data by the screen). */
   readonly photos: ReactNode;
+  /** The "fabric from stock" card (wired to its data by the screen). */
+  readonly stock: ReactNode;
   /** Opens the payment dialog. */
   readonly onRecordPayment: () => void;
 }
@@ -38,6 +40,7 @@ export function OrderDetailBody({
   phone,
   measurements,
   photos,
+  stock,
   onRecordPayment,
 }: Readonly<OrderDetailBodyProps>): ReactElement {
   return (
@@ -47,6 +50,7 @@ export function OrderDetailBody({
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <OrderPieceCard order={order} />
           {photos}
+          {stock}
           <OrderPatternCard
             designId={order.designId}
             versionId={order.patternVersionId}
