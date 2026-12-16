@@ -46,8 +46,8 @@ export function MessageDialogBody({
           <span className="text-sm font-semibold text-text">{t("kindLabel")}</span>
           <KindChips options={options} value={kind} onChange={onKind} />
         </div>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-text">
-          {t("textLabel")}
+        <label className="flex flex-col gap-2 text-sm text-text">
+          <span className="font-semibold">{t("textLabel")}</span>
           <Textarea dir={dir} rows={6} value={text} onChange={(event) => onText(event.target.value)} />
         </label>
         <p
