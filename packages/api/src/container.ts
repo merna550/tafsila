@@ -9,6 +9,7 @@ import {
   loadBuildInfo,
   loadDatabaseUrl,
   loadPhoneConfig,
+  isRequestLinkPublic,
   loadPublicConfig,
   type BuildInfo,
   type PhoneConfig,
@@ -22,7 +23,11 @@ import { createUnsupportedFeatureRepository } from "./adapters/supabase/unsuppor
 import { createNoopIdentityEraser } from "./adapters/noop/noop-identity-eraser";
 import { createPosthogIdentityEraser } from "./adapters/posthog/posthog-identity-eraser";
 import { createAiUsageRepository } from "./adapters/supabase/ai-usage-repository";
-import { createSupabasePhotoStorage, ORDER_PHOTOS_BUCKET } from "./adapters/supabase/photo-storage";
+import {
+  createSupabasePhotoStorage,
+  ORDER_PHOTOS_BUCKET,
+  REQUEST_PHOTOS_BUCKET,
+} from "./adapters/supabase/photo-storage";
 import { createStorageRest } from "./adapters/supabase/storage-rest";
 import { createAdminRepository } from "./adapters/supabase/admin-repository";
 import { createAccountAudit } from "./adapters/supabase/account-audit";
@@ -42,6 +47,7 @@ import { createOrderPaymentReportRepository } from "./adapters/supabase/order-pa
 import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-repository";
 import { createStockRepository } from "./adapters/supabase/stock-repository";
 import { createQuoteRepository } from "./adapters/supabase/quote-repository";
+import { createIncomingRequestRepository } from "./adapters/supabase/incoming-request-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
@@ -77,6 +83,7 @@ import type { ProfileRepository } from "./ports/profile-repository";
 import type { UserFilesRemover } from "./ports/user-files-remover";
 import type { Analytics } from "./ports/analytics";
 import type { Clock } from "./ports/clock";
+import type { IncomingRequestRepository } from "./ports/incoming-request-repository";
 import type { BillingRepository } from "./ports/billing-repository";
 import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
@@ -135,6 +142,8 @@ export interface Container {
   readonly quotes: QuoteRepository;
   /** The signed-in user's workshop profile, its stats and the public read. */
   readonly workshopProfiles: WorkshopProfileRepository;
+  /** Requests sent through public request links: the public write path and the cleanup. */
+  readonly incomingRequests: IncomingRequestRepository;
   /** The signed-in user's designs. */
   readonly designs: DesignRepository;
   /** Append-only versions of the signed-in user's designs. */
@@ -179,6 +188,10 @@ export interface Container {
   readonly photoStorage: PhotoStorage;
   /** Signed upload and read URLs and removal for order photos (service role, inside the adapter only). */
   readonly orderPhotoStorage: PhotoStorage;
+  /** Private bucket of photos sent through public request links (signed uploads only). */
+  readonly requestPhotoStorage: PhotoStorage;
+  /** Whether public request links are served (REQUEST_LINK_PUBLIC_ENABLED). */
+  readonly requestLinkPublicEnabled: boolean;
   /** One row per AI call and the daily counts (written through the API role). */
   readonly aiUsage: AiUsageRepository;
   /** Unsupported garment features the analysis saw, for product research (written through the API role). */
@@ -239,6 +252,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     stock: createStockRepository(withUser),
     quotes: createQuoteRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
+    incomingRequests: createIncomingRequestRepository(withApiRole),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
     chat: createChatRepository(withUser),
@@ -267,7 +281,12 @@ export function createAccountErasure(
   source: Record<string, string | undefined> = process.env,
 ): Pick<
   Container,
-  "accountDeleter" | "userFilesRemover" | "identityEraser" | "photoStorage" | "orderPhotoStorage"
+  | "accountDeleter"
+  | "userFilesRemover"
+  | "identityEraser"
+  | "photoStorage"
+  | "orderPhotoStorage"
+  | "requestPhotoStorage"
 > {
   const config = loadAccountErasureConfig(source);
   const admin =
@@ -293,6 +312,9 @@ export function createAccountErasure(
     photoStorage: admin ? createSupabasePhotoStorage(createStorageRest(admin)) : unavailable,
     orderPhotoStorage: admin
       ? createSupabasePhotoStorage(createStorageRest(admin), ORDER_PHOTOS_BUCKET)
+      : unavailable,
+    requestPhotoStorage: admin
+      ? createSupabasePhotoStorage(createStorageRest(admin), REQUEST_PHOTOS_BUCKET)
       : unavailable,
     identityEraser: config.posthog ? createPosthogIdentityEraser(config.posthog) : createNoopIdentityEraser(),
   };
@@ -446,6 +468,7 @@ export function createPaymentGateway(
 export function createContainer(overrides: Partial<Container> = {}): Container {
   const container: Container = {
     clock: createSystemClock(),
+    requestLinkPublicEnabled: isRequestLinkPublic(),
     appInfo: loadBuildInfo(),
     ...createObservability(),
     tokenVerifier: createTokenVerifier(),

@@ -32,6 +32,8 @@ const DOCUMENT_CONTAINER: Container = {
   identityEraser: createNoopIdentityEraser(),
   photoStorage: createMemoryPhotoStorage(),
   orderPhotoStorage: createMemoryPhotoStorage(),
+  requestPhotoStorage: createMemoryPhotoStorage(),
+  requestLinkPublicEnabled: true,
   photoDownloader: createMemoryPhotoDownloader(),
   jobsConfig: loadJobsConfig({}),
   jobQueue: createInlineJobQueue(() => Promise.resolve()),

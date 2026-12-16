@@ -1256,6 +1256,10 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 
 <a id="letter-i"></a>
 
+### Honeypot field
+
+A form field that people never see but bots fill in. When it arrives filled, the server drops the request and still answers success, so the bot learns nothing. The public request form uses it (`website`). See [public requests](../backend/tutorials/public-requests.md).
+
 ## I
 
 <a id="i18n"></a>

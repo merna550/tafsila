@@ -77,6 +77,7 @@ describe("OpenAPI document", () => {
       "/api/price-templates/{id}",
       "/api/profile",
       "/api/public/workshops/{slug}",
+      "/api/public/workshops/{slug}/requests",
       "/api/size-charts",
       "/api/size-charts/{id}",
       "/api/size-charts/{id}/export",

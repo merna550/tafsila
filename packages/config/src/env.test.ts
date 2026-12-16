@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isRequestLinkPublic,
   loadAccountErasureConfig,
   loadBuildInfo,
   loadDatabaseUrl,
@@ -149,6 +150,7 @@ describe("loadPublicConfig", () => {
       supabaseUrl: undefined,
       supabaseAnonKey: undefined,
       authGoogleEnabled: false,
+      requestLinkPublicEnabled: true,
     });
   });
 
@@ -161,10 +163,23 @@ describe("loadPublicConfig", () => {
       "posthogHost",
       "posthogKey",
       "release",
+      "requestLinkPublicEnabled",
       "sentryDsn",
       "supabaseAnonKey",
       "supabaseUrl",
     ]);
+  });
+
+  it("serves public request links everywhere except production, unless the flag says otherwise", () => {
+    expect(isRequestLinkPublic({})).toBe(true);
+    expect(isRequestLinkPublic({ APP_ENV: "staging" })).toBe(true);
+    expect(isRequestLinkPublic({ APP_ENV: "production" })).toBe(false);
+    expect(isRequestLinkPublic({ APP_ENV: "production", REQUEST_LINK_PUBLIC_ENABLED: "true" })).toBe(true);
+    expect(isRequestLinkPublic({ APP_ENV: "local", REQUEST_LINK_PUBLIC_ENABLED: "false" })).toBe(false);
+    expect(loadPublicConfig({ APP_ENV: "production" }).requestLinkPublicEnabled).toBe(false);
+    expect(loadServerEnv({ ...valid, REQUEST_LINK_PUBLIC_ENABLED: "true" }).REQUEST_LINK_PUBLIC_ENABLED).toBe(
+      true,
+    );
   });
 
   it("passes the public Supabase URL and anon key but never the service role key", () => {

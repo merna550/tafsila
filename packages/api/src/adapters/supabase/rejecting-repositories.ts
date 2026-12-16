@@ -8,6 +8,7 @@ import type { OrderPaymentReportRepository } from "../../ports/order-payment-rep
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { StockRepository } from "../../ports/stock-repository";
 import type { QuoteRepository } from "../../ports/quote-repository";
+import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
@@ -33,6 +34,7 @@ export interface Repositories {
   readonly stock: StockRepository;
   readonly quotes: QuoteRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
+  readonly incomingRequests: IncomingRequestRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly chat: ChatRepository;
@@ -118,6 +120,15 @@ function rejectingSizeCharts(): SizeChartRepository {
 }
 
 /**
+ * The incoming request repository whose every method rejects.
+ *
+ * @returns Rejecting incoming request repository.
+ */
+function rejectingIncomingRequests(): IncomingRequestRepository {
+  return { create: failing(), listExpired: failing(), deleteMany: failing() };
+}
+
+/**
  * The client repository whose every method rejects.
  *
  * @returns Rejecting client repository.
@@ -177,6 +188,7 @@ export function createRejectingRepositories(): Repositories {
     stock: rejectingStock(),
     quotes: rejectingQuotes(),
     workshopProfiles: rejectingWorkshopProfiles(),
+    incomingRequests: rejectingIncomingRequests(),
     designs: {
       create: failing(),
       list: failing(),

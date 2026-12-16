@@ -9,13 +9,13 @@ describe("/api/inngest", () => {
     expect((await api.app.request("/api/inngest")).status).toBe(404);
   });
 
-  it("answers the SDK introspection call and registers design.analyze with the dev server setup", async () => {
+  it("answers the SDK introspection call and registers design.analyze and requests.expire with the dev server setup", async () => {
     const config = loadJobsConfig({ JOB_QUEUE: "inngest", APP_ENV: "local" });
     const api = await createMemoryApp({ jobsConfig: config, inngest: createInngestClient(config) });
     const res = await api.app.request("/api/inngest");
     expect(res.status).toBe(200);
     const body = (await res.json()) as { function_count?: number; mode?: string };
-    expect(body.function_count).toBe(1);
+    expect(body.function_count).toBe(2);
     expect(body.mode).toBe("dev");
   });
 

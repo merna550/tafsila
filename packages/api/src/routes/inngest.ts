@@ -2,7 +2,9 @@
 import { Hono } from "hono";
 import { serve } from "inngest/hono";
 import { createDesignAnalyzeFunction } from "../jobs/design-analyze";
+import { createExpireRequestsFunction } from "../jobs/expire-requests";
 import type { Container } from "../container";
+import { expireIncomingRequests } from "../services/incoming-requests";
 import { runDesignAnalysis } from "../services/run-design-analysis";
 
 /**
@@ -17,7 +19,10 @@ export function inngestRoutes(container: Container): Hono {
   if (!client) return app;
   const handler = serve({
     client,
-    functions: [createDesignAnalyzeFunction(client, (payload) => runDesignAnalysis(container, payload))],
+    functions: [
+      createDesignAnalyzeFunction(client, (payload) => runDesignAnalysis(container, payload)),
+      createExpireRequestsFunction(client, () => expireIncomingRequests(container)),
+    ],
   });
   app.on(["GET", "POST", "PUT"], "/inngest", (c) => handler(c));
   return app;

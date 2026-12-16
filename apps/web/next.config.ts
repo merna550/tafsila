@@ -10,6 +10,23 @@ const withNextIntl = createNextIntlPlugin("./src/shared/i18n/request.ts");
 const rootEnv = new URL("../../.env.local", import.meta.url).pathname;
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+/**
+ * Headers of the public request page: never indexed and no referrer, so a shared link is not leaked onward (issue #441).
+ *
+ * @returns One header rule per language prefix.
+ */
+function noindexHeaders(): Promise<{ source: string; headers: { key: string; value: string }[] }[]> {
+  return Promise.resolve(
+    ["/w/:slug", "/en/w/:slug"].map((source) => ({
+      source,
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ],
+    })),
+  );
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
@@ -26,6 +43,7 @@ const nextConfig: NextConfig = {
     "@tafsila/config",
   ],
   poweredByHeader: false,
+  headers: noindexHeaders,
 };
 
 /** Source maps are uploaded only when the staging CI provides SENTRY_AUTH_TOKEN, then deleted from the build output. */

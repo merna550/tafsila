@@ -191,8 +191,26 @@ export interface MemoryStore {
   profiles: Map<string, Pick<Profile, "name" | "locale"> & { shareDesigns?: boolean }>;
   /** Workshop profile rows by owner id (one per workshop). */
   workshopProfiles: Map<string, WorkshopProfile>;
+  /** Requests sent through public request links (the fake of `incoming_requests`). */
+  incomingRequests: IncomingRequestRow[];
   /** Users whose account was deleted: they have no profile any more even if their token is still valid. */
   deletedUsers: Set<string>;
+}
+
+/** A stored incoming request. */
+export interface IncomingRequestRow {
+  id: string;
+  ownerId: string;
+  name: string;
+  phone: string;
+  piece: string;
+  note: string | null;
+  neededBy: string | null;
+  measurements: Readonly<Record<string, number>> | null;
+  photoPaths: string[];
+  status: "new" | "accepted" | "declined";
+  createdAt: string;
+  expiresAt: string;
 }
 
 /** Optional sources of time and ids, so tests can be deterministic. */
@@ -233,6 +251,7 @@ export function createMemoryStore(): MemoryStore {
     audit: [],
     profiles: new Map(),
     workshopProfiles: new Map(),
+    incomingRequests: [],
     deletedUsers: new Set(),
   };
 }

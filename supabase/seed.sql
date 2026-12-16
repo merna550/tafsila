@@ -135,6 +135,11 @@ insert into public.workshop_profiles (
 update public.order_events set at = '2026-11-14T10:00:00+02'
   where order_id = '00000000-0000-4000-8000-0000000000c6' and kind = 'created';
 
+-- Incoming request (issue #441): one new request from the public link, sent two hours ago (no photos, so no storage object is needed).
+insert into public.incoming_requests (id, owner_id, client_name, client_phone, piece, note, needed_by, measurements, created_at, expires_at) values
+  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-000000000002', 'Mona Adel', '+201012345678', 'Black abaya',
+   'Same embroidery as the photo, a little wider', '2027-02-01', '{"bust": 900, "waist": 700}', now() - interval '2 hours', now() + interval '30 days' - interval '2 hours');
+
 -- Fabric stock (issue #432): the pro workshop holds black crepe (cm, per-metre cost), a satin lining that is running
 -- low and zips by the piece. Quantities come only from movements (a trigger keeps the item in step): crepe 2200 bought,
 -- 400 used on the linen suit = 1800 cm; lining 300 cm (low at 500); zips 40 pieces. Stock value 239500 piastres.

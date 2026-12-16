@@ -2264,6 +2264,57 @@
       "previewLabel": "Preview of the last size"
     }
   },
+  "publicRequest": {
+    "workshop": {
+      "price": "Prices from {min} to {max} EGP",
+      "lead": "Ready in {min} to {max} days",
+      "delivered": "Pieces delivered",
+      "onTime": "On time"
+    },
+    "form": {
+      "title": "Send a request",
+      "name": "Your name",
+      "phone": "Mobile number",
+      "phoneHint": "The workshop replies on WhatsApp, for example 010 1234 5678",
+      "piece": "What do you need?",
+      "pieceHint": "For example: black abaya with embroidery",
+      "note": "Details",
+      "noteHint": "Fabric, colour, occasion. Up to {max} characters.",
+      "neededBy": "Needed by",
+      "photos": "Photos of the model",
+      "photosAdd": "Add photos",
+      "photosCount": "{n} of {max} photos",
+      "photosHint": "Pictures of the design you like help the workshop give you a price.",
+      "photoAlt": "Photo {n}",
+      "photoRemove": "Remove photo {n}",
+      "measurements": "Your measurements (optional)",
+      "measurementsHint": "In centimetres. Skip them and the workshop will take them at the first visit.",
+      "measure": {
+        "bust": "Bust",
+        "waist": "Waist",
+        "hip": "Hips",
+        "length": "Length"
+      },
+      "website": "Leave this field empty",
+      "send": "Send the request",
+      "sending": "Sending",
+      "privacy": "Your name, number and photos go only to this workshop, and are deleted after 30 days if it does not accept the request.",
+      "errors": {
+        "required": "This field is required",
+        "invalid": "Check this value",
+        "tooLong": "This is too long"
+      }
+    },
+    "sent": {
+      "title": "Your request was sent",
+      "body": "{workshop} received it and will contact you on WhatsApp.",
+      "photosFailed": "{n} photos could not be uploaded. Send them to the workshop on WhatsApp."
+    },
+    "notFound": {
+      "title": "This link does not work",
+      "body": "The workshop is not taking requests through this link right now."
+    }
+  },
   "stock": {
     "title": "Fabric and leftovers",
     "summary": {
