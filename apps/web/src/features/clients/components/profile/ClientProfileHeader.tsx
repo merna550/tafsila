@@ -31,7 +31,7 @@ export function ClientProfileHeader({
 }: Readonly<ClientProfileHeaderProps>): ReactElement {
   const t = useTranslations("clients.profile");
   return (
-    <header className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 shadow-card sm:p-6 lg:flex-row lg:items-start lg:justify-between">
+    <header className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 shadow-card sm:p-6">
       <div className="flex min-w-0 items-start gap-4">
         <span
           aria-hidden="true"
