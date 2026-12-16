@@ -2832,6 +2832,346 @@
           "response": []
         },
         {
+          "name": "52 Add a stock item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has name\", () => pm.expect(pm.response.json()).to.have.property(\"name\"));",
+                  "pm.test(\"has quantity\", () => pm.expect(pm.response.json()).to.have.property(\"quantity\"));",
+                  "pm.test(\"has unit\", () => pm.expect(pm.response.json()).to.have.property(\"unit\"));",
+                  "pm.environment.set(\"stockItemId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"fabric\",\n  \"name\": \"Postman crepe\",\n  \"colour\": \"Black\",\n  \"widthCm\": 150,\n  \"unit\": \"cm\",\n  \"costPiastres\": 12000,\n  \"lowAt\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "53 Record a purchase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has movement\", () => pm.expect(pm.response.json()).to.have.property(\"movement\"));",
+                  "pm.test(\"has item\", () => pm.expect(pm.response.json()).to.have.property(\"item\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"purchase\",\n  \"quantity\": 3000,\n  \"costPiastres\": 12000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}",
+                "movements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "54 Use some for a job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has movement\", () => pm.expect(pm.response.json()).to.have.property(\"movement\"));",
+                  "pm.test(\"has item\", () => pm.expect(pm.response.json()).to.have.property(\"item\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"use\",\n  \"quantity\": 400\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}",
+                "movements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "55 Adjust after a recount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has movement\", () => pm.expect(pm.response.json()).to.have.property(\"movement\"));",
+                  "pm.test(\"has item\", () => pm.expect(pm.response.json()).to.have.property(\"item\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"adjust\",\n  \"quantity\": -100,\n  \"note\": \"Counted again\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}",
+                "movements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "57 Read the movements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}",
+                "movements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "58 List the stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock?kind=fabric&q=postman",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "fabric"
+                },
+                {
+                  "key": "q",
+                  "value": "postman"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "59 Read the stock summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has count\", () => pm.expect(pm.response.json()).to.have.property(\"count\"));",
+                  "pm.test(\"has lowItems\", () => pm.expect(pm.response.json()).to.have.property(\"lowItems\"));",
+                  "pm.test(\"has valuePiastres\", () => pm.expect(pm.response.json()).to.have.property(\"valuePiastres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "61 Archive the item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has archivedAt\", () => pm.expect(pm.response.json()).to.have.property(\"archivedAt\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"archived\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR 50 Delete the standard chart is refused",
           "event": [
             {
@@ -2856,6 +3196,81 @@
                 "api",
                 "size-charts",
                 "{{systemChartId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR 56 Use more than is held",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"use\",\n  \"quantity\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}",
+                "movements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR 60 Delete an item that has movements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/{{stockItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock",
+                "{{stockItemId}}"
               ]
             }
           },
@@ -4900,7 +5315,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "80c1393b1cf5eef50483f31e7386baa208bff50732251b324b383af6a09f71d5"
+    "_postman_id": "3642f7b77c7b42e0481bdeacf07e8869ce368a7590c3b7dc3a6b85ff222460f8"
   },
   "auth": {
     "type": "bearer",

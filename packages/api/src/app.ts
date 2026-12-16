@@ -12,6 +12,7 @@ import { clientRoutes } from "./routes/clients";
 import { publicWorkshopRoutes } from "./routes/public-workshops";
 import { workshopProfileRoutes } from "./routes/workshop-profile";
 import { orderPaymentRoutes } from "./routes/order-payments";
+import { stockRoutes } from "./routes/stock";
 import { orderRoutes } from "./routes/orders";
 import { designAnalysisRoutes } from "./routes/design-analysis";
 import { designChatRoutes } from "./routes/design-chat";
@@ -59,6 +60,7 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", clientRoutes(container));
   app.route("/", orderRoutes(container));
   app.route("/", orderPaymentRoutes(container));
+  app.route("/", stockRoutes(container));
   app.route("/", workshopProfileRoutes(container));
   app.route("/", publicWorkshopRoutes(container));
   app.route("/", designRoutes(container));

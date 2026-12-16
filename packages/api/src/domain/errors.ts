@@ -59,6 +59,26 @@ export const ERROR_CATALOGUE = {
     messageEn:
       "The paid amount is no longer edited on the order; record a payment with POST /api/orders/{id}/payments",
   },
+  STOCK_ITEM_NOT_FOUND: {
+    status: 404,
+    messageAr: "الصنف غير موجود في المخزن",
+    messageEn: "Stock item not found",
+  },
+  STOCK_NOT_ENOUGH: {
+    status: 409,
+    messageAr: "الكمية في المخزن أقل من المطلوب",
+    messageEn: "The item holds less than the movement takes",
+  },
+  STOCK_ITEM_HAS_MOVEMENTS: {
+    status: 409,
+    messageAr: "الصنف له حركات سابقة ولا يمكن حذفه، أخفيه بدلاً من ذلك",
+    messageEn: "The item has movements and cannot be deleted; archive it instead (PATCH with archived: true)",
+  },
+  STOCK_ITEM_ARCHIVED: {
+    status: 409,
+    messageAr: "الصنف مخفي، أعيدي إظهاره قبل تسجيل حركة عليه",
+    messageEn: "The item is archived; restore it before recording a movement",
+  },
   ORDER_PAYMENT_NOT_FOUND: {
     status: 404,
     messageAr: "الدفعة غير موجودة",

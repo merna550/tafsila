@@ -5,6 +5,7 @@ import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
+import type { StockRepository } from "../../ports/stock-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
@@ -26,6 +27,7 @@ export interface Repositories {
   readonly clients: ClientRepository;
   readonly orders: OrderRepository;
   readonly orderPayments: OrderPaymentRepository;
+  readonly stock: StockRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
@@ -54,6 +56,24 @@ export interface Repositories {
  */
 function failing(): () => Promise<never> {
   return () => Promise.reject(new Error("DATABASE_URL is not configured"));
+}
+
+/**
+ * A stock repository whose every method fails.
+ *
+ * @returns The rejecting stock repository.
+ */
+function rejectingStock(): StockRepository {
+  return {
+    list: failing(),
+    get: failing(),
+    create: failing(),
+    update: failing(),
+    remove: failing(),
+    addMovement: failing(),
+    listMovements: failing(),
+    canSeeMoney: failing(),
+  };
 }
 
 /**
@@ -118,6 +138,7 @@ export function createRejectingRepositories(): Repositories {
       listEvents: failing(),
     },
     orderPayments: { create: failing(), list: failing(), void: failing() },
+    stock: rejectingStock(),
     workshopProfiles: rejectingWorkshopProfiles(),
     designs: {
       create: failing(),

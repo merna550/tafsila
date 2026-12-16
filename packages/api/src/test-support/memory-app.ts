@@ -19,6 +19,7 @@ import { createMemoryProfileRepository } from "../adapters/memory/profile-reposi
 import { createMemoryChatRepository } from "../adapters/memory/chat-repository";
 import { createMemoryClientRepository } from "../adapters/memory/client-repository";
 import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-payment-repository";
+import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
 import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
@@ -110,6 +111,7 @@ function memoryRepositories(
     clients: createMemoryClientRepository(store),
     orders: createMemoryOrderRepository(store),
     orderPayments: createMemoryOrderPaymentRepository(store),
+    stock: createMemoryStockRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
