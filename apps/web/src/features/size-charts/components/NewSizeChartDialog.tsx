@@ -1,28 +1,17 @@
 "use client";
 /** Dialog to start a new chart: name, where it starts from (standard, a copy of hers or a CSV file), naming, base size and the sizes it will have. */
-import {
-  sizeLabellingSchema,
-  type CreateSizeChartInput,
-  type SizeLabelling,
-  type WorkshopSizeChartItem,
-} from "@tafsila/schemas";
+import { sizeLabellingSchema, type CreateSizeChartInput, type SizeLabelling } from "@tafsila/schemas";
 import { Button, Dialog, FormField, Input, OptionCardGroup, Select } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { useNewChartForm, type NewChartForm, type SourceKind } from "../hooks/use-new-chart-form";
-
-export type { SourceKind };
+import type { NewChartForm, SourceKind } from "../model/chart-types";
 
 /** Props for {@link NewSizeChartDialog}. */
 interface NewSizeChartDialogProps {
-  /** Whether the dialog is open. */
-  readonly open: boolean;
-  /** Called when it asks to open or close. */
-  readonly onOpenChange: (open: boolean) => void;
-  /** The charts she can copy (hers) and the standard one. */
-  readonly items: readonly WorkshopSizeChartItem[];
-  /** Where the dialog starts. */
-  readonly initialSource: SourceKind;
+  /** Called when it asks to close. */
+  readonly onClose: () => void;
+  /** The form state (the dialog is mounted only while open, so each opening starts clean). */
+  readonly form: NewChartForm;
   /** Called with the chart to create. */
   readonly onCreate: (input: CreateSizeChartInput) => void;
   /** True while creating. */
@@ -167,10 +156,9 @@ function SizeChips({ form }: Readonly<{ form: NewChartForm }>): ReactElement {
  * @param props - Charts, starting source and handlers.
  * @returns The form.
  */
-function NewChartFormBody(props: Readonly<Omit<NewSizeChartDialogProps, "open">>): ReactElement {
-  const { onOpenChange, items, initialSource, onCreate, pending, dir } = props;
+function NewChartFormBody(props: Readonly<NewSizeChartDialogProps>): ReactElement {
+  const { onClose, form, onCreate, pending, dir } = props;
   const t = useTranslations("sizeCharts.newDialog");
-  const form = useNewChartForm(items, initialSource);
   return (
     <form
       noValidate
@@ -197,7 +185,7 @@ function NewChartFormBody(props: Readonly<Omit<NewSizeChartDialogProps, "open">>
         <Button type="submit" disabled={pending || !form.ready}>
           {t("create")}
         </Button>
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
+        <Button variant="secondary" onClick={onClose}>
           {t("cancel")}
         </Button>
       </div>
@@ -208,21 +196,21 @@ function NewChartFormBody(props: Readonly<Omit<NewSizeChartDialogProps, "open">>
 /**
  * Renders the new-chart dialog.
  *
- * @param props - Open state, charts, starting source and handlers.
+ * @param props - The form state and handlers.
  * @returns The dialog.
  */
-export function NewSizeChartDialog({ open, ...rest }: Readonly<NewSizeChartDialogProps>): ReactElement {
+export function NewSizeChartDialog(props: Readonly<NewSizeChartDialogProps>): ReactElement {
   const t = useTranslations("sizeCharts.newDialog");
   return (
     <Dialog
+      open
+      onOpenChange={(open) => !open && props.onClose()}
+      dir={props.dir}
       width="wide"
-      open={open}
-      onOpenChange={rest.onOpenChange}
-      dir={rest.dir}
       title={t("title")}
       closeLabel={t("close")}
     >
-      {open ? <NewChartFormBody {...rest} /> : null}
+      <NewChartFormBody {...props} />
     </Dialog>
   );
 }

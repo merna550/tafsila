@@ -4,8 +4,7 @@ import type { MeasurementField, WorkshopSizeChart } from "@tafsila/schemas";
 import { Button } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
-import { downloadChartCsv } from "../hooks/download-chart-csv";
-import type { SizeChartActions } from "../hooks/use-size-chart-actions";
+import type { CellEditing, SizeChartActions } from "../model/chart-types";
 import { AutoGradeDialog } from "./AutoGradeDialog";
 import { DeleteChartDialog } from "./DeleteChartDialog";
 import { SizeChartTable } from "./SizeChartTable";
@@ -18,6 +17,10 @@ interface SizeChartPanelProps {
   readonly actions: SizeChartActions;
   /** Opens the new-chart dialog on "start from the standard chart". */
   readonly onCopy: () => void;
+  /** What is typed in the table and the save function. */
+  readonly editing: CellEditing;
+  /** Downloads the chart as CSV. */
+  readonly onExport: () => void;
   /** Called after a deletion, so the screen picks another chart. */
   readonly onDeleted: () => void;
   /** Page direction. */
@@ -30,6 +33,8 @@ interface PanelButtonsProps {
   readonly chart: WorkshopSizeChart;
   /** Opens the new-chart dialog. */
   readonly onCopy: () => void;
+  /** Downloads the chart as CSV. */
+  readonly onExport: () => void;
   /** Opens the grading dialog. */
   readonly onGrade: () => void;
   /** Opens the delete confirmation. */
@@ -42,7 +47,13 @@ interface PanelButtonsProps {
  * @param props - The chart and the handlers.
  * @returns The buttons.
  */
-function PanelButtons({ chart, onCopy, onGrade, onDelete }: Readonly<PanelButtonsProps>): ReactElement {
+function PanelButtons({
+  chart,
+  onCopy,
+  onExport,
+  onGrade,
+  onDelete,
+}: Readonly<PanelButtonsProps>): ReactElement {
   const t = useTranslations("sizeCharts.chart");
   return (
     <div className="flex flex-wrap items-start gap-2">
@@ -59,7 +70,7 @@ function PanelButtons({ chart, onCopy, onGrade, onDelete }: Readonly<PanelButton
         </>
       )}
       <span className="flex flex-col gap-1">
-        <Button variant="secondary" onClick={() => downloadChartCsv(chart)}>
+        <Button variant="secondary" onClick={onExport}>
           {t("export")}
         </Button>
         <span className="text-xs text-muted">{t("exportNote")}</span>
@@ -77,6 +88,8 @@ function PanelButtons({ chart, onCopy, onGrade, onDelete }: Readonly<PanelButton
 export function SizeChartPanel({
   chart,
   actions,
+  editing,
+  onExport,
   onCopy,
   onDeleted,
   dir,
@@ -108,11 +121,12 @@ export function SizeChartPanel({
         <PanelButtons
           chart={chart}
           onCopy={onCopy}
+          onExport={onExport}
           onGrade={() => setGrading(true)}
           onDelete={() => setDeleting(true)}
         />
       </div>
-      <SizeChartTable key={chart.id} chart={chart} readOnly={chart.isSystem} onCommit={actions.saveSizes} />
+      <SizeChartTable key={chart.id} chart={chart} readOnly={chart.isSystem} editing={editing} />
       <p className="rounded-md bg-primary-soft p-3 text-sm text-primary">{t("chart.note")}</p>
       <AutoGradeDialog
         open={grading}

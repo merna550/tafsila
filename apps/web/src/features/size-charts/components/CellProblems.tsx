@@ -4,7 +4,7 @@ import type { MeasurementField } from "@tafsila/schemas";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { ApiIssue, Locale } from "@/shared/api";
-import type { CellEditing } from "../hooks/use-cell-editing";
+import type { CellEditing } from "../model/chart-types";
 
 /**
  * Renders the list, or nothing when there is no problem.

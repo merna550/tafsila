@@ -1,35 +1,17 @@
 "use client";
 /** Hook with the actions of one chart (save a cell, grade, delete, create); each toasts on success and routes failures to the shared error handler. */
-import type {
-  CreateSizeChartInput,
-  GradeSizeChartInput,
-  WorkshopSizeChart,
-  WorkshopSizeChartResult,
-} from "@tafsila/schemas";
+import type { WorkshopSizeChart } from "@tafsila/schemas";
 import { useToast } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { ApiError, type ApiIssue } from "@/shared/api";
+import { ApiError } from "@/shared/api";
 import { useApiErrorHandler } from "@/shared/error-display";
+import type { SizeChartActions } from "../model/chart-types";
 import {
   useCreateSizeChart,
   useDeleteSizeChart,
   useGradeSizeChart,
   useReplaceSizeChart,
 } from "./use-size-chart-mutations";
-
-/** What the screen needs. */
-export interface SizeChartActions {
-  /** Saves the sizes of the chart; resolves with the rule messages when refused, or null when saved. */
-  readonly saveSizes: (sizes: WorkshopSizeChart["sizes"]) => Promise<readonly ApiIssue[] | null>;
-  /** Grades from the base size; resolves true when done. */
-  readonly grade: (steps: GradeSizeChartInput["steps"]) => Promise<boolean>;
-  /** Deletes the chart; resolves true when done. */
-  readonly remove: () => Promise<boolean>;
-  /** Creates a chart; resolves with it, or null when it failed. */
-  readonly create: (input: CreateSizeChartInput) => Promise<WorkshopSizeChartResult | null>;
-  /** True while any of them runs. */
-  readonly pending: boolean;
-}
 
 /**
  * Prepares the actions for the chart on screen.

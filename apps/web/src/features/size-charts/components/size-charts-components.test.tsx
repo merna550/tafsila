@@ -1,7 +1,7 @@
 import type { WorkshopSizeChart } from "@tafsila/schemas";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/shared/i18n/testing";
-import type { CellEditing } from "../hooks/use-cell-editing";
+import type { CellEditing } from "../model/chart-types";
 import { CellProblems } from "./CellProblems";
 import { SizeChartTable } from "./SizeChartTable";
 
@@ -22,7 +22,7 @@ const IDLE: CellEditing = { drafts: {}, errors: {}, issues: [], setDraft: vi.fn(
 
 describe("SizeChartTable", () => {
   it("draws an input per cell with its value in cm, marks the base size and the hand-edited cell", () => {
-    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly={false} onCommit={vi.fn()} />, "en");
+    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly={false} editing={IDLE} />, "en");
     expect(html).toContain('aria-label="Bust, size S"');
     expect(html).toContain('value="88"');
     expect(html).toContain('value="92"');
@@ -32,13 +32,13 @@ describe("SizeChartTable", () => {
   });
 
   it("is plain text, with no input, for the standard chart", () => {
-    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly onCommit={vi.fn()} />, "ar");
+    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly editing={IDLE} />, "ar");
     expect(html).not.toContain("<input");
     expect(html).toContain("هذا الجدول للقراءة فقط");
   });
 
   it("shows the step between the base size and its neighbour", () => {
-    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly onCommit={vi.fn()} />, "en");
+    const html = renderWithIntl(<SizeChartTable chart={CHART} readOnly editing={IDLE} />, "en");
     expect(html).toContain(">4<");
   });
 });

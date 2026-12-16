@@ -6,9 +6,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { NewSizeChartDialog, type SourceKind } from "./components/NewSizeChartDialog";
+import { NewChartDialogContainer } from "./NewChartDialogContainer";
+import type { SourceKind } from "./model/chart-types";
 import { SizeChartList } from "./components/SizeChartList";
-import { SizeChartPanel } from "./components/SizeChartPanel";
+import { SizeChartView } from "./SizeChartView";
 import { useSizeChartActions } from "./hooks/use-size-chart-actions";
 import { useSizeChart, useSizeCharts } from "./hooks/use-size-charts";
 
@@ -82,7 +83,7 @@ export function SizeChartsScreen(): ReactElement {
               onRetry={() => void chart.refetch()}
             >
               {chart.data ? (
-                <SizeChartPanel
+                <SizeChartView
                   chart={chart.data}
                   actions={actions}
                   dir={dir}
@@ -94,21 +95,22 @@ export function SizeChartsScreen(): ReactElement {
           </div>
         </div>
       </DataState>
-      <NewSizeChartDialog
-        open={creating !== null}
-        onOpenChange={(open) => !open && setCreating(null)}
-        items={items}
-        initialSource={creating ?? "standard"}
-        pending={actions.pending}
-        dir={dir}
-        onCreate={(input) =>
-          void actions.create(input).then((result) => {
-            if (!result) return;
-            setCreating(null);
-            setPicked(result.chart.id);
-          })
-        }
-      />
+      {creating !== null && (
+        <NewChartDialogContainer
+          items={items}
+          initialSource={creating}
+          pending={actions.pending}
+          dir={dir}
+          onClose={() => setCreating(null)}
+          onCreate={(input) =>
+            void actions.create(input).then((result) => {
+              if (!result) return;
+              setCreating(null);
+              setPicked(result.chart.id);
+            })
+          }
+        />
+      )}
     </div>
   );
 }

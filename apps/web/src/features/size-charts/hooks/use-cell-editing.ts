@@ -4,23 +4,7 @@ import type { MeasurementField, WorkshopSizeChart } from "@tafsila/schemas";
 import { useState } from "react";
 import type { ApiIssue } from "@/shared/api";
 import { editCell, without, type CellError } from "../model/chart-grid";
-
-/** Saves a changed chart; resolves with the rule messages when refused, or null when saved. */
-export type CommitSizes = (sizes: WorkshopSizeChart["sizes"]) => Promise<readonly ApiIssue[] | null>;
-
-/** What the table reads and calls. */
-export interface CellEditing {
-  /** Typed text by "size.field" (only cells not saved yet). */
-  readonly drafts: Readonly<Record<string, string>>;
-  /** Typing problems by "size.field". */
-  readonly errors: Readonly<Record<string, CellError>>;
-  /** Rule messages of the last refused save. */
-  readonly issues: readonly ApiIssue[];
-  /** Keeps what is typed. */
-  readonly setDraft: (key: string, text: string) => void;
-  /** Saves a cell when valid and changed. */
-  readonly commit: (size: string, field: MeasurementField, text: string) => Promise<void>;
-}
+import type { CellEditing, CommitSizes } from "../model/chart-types";
 
 /**
  * Prepares the editing state of one chart.

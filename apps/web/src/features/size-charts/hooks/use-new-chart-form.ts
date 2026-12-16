@@ -9,37 +9,8 @@ import {
 } from "@tafsila/schemas";
 import { readChartCsv, sortSizes } from "@tafsila/utils";
 import { useState } from "react";
+import type { NewChartForm, SourceKind } from "../model/chart-types";
 import { useSizeChart } from "./use-size-charts";
-
-/** The three places a chart can start from. */
-export type SourceKind = CreateSizeChartInput["from"]["kind"];
-
-/** Values and derived facts of the form. */
-export interface NewChartForm {
-  readonly name: string;
-  readonly setName: (name: string) => void;
-  readonly source: SourceKind;
-  readonly setSource: (source: SourceKind) => void;
-  readonly copyId: string;
-  readonly setCopyId: (id: string) => void;
-  readonly labelling: SizeLabelling;
-  readonly setLabelling: (labelling: SizeLabelling) => void;
-  /** Chosen base size, or "" for automatic. */
-  readonly base: string;
-  readonly setBase: (base: string) => void;
-  /** The charts she can copy. */
-  readonly own: readonly WorkshopSizeChartItem[];
-  /** Reads the text of a chosen file. */
-  readonly setCsv: (text: string) => void;
-  /** Sizes the chart will have. */
-  readonly sizes: readonly string[];
-  /** Number of problems found in the chosen file. */
-  readonly fileProblems: number;
-  /** True when the form can be sent. */
-  readonly ready: boolean;
-  /** The body to send. */
-  readonly body: CreateSizeChartInput;
-}
 
 /**
  * Reads a chosen file's text into its sizes and the count of problems.

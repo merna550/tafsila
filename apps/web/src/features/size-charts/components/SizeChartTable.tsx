@@ -3,8 +3,8 @@
 import type { MeasurementField, WorkshopSizeChart } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { useCellEditing, type CellEditing, type CommitSizes } from "../hooks/use-cell-editing";
 import { cellText, GRID_FIELDS, stepText } from "../model/chart-grid";
+import type { CellEditing } from "../model/chart-types";
 import { CellProblems } from "./CellProblems";
 import { ChartCell } from "./ChartCell";
 
@@ -14,16 +14,14 @@ interface SizeChartTableProps {
   readonly chart: WorkshopSizeChart;
   /** True for the standard chart: cells are plain text. */
   readonly readOnly: boolean;
-  /** Saves a changed chart. */
-  readonly onCommit: CommitSizes;
+  /** What is typed, the problems and the save function. */
+  readonly editing: CellEditing;
 }
 
 /** Props for {@link ChartRow}. */
 interface ChartRowProps extends SizeChartTableProps {
   /** The measurement of the row. */
   readonly field: MeasurementField;
-  /** Editing state. */
-  readonly editing: CellEditing;
   /** Cells the server's rule messages are about ("size.field"). */
   readonly ruleKeys: ReadonlySet<string>;
 }
@@ -100,9 +98,8 @@ function ChartRow({ chart, field, readOnly, editing, ruleKeys }: Readonly<ChartR
  * @returns The table with its messages.
  */
 export function SizeChartTable(props: Readonly<SizeChartTableProps>): ReactElement {
-  const { chart, readOnly } = props;
+  const { chart, readOnly, editing } = props;
   const t = useTranslations("sizeCharts.chart");
-  const editing = useCellEditing(chart, props.onCommit);
   const ruleKeys = new Set(
     editing.issues.flatMap((issue) => issue.fields.map((field) => `${issue.size ?? ""}.${field}`)),
   );
@@ -114,7 +111,7 @@ export function SizeChartTable(props: Readonly<SizeChartTableProps>): ReactEleme
           <ChartHead chart={chart} />
           <tbody>
             {GRID_FIELDS.map((field) => (
-              <ChartRow key={field} {...props} field={field} editing={editing} ruleKeys={ruleKeys} />
+              <ChartRow key={field} {...props} field={field} ruleKeys={ruleKeys} />
             ))}
           </tbody>
         </table>
