@@ -4,6 +4,7 @@ import type { AiUsageRepository } from "../../ports/ai-usage-repository";
 import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
+import type { OrderPaymentReportRepository } from "../../ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { StockRepository } from "../../ports/stock-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
@@ -27,6 +28,7 @@ export interface Repositories {
   readonly clients: ClientRepository;
   readonly orders: OrderRepository;
   readonly orderPayments: OrderPaymentRepository;
+  readonly orderPaymentReports: OrderPaymentReportRepository;
   readonly stock: StockRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
   readonly designs: DesignRepository;
@@ -141,6 +143,7 @@ export function createRejectingRepositories(): Repositories {
       setPhotoPaths: failing(),
     },
     orderPayments: { create: failing(), list: failing(), void: failing() },
+    orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
     stock: rejectingStock(),
     workshopProfiles: rejectingWorkshopProfiles(),
     designs: {
