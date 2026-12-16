@@ -39,8 +39,8 @@ export function createMemoryPhotoStorage(objects: Set<string> = new Set()): Memo
       for (const path of paths) objects.delete(path);
       return Promise.resolve();
     },
-    removeDesign(userId, designId) {
-      for (const path of [...objects]) if (path.startsWith(`${userId}/${designId}/`)) objects.delete(path);
+    removeFolder(userId, folderId) {
+      for (const path of [...objects]) if (path.startsWith(`${userId}/${folderId}/`)) objects.delete(path);
       return Promise.resolve();
     },
   };

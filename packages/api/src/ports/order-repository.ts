@@ -77,4 +77,21 @@ export interface OrderRepository {
    * @returns The new event.
    */
   recordMessage(ctx: AuthContext, orderId: string, kind: OrderMessageInput["kind"]): Promise<OrderEvent>;
+  /**
+   * Reads the object paths of an order's photos, in order.
+   *
+   * @param ctx - Verified caller.
+   * @param id - Order id.
+   * @returns The paths, or undefined when the order is missing or not the caller's.
+   */
+  getPhotoPaths(ctx: AuthContext, id: string): Promise<string[] | undefined>;
+  /**
+   * Replaces the photo paths of an order (does not touch storage and does not change `updatedAt`).
+   *
+   * @param ctx - Verified caller.
+   * @param id - Order id.
+   * @param paths - The full new list.
+   * @returns True when the order was found and updated.
+   */
+  setPhotoPaths(ctx: AuthContext, id: string, paths: readonly string[]): Promise<boolean>;
 }

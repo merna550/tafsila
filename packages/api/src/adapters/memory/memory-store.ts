@@ -147,6 +147,8 @@ export interface MemoryStore {
   stockMovements: StockMovementRow[];
   /** Last order number handed out per owner; never goes back, so a deleted number is not reused. */
   orderCounters: Map<string, number>;
+  /** Photo object paths per order id (the `orders.photo_paths` column). */
+  orderPhotoPaths: Map<string, string[]>;
   /** Measurement set rows in insertion order. */
   sets: SetRow[];
   /** Design rows in insertion order. */
@@ -199,6 +201,7 @@ export function createMemoryStore(): MemoryStore {
     stockItems: [],
     stockMovements: [],
     orderCounters: new Map(),
+    orderPhotoPaths: new Map(),
     sets: [],
     designs: [],
     versions: [],

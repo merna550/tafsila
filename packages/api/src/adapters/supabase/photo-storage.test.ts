@@ -72,14 +72,24 @@ describe("supabase photo storage", () => {
     const { calls, storage } = setup({
       [`POST ${ROOT}/object/list/design-photos`]: [{ name: "front.jpg", id: "1" }],
     });
-    await storage.removeDesign(USER, DESIGN);
+    await storage.removeFolder(USER, DESIGN);
     const del = calls.find((c) => c.method === "DELETE");
     expect(del?.body).toEqual({ prefixes: [`${USER}/${DESIGN}/front.jpg`] });
     expect(calls[0]?.body).toMatchObject({ prefix: `${USER}/${DESIGN}` });
   });
 
+  it("works on another bucket (order photos)", async () => {
+    const path = `${USER}/${DESIGN}/1.jpg`;
+    const fetchImpl = (() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ url: `/object/upload/sign/order-photos/${path}?token=z` })),
+      )) as unknown as typeof fetch;
+    const storage = createSupabasePhotoStorage(createStorageRest({ ...base, fetchImpl }), "order-photos");
+    expect((await storage.createUploadUrls([path]))[0]?.token).toBe("z");
+  });
+
   it("refuses ids that are not UUIDs and fails with the status only", async () => {
-    await expect(setup({}).storage.removeDesign("../x", DESIGN)).rejects.toThrow("UUID");
+    await expect(setup({}).storage.removeFolder("../x", DESIGN)).rejects.toThrow("UUID");
     await expect(setup({}, 500).storage.remove(["a/b/c.jpg"])).rejects.toThrow(
       "Storage request failed with 500",
     );

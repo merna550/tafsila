@@ -18,6 +18,6 @@ export async function deleteDesign(
   id: string,
 ): Promise<void> {
   if (!(await deps.designs.getPhotoPaths(ctx, id))) throw new NotFoundError("design");
-  await deps.photoStorage.removeDesign(ctx.userId, id);
+  await deps.photoStorage.removeFolder(ctx.userId, id);
   if (!(await deps.designs.remove(ctx, id))) throw new NotFoundError("design");
 }

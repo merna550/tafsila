@@ -31,6 +31,7 @@ const DOCUMENT_CONTAINER: Container = {
   userFilesRemover: { removeAll: () => Promise.resolve() },
   identityEraser: createNoopIdentityEraser(),
   photoStorage: createMemoryPhotoStorage(),
+  orderPhotoStorage: createMemoryPhotoStorage(),
   photoDownloader: createMemoryPhotoDownloader(),
   jobsConfig: loadJobsConfig({}),
   jobQueue: createInlineJobQueue(() => Promise.resolve()),

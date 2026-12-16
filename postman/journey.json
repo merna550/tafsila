@@ -242,6 +242,30 @@
     "has": ["items"]
   },
   {
+    "name": "04e3 Get a signed upload URL for an order photo",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/photos",
+    "body": {
+      "contentType": "image/jpeg",
+      "sizeBytes": 120000
+    },
+    "status": 201,
+    "has": ["index", "path", "signedUrl", "token"]
+  },
+  {
+    "name": "04e4 List the order photos (uploaded)",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/photos",
+    "status": 200,
+    "has": ["photos"]
+  },
+  {
+    "name": "04e5 Remove the first order photo",
+    "method": "DELETE",
+    "path": "/api/orders/{{orderId}}/photos/0",
+    "status": 204
+  },
+  {
     "name": "04f Delete the order",
     "method": "DELETE",
     "path": "/api/orders/{{orderId}}",

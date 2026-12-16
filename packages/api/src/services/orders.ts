@@ -15,6 +15,7 @@ import type { DesignRepository } from "../ports/design-repository";
 import type { MeasurementSetRepository } from "../ports/measurement-set-repository";
 import type { PatternVersionRepository } from "../ports/pattern-version-repository";
 import type { OrderRepository } from "../ports/order-repository";
+import type { PhotoStorage } from "../ports/photo-storage";
 import type { AuthContext } from "../ports/token-verifier";
 
 /** Ports the order use cases need. */
@@ -230,7 +231,7 @@ export async function changeOrderStage(
 }
 
 /**
- * Deletes an order.
+ * Deletes an order. The photo files go first, so a storage failure leaves the order in place and the request can be repeated.
  *
  * @param deps - Order repository.
  * @param ctx - Verified caller.
@@ -238,10 +239,12 @@ export async function changeOrderStage(
  * @throws {NotFoundError} When missing or not the caller's.
  */
 export async function deleteOrder(
-  deps: Pick<OrderDeps, "orders">,
+  deps: Pick<OrderDeps, "orders"> & { readonly orderPhotoStorage: PhotoStorage },
   ctx: AuthContext,
   id: string,
 ): Promise<void> {
+  if (!(await deps.orders.getPhotoPaths(ctx, id))) throw new NotFoundError("order");
+  await deps.orderPhotoStorage.removeFolder(ctx.userId, id);
   if (!(await deps.orders.remove(ctx, id))) throw new NotFoundError("order");
 }
 

@@ -1,4 +1,4 @@
-/** Photo storage port: signed upload and read URLs and removal for the private design-photos bucket. Used only after ownership is checked. */
+/** Photo storage port: signed upload and read URLs and removal for one private photo bucket (design-photos, order-photos). Used only after ownership is checked. */
 
 /** A signed upload target for one object. */
 export interface SignedUpload {
@@ -40,11 +40,11 @@ export interface PhotoStorage {
    */
   remove(paths: readonly string[]): Promise<void>;
   /**
-   * Removes every object of one design.
+   * Removes every object of one folder `<userId>/<folderId>/` (a design or an order).
    *
    * @param userId - Owner.
-   * @param designId - Design.
+   * @param folderId - Design or order id.
    * @throws {Error} When storage fails.
    */
-  removeDesign(userId: string, designId: string): Promise<void>;
+  removeFolder(userId: string, folderId: string): Promise<void>;
 }
