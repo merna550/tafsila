@@ -34,7 +34,7 @@ No seed rows: `designs.analysis` and `unsupported_features` are written by the a
 
 ## Design photos and AI usage (issue #339)
 
-No seeded photos, `ai_usage` rows or `unsupported_features` rows: photos are private user files and the other two are written by the AI calls. Tests create what they need ([tutorial](tutorials/design-photos.md)).
+No seeded photos (design or order), `ai_usage` rows or `unsupported_features` rows: photos are private user files and the other two are written by the AI calls. Tests create what they need ([tutorial](tutorials/design-photos.md)).
 
 ## Account deletion tests (issue #27)
 
