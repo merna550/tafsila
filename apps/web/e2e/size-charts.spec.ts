@@ -41,7 +41,10 @@ test("create a size chart, edit a cell, grade and export", async ({ page }, test
   await grade
     .getByLabel(`${t.measurements.labels.bust} ${t.sizeCharts.grade.step}`, { exact: true })
     .fill("0.5");
+  const graded = page.waitForResponse((r) => r.url().includes("/grade"));
   await grade.getByRole("button", { name: /^(Apply|تطبيق)/ }).click();
+  const response = await graded;
+  expect(response.status(), await response.text()).toBe(200);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Export: the downloaded file holds the sizes and the edited value.
