@@ -246,6 +246,47 @@
     "has": ["slug", "displayName", "stats", "portfolio"]
   },
   {
+    "name": "04d6a Make the client approval link",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/approval",
+    "status": 201,
+    "has": ["url", "expiresAt", "status"],
+    "capture": {
+      "approvalToken": "url.split(\"/a/\")[1]"
+    }
+  },
+  {
+    "name": "04d6b The client reads the spec without a token header fields only",
+    "method": "GET",
+    "path": "/api/public/approvals/{{approvalToken}}",
+    "status": 200,
+    "has": ["workshopName", "status", "snapshot", "photoUrl"]
+  },
+  {
+    "name": "04d6c The client leaves a note",
+    "method": "POST",
+    "path": "/api/public/approvals/{{approvalToken}}/note",
+    "body": {
+      "text": "A little shorter please"
+    },
+    "status": 200,
+    "has": ["status"]
+  },
+  {
+    "name": "04d6d The client approves (the order moves to measuring)",
+    "method": "POST",
+    "path": "/api/public/approvals/{{approvalToken}}/approve",
+    "status": 200,
+    "has": ["status"]
+  },
+  {
+    "name": "04d6e Approving again is the same answer",
+    "method": "POST",
+    "path": "/api/public/approvals/{{approvalToken}}/approve",
+    "status": 200,
+    "has": ["status"]
+  },
+  {
     "name": "04e Move the order to sewing",
     "method": "POST",
     "path": "/api/orders/{{orderId}}/stage",

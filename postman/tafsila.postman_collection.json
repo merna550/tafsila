@@ -1,200 +1,6 @@
 {
   "item": [
     {
-      "name": "approval",
-      "description": {
-        "content": "",
-        "type": "text/plain"
-      },
-      "item": [
-        {
-          "name": "Approve the spec (idempotent; moves an order in waiting_deposit to measuring once)",
-          "request": {
-            "name": "Approve the spec (idempotent; moves an order in waiting_deposit to measuring once)",
-            "description": {
-              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
-              "type": "text/plain"
-            },
-            "url": {
-              "path": [
-                "api",
-                "public",
-                "approvals",
-                ":token",
-                "approve"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<string>",
-                  "key": "token",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Leave a note of up to 500 characters (the last one wins; ignored once approved)",
-          "request": {
-            "name": "Leave a note of up to 500 characters (the last one wins; ignored once approved)",
-            "description": {
-              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
-              "type": "text/plain"
-            },
-            "url": {
-              "path": [
-                "api",
-                "public",
-                "approvals",
-                ":token",
-                "note"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<string>",
-                  "key": "token",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"text\": \"<string>\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Make the client approval link of an order (freezes the spec; an older link stops working; 404 when public links are off)",
-          "request": {
-            "name": "Make the client approval link of an order (freezes the spec; an older link stops working; 404 when public links are off)",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "approval"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Read the spec the client is asked to approve (marks the link opened the first time)",
-          "request": {
-            "name": "Read the spec the client is asked to approve (marks the link opened the first time)",
-            "description": {
-              "content": "A wrong, malformed, expired or superseded token all answer the same 404 NOT_FOUND, and so does a server where public links are off. The token is the only credential.",
-              "type": "text/plain"
-            },
-            "url": {
-              "path": [
-                "api",
-                "public",
-                "approvals",
-                ":token"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<string>",
-                  "key": "token",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        }
-      ],
-      "event": []
-    },
-    {
       "name": "auth",
       "description": {
         "content": "",
@@ -1018,6 +824,189 @@
                 "order-payments",
                 "{{paymentId}}",
                 "void"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6a Make the client approval link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has url\", () => pm.expect(pm.response.json()).to.have.property(\"url\"));",
+                  "pm.test(\"has expiresAt\", () => pm.expect(pm.response.json()).to.have.property(\"expiresAt\"));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));",
+                  "pm.environment.set(\"approvalToken\", pm.response.json().url.split(\"/a/\")[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "approval"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6b The client reads the spec without a token header fields only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has workshopName\", () => pm.expect(pm.response.json()).to.have.property(\"workshopName\"));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));",
+                  "pm.test(\"has snapshot\", () => pm.expect(pm.response.json()).to.have.property(\"snapshot\"));",
+                  "pm.test(\"has photoUrl\", () => pm.expect(pm.response.json()).to.have.property(\"photoUrl\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6c The client leaves a note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"A little shorter please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/note",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "note"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6d The client approves (the order moves to measuring)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6e Approving again is the same answer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "approve"
               ]
             }
           },
@@ -4720,6 +4709,41 @@
               "path": [
                 "api",
                 "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR GET /api/public/approvals/{token} for a wrong token returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/AAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "AAAAAAAAAAAAAAAAAAAAAA"
               ]
             }
           },

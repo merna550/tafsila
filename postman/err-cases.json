@@ -578,5 +578,13 @@
     },
     "status": 422,
     "code": "WORKSHOP_SLUG_INVALID"
+  },
+  {
+    "name": "ERR GET /api/public/approvals/{token} for a wrong token returns 404",
+    "method": "GET",
+    "path": "/api/public/approvals/AAAAAAAAAAAAAAAAAAAAAA",
+    "auth": false,
+    "status": 404,
+    "code": "NOT_FOUND"
   }
 ]
