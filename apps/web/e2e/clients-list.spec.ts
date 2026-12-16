@@ -19,10 +19,12 @@ async function addClient(
     .getByRole("button", { name: first ? t.clients.empty.action : t.clients.new })
     .first()
     .click();
-  await page.getByLabel(t.clients.form.name, { exact: true }).fill(name);
-  await page.getByLabel(t.clients.form.phone).fill(phone);
-  await page.getByLabel(t.clients.form.area).fill("Nasr City");
-  await page.getByRole("button", { name: t.clients.form.save }).click();
+  // Scope to the dialog: the list behind it has a search box whose label also contains "phone".
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(t.clients.form.name, { exact: true }).fill(name);
+  await dialog.getByLabel(t.clients.form.phone, { exact: true }).fill(phone);
+  await dialog.getByLabel(t.clients.form.area, { exact: true }).fill("Nasr City");
+  await dialog.getByRole("button", { name: t.clients.form.save }).click();
   await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 }

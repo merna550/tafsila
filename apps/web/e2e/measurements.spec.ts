@@ -112,6 +112,7 @@ test.describe("measurement form", () => {
     await expect(page.getByText(/صيف 2026/).first()).toBeVisible();
 
     // Edit the saved set: the waist still shows as adjusted and can be reset to size M.
+    await page.getByRole("tab", { name: t.clients.profile.tabs.measurements, exact: true }).click();
     await page.getByRole("link", { name: t.clients.sets.view }).first().click();
     await expect(measurementBox(page, m.labels.waist)).toHaveValue("76");
     await page.getByRole("button", { name: /M \(78\)/ }).click();
@@ -157,6 +158,7 @@ test.describe("measurement form", () => {
     await expect(page.getByRole("button", { name: m.save.submit })).toBeEnabled();
     await page.getByRole("button", { name: m.save.submit }).click();
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
+    await page.getByRole("tab", { name: t.clients.profile.tabs.measurements, exact: true }).click();
     await expect(page.getByText(t.clients.sets.custom).first()).toBeVisible();
   });
 

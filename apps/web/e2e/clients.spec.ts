@@ -57,6 +57,7 @@ test.describe("clients", () => {
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { level: 1, name: NAME })).toBeVisible();
     await expect(page.getByText("تفضل الأكمام الواسعة")).toBeVisible();
+    await page.getByRole("tab", { name: t.clients.profile.tabs.measurements, exact: true }).click();
     await expect(page.getByRole("heading", { name: t.clients.sets.empty.title })).toBeVisible();
 
     // Search finds her by part of the name; a wrong word shows "no results".

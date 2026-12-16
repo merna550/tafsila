@@ -48,6 +48,7 @@ export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): Reac
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <KeyMeasurementsCard
+          clientId={clientId}
           latest={sets[0]}
           values={latestValues}
           total={sets.length}

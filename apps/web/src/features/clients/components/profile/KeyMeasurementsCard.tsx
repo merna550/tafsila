@@ -1,6 +1,7 @@
 /** The overview card of the key measurements of her newest set, with a link to all her sets. */
 import { Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
+import { Link } from "@/shared/i18n";
 import type { ReactElement } from "react";
 import type { MeasurementSetView } from "../../model/client-view";
 import type { KeyValue } from "../../model/measurement-summary";
@@ -11,6 +12,8 @@ interface KeyMeasurementsCardProps {
   readonly latest: MeasurementSetView | undefined;
   /** Key values of the newest set. */
   readonly values: readonly KeyValue[];
+  /** Client id, for the "new measurements" link. */
+  readonly clientId: string;
   /** How many sets she has. */
   readonly total: number;
   /** Switches to the measurements tab. */
@@ -24,6 +27,7 @@ interface KeyMeasurementsCardProps {
  * @returns The card.
  */
 export function KeyMeasurementsCard({
+  clientId,
   latest,
   values,
   total,
@@ -31,8 +35,17 @@ export function KeyMeasurementsCard({
 }: Readonly<KeyMeasurementsCardProps>): ReactElement {
   const t = useTranslations("clients.profile.keyMeasurements");
   const m = useTranslations("measurements");
+  const tSets = useTranslations("clients.sets");
+  const newSet = (
+    <Link
+      href={`/clients/${clientId}/measurements/new`}
+      className="text-sm font-semibold text-primary underline"
+    >
+      {tSets("new")}
+    </Link>
+  );
   return (
-    <Card title={t("title")}>
+    <Card title={t("title")} footer={newSet}>
       {latest === undefined ? (
         <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
