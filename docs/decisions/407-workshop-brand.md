@@ -11,7 +11,7 @@ The workshop-management canvas (`docs/design/workshop-canvas/`) is drawn in indi
 3. **Stage 2 (a later issue, not planned yet): make the workshop theme the default** and renew all visual snapshots in one PR, once the workshop screens are done and Merna is happy with them.
 4. **Order stage colours and the late-payment colour are semantic and global** (`order-*`, `late-*`), the same in both themes (canvas README: they carry meaning, not identity).
 5. **Derived values** (the canvas does not define them): sunken surface `#ECE9E2`, control border `#8A8896` (3:1 on white), accent-soft `#FFEDE6`, primary hover `#312E81`, text on chalk `#12142B`. Chalk coral is a **fill** colour only: it is 3.7:1 on white, so it is never text (tested).
-6. **Alexandria is for headings inside the scope.** Loaded with `next/font` (`preload: false`), so no page outside the scope fetches it. Body text stays IBM Plex Sans Arabic, as in the canvas.
+6. **Alexandria is for headings inside the scope.** Self-hosted (ADR-480); the browser fetches it only where a heading in the scope uses it. Body text stays IBM Plex Sans Arabic, as in the canvas.
 
 ## Reason
 
