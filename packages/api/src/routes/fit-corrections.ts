@@ -114,6 +114,7 @@ const applyRoute = (c: Container) =>
         "NOT_FOUND",
         "FIT_NO_PATTERN",
         "FIT_NOTHING_TO_APPLY",
+        "FIT_CORRECTIONS_CHANGED",
         "MEASUREMENTS_INVALID",
         "PATTERN_INVALID",
         "INTERNAL_ERROR",

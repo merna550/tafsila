@@ -23,6 +23,8 @@ export interface StoredFitCorrection {
 
 /** Everything `apply` writes, already validated and drafted by the service: nothing here can fail an engine check. */
 export interface FitApplyPlan {
+  /** The ids of the pending corrections the plan was built from; the write refuses (FIT_CORRECTIONS_CHANGED) when they differ. */
+  readonly pendingIds: readonly string[];
   /** The new measurement set (label, size label, the client when it becomes hers, the corrected measurements). */
   readonly set: SaveMeasurementSetInput;
   /** The version to append; its `measurementSetId` is filled with the new set's id inside the transaction. */
@@ -33,6 +35,12 @@ export interface FitApplyPlan {
 export interface FitApplyOutcome {
   readonly set: StoredMeasurementSet;
   readonly version: PatternVersion;
+}
+
+/** The fitting photo paths of an order and the workshop owner they belong to (not necessarily the caller, once teams exist). */
+export interface FitPhotoPaths {
+  readonly ownerId: string;
+  readonly paths: Partial<Record<FitPhotoSlot, string>>;
 }
 
 /** Stores and reads fit corrections. Another workshop's order behaves as if it did not exist. */
@@ -66,6 +74,7 @@ export interface FitCorrectionRepository {
    * @param orderId - Order id.
    * @param plan - The validated set and version.
    * @returns What was written, or undefined when the order or its design is missing or not the caller's (nothing is kept).
+   * @throws {AppError} FIT_CORRECTIONS_CHANGED when the pending corrections are no longer the ones in the plan (nothing is kept).
    */
   apply(ctx: AuthContext, orderId: string, plan: FitApplyPlan): Promise<FitApplyOutcome | undefined>;
   /**
@@ -82,12 +91,9 @@ export interface FitCorrectionRepository {
    *
    * @param ctx - Verified caller.
    * @param orderId - Order id.
-   * @returns The stored paths by slot, or undefined when the order is missing or not the caller's.
+   * @returns The order's owner (the workshop the paths belong to) and the stored paths by slot, or undefined when the order is missing or not the caller's.
    */
-  getPhotoPaths(
-    ctx: AuthContext,
-    orderId: string,
-  ): Promise<Partial<Record<FitPhotoSlot, string>> | undefined>;
+  getPhotoPaths(ctx: AuthContext, orderId: string): Promise<FitPhotoPaths | undefined>;
   /**
    * Sets or clears the path of one fitting photo (does not touch storage).
    *

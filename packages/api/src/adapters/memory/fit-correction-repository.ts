@@ -1,4 +1,5 @@
 /** In-memory fit correction repository for tests and `pnpm api:test`; filters by owner exactly as RLS does. */
+import { AppError } from "../../domain/errors";
 import type { FitCorrectionRepository, StoredFitCorrection } from "../../ports/fit-correction-repository";
 import { createMemoryMeasurementSetRepository } from "./measurement-set-repository";
 import { createMemoryPatternVersionRepository } from "./pattern-version-repository";
@@ -94,16 +95,38 @@ function createNoteMethods(
  *
  * @param store - Shared fake database.
  * @param options - Time and id sources.
+ * @param hooks - Test hooks.
  * @returns The apply method.
  */
-function createApplyMethod(store: MemoryStore, options: MemoryOptions): FitCorrectionRepository["apply"] {
+function createApplyMethod(
+  store: MemoryStore,
+  options: MemoryOptions,
+  hooks: MemoryFitCorrectionHooks,
+): FitCorrectionRepository["apply"] {
   const sets = createMemoryMeasurementSetRepository(store, options);
   const versions = createMemoryPatternVersionRepository(store, options);
-  return async (ctx, orderId, plan) => {
+  // Applies queue up like the order row lock of the database: the second one sees what the first one wrote.
+  let queue: Promise<unknown> = Promise.resolve();
+  /**
+   * Runs one apply (see {@link FitCorrectionRepository.apply}).
+   *
+   * @param ctx - Verified caller.
+   * @param orderId - Order id.
+   * @param plan - The validated plan.
+   * @returns What was written, or undefined.
+   */
+  const run: FitCorrectionRepository["apply"] = async (ctx, orderId, plan) => {
     const row = ownOrder(store, ctx.userId, orderId);
     if (!row) return undefined;
-    const set = await sets.create(ctx, plan.set, "fitting");
-    const appended = await versions.appendVersion(ctx, { ...plan.version, measurementSetId: set.id });
+    hooks.afterLock?.();
+    const pending = store.fitCorrections.filter((r) => r.orderId === orderId && r.appliedVersionId === null);
+    const planned = new Set(plan.pendingIds);
+    if (pending.length !== planned.size || pending.some((r) => !planned.has(r.id))) {
+      throw new AppError("FIT_CORRECTIONS_CHANGED");
+    }
+    const owner = { ...ctx, userId: row.ownerId };
+    const set = await sets.create(owner, plan.set, "fitting");
+    const appended = await versions.appendVersion(owner, { ...plan.version, measurementSetId: set.id });
     if (!appended) {
       store.sets = store.sets.filter((existing) => existing.id !== set.id);
       return undefined;
@@ -117,6 +140,12 @@ function createApplyMethod(store: MemoryStore, options: MemoryOptions): FitCorre
         : r,
     );
     return { set, version: appended.version };
+  };
+  return (ctx, orderId, plan) => {
+    // One apply at a time, in call order.
+    const next = queue.then(() => run(ctx, orderId, plan));
+    queue = next.catch(() => undefined);
+    return next;
   };
 }
 
@@ -132,7 +161,9 @@ function createPhotoMethods(
   return {
     getPhotoPaths: (ctx, orderId) =>
       Promise.resolve(
-        ownOrder(store, ctx.userId, orderId) ? { ...store.fitPhotoPaths.get(orderId) } : undefined,
+        ownOrder(store, ctx.userId, orderId)
+          ? { ownerId: ctx.userId, paths: { ...store.fitPhotoPaths.get(orderId) } }
+          : undefined,
       ),
     setPhotoPath(ctx, orderId, slot, path) {
       if (!ownOrder(store, ctx.userId, orderId)) return Promise.resolve(false);
@@ -145,20 +176,28 @@ function createPhotoMethods(
   };
 }
 
+/** Hooks that let a test change the data between the service's read and the repository's write. */
+export interface MemoryFitCorrectionHooks {
+  /** Called when an apply has found the order and is about to check the pending corrections. */
+  readonly afterLock?: () => void;
+}
+
 /**
  * Creates the in-memory fit correction repository.
  *
  * @param store - Shared fake database.
  * @param options - Time and id sources.
+ * @param hooks - Test hooks.
  * @returns A FitCorrectionRepository.
  */
 export function createMemoryFitCorrectionRepository(
   store: MemoryStore,
   options: MemoryOptions = {},
+  hooks: MemoryFitCorrectionHooks = {},
 ): FitCorrectionRepository {
   return {
     ...createNoteMethods(store, options),
-    apply: createApplyMethod(store, options),
+    apply: createApplyMethod(store, options, hooks),
     ...createPhotoMethods(store),
   };
 }

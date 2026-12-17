@@ -287,6 +287,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "الطلب غير مربوط بباترون، يمكن حفظ التعديلات كملاحظة فقط",
     messageEn: "This order has no linked pattern, so corrections can only be saved as notes",
   },
+  FIT_CORRECTIONS_CHANGED: {
+    status: 409,
+    messageAr: "تغيّرت التعديلات أثناء التطبيق، حدّثي الصفحة وحاولي مرة أخرى",
+    messageEn: "The corrections changed while they were being applied, reload and try again",
+  },
   FIT_NOTHING_TO_APPLY: {
     status: 409,
     messageAr: "لا توجد تعديلات لتطبيقها على الباترون",

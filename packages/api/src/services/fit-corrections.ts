@@ -263,6 +263,7 @@ export async function applyFitCorrections(
   const before = regeneratePattern(deps.clock, inputsOf(version, version.measurements));
   const label = fittingLabel(deps.clock.now());
   const written = await deps.fitCorrections.apply(ctx, orderId, {
+    pendingIds: pending.map((row) => row.id),
     set: {
       ...(input.updateClient ? { clientId: order.clientId } : {}),
       label,

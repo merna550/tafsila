@@ -1,5 +1,6 @@
 /** Drizzle fit correction repository: every query runs as the user through withUser; an apply is one transaction (ADR-445). */
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { AppError } from "../../domain/errors";
 import type { OrderDeltas } from "../../domain/fit-corrections";
 import type {
   FitApplyOutcome,
@@ -20,6 +21,8 @@ import type { Tx, WithUser } from "./with-user";
 export interface FitCorrectionRepositoryHooks {
   /** Called after the set and the version are written and before the order and the corrections are updated. */
   readonly afterVersion?: () => void;
+  /** Called right after the order row is locked in an apply (a DB test can race a replace against it). */
+  readonly afterLock?: () => void;
 }
 
 /**
@@ -117,9 +120,22 @@ async function applyIn(
   hooks: FitCorrectionRepositoryHooks,
 ): Promise<FitApplyOutcome | undefined> {
   const { orderId, plan } = target;
-  if (!(await lockOrder(tx, orderId))) return undefined;
-  const set = await insertSet(tx, ctx.userId, plan.set, "fitting");
-  const appended = await appendIn(tx, ctx, { ...plan.version, measurementSetId: set.id }, {});
+  // The owner comes from the order row, not from the caller: a team member acts for the workshop (ADR-410).
+  const ownerId = await lockOrder(tx, orderId);
+  if (!ownerId) return undefined;
+  hooks.afterLock?.();
+  // With the order locked, the pending list can no longer change: it must still be the one the plan was built from.
+  const pending = await tx
+    .select({ id: fitCorrections.id })
+    .from(fitCorrections)
+    .where(and(eq(fitCorrections.orderId, orderId), isNull(fitCorrections.appliedVersionId)));
+  const planned = new Set(plan.pendingIds);
+  if (pending.length !== planned.size || pending.some((row) => !planned.has(row.id))) {
+    throw new AppError("FIT_CORRECTIONS_CHANGED");
+  }
+  const owner = { ...ctx, userId: ownerId };
+  const set = await insertSet(tx, ownerId, plan.set, "fitting");
+  const appended = await appendIn(tx, owner, { ...plan.version, measurementSetId: set.id }, {});
   // A design the caller cannot see rolls the whole transaction back, the new set included.
   if (!appended) throw safeDbError("design not visible while applying a fitting", undefined);
   hooks.afterVersion?.();
@@ -127,10 +143,12 @@ async function applyIn(
     .update(orders)
     .set({ measurementSetId: set.id, patternVersionId: appended.version.id })
     .where(eq(orders.id, orderId));
-  await tx
+  const marked = await tx
     .update(fitCorrections)
     .set({ appliedVersionId: appended.version.id })
-    .where(and(eq(fitCorrections.orderId, orderId), isNull(fitCorrections.appliedVersionId)));
+    .where(and(inArray(fitCorrections.id, [...plan.pendingIds]), isNull(fitCorrections.appliedVersionId)))
+    .returning({ id: fitCorrections.id });
+  if (marked.length !== planned.size) throw new AppError("FIT_CORRECTIONS_CHANGED");
   return { set, version: appended.version };
 }
 
@@ -143,6 +161,15 @@ async function applyIn(
  * @returns One entry per order.
  */
 async function recentIn(tx: Tx, clientId: string, limit: number): Promise<OrderDeltas[]> {
+  // Only the latest `limit` orders that have corrections are read, however many orders the client has.
+  const latest = await tx
+    .selectDistinct({ id: orders.id, createdAt: orders.createdAt })
+    .from(orders)
+    .innerJoin(fitCorrections, eq(fitCorrections.orderId, orders.id))
+    .where(eq(orders.clientId, clientId))
+    .orderBy(desc(orders.createdAt), desc(orders.id))
+    .limit(limit);
+  if (latest.length === 0) return [];
   const rows = await tx
     .select({
       orderId: fitCorrections.orderId,
@@ -150,14 +177,19 @@ async function recentIn(tx: Tx, clientId: string, limit: number): Promise<OrderD
       deltaMm: fitCorrections.deltaMm,
     })
     .from(fitCorrections)
-    .innerJoin(orders, eq(orders.id, fitCorrections.orderId))
-    .where(eq(orders.clientId, clientId))
-    .orderBy(desc(orders.createdAt), desc(orders.id), asc(fitCorrections.position));
-  const byOrder = new Map<string, OrderDeltas["deltas"][number][]>();
-  for (const { orderId, key, deltaMm } of rows) {
-    byOrder.set(orderId, [...(byOrder.get(orderId) ?? []), { measurementKey: key, deltaMm }]);
-  }
-  return [...byOrder].slice(0, limit).map(([orderId, deltas]) => ({ orderId, deltas }));
+    .where(
+      inArray(
+        fitCorrections.orderId,
+        latest.map((row) => row.id),
+      ),
+    )
+    .orderBy(asc(fitCorrections.position));
+  return latest.map(({ id }) => ({
+    orderId: id,
+    deltas: rows
+      .filter((row) => row.orderId === id)
+      .map(({ key, deltaMm }) => ({ measurementKey: key, deltaMm })),
+  }));
 }
 
 /**
@@ -173,11 +205,14 @@ function createPhotoMethods(
     getPhotoPaths: (ctx, orderId) =>
       withUser(ctx, async (tx) => {
         const [row] = await tx
-          .select({ front: orders.fitFrontPath, back: orders.fitBackPath })
+          .select({ ownerId: orders.ownerId, front: orders.fitFrontPath, back: orders.fitBackPath })
           .from(orders)
           .where(eq(orders.id, orderId));
         if (!row) return undefined;
-        return { ...(row.front ? { front: row.front } : {}), ...(row.back ? { back: row.back } : {}) };
+        return {
+          ownerId: row.ownerId,
+          paths: { ...(row.front ? { front: row.front } : {}), ...(row.back ? { back: row.back } : {}) },
+        };
       }),
     setPhotoPath: (ctx, orderId, slot, path) =>
       withUser(ctx, async (tx) => {

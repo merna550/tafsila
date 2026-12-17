@@ -25,3 +25,4 @@
 - **Extra route** `POST /clients/{id}/correction-hints/{key}/accept` saves the hint's suggested value as the client's newest set (the board's "update permanent size" button).
 - **Atomicity** is one `withUser` transaction (set + version + order links + applied marks), after the service has validated the measurements and run the engine; no SQL function.
 - **Changed pieces** are computed in `domain/fit-corrections.ts` by redrafting both versions and comparing stitch and cut paths at 0.1 mm; no existing version-diff utility works on stored versions without geometry.
+- **Audit fixes:** `FIT_CORRECTIONS_CHANGED` race guard, owner taken from the order row, old fitting photo removed after the new path is recorded, bounded hint query (see ADR-445).

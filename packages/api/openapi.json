@@ -30306,7 +30306,7 @@
             }
           },
           "409": {
-            "description": "FIT_NOTHING_TO_APPLY: There are no pending corrections to apply to the pattern",
+            "description": "FIT_CORRECTIONS_CHANGED: The corrections changed while they were being applied, reload and try again",
             "content": {
               "application/json": {
                 "schema": {

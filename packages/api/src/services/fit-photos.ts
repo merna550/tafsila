@@ -35,10 +35,12 @@ export interface FitPhotoDeps {
 async function trustedPaths(deps: Pick<FitPhotoDeps, "fitCorrections">, ctx: AuthContext, orderId: string) {
   const stored = await deps.fitCorrections.getPhotoPaths(ctx, orderId);
   if (!stored) throw new NotFoundError("order");
-  return SLOTS.flatMap((slot) => {
-    const path = trustedFitPhotoPath(ctx.userId, orderId, slot, stored[slot]);
+  // The folder belongs to the order's workshop, which is the caller's own only until teams exist (#442).
+  const photos = SLOTS.flatMap((slot) => {
+    const path = trustedFitPhotoPath(stored.ownerId, orderId, slot, stored.paths[slot]);
     return path ? [{ slot, path }] : [];
   });
+  return { ownerId: stored.ownerId, photos };
 }
 
 /**
@@ -59,12 +61,14 @@ export async function createFitPhotoUpload(
   input: FitPhotoUploadInput,
 ): Promise<FitPhotoUpload> {
   if (!(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
-  const path = planFitPhoto(ctx.userId, orderId, input);
-  const old = (await trustedPaths(deps, ctx, orderId)).find((photo) => photo.slot === input.slot);
+  const { ownerId, photos } = await trustedPaths(deps, ctx, orderId);
+  const path = planFitPhoto(ownerId, orderId, input);
+  const old = photos.find((photo) => photo.slot === input.slot);
   const [signed] = await deps.orderPhotoStorage.createUploadUrls([path]);
-  if (old && old.path !== path) await deps.orderPhotoStorage.remove([old.path]);
   if (!(await deps.fitCorrections.setPhotoPath(ctx, orderId, input.slot, path)))
     throw new NotFoundError("order");
+  // The old object goes only after the new path is recorded, so a failure never leaves the order pointing at a removed file.
+  if (old && old.path !== path) await deps.orderPhotoStorage.remove([old.path]);
   return { slot: input.slot, path, signedUrl: signed?.signedUrl ?? "", token: signed?.token ?? "" };
 }
 
@@ -82,7 +86,7 @@ export async function listFitPhotos(
   ctx: AuthContext,
   orderId: string,
 ): Promise<FitPhotosResponse> {
-  const paths = await trustedPaths(deps, ctx, orderId);
+  const { photos: paths } = await trustedPaths(deps, ctx, orderId);
   const signed = await deps.orderPhotoStorage.signedReadUrls(
     paths.map((photo) => photo.path),
     PHOTO_READ_URL_SECONDS,
@@ -113,7 +117,7 @@ export async function deleteFitPhoto(
   slot: FitPhotoSlot,
 ): Promise<void> {
   if (!(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
-  const target = (await trustedPaths(deps, ctx, orderId)).find((photo) => photo.slot === slot);
+  const target = (await trustedPaths(deps, ctx, orderId)).photos.find((photo) => photo.slot === slot);
   if (!target) throw new AppError("FIT_PHOTO_NOT_FOUND");
   await deps.orderPhotoStorage.remove([target.path]);
   await deps.fitCorrections.setPhotoPath(ctx, orderId, slot, null);
