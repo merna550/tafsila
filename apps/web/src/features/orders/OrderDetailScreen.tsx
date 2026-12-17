@@ -4,7 +4,7 @@ import type { Order } from "@tafsila/schemas";
 import { Breadcrumb, Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { useClient, useClientMeasurementSets, useClients } from "@/features/clients";
 import { useVersions } from "@/features/pattern-versions";
 import { ApiError } from "@/shared/api";
@@ -27,6 +27,8 @@ import { stageDates } from "./model/order-view";
 interface OrderDetailScreenProps {
   /** Order id from the URL. */
   readonly id: string;
+  /** The link to the fitting screen, shown while the order is at the fitting stage (an element from the page: this feature must not import fitting). */
+  readonly fitting?: ReactNode;
 }
 
 /**
@@ -66,6 +68,8 @@ interface OrderHeaderProps {
   readonly onStage: () => void;
   /** The client's phone, once loaded. */
   readonly phone: string | null | undefined;
+  /** The fitting link, or nothing. */
+  readonly fitting: ReactNode;
 }
 
 /**
@@ -74,7 +78,14 @@ interface OrderHeaderProps {
  * @param props - The order and the handlers.
  * @returns The header.
  */
-function OrderHeader({ order, onDelete, onEdit, onStage, phone }: Readonly<OrderHeaderProps>): ReactElement {
+function OrderHeader({
+  order,
+  onDelete,
+  onEdit,
+  onStage,
+  phone,
+  fitting,
+}: Readonly<OrderHeaderProps>): ReactElement {
   const t = useTranslations("orders");
   const tStages = useTranslations("orders.stages");
   return (
@@ -94,6 +105,7 @@ function OrderHeader({ order, onDelete, onEdit, onStage, phone }: Readonly<Order
         <Button variant="secondary" onClick={onEdit}>
           {t("detail.edit")}
         </Button>
+        {order.stage === "fitting" ? fitting : null}
         <SendUpdateButton order={order} phone={phone} />
         <Button onClick={onStage}>{t("detail.changeStage")}</Button>
       </div>
@@ -108,7 +120,10 @@ function OrderHeader({ order, onDelete, onEdit, onStage, phone }: Readonly<Order
  * @param props.order - The order.
  * @returns The content.
  */
-function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement {
+function OrderDetailContent({
+  order,
+  fitting,
+}: Readonly<{ order: Order; fitting: ReactNode }>): ReactElement {
   const locale = useLocale() as AppLocale;
   const dir = DIRECTION[locale];
   const clients = useClients("", 100);
@@ -139,6 +154,7 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
         }}
         onStage={() => setDialog("stage")}
         phone={phone}
+        fitting={fitting}
       />
       <OrderDetailBody
         order={order}
@@ -174,13 +190,13 @@ function OrderDetailContent({ order }: Readonly<{ order: Order }>): ReactElement
  * @param props - The order id.
  * @returns The screen.
  */
-export function OrderDetailScreen({ id }: Readonly<OrderDetailScreenProps>): ReactElement {
+export function OrderDetailScreen({ id, fitting }: Readonly<OrderDetailScreenProps>): ReactElement {
   const order = useOrder(id);
   const error = order.error;
   if (error instanceof ApiError && (error.kind === "not-found" || error.kind === "validation")) notFound();
   return (
     <DataState isPending={order.isPending} error={error} isEmpty={false} onRetry={() => void order.refetch()}>
-      {order.data ? <OrderDetailContent order={order.data} /> : null}
+      {order.data ? <OrderDetailContent order={order.data} fitting={fitting} /> : null}
     </DataState>
   );
 }

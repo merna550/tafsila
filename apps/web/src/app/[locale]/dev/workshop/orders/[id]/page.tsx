@@ -2,6 +2,7 @@
 import { loadPublicConfig } from "@tafsila/config";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
+import { FittingLink } from "@/features/fitting";
 import { OrderDetailScreen } from "@/features/orders";
 import { WorkshopShell } from "@/features/workshop-shell";
 
@@ -19,7 +20,7 @@ export default async function OrderDevPage({
   const { id } = await params;
   return (
     <WorkshopShell initial="M" isAdmin>
-      <OrderDetailScreen id={id} />
+      <OrderDetailScreen id={id} fitting={<FittingLink orderId={id} />} />
     </WorkshopShell>
   );
 }

@@ -7,3 +7,5 @@ export { useOrders } from "./hooks/use-orders";
 export { ClientMessageAction, LatePaymentReminder } from "./OrderWhatsAppActions";
 export { clientOrderSlots } from "./client-order-slots";
 export { StockWithOrders } from "./OrderStockSection";
+export { orderKeys } from "./hooks/query-keys";
+export { useOrder } from "./hooks/use-orders";
