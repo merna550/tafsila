@@ -60,5 +60,5 @@ _Updated when the milestone, the next step or an open decision changes. What was
 - M3 UI built (#236–#253 merged); M3 exit #254 waits for engine bugs #229–#232
 - M4 and M5 built; their exits (#293–#296, #322–#323) are manual checks
 - M7 brief and issues drafted (#365–#383, `docs/milestones/M7-billing-and-admin.md`, ADR-365)
-- M10 workshop management planned (#410, `docs/milestones/M10-workshop-management.md`, ADR-410, issues #424–#456, parallel to M7/M8); next `/plan-wave M10`
-- Open decisions: final product name/domain; AI provider after eval (#347); live Paymob payment (#383); workshop team with roles before launch (#442); which workshop features are paid (#456); **workshop brand** decided 2026-12-11: indigo/Alexandria, scoped theme first (#407), whole app later (stage 2, not yet planned)
+- M10 workshop management (#410, `docs/milestones/M10-workshop-management.md`, ADR-410, issues #424–#456, parallel to M7/M8): waves 1–4 mostly built; next the remaining screens (#447–#454) and the team last (ADR-442)
+- Open decisions: final product name/domain; AI provider after eval (#347); live Paymob payment (#383); workshop team: provisionally post-launch (ADR-442, Merna may pull it forward); workshop features free until the beta (ADR-456); Merna still decides after she sees the screens; **workshop brand** decided 2026-12-11: indigo/Alexandria, scoped theme first (#407), whole app later (stage 2, not yet planned)
