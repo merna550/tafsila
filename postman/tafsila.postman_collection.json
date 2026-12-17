@@ -1495,6 +1495,233 @@
           "response": []
         },
         {
+          "name": "04e71 Note a fit correction on the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has corrections\", () => pm.expect(pm.response.json()).to.have.property(\"corrections\"));",
+                  "pm.test(\"has pattern\", () => pm.expect(pm.response.json()).to.have.property(\"pattern\"));",
+                  "pm.test(\"has preview\", () => pm.expect(pm.response.json()).to.have.property(\"preview\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"corrections\": [\n    {\n      \"measurementKey\": \"waist\",\n      \"deltaMm\": -20,\n      \"note\": \"Tight at the side\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/fit-corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "fit-corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e72 Read the fit corrections",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has corrections\", () => pm.expect(pm.response.json()).to.have.property(\"corrections\"));",
+                  "pm.test(\"has pattern\", () => pm.expect(pm.response.json()).to.have.property(\"pattern\"));",
+                  "pm.test(\"has preview\", () => pm.expect(pm.response.json()).to.have.property(\"preview\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/fit-corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "fit-corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e74 Get a signed upload URL for the front fitting photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has slot\", () => pm.expect(pm.response.json()).to.have.property(\"slot\"));",
+                  "pm.test(\"has path\", () => pm.expect(pm.response.json()).to.have.property(\"path\"));",
+                  "pm.test(\"has signedUrl\", () => pm.expect(pm.response.json()).to.have.property(\"signedUrl\"));",
+                  "pm.test(\"has token\", () => pm.expect(pm.response.json()).to.have.property(\"token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot\": \"front\",\n  \"contentType\": \"image/jpeg\",\n  \"sizeBytes\": 120000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/fit-photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "fit-photos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e75 List the fitting photos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has photos\", () => pm.expect(pm.response.json()).to.have.property(\"photos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/fit-photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "fit-photos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e76 Remove the front fitting photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/fit-photos/front",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "fit-photos",
+                "front"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04e77 Correction hints of the client (none yet)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has hints\", () => pm.expect(pm.response.json()).to.have.property(\"hints\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}/correction-hints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}",
+                "correction-hints"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04f Delete the order",
           "event": [
             {
@@ -5983,393 +6210,6 @@
           "response": []
         }
       ]
-    },
-    {
-      "name": "fitting",
-      "description": {
-        "content": "",
-        "type": "text/plain"
-      },
-      "item": [
-        {
-          "name": "Apply the pending corrections: a new measurement set (old measurements plus the deltas) and a new version of the linked design. A refused pattern saves nothing",
-          "request": {
-            "name": "Apply the pending corrections: a new measurement set (old measurements plus the deltas) and a new version of the linked design. A refused pattern saves nothing",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-corrections",
-                "apply"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"updateClient\": \"<boolean>\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Get a signed upload URL for the front or back fitting photo; a new photo replaces the old one",
-          "request": {
-            "name": "Get a signed upload URL for the front or back fitting photo; a new photo replaces the old one",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-photos"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"contentType\": \"<string>\",\n  \"sizeBytes\": \"<integer>\",\n  \"slot\": \"<string>\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "List the fitting photos with signed read URLs (valid for 5 minutes)",
-          "request": {
-            "name": "List the fitting photos with signed read URLs (valid for 5 minutes)",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-photos"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "List the order's fit corrections with its linked pattern and what the pending ones would change (the engine runs, nothing is saved)",
-          "request": {
-            "name": "List the order's fit corrections with its linked pattern and what the pending ones would change (the engine runs, nothing is saved)",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-corrections"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Measurements the client's last three corrected orders all moved the same way, with a suggested stored value",
-          "request": {
-            "name": "Measurements the client's last three corrected orders all moved the same way, with a suggested stored value",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "clients",
-                ":id",
-                "correction-hints"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Remove the front or back fitting photo",
-          "request": {
-            "name": "Remove the front or back fitting photo",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-photos",
-                ":slot"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                },
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<string>",
-                  "key": "slot",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "DELETE"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Replace the pending corrections (applied ones stay as history); this only notes them, the pattern is not changed",
-          "request": {
-            "name": "Replace the pending corrections (applied ones stay as history); this only notes them, the pattern is not changed",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "orders",
-                ":id",
-                "fit-corrections"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "PUT",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"corrections\": [\n    {\n      \"measurementKey\": \"<string>\",\n      \"deltaMm\": \"<integer>\",\n      \"note\": \"<string,null>\"\n    },\n    {\n      \"measurementKey\": \"<string>\",\n      \"deltaMm\": \"<integer>\",\n      \"note\": \"<string,null>\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        },
-        {
-          "name": "Save a hint's suggested value as the client's newest measurement set",
-          "request": {
-            "name": "Save a hint's suggested value as the client's newest measurement set",
-            "description": {},
-            "url": {
-              "path": [
-                "api",
-                "clients",
-                ":id",
-                "correction-hints",
-                ":key",
-                "accept"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<uuid>",
-                  "key": "id",
-                  "description": "(Required) "
-                },
-                {
-                  "disabled": false,
-                  "type": "any",
-                  "value": "<string>",
-                  "key": "key",
-                  "description": "(Required) "
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST"
-          },
-          "response": [],
-          "event": [],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          }
-        }
-      ],
-      "event": []
     },
     {
       "name": "system",

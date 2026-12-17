@@ -27,6 +27,7 @@ const JOURNEY_FOLDERS = new Set([
   "pricing",
   "workshop",
   "approval",
+  "fitting",
 ]);
 
 /**
