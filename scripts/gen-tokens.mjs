@@ -116,7 +116,7 @@ function brandColorLines(list, primaryHover) {
 function shapeLines(json) {
   const family = json.type.families.sans;
   const fallback = family.replace(/^"IBM Plex Sans Arabic",\s*/, "");
-  // --font-plex is set by next/font in the web app; Storybook falls back to the plain family name.
+  // --font-plex is optional: the web app declares the family by name in fonts.css, so the fallback applies.
   const stack = `var(--font-plex, "IBM Plex Sans Arabic"), ${fallback}`;
   const lines = [`--font-sans: ${stack};`, `--font-latin: ${stack};`, "--text-*: initial;"];
   const styles = json.type.groups.flatMap((group) => group.styles);

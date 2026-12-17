@@ -31,7 +31,7 @@ Colours that must be told apart (success vs danger) also differ in lightness and
 
 ## Type
 
-One family, **IBM Plex Sans Arabic** (Google Fonts, covers Arabic and Latin), falling back to Noto Kufi Arabic and system fonts. Seven styles: `display`, `title`, `heading`, `body`, `body-sm`, `label`, `caption`. Western digits by default (an Arabic-Indic setting comes later). Numbers in measurements always show their unit (سم).
+One family, **IBM Plex Sans Arabic** (self-hosted woff2 in `apps/web/src/fonts`, OFL-1.1, covers Arabic and Latin; Alexandria for workshop headings; see ADR-480), falling back to Noto Kufi Arabic and system fonts. Seven styles: `display`, `title`, `heading`, `body`, `body-sm`, `label`, `caption`. Western digits by default (an Arabic-Indic setting comes later). Numbers in measurements always show their unit (سم).
 
 ## Space and shape
 
