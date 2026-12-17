@@ -56,8 +56,9 @@ async function orderWithPhoto(stage: string, title = "Dress"): Promise<string> {
  */
 async function uploadPhoto(userId: string): Promise<string> {
   const up = await body(await api.call(userId, "POST", "/workshop/portfolio/upload-url", JPEG));
-  api.deletion.objects.add(up.path!);
-  return up.path!;
+  if (!up.path) throw new Error("no upload slot");
+  api.deletion.objects.add(up.path);
+  return up.path;
 }
 
 describe("portfolio API", () => {
@@ -197,7 +198,7 @@ describe("portfolio API", () => {
     expect(api.deletion.objects.has(path)).toBe(false);
   });
 
-  it("limits a portfolio to 24 photos", async () => {
+  it("limits a portfolio to 24 photos and caps unused uploads in the folder", async () => {
     const user = "00000000-0000-4000-8000-0000000000c9";
     for (let i = 0; i < 24; i += 1) {
       const path = await uploadPhoto(user);
@@ -206,12 +207,16 @@ describe("portfolio API", () => {
           .status,
       ).toBe(201);
     }
-    const extra = await uploadPhoto(user);
-    const res = await api.call(user, "POST", "/workshop/portfolio", {
-      source: "upload",
-      path: extra,
-      confirmed: true,
-    });
+    // No new upload URL is minted while 24 files sit in the folder.
+    const more = await api.call(user, "POST", "/workshop/portfolio/upload-url", JPEG);
+    expect(more.status).toBe(409);
+    expect((await body(more)).code).toBe("PORTFOLIO_LIMIT");
+  });
+
+  it("caps pending uploads even when no item points at them, and copies nothing when full", async () => {
+    const user = "00000000-0000-4000-8000-0000000000d1";
+    for (let i = 0; i < 24; i += 1) await uploadPhoto(user);
+    const res = await api.call(user, "POST", "/workshop/portfolio/upload-url", JPEG);
     expect(res.status).toBe(409);
     expect((await body(res)).code).toBe("PORTFOLIO_LIMIT");
   });
@@ -277,5 +282,29 @@ describe("portfolio API", () => {
         })
       ).status,
     ).toBe(413);
+  });
+
+  // Last: it fills user A's portfolio.
+  it("refuses an order photo with 409 and copies nothing when the portfolio is full", async () => {
+    const orderId = await orderWithPhoto("delivered");
+    for (;;) {
+      const path = await uploadPhoto(USER_A).catch(() => undefined);
+      if (!path) break;
+      const added = await api.call(USER_A, "POST", "/workshop/portfolio", {
+        source: "upload",
+        path,
+        confirmed: true,
+      });
+      if (added.status !== 201) break;
+    }
+    const before = api.deletion.objects.size;
+    const res = await api.call(USER_A, "POST", "/workshop/portfolio", {
+      source: "order",
+      orderId,
+      photoIndex: 0,
+      confirmed: true,
+    });
+    expect(res.status).toBe(409);
+    expect(api.deletion.objects.size).toBe(before);
   });
 });

@@ -58,6 +58,7 @@ export function createSupabasePhotoStorage(
       );
     },
     remove: (paths) => storage.removePaths(bucketName, paths),
+    countFiles: async (prefix) => (await storage.listFiles(bucketName, prefix)).length,
     async copy(from, to) {
       await storage.call("/object/copy", {
         method: "POST",

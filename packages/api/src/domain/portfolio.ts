@@ -67,9 +67,9 @@ export function toPortfolioUpload(
  * The file extension of an object path.
  *
  * @param path - Object path.
- * @returns The extension without a dot (`jpg` when the path has none).
+ * @returns The extension without a dot (one of jpg, png, webp; `jpg` for anything else).
  */
 export function extensionOf(path: string): string {
-  const name = path.split("/").pop() ?? "";
-  return name.includes(".") ? (name.split(".").pop() ?? "jpg") : "jpg";
+  const extension = (path.split("/").pop() ?? "").split(".").pop() ?? "";
+  return Object.values(PHOTO_EXTENSIONS).includes(extension) ? extension : "jpg";
 }

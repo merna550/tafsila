@@ -104,7 +104,7 @@ export async function listPortfolioCandidates(
  * @param ctx - Verified caller.
  * @param input - Type and size of the photo.
  * @returns The signed upload.
- * @throws {AppError} PHOTO_TYPE_NOT_ALLOWED or PHOTO_TOO_LARGE.
+ * @throws {AppError} PHOTO_TYPE_NOT_ALLOWED, PHOTO_TOO_LARGE or PORTFOLIO_LIMIT (24 files already in the folder).
  */
 export async function createPortfolioUpload(
   deps: Pick<PortfolioDeps, "orderPhotoStorage" | "newId">,
@@ -112,6 +112,12 @@ export async function createPortfolioUpload(
   input: { readonly contentType: string; readonly sizeBytes: number },
 ): Promise<PortfolioUpload> {
   const path = planPortfolioUpload(ctx.userId, deps.newId, input);
+  // Files in the folder count whether or not an item points at them, so unused uploads cannot pile up past the limit.
+  if (
+    (await deps.orderPhotoStorage.countFiles(portfolioPrefix(ctx.userId).slice(0, -1))) >= MAX_PORTFOLIO_ITEMS
+  ) {
+    throw new AppError("PORTFOLIO_LIMIT");
+  }
   const [signed] = await deps.orderPhotoStorage.createUploadUrls([path]);
   return toPortfolioUpload(path, signed);
 }
@@ -166,8 +172,21 @@ export async function addPortfolioItem(
   ctx: AuthContext,
   input: AddPortfolioItemInput,
 ): Promise<PortfolioItem> {
+  // Refuse before copying anything: a full portfolio or a photo already in it costs no storage.
+  const held = await deps.portfolio.list(ctx);
+  if (held.length >= MAX_PORTFOLIO_ITEMS) throw new AppError("PORTFOLIO_LIMIT");
+  if (input.source === "upload" && held.some((item) => item.photoPath === input.path)) {
+    throw new AppError("PORTFOLIO_DUPLICATE");
+  }
   const { orderId, photoPath } = await resolvePhoto(deps, ctx, input);
-  const row: PortfolioRow = await deps.portfolio.add(ctx, { orderId, photoPath, caption: input.caption });
+  let row: PortfolioRow;
+  try {
+    row = await deps.portfolio.add(ctx, { orderId, photoPath, caption: input.caption });
+  } catch (error) {
+    // A copy made for this request has no item: remove it (an upload may belong to an item, so it stays).
+    if (input.source === "order") await deps.orderPhotoStorage.remove([photoPath]).catch(() => undefined);
+    throw error;
+  }
   const url = (await signedUrls(deps.orderPhotoStorage, [row])).get(row.photoPath) ?? "";
   return { id: row.id, orderId: row.orderId, caption: row.caption, position: row.position, url };
 }
@@ -185,9 +204,11 @@ export async function removePortfolioItem(
   ctx: AuthContext,
   id: string,
 ): Promise<void> {
-  const removed = await deps.portfolio.remove(ctx, id);
-  if (!removed) throw new NotFoundError("portfolio item");
-  await deps.orderPhotoStorage.remove([removed.photoPath]);
+  const row = (await deps.portfolio.list(ctx)).find((item) => item.id === id);
+  if (!row) throw new NotFoundError("portfolio item");
+  // The object first: when storage fails the item stays and the delete can be repeated; no orphan file is left behind.
+  await deps.orderPhotoStorage.remove([row.photoPath]);
+  if (!(await deps.portfolio.remove(ctx, id))) throw new NotFoundError("portfolio item");
 }
 
 /**

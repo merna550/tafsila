@@ -40,6 +40,14 @@ export interface PhotoStorage {
    */
   remove(paths: readonly string[]): Promise<void>;
   /**
+   * Counts the objects under a folder prefix.
+   *
+   * @param prefix - Folder path without a trailing slash, e.g. `<userId>/portfolio`.
+   * @returns The number of files.
+   * @throws {Error} When storage fails.
+   */
+  countFiles(prefix: string): Promise<number>;
+  /**
    * Copies one object to another path of the same bucket (the copy has its own life: deleting the source keeps it).
    *
    * @param from - Source object path.

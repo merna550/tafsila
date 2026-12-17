@@ -2588,7 +2588,7 @@
       "uploadFailed": "A photo could not be uploaded.",
       "photoAlt": "Photo {n} of {title}",
       "caption": "Caption (optional)",
-      "confirm": "I confirm that no face shows, or the client agreed to show it",
+      "confirm": "I confirm that no face shows, or the client agreed to show it, and I know these photos are public",
       "selected": "{count} selected",
       "room": "Room for {count} more",
       "full": "The portfolio is full. Remove a photo first.",

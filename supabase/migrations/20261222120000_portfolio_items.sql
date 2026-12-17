@@ -9,7 +9,7 @@ create table public.portfolio_items (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles (id) on delete cascade,
   order_id uuid,
-  photo_path text not null check (char_length(photo_path) between 1 and 200 and photo_path like owner_id::text || '/portfolio/%'),
+  photo_path text not null check (photo_path ~ ('^' || owner_id::text || '/portfolio/[0-9a-f-]{36}\.(jpg|png|webp)$')),
   caption text not null default '' check (char_length(caption) <= 120),
   position integer not null check (position >= 0),
   confirmed boolean not null check (confirmed),

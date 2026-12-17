@@ -1,6 +1,6 @@
 -- pgTAP tests for issue #439: portfolio_items RLS, the 24 limit, confirmation, forged order link, public function and the portfolio storage policies. Run: pnpm db:test
 begin;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, aud, role) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@t.test', 'authenticated', 'authenticated'),
@@ -48,6 +48,11 @@ select throws_ok(
      values ('aaaaaaaa-0000-4000-8000-000000000001',
              'bbbbbbbb-0000-4000-8000-000000000002/portfolio/44444444-4444-4444-8444-444444444444.jpg', 1, true) $$,
   '23514', null, '4 the photo path must be in the owner portfolio folder');
+select throws_ok(
+  $$ insert into public.portfolio_items (owner_id, photo_path, position, confirmed)
+     values ('aaaaaaaa-0000-4000-8000-000000000001',
+             'aaaaaaaa-0000-4000-8000-000000000001/portfolio/66666666-6666-4666-8666-666666666666.gif', 1, true) $$,
+  '23514', null, '4b the photo path must end with an image extension');
 select throws_ok(
   $$ insert into public.portfolio_items (owner_id, photo_path, position, confirmed)
      values ('bbbbbbbb-0000-4000-8000-000000000002',

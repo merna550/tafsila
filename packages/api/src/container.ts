@@ -318,6 +318,7 @@ export function createAccountErasure(
     signedReadUrls: missing,
     remove: missing,
     copy: missing,
+    countFiles: missing,
     removeFolder: missing,
   };
   return {
