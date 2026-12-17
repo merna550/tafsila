@@ -26,7 +26,7 @@ export interface PatternVersionRepositoryHooks {
  * @param hooks - Test-only hooks.
  * @returns The version, or undefined when the design is not visible.
  */
-async function appendIn(
+export async function appendIn(
   tx: Tx,
   ctx: AuthContext,
   input: NewPatternVersion,

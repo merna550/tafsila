@@ -71,6 +71,8 @@ export const orders = pgTable(
     patternVersionId: uuid("pattern_version_id"),
     measurementSetId: uuid("measurement_set_id"),
     photoPaths: text("photo_paths").array().notNull().default([]),
+    fitFrontPath: text("fit_front_path"),
+    fitBackPath: text("fit_back_path"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
@@ -89,6 +91,9 @@ export const measurementSets = pgTable(
     label: text("label").notNull(),
     sizeLabel: text("size_label"),
     data: jsonb("data").$type<Measurements>().notNull(),
+    source: text("source", { enum: ["manual", "chart", "fitting", "import"] })
+      .notNull()
+      .default("manual"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [

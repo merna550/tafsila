@@ -8,6 +8,9 @@ import type {
 } from "@tafsila/schemas";
 import type { AuthContext } from "./token-verifier";
 
+/** Where a set came from; the API writes `fitting` when a fitting makes it (ADR-445). */
+export type MeasurementSetSource = "manual" | "chart" | "fitting" | "import";
+
 /** A set as stored: everything except the warnings, which are computed on every read. */
 export type StoredMeasurementSet = Omit<MeasurementSet, "warnings">;
 
@@ -18,10 +21,15 @@ export interface MeasurementSetRepository {
    *
    * @param ctx - Verified caller.
    * @param input - Validated set.
+   * @param source - Where the set came from (default `manual`).
    * @returns The stored set.
    * @throws {NotFoundError} When `clientId` is not one of the caller's clients.
    */
-  create(ctx: AuthContext, input: SaveMeasurementSetInput): Promise<StoredMeasurementSet>;
+  create(
+    ctx: AuthContext,
+    input: SaveMeasurementSetInput,
+    source?: MeasurementSetSource,
+  ): Promise<StoredMeasurementSet>;
   /**
    * Lists the caller's sets, newest first.
    *

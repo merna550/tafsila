@@ -23,6 +23,7 @@ import { createMemoryStockRepository } from "../adapters/memory/stock-repository
 import { createMemoryQuoteRepository } from "../adapters/memory/quote-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
 import { createMemoryOrderApprovalRepository } from "../adapters/memory/order-approval-repository";
+import { createMemoryFitCorrectionRepository } from "../adapters/memory/fit-correction-repository";
 import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
 import { createMemoryPatternVersionRepository } from "../adapters/memory/pattern-version-repository";
@@ -56,6 +57,7 @@ const app = createApp(
     appInfo: { environment: "test", version: "test", gitSha: "test" },
     clients: createMemoryClientRepository(store),
     orders: createMemoryOrderRepository(store),
+    fitCorrections: createMemoryFitCorrectionRepository(store),
     orderApprovals: createMemoryOrderApprovalRepository(store),
     orderPayments: createMemoryOrderPaymentRepository(store),
     orderPaymentReports: createMemoryOrderPaymentReportRepository(store),

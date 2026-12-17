@@ -12,6 +12,7 @@ import type { QuoteRepository } from "../../ports/quote-repository";
 import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
 import type { OrderApprovalRepository } from "../../ports/order-approval-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
+import type { FitCorrectionRepository } from "../../ports/fit-correction-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
 import type { ChatRepository } from "../../ports/chat-repository";
@@ -31,6 +32,7 @@ import type { TrialEligibility } from "../../ports/trial-eligibility";
 export interface Repositories {
   readonly clients: ClientRepository;
   readonly orders: OrderRepository;
+  readonly fitCorrections: FitCorrectionRepository;
   readonly orderPayments: OrderPaymentRepository;
   readonly orderPaymentReports: OrderPaymentReportRepository;
   readonly stock: StockRepository;
@@ -205,6 +207,22 @@ function rejectingOrders(): OrderRepository {
 }
 
 /**
+ * A fit correction repository whose every method fails.
+ *
+ * @returns The rejecting fit correction repository.
+ */
+function rejectingFitCorrections(): FitCorrectionRepository {
+  return {
+    list: failing(),
+    replacePending: failing(),
+    apply: failing(),
+    recentForClient: failing(),
+    getPhotoPaths: failing(),
+    setPhotoPath: failing(),
+  };
+}
+
+/**
  * Creates repositories whose every method rejects.
  *
  * @returns Rejecting client and measurement set repositories.
@@ -213,6 +231,7 @@ export function createRejectingRepositories(): Repositories {
   return {
     clients: rejectingClients(),
     orders: rejectingOrders(),
+    fitCorrections: rejectingFitCorrections(),
     orderPayments: { create: failing(), list: failing(), void: failing() },
     orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
     stock: rejectingStock(),

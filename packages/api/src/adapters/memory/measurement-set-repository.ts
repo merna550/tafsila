@@ -49,7 +49,7 @@ export function createMemoryMeasurementSetRepository(
    */
   const find = (userId: string, id: string) => own(userId).find((row) => row.id === id);
   return {
-    create(ctx, input) {
+    create(ctx, input, source = "manual") {
       const clientId = input.clientId ?? null;
       const clientIsOwned = store.clients.some((c) => c.id === clientId && c.ownerId === ctx.userId);
       if (clientId !== null && !clientIsOwned) return Promise.reject(new NotFoundError("client"));
@@ -60,6 +60,7 @@ export function createMemoryMeasurementSetRepository(
         label: input.label,
         sizeLabel: input.sizeLabel ?? null,
         measurements: input.measurements,
+        source,
         createdAt: now().toISOString(),
       };
       store.sets.push(row);

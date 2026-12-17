@@ -223,6 +223,8 @@ export function removeOrderRows(store: MemoryStore, row: OrderRow): void {
   store.orderEvents = store.orderEvents.filter((event) => event.orderId !== row.id);
   store.orderPayments = store.orderPayments.filter((payment) => payment.orderId !== row.id);
   store.orderQuotes = store.orderQuotes.filter((quote) => quote.orderId !== row.id);
+  store.fitCorrections = store.fitCorrections.filter((fit) => fit.orderId !== row.id);
+  store.fitPhotoPaths.delete(row.id);
   store.portfolioItems = store.portfolioItems.map((item) =>
     item.orderId === row.id ? { ...item, orderId: null } : item,
   );
