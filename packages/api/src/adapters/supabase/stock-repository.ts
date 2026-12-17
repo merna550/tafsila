@@ -1,12 +1,13 @@
 /** Drizzle stock repository: every query runs as the user through withUser, so RLS decides what is visible. */
 import type { ListStockQuery, StockItem, StockMovement } from "@tafsila/schemas";
-import { and, asc, desc, eq, ilike, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNotNull, isNull, or, type SQL } from "drizzle-orm";
 import { AppError } from "../../domain/errors";
 import type { StockRepository } from "../../ports/stock-repository";
 import { escapeLike } from "./escape-like";
 import { sqlState } from "./sql-state";
 import { stockItems, stockMovements } from "./stock-schema";
 import type { Tx, WithUser } from "./with-user";
+import { workshopCan } from "./workshop-can";
 
 /** SQLSTATE of a check violation and of a foreign key violation (`restrict`, or the item vanished). */
 const CHECK_VIOLATION = "23514";
@@ -236,13 +237,7 @@ function movementQueries(
           itemUnit: item.unit,
         }));
       }),
-    canSeeMoney: (ctx) =>
-      withUser(ctx, async (tx) => {
-        const rows = await tx.execute<{ allowed: boolean }>(
-          sql`select private.workshop_can(${ctx.userId}::uuid, 'money') as allowed`,
-        );
-        return rows[0]?.allowed === true;
-      }),
+    canSeeMoney: (ctx) => workshopCan(withUser, ctx, "money"),
   };
 }
 

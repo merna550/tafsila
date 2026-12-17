@@ -1,10 +1,11 @@
 /** Drizzle quote repository: every query runs as the user through withUser, so RLS (permission `money`) decides what is visible. */
 import type { PriceTemplate } from "@tafsila/schemas";
-import { and, asc, desc, eq, gte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ne } from "drizzle-orm";
 import type { QuoteRepository, StoredQuote } from "../../ports/quote-repository";
 import { orderQuotes, priceTemplates } from "./order-quotes-schema";
 import { clients, orders } from "./schema";
 import type { WithUser } from "./with-user";
+import { workshopCan } from "./workshop-can";
 
 /** Most similar orders returned. */
 const SIMILAR_LIMIT = 50;
@@ -178,12 +179,6 @@ export function createQuoteRepository(withUser: WithUser): QuoteRepository {
     ...quoteQueries(withUser),
     ...templateQueries(withUser),
     ...listQueries(withUser),
-    canSeeMoney: (ctx) =>
-      withUser(ctx, async (tx) => {
-        const rows = await tx.execute<{ allowed: boolean }>(
-          sql`select private.workshop_can(${ctx.userId}::uuid, 'money') as allowed`,
-        );
-        return rows[0]?.allowed === true;
-      }),
+    canSeeMoney: (ctx) => workshopCan(withUser, ctx, "money"),
   };
 }

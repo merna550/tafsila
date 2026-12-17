@@ -1193,5 +1193,87 @@
     },
     "status": 200,
     "has": ["id", "archivedAt"]
+  },
+  {
+    "name": "62 Create a client for the reports",
+    "method": "POST",
+    "path": "/api/clients",
+    "body": {
+      "name": "Report client"
+    },
+    "status": 201,
+    "capture": {
+      "reportClientId": "id"
+    }
+  },
+  {
+    "name": "63 Preview a client statement",
+    "method": "POST",
+    "path": "/api/reports/preview",
+    "body": {
+      "kind": "client_statement",
+      "clientId": "{{reportClientId}}",
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "include": {
+        "notes": false
+      }
+    },
+    "status": 200,
+    "has": ["report"]
+  },
+  {
+    "name": "64 Preview the workshop income",
+    "method": "POST",
+    "path": "/api/reports/preview",
+    "body": {
+      "kind": "workshop_income",
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    "status": 200,
+    "has": ["report"]
+  },
+  {
+    "name": "65 Issue a measurement card",
+    "method": "POST",
+    "path": "/api/reports",
+    "body": {
+      "kind": "measurement_card",
+      "clientId": "{{reportClientId}}",
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "sentVia": "print"
+    },
+    "status": 201,
+    "has": ["id", "number", "report"],
+    "capture": {
+      "reportId": "id"
+    }
+  },
+  {
+    "name": "66 List the previous reports",
+    "method": "GET",
+    "path": "/api/reports?limit=5",
+    "status": 200,
+    "has": ["items", "total"]
+  },
+  {
+    "name": "67 Open the report again",
+    "method": "GET",
+    "path": "/api/reports/{{reportId}}",
+    "status": 200,
+    "has": ["id", "number", "report"]
+  },
+  {
+    "name": "ERR 68 Statement for a missing client",
+    "method": "POST",
+    "path": "/api/reports",
+    "body": {
+      "kind": "client_statement",
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    "status": 400
   }
 ]

@@ -7,6 +7,7 @@ import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentReportRepository } from "../../ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { PortfolioRepository } from "../../ports/portfolio-repository";
+import type { ReportRepository } from "../../ports/report-repository";
 import type { StockRepository } from "../../ports/stock-repository";
 import type { QuoteRepository } from "../../ports/quote-repository";
 import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
@@ -35,6 +36,7 @@ export interface Repositories {
   readonly fitCorrections: FitCorrectionRepository;
   readonly orderPayments: OrderPaymentRepository;
   readonly orderPaymentReports: OrderPaymentReportRepository;
+  readonly reports: ReportRepository;
   readonly stock: StockRepository;
   readonly quotes: QuoteRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
@@ -234,6 +236,7 @@ export function createRejectingRepositories(): Repositories {
     fitCorrections: rejectingFitCorrections(),
     orderPayments: { create: failing(), list: failing(), void: failing() },
     orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
+    reports: { can: failing(), clientLedger: failing(), issue: failing(), list: failing(), get: failing() },
     stock: rejectingStock(),
     quotes: rejectingQuotes(),
     workshopProfiles: rejectingWorkshopProfiles(),
