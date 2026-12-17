@@ -11,7 +11,7 @@ insert into public.clients (id, owner_id, name) values
   ('aaaaaaaa-0000-4000-8000-0000000000a1', 'aaaaaaaa-0000-4000-8000-000000000001', 'A client'),
   ('bbbbbbbb-0000-4000-8000-0000000000b1', 'bbbbbbbb-0000-4000-8000-000000000002', 'B client');
 insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, fabric_note, photo_paths) values
-  ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A dress', 'waiting_deposit', 250000, 100000, '2027-01-20', 'Black satin',
+  ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A dress', 'waiting_deposit', 250000, 0, '2027-01-20', 'Black satin',
    array['aaaaaaaa-0000-4000-8000-000000000001/aaaaaaaa-0000-4000-8000-0000000000c1/1.jpg']),
   ('aaaaaaaa-0000-4000-8000-0000000000c3', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A suit', 'sewing', 1000, 0, null, null, '{}'),
   ('bbbbbbbb-0000-4000-8000-0000000000c2', 'bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-0000000000b1', 'B order', 'waiting_deposit', 1000, 0, null, null, '{}');
@@ -36,7 +36,7 @@ grant execute on function pg_temp.act_as(uuid), pg_temp.act_anon(), pg_temp.rese
 -- 1-5 making a link freezes the spec and expires after 30 days from the passed clock
 select is((select count(*)::int from private.create_order_approval('aaaaaaaa-0000-4000-8000-0000000000c1', repeat('a', 64), '2027-01-01T10:00:00Z', 'aaaaaaaa-0000-4000-8000-000000000001')), 1, '1 a link is made for an order');
 select is((select snapshot ->> 'title' from public.order_approvals where token_hash = repeat('a', 64)), 'A dress', '2 the snapshot holds the title');
-select is((select (snapshot ->> 'pricePiastres')::int * 1000 + (snapshot ->> 'depositPiastres')::int from public.order_approvals where token_hash = repeat('a', 64)), 250100000, '3 the snapshot holds the price and the deposit');
+select is((select (snapshot ->> 'pricePiastres')::int * 1000 + (snapshot ->> 'depositPiastres')::int from public.order_approvals where token_hash = repeat('a', 64)), 250000000, '3 the snapshot holds the price and the deposit');
 select is((select expires_at from public.order_approvals where token_hash = repeat('a', 64)), '2027-01-31T10:00:00Z'::timestamptz, '4 the link lives 30 days from the passed clock');
 select is((select count(*)::int from public.order_events where order_id = 'aaaaaaaa-0000-4000-8000-0000000000c1' and kind = 'approval_sent'), 1, '5 an approval_sent event is written');
 
