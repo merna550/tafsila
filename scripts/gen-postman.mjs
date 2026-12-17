@@ -28,6 +28,7 @@ const JOURNEY_FOLDERS = new Set([
   "workshop",
   "approval",
   "fitting",
+  "reports",
 ]);
 
 /**
