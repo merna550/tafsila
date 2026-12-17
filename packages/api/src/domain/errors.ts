@@ -282,6 +282,26 @@ export const ERROR_CATALOGUE = {
     messageAr: "الحد الأقصى 6 صور لكل طلب، احذفي صورة قبل إضافة غيرها",
     messageEn: "An order holds at most 6 photos, remove one before adding another",
   },
+  FIT_NO_PATTERN: {
+    status: 409,
+    messageAr: "الطلب غير مربوط بباترون، يمكن حفظ التعديلات كملاحظة فقط",
+    messageEn: "This order has no linked pattern, so corrections can only be saved as notes",
+  },
+  FIT_CORRECTIONS_CHANGED: {
+    status: 409,
+    messageAr: "تغيّرت التعديلات أثناء التطبيق، حدّثي الصفحة وحاولي مرة أخرى",
+    messageEn: "The corrections changed while they were being applied, reload and try again",
+  },
+  FIT_NOTHING_TO_APPLY: {
+    status: 409,
+    messageAr: "لا توجد تعديلات لتطبيقها على الباترون",
+    messageEn: "There are no pending corrections to apply to the pattern",
+  },
+  FIT_PHOTO_NOT_FOUND: {
+    status: 404,
+    messageAr: "صورة البروفة غير موجودة",
+    messageEn: "That fitting photo does not exist",
+  },
   ORDER_PHOTO_NOT_FOUND: {
     status: 404,
     messageAr: "صورة الطلب غير موجودة",

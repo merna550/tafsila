@@ -59,6 +59,7 @@ export type Database = {
           label: string;
           size_label: string | null;
           data: Json;
+          source: "manual" | "chart" | "fitting" | "import";
           created_at: string;
         };
         Insert: {
@@ -68,8 +69,15 @@ export type Database = {
           label: string;
           size_label?: string | null;
           data: Json;
+          source?: "manual" | "chart" | "fitting" | "import";
         };
-        Update: { client_id?: string | null; label?: string; size_label?: string | null; data?: Json };
+        Update: {
+          client_id?: string | null;
+          label?: string;
+          size_label?: string | null;
+          data?: Json;
+          source?: "manual" | "chart" | "fitting" | "import";
+        };
       };
       size_charts: {
         Row: {

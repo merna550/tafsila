@@ -2,7 +2,11 @@
 import { measurementsSchema, type SaveMeasurementSetInput } from "@tafsila/schemas";
 import { desc, eq, sql } from "drizzle-orm";
 import { NotFoundError } from "../../domain/errors";
-import type { MeasurementSetRepository, StoredMeasurementSet } from "../../ports/measurement-set-repository";
+import type {
+  MeasurementSetRepository,
+  MeasurementSetSource,
+  StoredMeasurementSet,
+} from "../../ports/measurement-set-repository";
 import { measurementSets } from "./schema";
 import type { Tx, WithUser } from "./with-user";
 
@@ -58,12 +62,14 @@ function toSet(row: SetDbRow): StoredMeasurementSet {
  * @param tx - Transaction running as the user.
  * @param ownerId - The caller's id.
  * @param input - Validated set.
+ * @param source - Where the set came from.
  * @returns The stored set.
  */
-async function insertSet(
+export async function insertSet(
   tx: Tx,
   ownerId: string,
   input: SaveMeasurementSetInput,
+  source: MeasurementSetSource = "manual",
 ): Promise<StoredMeasurementSet> {
   try {
     const [row] = await tx
@@ -74,6 +80,7 @@ async function insertSet(
         label: input.label,
         sizeLabel: input.sizeLabel ?? null,
         data: input.measurements,
+        source,
       })
       .returning();
     if (!row) throw new Error("insert returned no row");
@@ -92,7 +99,7 @@ async function insertSet(
  */
 export function createMeasurementSetRepository(withUser: WithUser): MeasurementSetRepository {
   return {
-    create: (ctx, input) => withUser(ctx, (tx) => insertSet(tx, ctx.userId, input)),
+    create: (ctx, input, source) => withUser(ctx, (tx) => insertSet(tx, ctx.userId, input, source)),
     list: (ctx, { clientId, limit, offset }) =>
       withUser(ctx, async (tx) => {
         const where = clientId ? eq(measurementSets.clientId, clientId) : undefined;

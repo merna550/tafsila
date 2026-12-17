@@ -442,6 +442,61 @@
     "status": 204
   },
   {
+    "name": "04e71 Note a fit correction on the order",
+    "method": "PUT",
+    "path": "/api/orders/{{orderId}}/fit-corrections",
+    "body": {
+      "corrections": [
+        {
+          "measurementKey": "waist",
+          "deltaMm": -20,
+          "note": "Tight at the side"
+        }
+      ]
+    },
+    "status": 200,
+    "has": ["corrections", "pattern", "preview"]
+  },
+  {
+    "name": "04e72 Read the fit corrections",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/fit-corrections",
+    "status": 200,
+    "has": ["corrections", "pattern", "preview"]
+  },
+  {
+    "name": "04e74 Get a signed upload URL for the front fitting photo",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/fit-photos",
+    "body": {
+      "slot": "front",
+      "contentType": "image/jpeg",
+      "sizeBytes": 120000
+    },
+    "status": 201,
+    "has": ["slot", "path", "signedUrl", "token"]
+  },
+  {
+    "name": "04e75 List the fitting photos",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/fit-photos",
+    "status": 200,
+    "has": ["photos"]
+  },
+  {
+    "name": "04e76 Remove the front fitting photo",
+    "method": "DELETE",
+    "path": "/api/orders/{{orderId}}/fit-photos/front",
+    "status": 204
+  },
+  {
+    "name": "04e77 Correction hints of the client (none yet)",
+    "method": "GET",
+    "path": "/api/clients/{{clientId}}/correction-hints",
+    "status": 200,
+    "has": ["hints"]
+  },
+  {
     "name": "04f Delete the order",
     "method": "DELETE",
     "path": "/api/orders/{{orderId}}",

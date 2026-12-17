@@ -238,3 +238,8 @@ select '00000000-0000-4000-8000-0000000000f3', '00000000-0000-4000-8000-00000000
 from public.pattern_versions where id = '00000000-0000-4000-8000-0000000000f1';
 update public.designs set current_version_id = '00000000-0000-4000-8000-0000000000f3'
   where id = '00000000-0000-4000-8000-0000000000d2';
+
+-- Fit corrections (issue #445): the delivered Kaftan was fitted; two corrections are noted (waist 2 cm smaller, sleeve 1.5 cm longer).
+insert into public.fit_corrections (order_id, owner_id, position, measurement_key, delta_mm, note) values
+  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 1, 'waist', -20, 'Tight at the side'),
+  ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 2, 'armLength', 15, 'Short at the wrist');

@@ -76,6 +76,21 @@ export interface OrderEventRow extends OrderEvent {
 /** A measurement set row (without warnings) plus its owner. */
 export interface SetRow extends Omit<MeasurementSet, "warnings"> {
   readonly ownerId: string;
+  /** Where the set came from (the `source` column). */
+  readonly source?: "manual" | "chart" | "fitting" | "import";
+}
+
+/** A fit correction row plus its order and owner. */
+export interface FitCorrectionRow {
+  readonly id: string;
+  readonly orderId: string;
+  readonly ownerId: string;
+  readonly position: number;
+  readonly measurementKey: string;
+  readonly deltaMm: number;
+  readonly note: string | null;
+  readonly appliedVersionId: string | null;
+  readonly createdAt: string;
 }
 
 /** A design row plus its owner. */
@@ -172,6 +187,10 @@ export interface MemoryStore {
   orderCounters: Map<string, number>;
   /** Photo object paths per order id (the `orders.photo_paths` column). */
   orderPhotoPaths: Map<string, string[]>;
+  /** Fit corrections in insertion order. */
+  fitCorrections: FitCorrectionRow[];
+  /** Fitting photo paths per order id (`fit_front_path`, `fit_back_path`). */
+  fitPhotoPaths: Map<string, { front?: string; back?: string }>;
   /** Measurement set rows in insertion order. */
   sets: SetRow[];
   /** Design rows in insertion order. */
@@ -261,6 +280,8 @@ export function createMemoryStore(): MemoryStore {
     stockMovements: [],
     orderCounters: new Map(),
     orderPhotoPaths: new Map(),
+    fitCorrections: [],
+    fitPhotoPaths: new Map(),
     sets: [],
     designs: [],
     versions: [],

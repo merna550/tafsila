@@ -52,6 +52,7 @@ import { createQuoteRepository } from "./adapters/supabase/quote-repository";
 import { createIncomingRequestRepository } from "./adapters/supabase/incoming-request-repository";
 import { createOrderApprovalRepository } from "./adapters/supabase/order-approval-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
+import { createFitCorrectionRepository } from "./adapters/supabase/fit-correction-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
 import { createDesignRepository } from "./adapters/supabase/design-repository";
@@ -97,6 +98,7 @@ import type { PortfolioRepository } from "./ports/portfolio-repository";
 import type { StockRepository } from "./ports/stock-repository";
 import type { QuoteRepository } from "./ports/quote-repository";
 import type { WorkshopProfileRepository } from "./ports/workshop-profile-repository";
+import type { FitCorrectionRepository } from "./ports/fit-correction-repository";
 import type { OrderRepository } from "./ports/order-repository";
 import type { DesignRepository } from "./ports/design-repository";
 import type { ErrorReporter } from "./ports/error-reporter";
@@ -137,6 +139,8 @@ export interface Container {
   readonly clients: ClientRepository;
   /** The signed-in user's orders. */
   readonly orders: OrderRepository;
+  /** The corrections noted at fittings and the transaction that applies them. */
+  readonly fitCorrections: FitCorrectionRepository;
   /** The payments of the signed-in user's orders. */
   readonly orderPayments: OrderPaymentRepository;
   /** Read-only payment reports: the payments page, the period summary and the balances per client. */
@@ -258,6 +262,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     planLimits: createPlanLimits(withApiRole, chatPerDesign(source)),
     clients: createClientRepository(withUser),
     orders: createOrderRepository(withUser),
+    fitCorrections: createFitCorrectionRepository(withUser),
     orderPayments: createOrderPaymentRepository(withUser),
     orderPaymentReports: createOrderPaymentReportRepository(withUser),
     stock: createStockRepository(withUser),
