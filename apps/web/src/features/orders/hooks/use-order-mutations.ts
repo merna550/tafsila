@@ -8,9 +8,11 @@ import {
   type Order,
   type OrderPayment,
   type OrderStage,
+  type VoidOrderPaymentInput,
 } from "@tafsila/schemas";
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { z } from "zod";
+import { PAYMENT_REPORTS_KEY } from "@/entities/order";
 import { apiRequest } from "@/shared/api";
 import { clientKeys } from "@/features/clients";
 import {
@@ -87,19 +89,63 @@ export function useUpdateOrder(id: string): UseMutationResult<Order, Error, Orde
   });
 }
 
+/** What recording a payment needs: the order it is for and the payment itself. */
+export interface RecordPaymentVariables {
+  /** The order the money is for. */
+  readonly orderId: string;
+  /** The payment. */
+  readonly payment: CreateOrderPaymentInput;
+}
+
+/**
+ * Returns a function that refreshes the orders and the payments page, because a payment moves both.
+ *
+ * @returns The invalidation function.
+ */
+function useInvalidateMoney(): () => Promise<void> {
+  const invalidateOrders = useInvalidateOrders();
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([invalidateOrders(), queryClient.invalidateQueries({ queryKey: PAYMENT_REPORTS_KEY })]);
+  };
+}
+
 /**
  * Records a payment on an order; the server adds it to the ledger and moves the paid amount.
  *
- * @param id - Order id.
- * @returns The mutation; its variable is the payment, its result the stored payment.
+ * @returns The mutation; its variable names the order and the payment, its result is the stored payment.
  */
-export function useRecordPayment(
-  id: string,
-): UseMutationResult<OrderPayment, Error, CreateOrderPaymentInput> {
-  const invalidate = useInvalidateOrders();
+export function useRecordPayment(): UseMutationResult<OrderPayment, Error, RecordPaymentVariables> {
+  const invalidate = useInvalidateMoney();
   return useMutation({
-    mutationFn: (payment: CreateOrderPaymentInput) =>
-      apiRequest(`/orders/${id}/payments`, { method: "POST", body: payment, schema: orderPaymentSchema }),
+    mutationFn: ({ orderId, payment }: RecordPaymentVariables) =>
+      apiRequest(`/orders/${orderId}/payments`, {
+        method: "POST",
+        body: payment,
+        schema: orderPaymentSchema,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+/**
+ * Voids a payment with a reason; the row stays in the ledger and the balance returns to the order.
+ *
+ * @returns The mutation; its variable is the payment id and the reason.
+ */
+export function useVoidPayment(): UseMutationResult<
+  OrderPayment,
+  Error,
+  { readonly paymentId: string; readonly input: VoidOrderPaymentInput }
+> {
+  const invalidate = useInvalidateMoney();
+  return useMutation({
+    mutationFn: ({ paymentId, input }) =>
+      apiRequest(`/order-payments/${paymentId}/void`, {
+        method: "POST",
+        body: input,
+        schema: orderPaymentSchema,
+      }),
     onSuccess: invalidate,
   });
 }

@@ -153,7 +153,8 @@
     "orders": "الطلبات",
     "sizeCharts": "جداول المقاسات",
     "stock": "القماش والبواقي",
-    "profile": "ملفي المهني"
+    "profile": "ملفي المهني",
+    "payments": "المدفوعات"
   },
   "measurements": {
     "unit": "سم",
@@ -1898,7 +1899,8 @@
     "sections": {
       "workshop": "الورشة",
       "patterns": "الباترون",
-      "account": "الحساب"
+      "account": "الحساب",
+      "money": "المال والمتابعة"
     }
   },
   "orders": {
@@ -1949,7 +1951,18 @@
       "paid": "المدفوع",
       "balance": "المتبقّي",
       "progress": "نسبة المدفوع من السعر",
-      "record": "تسجيل دفعة"
+      "record": "تسجيل دفعة",
+      "history": {
+        "title": "الدفعات",
+        "caption": "دفعات هذا الطلب",
+        "empty": "لا توجد دفعات بعد.",
+        "loading": "جارٍ تحميل الدفعات",
+        "receivedBy": "استلمتها {name}",
+        "voided": "ملغاة",
+        "voidReason": "السبب: {reason}",
+        "void": "إلغاء",
+        "voidFor": "إلغاء الدفعة بقيمة {amount}"
+      }
     },
     "form": {
       "createTitle": "طلب جديد",
@@ -2036,7 +2049,20 @@
         "wallet": "محفظة إلكترونية",
         "bank": "تحويل بنكي",
         "other": "أخرى"
-      }
+      },
+      "order": "الطلب",
+      "orderOption": "{client} · {title} · متبقٍّ {remaining}",
+      "quickLabel": "مبلغ سريع",
+      "quick": {
+        "all": "كامل المتبقّي",
+        "half": "النصف",
+        "other": "مبلغ آخر"
+      },
+      "receivedBy": "استلمتها",
+      "receivedByHint": "اتركيه فارغًا لاسمكِ",
+      "receipt": "إرسال إيصال للعميلة على واتساب",
+      "afterSaving": "بعد التسجيل",
+      "paidInFull": "الطلب مدفوع بالكامل"
     },
     "delete": {
       "title": "حذف هذا الطلب؟",
@@ -2048,7 +2074,8 @@
     "toast": {
       "stage": "تم تغيير المرحلة",
       "payment": "تم تسجيل الدفعة",
-      "deleted": "تم حذف الطلب"
+      "deleted": "تم حذف الطلب",
+      "voided": "أُلغيت الدفعة"
     },
     "views": {
       "label": "طريقة العرض",
@@ -2112,6 +2139,15 @@
       "use": "استخدام من المخزن",
       "loading": "جاري التحميل",
       "empty": "لسه ما اتخصمش حاجة من المخزن للطلب ده."
+    },
+    "voidDialog": {
+      "title": "إلغاء هذه الدفعة؟",
+      "description": "ستُشطب الدفعة بقيمة {amount} ويعود المبلغ إلى المتبقّي. يبقى السطر في السجل مع سببكِ.",
+      "reason": "السبب",
+      "reasonRequired": "اكتبي سبب الإلغاء",
+      "close": "إغلاق",
+      "cancel": "إبقاء الدفعة",
+      "confirm": "إلغاء الدفعة"
     }
   },
   "whatsapp": {
@@ -2133,12 +2169,14 @@
       "kinds": {
         "stageUpdate": "تحديث الحالة",
         "paymentReminder": "تذكير بدفعة",
-        "fittingAppointment": "موعد بروفة"
+        "fittingAppointment": "موعد بروفة",
+        "paymentReceipt": "إيصال دفعة"
       },
       "unavailable": {
         "stageUpdate": "غير متاح",
         "paymentReminder": "لا يوجد مبلغ متبقٍّ على هذا الطلب",
-        "fittingAppointment": "لا يوجد موعد بروفة محدد لهذا الطلب"
+        "fittingAppointment": "لا يوجد موعد بروفة محدد لهذا الطلب",
+        "paymentReceipt": "لا توجد دفعة لكتابة إيصالها"
       },
       "textLabel": "النص",
       "previewLabel": "معاينة",
@@ -2654,6 +2692,79 @@
       "nothing": "لم يبقَ شيء لتطبيقه. أُعيد تحميل الصفحة.",
       "invalid": "لا يمكن رسم الباترون بهذه التعديلات.",
       "invalidTitle": "لم يُطبَّق شيء ولم يُحفظ على الباترون"
+    }
+  },
+  "payments": {
+    "title": "المدفوعات",
+    "record": "تسجيل دفعة",
+    "period": {
+      "label": "الفترة",
+      "month": "هذا الشهر",
+      "threeMonths": "٣ أشهر",
+      "year": "هذه السنة"
+    },
+    "cards": {
+      "collected": "المحصّل",
+      "collectedCount": "{count, plural, one {من دفعة} two {من دفعتين} few {من # دفعات} other {من # دفعة}}",
+      "owed": "متبقٍّ عند العملاء",
+      "owedClients": "{count, plural, one {عند عميلة} two {عند عميلتين} few {عند # عميلات} other {عند # عميلة}}",
+      "late": "متأخر عن موعده",
+      "lateClients": "{count, plural, one {عميلة} two {عميلتان} few {# عميلات} other {# عميلة}}",
+      "lateOrders": "{count, plural, one {طلب متأخر} two {طلبان متأخران} few {# طلبات متأخرة} other {# طلبًا متأخرًا}}",
+      "lateLink": "من عليها دفعات",
+      "method": "طريقة الدفع",
+      "methodEmpty": "لا دفعات في هذه الفترة"
+    },
+    "tabs": {
+      "label": "أقسام المدفوعات",
+      "movements": "الحركات",
+      "outstanding": "المتبقّي حسب العميلة"
+    },
+    "search": "بحث باسم العميلة أو الطلب",
+    "table": {
+      "captionMovements": "دفعات الفترة",
+      "date": "التاريخ",
+      "client": "العميلة",
+      "order": "الطلب",
+      "method": "الطريقة",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "orderValue": "#{number} {title}"
+    },
+    "status": {
+      "deposit": "عربون",
+      "partial": "دفعة جزئية",
+      "full": "اكتمل الدفع"
+    },
+    "outstanding": {
+      "caption": "ما تبقّى على كل عميلة",
+      "client": "العميلة",
+      "remaining": "المتبقّي",
+      "orders": "طلبات مفتوحة",
+      "late": "التأخير",
+      "daysLate": "{count, plural, one {متأخر يوم} two {متأخر يومين} few {متأخر # أيام} other {متأخر # يومًا}}",
+      "onTime": "غير متأخر",
+      "remind": "تذكير",
+      "remindFor": "تذكير {name} بالدفعة",
+      "total": "إجمالي المتبقّي: {amount}",
+      "pieceFallback": "الطلبات",
+      "empty": {
+        "title": "لا أحد عليه مبلغ",
+        "description": "كل الطلبات مدفوعة بالكامل."
+      }
+    },
+    "empty": {
+      "title": "لا دفعات في هذه الفترة",
+      "description": "سجّلي أول دفعة لتري أموالكِ هنا.",
+      "action": "تسجيل دفعة"
+    },
+    "noResults": {
+      "title": "لا نتائج",
+      "description": "جرّبي اسمًا آخر أو رقم الطلب."
+    },
+    "more": "عرض المزيد",
+    "pickOrder": {
+      "none": "كل الطلبات مدفوعة بالكامل، فلا شيء لتسجيله."
     }
   }
 }

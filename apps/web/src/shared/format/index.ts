@@ -6,4 +6,4 @@ export {
   type DateLocale,
 } from "./format-relative-time";
 export { mmToCmText, parseOverride, type OverrideInput } from "./length-units";
-export { formatCairoDate, formatCairoTime } from "./format-cairo-date-time";
+export { formatCairoDate, formatCairoDay, formatCairoTime } from "./format-cairo-date-time";

@@ -14,6 +14,12 @@ export interface TargetValues {
   readonly date?: string;
   /** Time of the next appointment, formatted. */
   readonly time?: string;
+  /** Receipt target only: the amount just received, formatted. Its presence makes the receipt the only kind offered. */
+  readonly receiptAmount?: string;
+  /** Receipt target only: the day it was received, formatted. */
+  readonly receiptDate?: string;
+  /** Receipt target only: what is still owed after it, formatted ("0 EGP" when paid in full). */
+  readonly receiptRemaining?: string;
 }
 
 /** Who the message is for and what it is about; every value is already formatted by the caller. */
@@ -35,6 +41,7 @@ const KIND_NEEDS: Readonly<Record<MessageKind, readonly (keyof TargetValues)[]>>
   stageUpdate: ["stage"],
   paymentReminder: ["remaining"],
   fittingAppointment: ["date", "time"],
+  paymentReceipt: ["receiptAmount", "receiptDate", "receiptRemaining"],
 };
 
 /**
@@ -49,13 +56,18 @@ export function isKindAvailable(kind: MessageKind, values: TargetValues): boolea
 }
 
 /**
- * Lists every kind with whether it can be written now, in the display order.
+ * Lists the kinds with whether each can be written now, in the display order. A receipt target (one that carries a received
+ * amount) offers the receipt alone; every other target never offers it.
  *
  * @param values - The target's values.
- * @returns One entry per kind.
+ * @returns One entry per offered kind.
  */
 export function kindOptions(values: TargetValues): { kind: MessageKind; available: boolean }[] {
-  return ORDER_MESSAGE_KINDS.map((kind) => ({ kind, available: isKindAvailable(kind, values) }));
+  const receipt = (values.receiptAmount ?? "").trim() !== "";
+  return ORDER_MESSAGE_KINDS.filter((kind) => (kind === "paymentReceipt") === receipt).map((kind) => ({
+    kind,
+    available: isKindAvailable(kind, values),
+  }));
 }
 
 /**
@@ -65,7 +77,8 @@ export function kindOptions(values: TargetValues): { kind: MessageKind; availabl
  * @returns The kind to select first.
  */
 export function firstKind(values: TargetValues): MessageKind {
-  return kindOptions(values).find((option) => option.available)?.kind ?? ORDER_MESSAGE_KINDS[0];
+  const options = kindOptions(values);
+  return (options.find((option) => option.available) ?? options[0])?.kind ?? ORDER_MESSAGE_KINDS[0];
 }
 
 /**

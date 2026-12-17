@@ -1,128 +1,87 @@
-/** Dialog to record a payment (amount, method, date): it becomes one row of the order's ledger, never above the price. */
-import {
-  ORDER_PAYMENT_METHODS,
-  type CreateOrderPaymentInput,
-  type OrderPaymentMethod,
-} from "@tafsila/schemas";
-import { Button, Dialog, FormField, Input, Select } from "@tafsila/ui";
+/** Dialog to record a payment: order (when there is a choice), amount with quick choices, method, date, receiver and an optional WhatsApp receipt; it becomes one row of the order's ledger, never above the price. */
+import { Button, Dialog } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { useState, type ReactElement } from "react";
-import { useMoney } from "@/entities/order";
-import { parsePiastres } from "../model/order-view";
+import type { ReactElement } from "react";
+import { usePaymentForm, type PaymentSubmission } from "../hooks/use-payment-form";
+import type { PayableOrder } from "../model/payment-form";
+import { AmountField, MethodDateReceiver, OrderPicker, ReceiptAndHint } from "./RecordPaymentFields";
 
 /** Props for {@link RecordPaymentDialog}. */
-interface RecordPaymentDialogProps {
+export interface RecordPaymentDialogProps {
   /** Whether the dialog is open. */
   readonly open: boolean;
   /** Called when it asks to open or close. */
   readonly onOpenChange: (open: boolean) => void;
-  /** What is still owed, in piastres. */
-  readonly balance: number;
+  /** The orders a payment can go on; with more than one the dialog shows the picker. */
+  readonly orders: readonly PayableOrder[];
   /** Called with the payment to record. */
-  readonly onConfirm: (payment: CreateOrderPaymentInput) => void;
+  readonly onConfirm: (submission: PaymentSubmission) => void;
   /** True while saving. */
   readonly pending: boolean;
   /** Page direction. */
   readonly dir: "rtl" | "ltr";
 }
 
-/** Props for {@link MethodAndDate}. */
-interface MethodAndDateProps {
-  readonly dir: "rtl" | "ltr";
-  readonly method: OrderPaymentMethod;
-  readonly onMethod: (method: OrderPaymentMethod) => void;
-  readonly paidOn: string;
-  readonly onPaidOn: (day: string) => void;
-}
+/** Props for {@link PaymentFormBody}. */
+type PaymentFormBodyProps = Omit<RecordPaymentDialogProps, "open">;
 
 /**
- * The method and date fields of the payment dialog.
+ * The form inside the open dialog; it exists only while open, so every opening starts from "full remaining".
  *
- * @param props - Direction, values and setters.
- * @returns The two fields.
+ * @param props - The orders, handlers and direction.
+ * @returns The form.
  */
-function MethodAndDate({
+function PaymentFormBody({
+  orders,
+  onConfirm,
+  onOpenChange,
+  pending,
   dir,
-  method,
-  onMethod,
-  paidOn,
-  onPaidOn,
-}: Readonly<MethodAndDateProps>): ReactElement {
+}: Readonly<PaymentFormBodyProps>): ReactElement {
   const t = useTranslations("orders.paymentDialog");
+  const form = usePaymentForm(orders);
   return (
-    <>
-      <FormField label={t("method")}>
-        {(control) => (
-          <Select
-            {...control}
-            dir={dir}
-            value={method}
-            onValueChange={(value) => onMethod(value as OrderPaymentMethod)}
-            options={ORDER_PAYMENT_METHODS.map((value) => ({ value, label: t(`methods.${value}`) }))}
-          />
-        )}
-      </FormField>
-      <FormField label={t("paidOn")} hint={t("paidOnHint")}>
-        {(control) => (
-          <Input type="date" {...control} value={paidOn} onChange={(e) => onPaidOn(e.target.value)} />
-        )}
-      </FormField>
-    </>
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (form.submission) onConfirm(form.submission);
+      }}
+    >
+      {orders.length > 1 ? <OrderPicker form={form} orders={orders} dir={dir} /> : null}
+      <AmountField form={form} />
+      <MethodDateReceiver form={form} dir={dir} />
+      <ReceiptAndHint form={form} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" disabled={pending || form.submission === null}>
+          {t("confirm")}
+        </Button>
+      </div>
+    </form>
   );
 }
 
 /**
  * Renders the payment dialog.
  *
- * @param props - Open state, balance and handlers.
+ * @param props - Open state, orders and handlers.
  * @returns The dialog.
  */
-export function RecordPaymentDialog(props: Readonly<RecordPaymentDialogProps>): ReactElement {
-  const { open, onOpenChange, balance, onConfirm, pending, dir } = props;
+export function RecordPaymentDialog({ open, ...rest }: Readonly<RecordPaymentDialogProps>): ReactElement {
   const t = useTranslations("orders.paymentDialog");
-  const money = useMoney();
-  const [text, setText] = useState("");
-  const [method, setMethod] = useState<OrderPaymentMethod>("cash");
-  const [paidOn, setPaidOn] = useState("");
-  const amount = parsePiastres(text);
-  const invalid = text.trim() !== "" && (amount === null || amount === 0 || amount > balance);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} dir={dir} title={t("title")} closeLabel={t("close")}>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (amount !== null && amount > 0 && amount <= balance) {
-            onConfirm({ amountPiastres: amount, method, ...(paidOn === "" ? {} : { paidOn }) });
-          }
-        }}
-      >
-        <FormField
-          label={t("amount")}
-          hint={t("hint", { balance: money(balance) })}
-          error={invalid ? t("invalid", { balance: money(balance) }) : undefined}
-        >
-          {(control) => (
-            <Input
-              inputMode="decimal"
-              autoComplete="off"
-              {...control}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          )}
-        </FormField>
-        <MethodAndDate dir={dir} method={method} onMethod={setMethod} paidOn={paidOn} onPaidOn={setPaidOn} />
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={pending || amount === null || amount === 0 || invalid}>
-            {t("confirm")}
-          </Button>
-        </div>
-      </form>
+    <Dialog
+      open={open}
+      onOpenChange={rest.onOpenChange}
+      dir={rest.dir}
+      title={t("title")}
+      closeLabel={t("close")}
+    >
+      {open && rest.orders.length > 0 ? <PaymentFormBody {...rest} /> : null}
     </Dialog>
   );
 }

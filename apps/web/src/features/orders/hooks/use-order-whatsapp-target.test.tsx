@@ -54,6 +54,7 @@ function messages(order: Order, locale: "ar" | "en"): string[] {
             remaining: target.values.remaining ?? "",
             date: target.values.date ?? "",
             time: target.values.time ?? "",
+            amount: "",
           }).text,
       )
       .join("\n");

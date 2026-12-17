@@ -9,6 +9,7 @@ describe("workshop nav", () => {
       "/clients",
       "/size-charts",
       "/stock",
+      "/payments",
       "/designs",
       "/profile",
       "/settings",
@@ -19,6 +20,12 @@ describe("workshop nav", () => {
     const account = (admin: boolean) =>
       workshopSections(admin).find((s) => s.key === "account")?.items.length;
     expect([account(false), account(true)]).toEqual([2, 3]);
+  });
+
+  it("lists payments under its own money section and counts /payments as workshop", () => {
+    const money = workshopSections(false).find((s) => s.key === "money");
+    expect(money?.items.map((item) => item.href)).toEqual(["/payments"]);
+    expect(isWorkshopPath("/payments")).toBe(true);
   });
 
   it("treats /clients and what is below it as the workshop area", () => {
