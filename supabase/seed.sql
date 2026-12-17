@@ -243,3 +243,11 @@ update public.designs set current_version_id = '00000000-0000-4000-8000-00000000
 insert into public.fit_corrections (order_id, owner_id, position, measurement_key, delta_mm, note) values
   ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 1, 'waist', -20, 'Tight at the side'),
   ('00000000-0000-4000-8000-0000000000c6', '00000000-0000-4000-8000-000000000002', 2, 'armLength', 15, 'Short at the wrist');
+
+-- Reports (issue #449): the pro workshop has issued one client statement for Client 1; its counter is at 1, so the next report is 2026/002.
+insert into public.workshop_reports (id, owner_id, year, seq, kind, client_id, from_day, to_day, include, created_by) values
+  ('00000000-0000-4000-8000-0000000000f4', '00000000-0000-4000-8000-000000000002', 2026, 1, 'client_statement',
+   '00000000-0000-4000-8000-0000000000b1', '2026-12-01', '2026-12-31',
+   '{"orders": true, "payments": true, "totals": true, "notes": true}', '00000000-0000-4000-8000-000000000002');
+insert into public.workshop_report_counters (owner_id, year, last_no) values
+  ('00000000-0000-4000-8000-000000000002', 2026, 1);

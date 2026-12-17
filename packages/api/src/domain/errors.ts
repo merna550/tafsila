@@ -59,6 +59,11 @@ export const ERROR_CATALOGUE = {
     messageEn:
       "The paid amount is no longer edited on the order; record a payment with POST /api/orders/{id}/payments",
   },
+  REPORT_NOT_FOUND: {
+    status: 404,
+    messageAr: "التقرير غير موجود",
+    messageEn: "Report not found",
+  },
   STOCK_ITEM_NOT_FOUND: {
     status: 404,
     messageAr: "الصنف غير موجود في المخزن",
