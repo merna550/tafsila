@@ -153,6 +153,7 @@ describe("public workshop API", () => {
     });
     const res = await publicRead("open-shop", "visitor-2");
     expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
     const card = await body(res);
     expect(card).toMatchObject({ slug: "open-shop", area: "Maadi", portfolio: [] });
     expect(card.stats).toMatchObject({ clientsCount: 1 });

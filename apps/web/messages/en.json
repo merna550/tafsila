@@ -152,7 +152,8 @@
     "designs": "My designs",
     "orders": "Orders",
     "sizeCharts": "Size charts",
-    "stock": "Fabric stock"
+    "stock": "Fabric stock",
+    "profile": "Profile"
   },
   "measurements": {
     "unit": "cm",
@@ -2499,6 +2500,106 @@
     "errors": {
       "required": "This field is required",
       "invalid": "Enter a valid number"
+    }
+  },
+  "workshopProfile": {
+    "title": "My professional profile",
+    "subtitle": "Your work history. It is private for now and will show in the market when it launches.",
+    "notPublished": "Not published",
+    "published": "Link is on",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Profile saved",
+    "unsaved": "Unsaved changes",
+    "loadFailed": "The profile could not be loaded.",
+    "identity": {
+      "avatarAlt": "Workshop",
+      "statsNote": "Computed from your work, not editable.",
+      "years": "{count, plural, one {# year of experience} other {# years of experience}}",
+      "bulk": "Accepts bulk orders",
+      "delivered": "Pieces delivered",
+      "onTime": "On time",
+      "clients": "Clients",
+      "noData": "—",
+      "percent": "{value}%",
+      "noName": "Workshop",
+      "separator": ", "
+    },
+    "about": {
+      "title": "About the workshop",
+      "name": "Workshop name",
+      "bio": "Bio",
+      "bioPlaceholder": "A few lines about your work and what you are known for",
+      "specialties": "Specialties",
+      "specialtyAdd": "Add a specialty",
+      "specialtyAddAction": "Add",
+      "specialtyLimit": "Up to 8 specialties",
+      "presets": ["Evening dresses", "Wedding dresses", "Abayas", "Menswear", "Kids", "Alterations"],
+      "area": "Area",
+      "priceTitle": "Price range",
+      "priceMin": "From (EGP)",
+      "priceMax": "To (EGP)",
+      "leadTitle": "Usual lead time",
+      "leadMin": "From (days)",
+      "leadMax": "To (days)",
+      "years": "Years of experience",
+      "bulk": "I accept bulk orders"
+    },
+    "link": {
+      "title": "Request link",
+      "switch": "Accept requests through a public link",
+      "hint": "Clients open the link, describe what they want and send photos.",
+      "slug": "Link name",
+      "slugHint": "3 to 30 lower-case letters, digits or hyphens",
+      "locked": "The link name is fixed because the link has been turned on."
+    },
+    "errors": {
+      "required": "Required",
+      "number": "Enter a whole number",
+      "range": "Must not be below the first value",
+      "slug": "Use 3 to 30 lower-case letters, digits or hyphens",
+      "saveFailed": "The profile could not be saved."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "add": "Add photos",
+      "addTile": "Add photos to the portfolio",
+      "empty": "No photos yet. Pick your best delivered pieces.",
+      "note": "You pick each photo yourself. A client's name is never shown.",
+      "count": "{count} of {max}",
+      "alt": "Portfolio photo {n}",
+      "remove": "Remove photo {n}",
+      "earlier": "Move photo {n} earlier",
+      "later": "Move photo {n} later",
+      "removed": "Photo removed",
+      "loadFailed": "The portfolio could not be loaded.",
+      "saveFailed": "The photo could not be saved."
+    },
+    "pick": {
+      "title": "Add to the portfolio",
+      "description": "From your delivered orders or photos from your device",
+      "orders": "Delivered orders",
+      "noOrders": "No delivered order has photos yet.",
+      "loading": "Loading photos…",
+      "loadFailed": "The photos could not be loaded.",
+      "uploaded": "From your device",
+      "upload": "Upload photos from your device",
+      "uploading": "Uploading…",
+      "uploadFailed": "A photo could not be uploaded.",
+      "photoAlt": "Photo {n} of {title}",
+      "caption": "Caption (optional)",
+      "confirm": "I confirm that no face shows, or the client agreed to show it, and I know these photos are public",
+      "selected": "{count} selected",
+      "room": "Room for {count} more",
+      "full": "The portfolio is full. Remove a photo first.",
+      "submit": "Add {count, plural, one {# photo} other {# photos}}",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
+    "market": {
+      "title": "The market is not available yet",
+      "text": "When it launches, you can publish this profile so new clients and factories find you.",
+      "action": "Publish in the market"
     }
   }
 }

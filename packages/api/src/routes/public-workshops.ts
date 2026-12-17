@@ -50,7 +50,10 @@ const getRouteDef = (c: Container) =>
  * @returns A sub-app serving GET /public/workshops/{slug}.
  */
 export function publicWorkshopRoutes(container: Container): OpenAPIHono<AppEnv> {
-  return new OpenAPIHono<AppEnv>().openapi(getRouteDef(container), async (c) =>
-    c.json(await getPublicWorkshop(container, c.req.valid("param").slug), HTTP_OK),
-  );
+  return new OpenAPIHono<AppEnv>().openapi(getRouteDef(container), async (c) => {
+    const card = await getPublicWorkshop(container, c.req.valid("param").slug);
+    // The card holds signed photo URLs that expire in 5 minutes, so no cache may keep it.
+    c.header("Cache-Control", "no-store");
+    return c.json(card, HTTP_OK);
+  });
 }

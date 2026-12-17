@@ -56,3 +56,7 @@ The two `input_hash` values in `supabase/seed.sql` come from `inputHash(spec, me
 ## Design sharing (issue #369)
 
 `pro@tafsila.test` has `share_designs = true` and one design, `Pro shared dress` (the seed dress spec, no photos, no measurements). The other seed users do not share, so the admin list shows exactly that design.
+
+## Portfolio (issue #439)
+
+No portfolio rows are seeded: a row needs a photo object in the `order-photos` bucket, and `supabase/seed.sql` cannot create storage objects. Add photos from the profile screen (`/profile`) of `pro@tafsila.test`, or with `POST /api/workshop/portfolio/upload-url` then `POST /api/workshop/portfolio`. The memory API used by `pnpm api:test` starts with an empty portfolio.

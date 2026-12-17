@@ -1,4 +1,5 @@
 /** In-memory tables shared by the memory repositories, so deleting a client can cascade to its sets like the database does. */
+import type { PortfolioRow } from "../../ports/portfolio-repository";
 import type { ChatRowFields } from "../../domain/chat-message-row";
 import { DRAFT, DRAFT_CATALOGUE, DRAFT_RULES } from "@tafsila/fabric-kb";
 import { patternVersionSchema } from "@tafsila/schemas";
@@ -33,6 +34,11 @@ export interface ClientRow extends Omit<Client, "summary"> {
 
 /** An order row plus its owner (the client name is joined on read, `deliveredAt` is derived from the events). */
 export interface OrderRow extends Omit<Order, "clientName" | "deliveredAt"> {
+  readonly ownerId: string;
+}
+
+/** A portfolio item row plus its owner. */
+export interface PortfolioRowWithOwner extends PortfolioRow {
   readonly ownerId: string;
 }
 
@@ -192,6 +198,8 @@ export interface MemoryStore {
   profiles: Map<string, Pick<Profile, "name" | "locale"> & { shareDesigns?: boolean }>;
   /** Workshop profile rows by owner id (one per workshop). */
   workshopProfiles: Map<string, WorkshopProfile>;
+  /** Portfolio items in insertion order. */
+  portfolioItems: PortfolioRowWithOwner[];
   /** Requests sent through public request links (the fake of `incoming_requests`). */
   incomingRequests: IncomingRequestRow[];
   /** Client approval links (the fake of `order_approvals`). */
@@ -266,6 +274,7 @@ export function createMemoryStore(): MemoryStore {
     audit: [],
     profiles: new Map(),
     workshopProfiles: new Map(),
+    portfolioItems: [],
     incomingRequests: [],
     orderApprovals: [],
     deletedUsers: new Set(),

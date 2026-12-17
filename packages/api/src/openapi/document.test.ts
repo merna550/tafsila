@@ -94,6 +94,11 @@ describe("OpenAPI document", () => {
       "/api/versions/{id}",
       "/api/versions/{id}/fabric",
       "/api/versions/{id}/restore",
+      "/api/workshop/portfolio",
+      "/api/workshop/portfolio/{id}",
+      "/api/workshop/portfolio/candidates",
+      "/api/workshop/portfolio/order",
+      "/api/workshop/portfolio/upload-url",
       "/api/workshop/profile",
       "/api/workshop/profile/stats",
     ]);

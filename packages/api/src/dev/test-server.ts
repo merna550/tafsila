@@ -18,6 +18,7 @@ import { createMemoryChatRepository } from "../adapters/memory/chat-repository";
 import { createMemoryClientRepository } from "../adapters/memory/client-repository";
 import { createMemoryOrderPaymentReportRepository } from "../adapters/memory/order-payment-report-repository";
 import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-payment-repository";
+import { createMemoryPortfolioRepository } from "../adapters/memory/portfolio-repository";
 import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryQuoteRepository } from "../adapters/memory/quote-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
@@ -61,6 +62,7 @@ const app = createApp(
     stock: createMemoryStockRepository(store),
     quotes: createMemoryQuoteRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
+    portfolio: createMemoryPortfolioRepository(store),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
     chat: createMemoryChatRepository(store),
