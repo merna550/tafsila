@@ -126,12 +126,10 @@ export type FitCorrectionsResponse = z.infer<typeof fitCorrectionsResponseSchema
 
 /** Body of POST /orders/{id}/fit-corrections/apply. */
 export const applyFitCorrectionsInputSchema = z.object({
-  updateClient: z
-    .boolean()
-    .meta({
-      description:
-        "True: the new measurement set becomes the client's newest; false: it stays with the order only",
-    }),
+  updateClient: z.boolean().meta({
+    description:
+      "True: the new measurement set becomes the client's newest; false: it stays with the order only",
+  }),
 });
 
 /** Parsed apply body. */

@@ -49,3 +49,20 @@ curl -X DELETE "$API/api/orders/$ORDER/photos/0" -H "Authorization: Bearer $TOKE
 ```
 
 `index` in the answers is the 0-based position, the `n` of the delete. A seventh photo answers 409 `ORDER_PHOTO_LIMIT`; a position with no photo answers 404 `ORDER_PHOTO_NOT_FOUND`; another user's order answers 404. Deleting the order or the account removes the files. If the PUT fails, call DELETE for that position, or the empty place counts against the 6.
+
+## Fit corrections (issue #445)
+
+```bash
+# Note what was pinned at the fitting (replaces the pending list; deltas in mm, negative = smaller)
+curl -X PUT "$API/api/orders/$ORDER/fit-corrections" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"corrections":[{"measurementKey":"waist","deltaMm":-20,"note":"tight at the side"}]}'
+# Read them: also the linked pattern and what the pending ones would change (the engine runs, nothing is saved)
+curl "$API/api/orders/$ORDER/fit-corrections" -H "Authorization: Bearer $TOKEN"
+# Apply: a new measurement set (old measurements plus the deltas) and a new version of the linked design
+curl -X POST "$API/api/orders/$ORDER/fit-corrections/apply" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"updateClient":true}'
+# After three orders with the same correction, the client's hint
+curl "$API/api/clients/$CLIENT/correction-hints" -H "Authorization: Bearer $TOKEN"
+```
+
+An order without a linked pattern answers 409 `FIT_NO_PATTERN` (the notes stay). A pattern the engine refuses answers 422 `PATTERN_INVALID` and saves nothing, not even the measurement set. Fitting photos use `POST/GET /api/orders/$ORDER/fit-photos` and `DELETE …/fit-photos/front|back`, like the order photos.
