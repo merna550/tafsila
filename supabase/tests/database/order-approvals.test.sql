@@ -1,6 +1,6 @@
 -- pgTAP tests for issue #444: order_approvals, the private functions, expiry judged with the passed clock, supersede, idempotent approve. Run: pnpm db:test
 begin;
-select plan(30);
+select plan(31);
 
 insert into auth.users (id, email, aud, role) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@t.test', 'authenticated', 'authenticated'),
@@ -88,6 +88,15 @@ select throws_ok($$ select token_hash from public.order_approvals $$, '42501', n
 select throws_ok($$ select * from private.create_order_approval('aaaaaaaa-0000-4000-8000-0000000000c1', repeat('f', 64), now(), null) $$, '42501', null, '29 a signed-in user cannot call the create function');
 select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
 select is((select count(*)::int from public.order_approvals), 0, '30 owner B reads none of A''s approvals');
+
+-- 31 the API's own role can execute the four functions (the public path depends on it)
+select pg_temp.reset();
+select ok(
+  has_function_privilege('api_app', 'private.create_order_approval(uuid, text, timestamptz, uuid)', 'execute')
+  and has_function_privilege('api_app', 'private.open_order_approval(text, timestamptz)', 'execute')
+  and has_function_privilege('api_app', 'private.approve_order_approval(text, timestamptz)', 'execute')
+  and has_function_privilege('api_app', 'private.add_order_approval_note(text, text, timestamptz)', 'execute'),
+  '31 api_app can execute the four approval functions');
 
 select * from finish();
 rollback;

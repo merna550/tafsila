@@ -180,6 +180,7 @@ function rejectingOrders(): OrderRepository {
     remove: failing(),
     listEvents: failing(),
     recordMessage: failing(),
+    canEdit: failing(),
     getPhotoPaths: failing(),
     setPhotoPaths: failing(),
   };

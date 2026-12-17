@@ -1,10 +1,41 @@
 /** Analytics wrapper: the only file that imports posthog-js (enforced by dependency-cruiser). Never throws and does nothing without a key. */
 import { parseAnalyticsEvent, type AnalyticsEventName, type AnalyticsProperties } from "@tafsila/schemas";
 import type { PublicConfig } from "@tafsila/config";
+import { maskApprovalTokens } from "@tafsila/utils";
 import posthog from "posthog-js";
 
 let started = false;
 let appOpenedSent = false;
+
+/** Public pages that carry a secret or a workshop link in the address: `/a/<token>` and `/w/<slug>`, with an optional language prefix. */
+const PUBLIC_LINK_PATH = /^\/(?:en\/)?[aw]\//;
+
+/**
+ * Tells whether an address is a public link page, where analytics stays off (the token in the address is a credential).
+ *
+ * @param pathname - Path of the page.
+ * @returns True for `/a/...` and `/w/...`, with or without `/en`.
+ * @example
+ * isPublicLinkPath("/en/a/abc"); // true
+ */
+export function isPublicLinkPath(pathname: string): boolean {
+  return PUBLIC_LINK_PATH.test(pathname);
+}
+
+/**
+ * Masks approval tokens in every string property of an event (`$current_url`, `$pathname`, `$referrer`), as a second guard.
+ *
+ * @param properties - Event properties about to be sent.
+ * @returns The same properties with tokens replaced.
+ */
+export function maskEventProperties<T extends Record<string, unknown>>(properties: T): T {
+  return Object.fromEntries(
+    Object.entries(properties).map(([key, value]) => [
+      key,
+      typeof value === "string" ? maskApprovalTokens(value) : value,
+    ]),
+  ) as T;
+}
 
 /**
  * Starts PostHog with privacy-first defaults: no cookie or localStorage, no autocapture, no session
@@ -15,6 +46,8 @@ let appOpenedSent = false;
  */
 export function initAnalytics(config: Pick<PublicConfig, "posthogKey" | "posthogHost">): void {
   if (started || !config.posthogKey) return;
+  // Never on a public link page: the page address holds a credential and PostHog sends it with every event.
+  if (typeof window !== "undefined" && isPublicLinkPath(window.location.pathname)) return;
   posthog.init(config.posthogKey, {
     api_host: config.posthogHost,
     persistence: "memory",
@@ -22,6 +55,7 @@ export function initAnalytics(config: Pick<PublicConfig, "posthogKey" | "posthog
     disable_session_recording: true,
     person_profiles: "identified_only",
     capture_pageview: false,
+    sanitize_properties: (properties) => maskEventProperties(properties),
   });
   started = true;
 }

@@ -58,7 +58,7 @@ function createRecordMessage(store: MemoryStore, options: MemoryOptions): OrderR
  */
 function createPhotoPathMethods(
   store: MemoryStore,
-): Pick<OrderRepository, "getPhotoPaths" | "setPhotoPaths"> {
+): Pick<OrderRepository, "getPhotoPaths" | "setPhotoPaths" | "canEdit"> {
   /**
    * Whether the user owns the order.
    *
@@ -68,6 +68,7 @@ function createPhotoPathMethods(
    */
   const owns = (userId: string, id: string) => store.orders.some((r) => r.id === id && r.ownerId === userId);
   return {
+    canEdit: (ctx, id) => Promise.resolve(owns(ctx.userId, id)),
     getPhotoPaths: (ctx, id) =>
       Promise.resolve(owns(ctx.userId, id) ? [...(store.orderPhotoPaths.get(id) ?? [])] : undefined),
     setPhotoPaths(ctx, id, paths) {

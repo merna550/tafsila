@@ -53,7 +53,7 @@ async function hashOrRefuse(
  * @param ctx - Verified caller.
  * @param orderId - Order id.
  * @returns The URL and its expiry.
- * @throws {NotFoundError} When the links are off or the order is missing or not the caller's.
+ * @throws {NotFoundError} When the links are off, or the order is missing or the caller may not edit it.
  */
 export async function createOrderApproval(
   deps: OrderApprovalDeps,
@@ -61,7 +61,8 @@ export async function createOrderApproval(
   orderId: string,
 ): Promise<OrderApprovalLink> {
   if (!deps.requestLinkPublicEnabled) throw new NotFoundError("approval");
-  if (!(await deps.orders.get(ctx, orderId))) throw new NotFoundError("order");
+  // Making a link freezes the order's spec and may move its stage, so it needs the same permission as editing the order.
+  if (!(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
   const token = newApprovalToken();
   const created = await deps.orderApprovals.create(
     orderId,
