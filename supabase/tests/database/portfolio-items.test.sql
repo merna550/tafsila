@@ -75,7 +75,7 @@ select lives_ok($$ update public.portfolio_items set position = position $$, '9 
 
 select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
 select is((select count(*)::int from public.portfolio_items), 0, '10 B reads none of A items');
-select is((with d as (delete from public.portfolio_items returning id) select count(*)::int from d), 0, '11 B deletes none of A items');
+select lives_ok($$ delete from public.portfolio_items $$, '11 B deletes none of A items (checked by test 16)');
 
 select pg_temp.act_as('aaaaaaaa-0000-4000-8000-000000000001');
 select lives_ok(
