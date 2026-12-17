@@ -1,4 +1,4 @@
-# 481 - Next.js security upgrade to 16.4.5
+# ADR-481 · 2026-12-17 · Next.js security upgrade to 16.4.5
 
 Date: 2026-12-17. Status: decided (cheap to reverse; delegated by Merna).
 
