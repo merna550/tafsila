@@ -153,7 +153,8 @@
     "orders": "Orders",
     "sizeCharts": "Size charts",
     "stock": "Fabric stock",
-    "profile": "Profile"
+    "profile": "Profile",
+    "payments": "Payments"
   },
   "measurements": {
     "unit": "cm",
@@ -1906,7 +1907,8 @@
     "sections": {
       "workshop": "Workshop",
       "patterns": "Patterns",
-      "account": "Account"
+      "account": "Account",
+      "money": "Money"
     }
   },
   "orders": {
@@ -1957,7 +1959,18 @@
       "paid": "Paid",
       "balance": "Remaining",
       "progress": "Share of the price paid",
-      "record": "Record a payment"
+      "record": "Record a payment",
+      "history": {
+        "title": "Payments",
+        "caption": "Payments of this order",
+        "empty": "No payments yet.",
+        "loading": "Loading payments",
+        "receivedBy": "Received by {name}",
+        "voided": "Voided",
+        "voidReason": "Reason: {reason}",
+        "void": "Void",
+        "voidFor": "Void the payment of {amount}"
+      }
     },
     "form": {
       "createTitle": "New order",
@@ -2044,7 +2057,20 @@
         "wallet": "Mobile wallet",
         "bank": "Bank transfer",
         "other": "Other"
-      }
+      },
+      "order": "Order",
+      "orderOption": "{client} · {title} · remaining {remaining}",
+      "quickLabel": "Quick amount",
+      "quick": {
+        "all": "Full remaining",
+        "half": "Half",
+        "other": "Other amount"
+      },
+      "receivedBy": "Received by",
+      "receivedByHint": "Leave empty for your name",
+      "receipt": "Send the client a receipt on WhatsApp",
+      "afterSaving": "After saving",
+      "paidInFull": "The order will be fully paid"
     },
     "delete": {
       "title": "Delete this order?",
@@ -2056,7 +2082,8 @@
     "toast": {
       "stage": "Stage changed",
       "payment": "Payment recorded",
-      "deleted": "Order deleted"
+      "deleted": "Order deleted",
+      "voided": "Payment voided"
     },
     "views": {
       "label": "View",
@@ -2120,6 +2147,15 @@
       "use": "Use from stock",
       "loading": "Loading",
       "empty": "No stock used on this order yet."
+    },
+    "voidDialog": {
+      "title": "Void this payment?",
+      "description": "A payment of {amount} will be struck out and the remaining balance returns. The row stays in the history with your reason.",
+      "reason": "Reason",
+      "reasonRequired": "Write why it is voided",
+      "close": "Close",
+      "cancel": "Keep it",
+      "confirm": "Void the payment"
     }
   },
   "whatsapp": {
@@ -2141,12 +2177,14 @@
       "kinds": {
         "stageUpdate": "Stage update",
         "paymentReminder": "Payment reminder",
-        "fittingAppointment": "Fitting appointment"
+        "fittingAppointment": "Fitting appointment",
+        "paymentReceipt": "Payment receipt"
       },
       "unavailable": {
         "stageUpdate": "Not available",
         "paymentReminder": "Nothing is left to pay on this order",
-        "fittingAppointment": "This order has no fitting appointment"
+        "fittingAppointment": "This order has no fitting appointment",
+        "paymentReceipt": "No payment to write a receipt for"
       },
       "textLabel": "Text",
       "previewLabel": "Preview",
@@ -2662,6 +2700,79 @@
       "nothing": "There was nothing left to apply. The screen was reloaded.",
       "invalid": "The pattern cannot be drawn with these corrections.",
       "invalidTitle": "Nothing was applied or saved to the pattern"
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "record": "Record a payment",
+    "period": {
+      "label": "Period",
+      "month": "This month",
+      "threeMonths": "3 months",
+      "year": "This year"
+    },
+    "cards": {
+      "collected": "Collected",
+      "collectedCount": "{count, plural, one {from # payment} other {from # payments}}",
+      "owed": "Owed by clients",
+      "owedClients": "{count, plural, one {by # client} other {by # clients}}",
+      "late": "Past due date",
+      "lateClients": "{count, plural, one {# client} other {# clients}}",
+      "lateOrders": "{count, plural, one {# late order} other {# late orders}}",
+      "lateLink": "See who owes",
+      "method": "Payment method",
+      "methodEmpty": "No payments in this period"
+    },
+    "tabs": {
+      "label": "Payments sections",
+      "movements": "Movements",
+      "outstanding": "Owed by client"
+    },
+    "search": "Search client or order",
+    "table": {
+      "captionMovements": "Payments in the period",
+      "date": "Date",
+      "client": "Client",
+      "order": "Order",
+      "method": "Method",
+      "amount": "Amount",
+      "status": "Status",
+      "orderValue": "#{number} {title}"
+    },
+    "status": {
+      "deposit": "Deposit",
+      "partial": "Partial payment",
+      "full": "Paid in full"
+    },
+    "outstanding": {
+      "caption": "What each client still owes",
+      "client": "Client",
+      "remaining": "Remaining",
+      "orders": "Open orders",
+      "late": "Lateness",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "onTime": "Not late",
+      "remind": "Remind",
+      "remindFor": "Remind {name} about the payment",
+      "total": "Total owed: {amount}",
+      "pieceFallback": "orders",
+      "empty": {
+        "title": "Nobody owes you",
+        "description": "Every order is paid in full."
+      }
+    },
+    "empty": {
+      "title": "No payments in this period",
+      "description": "Record the first payment to see your money here.",
+      "action": "Record a payment"
+    },
+    "noResults": {
+      "title": "No matches",
+      "description": "Try another name or order number."
+    },
+    "more": "Show more",
+    "pickOrder": {
+      "none": "Every order is paid in full, so there is nothing to record."
     }
   }
 }

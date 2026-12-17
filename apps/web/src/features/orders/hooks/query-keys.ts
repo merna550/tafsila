@@ -23,5 +23,15 @@ function detail(id: string): readonly ["orders", string] {
   return ["orders", id] as const;
 }
 
+/**
+ * Key of the payments (ledger) of one order; it sits under the order, so refreshing the order refreshes its history.
+ *
+ * @param id - Order id.
+ * @returns The query key.
+ */
+function payments(id: string): readonly ["orders", string, "payments"] {
+  return ["orders", id, "payments"] as const;
+}
+
 /** All query keys of the feature. */
-export const orderKeys = { all: ALL, list, detail };
+export const orderKeys = { all: ALL, list, detail, payments };

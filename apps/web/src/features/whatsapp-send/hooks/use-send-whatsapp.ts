@@ -34,6 +34,25 @@ export interface SendWhatsApp {
 }
 
 /**
+ * The placeholder values of a kind: the receipt kind reads its own amount, day and remainder, the others the ordinary ones.
+ *
+ * @param values - The target's values.
+ * @param kind - The message kind.
+ * @returns The stage, remainder, day, time and amount strings (empty when absent).
+ */
+function kindValues(
+  values: WhatsAppTarget["values"],
+  kind: MessageKind,
+): { stage: string; remaining: string; date: string; time: string; amount: string } {
+  if (kind === "paymentReceipt") {
+    const { receiptAmount = "", receiptDate = "", receiptRemaining = "" } = values;
+    return { stage: "", remaining: receiptRemaining, date: receiptDate, time: "", amount: receiptAmount };
+  }
+  const { stage = "", remaining = "", date = "", time = "" } = values;
+  return { stage, remaining, date, time, amount: "" };
+}
+
+/**
  * Renders the ready text of a kind for a target.
  *
  * @param target - Who and what the message is about.
@@ -45,15 +64,11 @@ function useTemplate(target: WhatsAppTarget, kind: MessageKind): string {
   const render = useWhatsAppMessage();
   const profile = useProfile();
   if (!isKindAvailable(kind, target.values)) return "";
-  const { stage = "", remaining = "", date = "", time = "" } = target.values;
   return render(kind, {
     client: firstName(target.clientName),
     piece: target.piece,
     workshop: profile.data?.name?.trim() || t("workshopFallback"),
-    stage,
-    remaining,
-    date,
-    time,
+    ...kindValues(target.values, kind),
   }).text;
 }
 

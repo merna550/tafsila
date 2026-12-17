@@ -4,7 +4,7 @@ import { ADMIN_NAV_ITEM, NAV_ITEMS, type NavItem } from "@/shared/layout";
 /** A titled group of entries in the sidebar. */
 export interface WorkshopSection {
   /** Key under `workshopShell.sections` in messages. */
-  readonly key: "workshop" | "patterns" | "account";
+  readonly key: "workshop" | "money" | "patterns" | "account";
   /** Entries of the group, in order. */
   readonly items: readonly NavItem[];
 }
@@ -22,7 +22,7 @@ function entry(key: NavItem["key"]): NavItem {
 }
 
 /**
- * The sections of the sidebar. Only pages that exist get an entry: orders, payments, team and
+ * The sections of the sidebar. Only pages that exist get an entry: orders, team and
  * reports are added by the issues that build them, never as dead links.
  *
  * @param isAdmin - True to add the admin entry to the account section.
@@ -31,6 +31,7 @@ function entry(key: NavItem["key"]): NavItem {
 export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
   return [
     { key: "workshop", items: [entry("orders"), entry("clients"), entry("sizeCharts"), entry("stock")] },
+    { key: "money", items: [entry("payments")] },
     { key: "patterns", items: [entry("designs")] },
     { key: "account", items: [entry("profile"), entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },
   ];
@@ -42,6 +43,7 @@ export const WORKSHOP_PATHS: readonly string[] = [
   "/clients",
   "/size-charts",
   "/stock",
+  "/payments",
   "/profile",
   "/dev/workshop",
 ];

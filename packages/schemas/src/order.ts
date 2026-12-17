@@ -173,7 +173,12 @@ export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export const orderPageSchema = pageOf(orderSchema);
 
 /** The ready messages the workshop can send from an order (the text itself is never stored). */
-export const ORDER_MESSAGE_KINDS = ["stageUpdate", "paymentReminder", "fittingAppointment"] as const;
+export const ORDER_MESSAGE_KINDS = [
+  "stageUpdate",
+  "paymentReminder",
+  "fittingAppointment",
+  "paymentReceipt",
+] as const;
 
 /** Body of POST /api/orders/{id}/messages: which message was opened in WhatsApp, never its text. */
 export const orderMessageInputSchema = z.object({

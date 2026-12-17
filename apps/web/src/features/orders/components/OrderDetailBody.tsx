@@ -1,8 +1,9 @@
-/** The body of the order page under the header: stage track, piece and pattern cards, account and client cards. */
+/** The body of the order page under the header: stage track, piece and pattern cards, account, payment history and client cards. */
 import type { Order, OrderStage } from "@tafsila/schemas";
 import type { ReactElement, ReactNode } from "react";
 import { OrderAccountCard } from "./OrderAccountCard";
 import { OrderClientCard } from "./OrderClientCard";
+import { OrderPaymentHistory } from "../OrderPaymentHistory";
 import { OrderPatternCard } from "./OrderPatternCard";
 import { OrderPieceCard } from "./OrderPieceCard";
 import { OrderStageTrack } from "./OrderStageTrack";
@@ -60,6 +61,7 @@ export function OrderDetailBody({
         </div>
         <div className="flex flex-col gap-6">
           <OrderAccountCard order={order} onRecordPayment={onRecordPayment} />
+          <OrderPaymentHistory orderId={order.id} />
           <OrderClientCard
             clientId={order.clientId}
             name={order.clientName}

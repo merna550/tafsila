@@ -42,3 +42,14 @@ export function formatCairoTime(date: Date, locale: DateLocale): string {
     timeZone: CAIRO,
   }).format(date);
 }
+
+/**
+ * Formats a calendar day given as `YYYY-MM-DD` ("15 ديسمبر", "15 December"); the day is read at noon UTC, which is the same day in Cairo all year.
+ *
+ * @param day - The day text.
+ * @param locale - App language.
+ * @returns Day and month name.
+ */
+export function formatCairoDay(day: string, locale: DateLocale): string {
+  return formatCairoDate(new Date(`${day}T12:00:00Z`), locale);
+}
