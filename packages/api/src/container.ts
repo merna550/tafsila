@@ -52,6 +52,7 @@ import { createQuoteRepository } from "./adapters/supabase/quote-repository";
 import { createIncomingRequestRepository } from "./adapters/supabase/incoming-request-repository";
 import { createOrderApprovalRepository } from "./adapters/supabase/order-approval-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
+import { createReportRepository } from "./adapters/supabase/report-repository";
 import { createFitCorrectionRepository } from "./adapters/supabase/fit-correction-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
@@ -98,6 +99,7 @@ import type { PortfolioRepository } from "./ports/portfolio-repository";
 import type { StockRepository } from "./ports/stock-repository";
 import type { QuoteRepository } from "./ports/quote-repository";
 import type { WorkshopProfileRepository } from "./ports/workshop-profile-repository";
+import type { ReportRepository } from "./ports/report-repository";
 import type { FitCorrectionRepository } from "./ports/fit-correction-repository";
 import type { OrderRepository } from "./ports/order-repository";
 import type { DesignRepository } from "./ports/design-repository";
@@ -145,6 +147,8 @@ export interface Container {
   readonly orderPayments: OrderPaymentRepository;
   /** Read-only payment reports: the payments page, the period summary and the balances per client. */
   readonly orderPaymentReports: OrderPaymentReportRepository;
+  /** The log of issued reports (numbered per workshop and year) and the reads a client statement needs. */
+  readonly reports: ReportRepository;
   /** The fabric, lining and accessories the signed-in workshop holds, and what moved them. */
   readonly stock: StockRepository;
   /** The cost build-ups, price templates and price history of the signed-in workshop. */
@@ -265,6 +269,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     fitCorrections: createFitCorrectionRepository(withUser),
     orderPayments: createOrderPaymentRepository(withUser),
     orderPaymentReports: createOrderPaymentReportRepository(withUser),
+    reports: createReportRepository(withUser),
     stock: createStockRepository(withUser),
     quotes: createQuoteRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),

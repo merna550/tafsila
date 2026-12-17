@@ -1,4 +1,5 @@
 /** In-memory tables shared by the memory repositories, so deleting a client can cascade to its sets like the database does. */
+import type { StoredReport } from "../../ports/report-repository";
 import type { PortfolioRow } from "../../ports/portfolio-repository";
 import type { ChatRowFields } from "../../domain/chat-message-row";
 import { DRAFT, DRAFT_CATALOGUE, DRAFT_RULES } from "@tafsila/fabric-kb";
@@ -34,6 +35,11 @@ export interface ClientRow extends Omit<Client, "summary"> {
 
 /** An order row plus its owner (the client name is joined on read, `deliveredAt` is derived from the events). */
 export interface OrderRow extends Omit<Order, "clientName" | "deliveredAt"> {
+  readonly ownerId: string;
+}
+
+/** A logged report plus its owner. */
+export interface ReportRow extends StoredReport {
   readonly ownerId: string;
 }
 
@@ -187,6 +193,10 @@ export interface MemoryStore {
   orderCounters: Map<string, number>;
   /** Photo object paths per order id (the `orders.photo_paths` column). */
   orderPhotoPaths: Map<string, string[]>;
+  /** Logged reports in insertion order (the fake of `workshop_reports`). */
+  reports: ReportRow[];
+  /** Last report sequence per `owner|year` (the fake of `workshop_report_counters`). */
+  reportCounters: Map<string, number>;
   /** Fit corrections in insertion order. */
   fitCorrections: FitCorrectionRow[];
   /** Fitting photo paths per order id (`fit_front_path`, `fit_back_path`). */
@@ -280,6 +290,8 @@ export function createMemoryStore(): MemoryStore {
     stockMovements: [],
     orderCounters: new Map(),
     orderPhotoPaths: new Map(),
+    reports: [],
+    reportCounters: new Map(),
     fitCorrections: [],
     fitPhotoPaths: new Map(),
     sets: [],

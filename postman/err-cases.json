@@ -586,5 +586,40 @@
     "auth": false,
     "status": 404,
     "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/reports/preview for a client of another workshop returns 404",
+    "method": "POST",
+    "path": "/api/reports/preview",
+    "auth": true,
+    "body": {
+      "kind": "client_statement",
+      "clientId": "00000000-0000-4000-8000-0000000000b1",
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/reports/preview with team_production returns 400",
+    "method": "POST",
+    "path": "/api/reports/preview",
+    "auth": true,
+    "body": {
+      "kind": "team_production",
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    "status": 400,
+    "code": "VALIDATION_FAILED"
+  },
+  {
+    "name": "ERR GET /api/reports/{unknown id} returns 404",
+    "method": "GET",
+    "path": "/api/reports/00000000-0000-4000-8000-0000000000f0",
+    "auth": true,
+    "status": 404,
+    "code": "REPORT_NOT_FOUND"
   }
 ]
