@@ -1,5 +1,6 @@
 /** The order detail route: composes the orders feature with the id from the URL. */
 import type { ReactElement } from "react";
+import { FittingLink } from "@/features/fitting";
 import { OrderDetailScreen } from "@/features/orders";
 
 /**
@@ -13,5 +14,5 @@ export default async function OrderPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>): Promise<ReactElement> {
   const { id } = await params;
-  return <OrderDetailScreen id={id} />;
+  return <OrderDetailScreen id={id} fitting={<FittingLink orderId={id} />} />;
 }

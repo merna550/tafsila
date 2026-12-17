@@ -2601,5 +2601,67 @@
       "text": "When it launches, you can publish this profile so new clients and factories find you.",
       "action": "Publish in the market"
     }
+  },
+  "fitting": {
+    "open": "Fitting corrections",
+    "title": "Fitting corrections",
+    "breadcrumb": "Path",
+    "heading": "Fitting corrections · {name}",
+    "rows": {
+      "title": "What we pinned on the body",
+      "description": "Write the difference: negative to take in, positive to let out, in steps of 0.5 cm.",
+      "was": "was {value} cm",
+      "minus": "Take {name} in by 0.5 cm",
+      "plus": "Let {name} out by 0.5 cm",
+      "value": "Change in {name}, in cm",
+      "note": "Note on {name}",
+      "notePlaceholder": "e.g. tight at the side",
+      "add": "+ Another correction",
+      "addLabel": "Add a measurement to correct",
+      "empty": "No corrections yet. Pick the first measurement below."
+    },
+    "marks": {
+      "title": "Marks",
+      "empty": "The marks show here as you add corrections."
+    },
+    "photos": {
+      "title": "Fitting photos",
+      "front": "Front",
+      "back": "Back",
+      "add": "Add the {slot} photo",
+      "remove": "Remove the {slot} photo",
+      "alt": "Fitting photo, {slot}"
+    },
+    "hint": {
+      "label": "Hint from her last orders",
+      "titleSmaller": "{name} was taken in at each of {client}'s last 3 fittings",
+      "titleLarger": "{name} was let out at each of {client}'s last 3 fittings",
+      "body": "Corrections (newest first): {changes} cm. Her stored measurement is {current} cm.",
+      "accept": "Update her permanent measurement → {value} cm",
+      "acceptNoValue": "She has no stored measurement to update",
+      "dismiss": "Not now",
+      "accepted": "Her permanent measurement was updated"
+    },
+    "pieces": {
+      "title": "What changes in the pattern",
+      "none": "Add a correction to see which pieces change.",
+      "unchanged": "No piece outline changes with these corrections.",
+      "invalid": "The pattern would not pass validation with these corrections, so they cannot be applied. Change them first.",
+      "version": "Version {current} stays as it is. The corrections are saved as version {next}."
+    },
+    "actions": {
+      "apply": "Apply to pattern → version {n}",
+      "noteOnly": "Save as note only",
+      "noPattern": "This order has no linked pattern, so the corrections can only be saved as a note. Link a pattern to the order to apply them.",
+      "updateClient": "Also make this her newest measurements"
+    },
+    "toasts": {
+      "applied": "Done: the pattern is now version {n}",
+      "noted": "Corrections saved as a note",
+      "changed": "The corrections changed while applying. The screen was reloaded, check them and apply again.",
+      "nothing": "There was nothing left to apply. The screen was reloaded.",
+      "invalid": "The pattern cannot be drawn with these corrections.",
+      "invalidTitle": "Nothing was applied or saved to the pattern"
+    }
   }
 }
