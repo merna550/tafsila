@@ -1,8 +1,8 @@
 import type { OrderPayment } from "@tafsila/schemas";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/shared/i18n/testing";
-import type { PaymentForm } from "../hooks/use-payment-form";
-import { amountState } from "../model/payment-form";
+
+import { amountState, type PaymentForm } from "./model/payment-form";
 import { OrderPaymentHistory } from "./OrderPaymentHistory";
 import { OrderPicker, ReceiptAndHint } from "./RecordPaymentFields";
 
@@ -20,13 +20,13 @@ const PAYMENT: OrderPayment = {
   createdAt: "2026-12-14T10:00:00.000Z",
 };
 
-vi.mock("../hooks/use-order-payments", () => ({
+vi.mock("./hooks/use-order-payments", () => ({
   useOrderPayments: () => ({
     isPending: false,
     data: [PAYMENT, { ...PAYMENT, id: "p2", voidedAt: "2026-12-15T10:00:00.000Z", voidReason: "typo" }],
   }),
 }));
-vi.mock("../hooks/use-void-payment-action", () => ({
+vi.mock("./hooks/use-void-payment-action", () => ({
   useVoidPaymentAction: () => ({ pending: false, voidPayment: vi.fn() }),
 }));
 

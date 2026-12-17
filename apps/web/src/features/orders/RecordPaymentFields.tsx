@@ -4,9 +4,9 @@ import { Checkbox, FormField, Input, Select, SegmentedControl } from "@tafsila/u
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
-import type { PaymentForm } from "../hooks/use-payment-form";
-import { balanceOf } from "../model/order-view";
-import { QUICK_AMOUNTS, type PayableOrder } from "../model/payment-form";
+
+import { balanceOf } from "./model/order-view";
+import { QUICK_AMOUNTS, type PayableOrder, type PaymentForm } from "./model/payment-form";
 
 /** Props shared by the field groups. */
 interface FieldsProps {

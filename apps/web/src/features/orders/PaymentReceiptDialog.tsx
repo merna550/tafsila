@@ -4,7 +4,7 @@ import type { Order, OrderPayment } from "@tafsila/schemas";
 import type { ReactElement } from "react";
 import { useClient } from "@/features/clients";
 import { SendWhatsAppDialog } from "@/features/whatsapp-send";
-import { usePaymentReceiptTarget } from "../hooks/use-payment-receipt-target";
+import { usePaymentReceiptTarget } from "./hooks/use-payment-receipt-target";
 
 /** Props for {@link PaymentReceiptDialog}. */
 export interface PaymentReceiptDialogProps {

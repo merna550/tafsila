@@ -60,6 +60,7 @@ export function RecordPaymentFromPage(): ReactElement {
         open={open}
         onOpenChange={setOpen}
         orders={payable}
+        withPicker
         onConfirm={(submission) => void record(submission)}
         pending={action.pending}
         dir={dir}

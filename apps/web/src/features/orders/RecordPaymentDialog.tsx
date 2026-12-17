@@ -2,8 +2,8 @@
 import { Button, Dialog } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { usePaymentForm, type PaymentSubmission } from "../hooks/use-payment-form";
-import type { PayableOrder } from "../model/payment-form";
+import { usePaymentForm } from "./hooks/use-payment-form";
+import type { PayableOrder, PaymentSubmission } from "./model/payment-form";
 import { AmountField, MethodDateReceiver, OrderPicker, ReceiptAndHint } from "./RecordPaymentFields";
 
 /** Props for {@link RecordPaymentDialog}. */
@@ -14,6 +14,8 @@ export interface RecordPaymentDialogProps {
   readonly onOpenChange: (open: boolean) => void;
   /** The orders a payment can go on; with more than one the dialog shows the picker. */
   readonly orders: readonly PayableOrder[];
+  /** Shows the order picker even for one order (the payments page names the order; the order page does not). */
+  readonly withPicker?: boolean;
   /** Called with the payment to record. */
   readonly onConfirm: (submission: PaymentSubmission) => void;
   /** True while saving. */
@@ -33,6 +35,7 @@ type PaymentFormBodyProps = Omit<RecordPaymentDialogProps, "open">;
  */
 function PaymentFormBody({
   orders,
+  withPicker = false,
   onConfirm,
   onOpenChange,
   pending,
@@ -49,7 +52,7 @@ function PaymentFormBody({
         if (form.submission) onConfirm(form.submission);
       }}
     >
-      {orders.length > 1 ? <OrderPicker form={form} orders={orders} dir={dir} /> : null}
+      {withPicker || orders.length > 1 ? <OrderPicker form={form} orders={orders} dir={dir} /> : null}
       <AmountField form={form} />
       <MethodDateReceiver form={form} dir={dir} />
       <ReceiptAndHint form={form} />

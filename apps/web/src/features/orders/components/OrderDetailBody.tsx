@@ -3,7 +3,7 @@ import type { Order, OrderStage } from "@tafsila/schemas";
 import type { ReactElement, ReactNode } from "react";
 import { OrderAccountCard } from "./OrderAccountCard";
 import { OrderClientCard } from "./OrderClientCard";
-import { OrderPaymentHistory } from "./OrderPaymentHistory";
+import { OrderPaymentHistory } from "../OrderPaymentHistory";
 import { OrderPatternCard } from "./OrderPatternCard";
 import { OrderPieceCard } from "./OrderPieceCard";
 import { OrderStageTrack } from "./OrderStageTrack";

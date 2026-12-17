@@ -1,4 +1,5 @@
 /** Pure model of the record-payment form: the quick amounts, validation and the "paid in full" hint. */
+import type { CreateOrderPaymentInput, OrderPaymentMethod } from "@tafsila/schemas";
 import { balanceOf, parsePiastres, piastresToInput } from "./order-view";
 
 /** The quick choices above the amount field. */
@@ -66,4 +67,48 @@ export function amountState(order: PayableOrder, quick: QuickAmount, typed: stri
     invalid: text.trim() !== "" && !valid,
     paidInFull: valid && parsed === balance,
   };
+}
+
+/** What the dialog hands back when the user records: the order, the payment, and whether a receipt should be written after. */
+export interface PaymentSubmission {
+  /** The order the money is for. */
+  readonly orderId: string;
+  /** The payment to record. */
+  readonly payment: CreateOrderPaymentInput;
+  /** True when the user asked for a WhatsApp receipt. */
+  readonly receipt: boolean;
+}
+
+/** The form's state and setters. */
+export interface PaymentForm {
+  /** The order chosen (the first one when none was chosen yet). */
+  readonly order: PayableOrder;
+  /** Chooses another order. */
+  readonly setOrderId: (id: string) => void;
+  /** The chosen quick amount. */
+  readonly quick: QuickAmount;
+  /** Chooses a quick amount. */
+  readonly setQuick: (quick: QuickAmount) => void;
+  /** Types an amount (switches to "other"). */
+  readonly typeAmount: (text: string) => void;
+  /** The amount field's text, the parsed amount and its validity. */
+  readonly amount: AmountState;
+  /** The method. */
+  readonly method: OrderPaymentMethod;
+  /** Chooses the method. */
+  readonly setMethod: (method: OrderPaymentMethod) => void;
+  /** The day received (`YYYY-MM-DD`), empty for today. */
+  readonly paidOn: string;
+  /** Sets the day. */
+  readonly setPaidOn: (day: string) => void;
+  /** Who received it, empty for the account name. */
+  readonly receivedBy: string;
+  /** Sets the receiver. */
+  readonly setReceivedBy: (name: string) => void;
+  /** Whether a receipt is asked for. */
+  readonly receipt: boolean;
+  /** Sets the receipt choice. */
+  readonly setReceipt: (value: boolean) => void;
+  /** The submission to hand over, or null while the form cannot be recorded. */
+  readonly submission: PaymentSubmission | null;
 }

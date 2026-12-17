@@ -1,11 +1,12 @@
 /** The movements of the period as a table: date, client, order, method, amount and a status pill. */
 import type { PaymentListItem, PaymentStatus } from "@tafsila/schemas";
-import { Badge, Table, type BadgeTone, type TableColumn } from "@tafsila/ui";
+import { Badge, type BadgeTone, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 import { formatCairoDay, type DateLocale } from "@/shared/format";
 import { Link } from "@/shared/i18n";
+import { ResponsiveTable } from "./ResponsiveTable";
 
 /** Props for {@link MovementsTable}. */
 interface MovementsTableProps {
@@ -63,7 +64,7 @@ function useColumns(): TableColumn<PaymentListItem>[] {
 }
 
 /**
- * Renders the movements table (cards under 640 px, by the shared Table).
+ * Renders the movements table (cards under 640 px).
  *
  * @param props - The rows.
  * @returns The table.
@@ -71,6 +72,11 @@ function useColumns(): TableColumn<PaymentListItem>[] {
 export function MovementsTable({ items }: Readonly<MovementsTableProps>): ReactElement {
   const t = useTranslations("payments.table");
   return (
-    <Table caption={t("captionMovements")} columns={useColumns()} rows={items} getRowKey={(row) => row.id} />
+    <ResponsiveTable
+      caption={t("captionMovements")}
+      columns={useColumns()}
+      rows={items}
+      getRowKey={(row) => row.id}
+    />
   );
 }

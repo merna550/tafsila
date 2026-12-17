@@ -25,7 +25,7 @@ interface PaymentCardsProps {
 function Figure({ main, sub }: Readonly<{ main: string; sub: ReactNode }>): ReactElement {
   return (
     <>
-      <span className="block">{main}</span>
+      <span className="block text-2xl font-bold text-text">{main}</span>
       <span className="block text-sm font-normal text-muted">{sub}</span>
     </>
   );

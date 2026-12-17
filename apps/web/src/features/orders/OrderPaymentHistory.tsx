@@ -7,8 +7,8 @@ import { useState, type ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 import { formatCairoDay, type DateLocale } from "@/shared/format";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { useOrderPayments } from "../hooks/use-order-payments";
-import { useVoidPaymentAction } from "../hooks/use-void-payment-action";
+import { useOrderPayments } from "./hooks/use-order-payments";
+import { useVoidPaymentAction } from "./hooks/use-void-payment-action";
 import { VoidPaymentDialog } from "./VoidPaymentDialog";
 
 /** Props for {@link OrderPaymentHistory}. */

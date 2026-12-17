@@ -1,9 +1,10 @@
 /** What each client still owes: remaining, open orders, days late and the WhatsApp reminder. */
-import { Table, type TableColumn } from "@tafsila/ui";
+import type { TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 import { Link } from "@/shared/i18n";
+import { ResponsiveTable } from "./ResponsiveTable";
 import { OutstandingReminder, type OutstandingRow } from "./OutstandingReminder";
 
 /** Props for {@link OutstandingTable}. */
@@ -70,6 +71,11 @@ function useColumns(): TableColumn<OutstandingRow>[] {
 export function OutstandingTable({ items }: Readonly<OutstandingTableProps>): ReactElement {
   const t = useTranslations("payments.outstanding");
   return (
-    <Table caption={t("caption")} columns={useColumns()} rows={items} getRowKey={(row) => row.client.id} />
+    <ResponsiveTable
+      caption={t("caption")}
+      columns={useColumns()}
+      rows={items}
+      getRowKey={(row) => row.client.id}
+    />
   );
 }

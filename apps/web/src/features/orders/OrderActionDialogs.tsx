@@ -4,10 +4,10 @@ import { useLocale } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DIRECTION, useRouter, type AppLocale } from "@/shared/i18n";
 import { useOrderActions } from "./hooks/use-order-actions";
-import type { PaymentSubmission } from "./hooks/use-payment-form";
+import type { PaymentSubmission } from "./model/payment-form";
 import { DeleteOrderDialog } from "./components/DeleteOrderDialog";
-import { PaymentReceiptDialog } from "./components/PaymentReceiptDialog";
-import { RecordPaymentDialog } from "./components/RecordPaymentDialog";
+import { PaymentReceiptDialog } from "./PaymentReceiptDialog";
+import { RecordPaymentDialog } from "./RecordPaymentDialog";
 import { StageChangeDialog } from "./components/StageChangeDialog";
 
 /** Which dialog of an order page is open. */
