@@ -71,7 +71,7 @@ function FitRow({ row, position, baseMm, onStep, onNote }: Readonly<FitRowProps>
           )}
         </div>
       </div>
-      <div className="flex items-center overflow-hidden rounded-md border border-line" dir="ltr">
+      <div className="flex items-center self-start overflow-hidden rounded-md border border-line" dir="ltr">
         <button
           type="button"
           className={STEP_BUTTON}

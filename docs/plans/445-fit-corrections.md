@@ -26,3 +26,11 @@
 - **Atomicity** is one `withUser` transaction (set + version + order links + applied marks), after the service has validated the measurements and run the engine; no SQL function.
 - **Changed pieces** are computed in `domain/fit-corrections.ts` by redrafting both versions and comparing stitch and cut paths at 0.1 mm; no existing version-diff utility works on stored versions without geometry.
 - **Audit fixes:** `FIT_CORRECTIONS_CHANGED` race guard, owner taken from the order row, old fitting photo removed after the new path is recorded, bounded hint query (see ADR-445).
+
+## Screen part (second PR)
+
+- **Mannequin:** no mannequin asset exists in the repo, so the marks card is a numbered list with the same numbers as the rows (README of the screenshots says so).
+- **Photo hooks are not the #436 ones:** the fitting photos use `/orders/{id}/fit-photos` with a slot, so `features/fitting` has its own small hooks and reuses `preparePhoto` and `uploadToSignedUrl` from `shared`; no slot needed because the screen and the photos are in the same feature.
+- **Entry link:** the orders page takes a `fitting` element prop (built by the route page from `features/fitting`), so orders never import fitting; fitting imports `useOrder` and `orderKeys` from orders.
+- **Autosave:** the rows are saved 500 ms after the last change instead of on a save button, so the preview (changed pieces, next version) is always the server's; "save as note only" flushes and returns to the order.
+- **Apply tests:** the e2e mocks the API on the dev route (like #444) instead of building a real pattern; the real apply path is covered by the API integration tests of the first PR.

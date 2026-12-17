@@ -2634,8 +2634,8 @@
     },
     "hint": {
       "label": "Hint from her last orders",
-      "titleSmaller": "{client} needed this taken in at each of her last 3 fittings: {name}",
-      "titleLarger": "{client} needed this let out at each of her last 3 fittings: {name}",
+      "titleSmaller": "{name} was taken in at each of {client}'s last 3 fittings",
+      "titleLarger": "{name} was let out at each of {client}'s last 3 fittings",
       "body": "Corrections (newest first): {changes} cm. Her stored measurement is {current} cm.",
       "accept": "Update her permanent measurement → {value} cm",
       "acceptNoValue": "She has no stored measurement to update",
