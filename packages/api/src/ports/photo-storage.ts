@@ -40,6 +40,14 @@ export interface PhotoStorage {
    */
   remove(paths: readonly string[]): Promise<void>;
   /**
+   * Copies one object to another path of the same bucket (the copy has its own life: deleting the source keeps it).
+   *
+   * @param from - Source object path.
+   * @param to - Destination object path.
+   * @throws {Error} When storage fails or the source is missing.
+   */
+  copy(from: string, to: string): Promise<void>;
+  /**
    * Removes every object of one folder `<userId>/<folderId>/` (a design or an order).
    *
    * @param userId - Owner.

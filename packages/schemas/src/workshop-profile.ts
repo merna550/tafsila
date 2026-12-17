@@ -1,5 +1,6 @@
 /** Workshop profile contract for /api/workshop/profile and /api/public/workshops/{slug} (SRS FR-WS-16, FR-WS-18). */
 import { z } from "zod";
+import { MAX_PORTFOLIO_CAPTION } from "./portfolio";
 
 /** Largest price accepted, in piastres (10 million EGP): a typo guard, not a business limit. */
 const MAX_PIASTRES = 1_000_000_000;
@@ -132,8 +133,13 @@ export const publicWorkshopSchema = z
     ...sharedFields,
     stats: workshopStatsSchema,
     portfolio: z
-      .array(z.object({ id: z.uuid(), url: z.url() }))
-      .meta({ description: "Portfolio items; empty until the portfolio issue" }),
+      .array(
+        z.object({ id: z.uuid(), url: z.url(), caption: z.string().max(MAX_PORTFOLIO_CAPTION) }).strict(),
+      )
+      .meta({
+        description:
+          "Portfolio items: a signed photo URL (5 minutes) and a caption, never an order or a client",
+      }),
   })
   .strict();
 

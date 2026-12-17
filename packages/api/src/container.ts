@@ -46,6 +46,7 @@ import { createPlanLimits } from "./adapters/supabase/plan-limits";
 import { createClientRepository } from "./adapters/supabase/client-repository";
 import { createOrderPaymentReportRepository } from "./adapters/supabase/order-payment-report-repository";
 import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-repository";
+import { createPortfolioRepository } from "./adapters/supabase/portfolio-repository";
 import { createStockRepository } from "./adapters/supabase/stock-repository";
 import { createQuoteRepository } from "./adapters/supabase/quote-repository";
 import { createIncomingRequestRepository } from "./adapters/supabase/incoming-request-repository";
@@ -92,6 +93,7 @@ import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
 import type { OrderPaymentReportRepository } from "./ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "./ports/order-payment-repository";
+import type { PortfolioRepository } from "./ports/portfolio-repository";
 import type { StockRepository } from "./ports/stock-repository";
 import type { QuoteRepository } from "./ports/quote-repository";
 import type { WorkshopProfileRepository } from "./ports/workshop-profile-repository";
@@ -145,6 +147,8 @@ export interface Container {
   readonly quotes: QuoteRepository;
   /** The signed-in user's workshop profile, its stats and the public read. */
   readonly workshopProfiles: WorkshopProfileRepository;
+  /** The signed-in workshop's portfolio photos and the public read of them. */
+  readonly portfolio: PortfolioRepository;
   /** Requests sent through public request links: the public write path and the cleanup. */
   readonly incomingRequests: IncomingRequestRepository;
   /** Client approval links of orders: made by the workshop, used by the client without an account. */
@@ -259,6 +263,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     stock: createStockRepository(withUser),
     quotes: createQuoteRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
+    portfolio: createPortfolioRepository(withUser, withApiRole),
     incomingRequests: createIncomingRequestRepository(withApiRole),
     orderApprovals: createOrderApprovalRepository(withApiRole),
     designs: createDesignRepository(withUser),
@@ -312,6 +317,7 @@ export function createAccountErasure(
     createUploadUrls: missing,
     signedReadUrls: missing,
     remove: missing,
+    copy: missing,
     removeFolder: missing,
   };
   return {

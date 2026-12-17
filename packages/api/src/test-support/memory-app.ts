@@ -20,6 +20,7 @@ import { createMemoryChatRepository } from "../adapters/memory/chat-repository";
 import { createMemoryClientRepository } from "../adapters/memory/client-repository";
 import { createMemoryOrderPaymentReportRepository } from "../adapters/memory/order-payment-report-repository";
 import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-payment-repository";
+import { createMemoryPortfolioRepository } from "../adapters/memory/portfolio-repository";
 import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryQuoteRepository } from "../adapters/memory/quote-repository";
 import { createMemoryIncomingRequestRepository } from "../adapters/memory/incoming-request-repository";
@@ -121,6 +122,7 @@ function memoryRepositories(
     stock: createMemoryStockRepository(store),
     quotes: createMemoryQuoteRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
+    portfolio: createMemoryPortfolioRepository(store),
     incomingRequests: createMemoryIncomingRequestRepository(store, { now: () => new Date() }),
     orderApprovals: createMemoryOrderApprovalRepository(store),
     designs: createMemoryDesignRepository(store),

@@ -39,6 +39,11 @@ export function createMemoryPhotoStorage(objects: Set<string> = new Set()): Memo
       for (const path of paths) objects.delete(path);
       return Promise.resolve();
     },
+    copy(from, to) {
+      if (!objects.has(from)) return Promise.reject(new Error("source object is missing"));
+      objects.add(to);
+      return Promise.resolve();
+    },
     removeFolder(userId, folderId) {
       for (const path of [...objects]) if (path.startsWith(`${userId}/${folderId}/`)) objects.delete(path);
       return Promise.resolve();

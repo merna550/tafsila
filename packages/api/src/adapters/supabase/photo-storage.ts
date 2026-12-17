@@ -58,6 +58,12 @@ export function createSupabasePhotoStorage(
       );
     },
     remove: (paths) => storage.removePaths(bucketName, paths),
+    async copy(from, to) {
+      await storage.call("/object/copy", {
+        method: "POST",
+        body: { bucketId: bucketName, sourceKey: from, destinationKey: to },
+      });
+    },
     async removeFolder(userId, folderId) {
       if (!UUID.test(userId) || !UUID.test(folderId)) throw new Error("removeFolder needs UUID ids");
       const prefix = `${userId}/${folderId}`;

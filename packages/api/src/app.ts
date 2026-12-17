@@ -13,6 +13,7 @@ import { publicRequestRoutes } from "./routes/public-requests";
 import { publicApprovalRoutes } from "./routes/public-approvals";
 import { orderApprovalRoutes } from "./routes/order-approvals";
 import { publicWorkshopRoutes } from "./routes/public-workshops";
+import { portfolioRoutes } from "./routes/portfolio";
 import { workshopProfileRoutes } from "./routes/workshop-profile";
 import { orderPaymentReportRoutes } from "./routes/order-payment-reports";
 import { orderPaymentRoutes } from "./routes/order-payments";
@@ -73,6 +74,7 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", orderPaymentRoutes(container));
   app.route("/", stockRoutes(container));
   app.route("/", workshopProfileRoutes(container));
+  app.route("/", portfolioRoutes(container));
   app.route("/", publicWorkshopRoutes(container));
   app.route("/", publicRequestRoutes(container));
   app.route("/", publicApprovalRoutes(container));

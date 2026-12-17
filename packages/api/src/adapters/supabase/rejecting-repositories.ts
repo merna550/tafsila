@@ -6,6 +6,7 @@ import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentReportRepository } from "../../ports/order-payment-report-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
+import type { PortfolioRepository } from "../../ports/portfolio-repository";
 import type { StockRepository } from "../../ports/stock-repository";
 import type { QuoteRepository } from "../../ports/quote-repository";
 import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
@@ -35,6 +36,7 @@ export interface Repositories {
   readonly stock: StockRepository;
   readonly quotes: QuoteRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
+  readonly portfolio: PortfolioRepository;
   readonly incomingRequests: IncomingRequestRepository;
   readonly orderApprovals: OrderApprovalRepository;
   readonly designs: DesignRepository;
@@ -167,6 +169,23 @@ function rejectingWorkshopProfiles(): WorkshopProfileRepository {
 }
 
 /**
+ * The portfolio repository whose every method rejects.
+ *
+ * @returns Rejecting portfolio repository.
+ */
+function rejectingPortfolio(): PortfolioRepository {
+  return {
+    list: failing(),
+    add: failing(),
+    remove: failing(),
+    removeByPath: failing(),
+    reorder: failing(),
+    candidates: failing(),
+    publicBySlug: failing(),
+  };
+}
+
+/**
  * An order repository whose every method fails.
  *
  * @returns The rejecting order repository.
@@ -200,6 +219,7 @@ export function createRejectingRepositories(): Repositories {
     stock: rejectingStock(),
     quotes: rejectingQuotes(),
     workshopProfiles: rejectingWorkshopProfiles(),
+    portfolio: rejectingPortfolio(),
     incomingRequests: rejectingIncomingRequests(),
     orderApprovals: rejectingOrderApprovals(),
     designs: {

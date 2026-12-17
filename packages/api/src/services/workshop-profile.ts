@@ -11,6 +11,7 @@ import { AppError, NotFoundError, ValidationError } from "../domain/errors";
 import type { ProfileRepository } from "../ports/profile-repository";
 import type { AuthContext } from "../ports/token-verifier";
 import type { WorkshopProfileRepository } from "../ports/workshop-profile-repository";
+import { publicPortfolio, type PortfolioDeps } from "./portfolio";
 
 /** Ports the profile use cases need. */
 export interface WorkshopProfileDeps {
@@ -113,15 +114,16 @@ export function getWorkshopStats(deps: WorkshopProfileDeps, ctx: AuthContext): P
  *
  * @param deps - Profile repository and the public switch.
  * @param slug - Link name from the URL.
- * @returns The public fields, stats and an empty portfolio.
+ * @returns The public fields, stats and the portfolio (signed photo URLs and captions).
  * @throws {NotFoundError} When public links are off, the slug is unknown or the workshop's request link is off (all look the same).
  */
 export async function getPublicWorkshop(
-  deps: Pick<WorkshopProfileDeps, "workshopProfiles"> & { readonly requestLinkPublicEnabled: boolean },
+  deps: Pick<WorkshopProfileDeps, "workshopProfiles"> &
+    Pick<PortfolioDeps, "portfolio" | "orderPhotoStorage"> & { readonly requestLinkPublicEnabled: boolean },
   slug: string,
 ): Promise<PublicWorkshop> {
   if (!deps.requestLinkPublicEnabled || !isValidWorkshopSlug(slug)) throw new NotFoundError("workshop");
   const record = await deps.workshopProfiles.publicBySlug(slug);
   if (!record) throw new NotFoundError("workshop");
-  return { ...record, portfolio: [] };
+  return { ...record, portfolio: await publicPortfolio(deps, slug) };
 }

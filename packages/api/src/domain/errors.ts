@@ -287,6 +287,16 @@ export const ERROR_CATALOGUE = {
     messageAr: "صورة الطلب غير موجودة",
     messageEn: "That order photo does not exist",
   },
+  PORTFOLIO_LIMIT: {
+    status: 409,
+    messageAr: "الحد الأقصى 24 صورة في معرض الأعمال، يمكن حذف صورة قبل إضافة غيرها",
+    messageEn: "A portfolio holds at most 24 photos, remove one before adding another",
+  },
+  PORTFOLIO_DUPLICATE: {
+    status: 409,
+    messageAr: "هذه الصورة موجودة بالفعل في معرض الأعمال",
+    messageEn: "That photo is already in the portfolio",
+  },
   CATEGORY_NOT_SUPPORTED: {
     status: 422,
     messageAr: "النوع ده لسه مش متاح، هنضيفه قريبا. جربي فستان أو جيبة أو بلوزة",
