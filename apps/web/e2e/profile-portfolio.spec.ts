@@ -19,7 +19,7 @@ test("save the profile, then pick a delivered order's photo into the portfolio",
   await page.getByLabel(profile.about.priceMin, { exact: true }).fill("1500");
   await page.getByLabel(profile.about.priceMax, { exact: true }).fill("9000");
   await page.getByLabel(profile.about.specialtyAdd, { exact: true }).fill("Capes");
-  await page.getByRole("button", { name: profile.about.specialtyAddAction }).click();
+  await page.getByRole("button", { name: profile.about.specialtyAddAction, exact: true }).click();
   await page.getByRole("button", { name: profile.save, exact: true }).click();
   await expect(page.getByRole("button", { name: profile.save, exact: true })).toBeDisabled();
   await page.reload();
