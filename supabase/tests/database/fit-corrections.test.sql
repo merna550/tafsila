@@ -1,6 +1,6 @@
 -- pgTAP tests for issue #445: fit_corrections access, limits, the photo path shape and measurement_sets.source. Run: pnpm db:test
 begin;
-select plan(15);
+select plan(16);
 
 insert into auth.users (id, email, aud, role) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@t.test', 'authenticated', 'authenticated'),
@@ -34,7 +34,8 @@ select lives_ok(
   $$ insert into public.fit_corrections (order_id, owner_id, position, measurement_key, delta_mm, note)
      values ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 1, 'waist', -20, 'tight at the side') $$,
   '1 A records a correction on own order');
-select is((select count(*)::int from public.fit_corrections), 1, '2 A sees only own corrections');
+select is((select count(*)::int from public.fit_corrections where order_id = 'aaaaaaaa-0000-4000-8000-0000000000c1'), 1, '2 A sees own corrections');
+select is((select count(*)::int from public.fit_corrections where order_id = 'bbbbbbbb-0000-4000-8000-0000000000c2'), 0, '2b A sees none of B');
 select throws_ok(
   $$ insert into public.fit_corrections (order_id, owner_id, position, measurement_key, delta_mm)
      values ('bbbbbbbb-0000-4000-8000-0000000000c2', 'aaaaaaaa-0000-4000-8000-000000000001', 1, 'bust', 5) $$,
@@ -82,7 +83,7 @@ select throws_ok(
 select pg_temp.act_as('bbbbbbbb-0000-4000-8000-000000000002');
 select is((select count(*)::int from public.fit_corrections where owner_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0, '13 B reads no correction of A');
 select pg_temp.reset();
-select is((select count(*)::int from public.fit_corrections), 2, '14 both rows exist for the service connection');
+select is((select count(*)::int from public.fit_corrections where owner_id in ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002')), 2, '14 both rows exist for the service connection');
 
 select * from finish();
 rollback;
