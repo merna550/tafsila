@@ -3,8 +3,7 @@ import type { PortfolioCandidate } from "@tafsila/schemas";
 import { Button, Checkbox, Dialog, Input, Spinner } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useRef, type ReactElement } from "react";
-import type { PickDialogState } from "../hooks/use-pick-dialog";
-import { targetKey } from "../model/pick-selection";
+import { targetKey, type PickDialogState } from "../model/pick-selection";
 
 /** Content types the picker offers; the browser converts HEIC to JPEG before upload. */
 const ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
@@ -156,6 +155,37 @@ function UploadControl({ room, state }: Readonly<{ room: number; state: PickDial
 }
 
 /**
+ * The footer: how many photos are chosen, cancel and the add button (it waits for a choice and the confirmation).
+ *
+ * @param props - The dialog state and the close handler.
+ * @returns The footer.
+ */
+function PickFooter({
+  state,
+  onClose,
+}: Readonly<{ state: PickDialogState; onClose: () => void }>): ReactElement {
+  const t = useTranslations("workshopProfile.pick");
+  const count = state.selected.length;
+  return (
+    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+      <span className="text-sm text-muted">{t("selected", { count })}</span>
+      <div className="flex gap-2">
+        <Button type="button" variant="secondary" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button
+          type="button"
+          disabled={count === 0 || !state.confirmed || state.adding}
+          onClick={() => void state.submit()}
+        >
+          {t("submit", { count })}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Renders the dialog.
  *
  * @param props - Orders, loading state, room and the dialog state.
@@ -171,7 +201,7 @@ export function PickDialogView({
   state,
 }: Readonly<PickDialogViewProps>): ReactElement {
   const t = useTranslations("workshopProfile.pick");
-  const count = state.selected.length;
+  const full = room === 0;
   return (
     <Dialog
       open
@@ -179,18 +209,21 @@ export function PickDialogView({
       title={t("title")}
       description={t("description")}
       closeLabel={t("close")}
+      footer={<PickFooter state={state} onClose={onClose} />}
       dir={dir}
       width="wide"
     >
       <div className="flex flex-col gap-5">
-        <p role={room === 0 ? "status" : undefined} className="text-sm text-muted">
-          {room === 0 ? t("full") : t("room", { count: room })}
+        <p role={full ? "status" : undefined} className="text-sm text-muted">
+          {full ? t("full") : t("room", { count: room })}
         </p>
         <section aria-label={t("orders")} className="flex flex-col gap-3">
           <h3 className="font-bold">{t("orders")}</h3>
           {loading ? <Spinner label={t("loading")} /> : null}
           {failed ? <p role="alert">{t("loadFailed")}</p> : null}
-          {!loading && !failed && orders.length === 0 ? <p className="text-muted">{t("noOrders")}</p> : null}
+          {!loading && !failed && orders.length === 0 ? (
+            <p className="text-muted">{t("noOrders")}</p>
+          ) : null}{" "}
           <Tiles orders={orders} state={state} />
         </section>
         <UploadControl room={room} state={state} />
@@ -201,21 +234,6 @@ export function PickDialogView({
           />
           {t("confirm")}
         </label>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <span className="text-sm text-muted">{t("selected", { count })}</span>
-          <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t("cancel")}
-            </Button>
-            <Button
-              type="button"
-              disabled={count === 0 || !state.confirmed || state.adding}
-              onClick={() => void state.submit()}
-            >
-              {t("submit", { count })}
-            </Button>
-          </div>
-        </div>
       </div>
     </Dialog>
   );

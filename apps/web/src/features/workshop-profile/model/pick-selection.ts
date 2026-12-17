@@ -53,3 +53,25 @@ export function toAddRequests(
     ];
   });
 }
+
+/** A photo uploaded in this dialog: its object path and a local preview. */
+export interface UploadedPhoto {
+  readonly path: string;
+  readonly preview: string;
+}
+
+/** What the dialog reads and calls. */
+export interface PickDialogState {
+  readonly selected: readonly string[];
+  readonly captions: Readonly<Record<string, string>>;
+  readonly uploads: readonly UploadedPhoto[];
+  readonly confirmed: boolean;
+  readonly problem: string | undefined;
+  readonly uploading: boolean;
+  readonly adding: boolean;
+  readonly toggle: (key: string) => void;
+  readonly setCaption: (key: string, value: string) => void;
+  readonly setConfirmed: (value: boolean) => void;
+  readonly upload: (files: readonly File[]) => Promise<void>;
+  readonly submit: () => Promise<void>;
+}
