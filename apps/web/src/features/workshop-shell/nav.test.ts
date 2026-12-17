@@ -4,13 +4,21 @@ import { isWorkshopPath, workshopSections } from "./nav";
 describe("workshop nav", () => {
   it("takes every path from the app's existing nav items", () => {
     const hrefs = workshopSections(false).flatMap((section) => section.items.map((item) => item.href));
-    expect(hrefs).toEqual(["/orders", "/clients", "/size-charts", "/stock", "/designs", "/settings"]);
+    expect(hrefs).toEqual([
+      "/orders",
+      "/clients",
+      "/size-charts",
+      "/stock",
+      "/designs",
+      "/profile",
+      "/settings",
+    ]);
   });
 
   it("adds admin to the account section for admins only", () => {
     const account = (admin: boolean) =>
       workshopSections(admin).find((s) => s.key === "account")?.items.length;
-    expect([account(false), account(true)]).toEqual([1, 2]);
+    expect([account(false), account(true)]).toEqual([2, 3]);
   });
 
   it("treats /clients and what is below it as the workshop area", () => {

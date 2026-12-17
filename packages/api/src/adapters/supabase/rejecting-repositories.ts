@@ -178,7 +178,6 @@ function rejectingPortfolio(): PortfolioRepository {
     list: failing(),
     add: failing(),
     remove: failing(),
-    removeByPath: failing(),
     reorder: failing(),
     candidates: failing(),
     publicBySlug: failing(),

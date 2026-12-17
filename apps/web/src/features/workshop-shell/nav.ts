@@ -32,7 +32,7 @@ export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
   return [
     { key: "workshop", items: [entry("orders"), entry("clients"), entry("sizeCharts"), entry("stock")] },
     { key: "patterns", items: [entry("designs")] },
-    { key: "account", items: [entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },
+    { key: "account", items: [entry("profile"), entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },
   ];
 }
 
@@ -42,6 +42,7 @@ export const WORKSHOP_PATHS: readonly string[] = [
   "/clients",
   "/size-charts",
   "/stock",
+  "/profile",
   "/dev/workshop",
 ];
 

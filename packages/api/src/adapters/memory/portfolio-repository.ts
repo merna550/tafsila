@@ -61,12 +61,6 @@ export function createMemoryPortfolioRepository(store: MemoryStore): PortfolioRe
       store.portfolioItems = store.portfolioItems.filter((r) => r !== row);
       return Promise.resolve(toRow(row));
     },
-    removeByPath(ctx, photoPath) {
-      store.portfolioItems = store.portfolioItems.filter(
-        (r) => !(r.ownerId === ctx.userId && r.photoPath === photoPath),
-      );
-      return Promise.resolve();
-    },
     reorder(ctx, ids) {
       const rows = own(ctx.userId);
       const same = rows.length === ids.length && rows.every((row) => ids.includes(row.id));

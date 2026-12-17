@@ -151,12 +151,6 @@ export function createPortfolioRepository(withUser: WithUser, withApiRole: WithA
           .returning();
         return row && toRow(row);
       }),
-    removeByPath: (ctx, photoPath) =>
-      withUser(ctx, async (tx) => {
-        await tx
-          .delete(portfolioItems)
-          .where(and(eq(portfolioItems.photoPath, photoPath), eq(portfolioItems.ownerId, ctx.userId)));
-      }),
     reorder: (ctx, ids) => withUser(ctx, (tx) => rewritePositions(tx, ctx.userId, ids)),
     candidates: (ctx) => withUser(ctx, (tx) => deliveredWithPhotos(tx, ctx.userId)),
     publicBySlug: (slug) =>

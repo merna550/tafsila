@@ -54,13 +54,6 @@ export interface PortfolioRepository {
    */
   remove(ctx: AuthContext, id: string): Promise<PortfolioRow | undefined>;
   /**
-   * Removes the items that show one photo (the photo was deleted).
-   *
-   * @param ctx - Verified caller.
-   * @param photoPath - Object path.
-   */
-  removeByPath(ctx: AuthContext, photoPath: string): Promise<void>;
-  /**
    * Rewrites the positions to follow `ids`.
    *
    * @param ctx - Verified caller.
