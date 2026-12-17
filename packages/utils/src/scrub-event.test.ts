@@ -43,4 +43,36 @@ describe("SENTRY_PRIVACY_OPTIONS", () => {
     expect(SENTRY_PRIVACY_OPTIONS.dataCollection.httpBodies).toEqual([]);
     expect(SENTRY_PRIVACY_OPTIONS.beforeSend({ user: { id: "u", email: "e" } }).user).toEqual({ id: "u" });
   });
+
+  it("masks the token of an approval link in the page and the API path", () => {
+    const token = "AbCdEfGhIjKlMnOpQrStUv";
+    const page = scrubEvent({ request: { url: `https://x.test/en/a/${token}?x=1`, method: "GET" } });
+    const api = scrubEvent({ request: { url: `/api/public/approvals/${token}/approve`, method: "POST" } });
+    expect(JSON.stringify([page, api])).not.toContain(token);
+    expect(api.request).toEqual({ url: "/api/public/approvals/[token]/approve", method: "POST" });
+  });
+
+  it("masks approval tokens in breadcrumbs, the transaction, tags, contexts and extra", () => {
+    const token = "AbCdEfGhIjKlMnOpQrStUv";
+    const event = scrubEvent({
+      breadcrumbs: [
+        { category: "navigation", data: { from: `/a/${token}`, to: `/en/a/${token}` } },
+        { category: "fetch", data: { url: `/api/public/approvals/${token}/note` } },
+      ],
+      transaction: `/a/${token}`,
+      tags: { url: `https://x.test/a/${token}` },
+      contexts: { page: { path: `/approvals/${token}` } },
+      extra: { last: [`/a/${token}`] },
+    });
+    expect(JSON.stringify(event)).not.toContain(token);
+    expect(event.transaction).toBe("/a/[token]");
+    expect(event.breadcrumbs).toEqual([
+      { category: "navigation", data: { from: "/a/[token]", to: "/en/a/[token]" } },
+      { category: "fetch", data: { url: "/api/public/approvals/[token]/note" } },
+    ]);
+  });
+
+  it("leaves events without these fields untouched", () => {
+    expect(scrubEvent({ transaction: "/api/me" })).toEqual({ transaction: "/api/me" });
+  });
 });

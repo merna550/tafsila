@@ -10,6 +10,7 @@ import {
   loadDatabaseUrl,
   loadPhoneConfig,
   isRequestLinkPublic,
+  loadAppUrl,
   loadPublicConfig,
   type BuildInfo,
   type PhoneConfig,
@@ -48,6 +49,7 @@ import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-
 import { createStockRepository } from "./adapters/supabase/stock-repository";
 import { createQuoteRepository } from "./adapters/supabase/quote-repository";
 import { createIncomingRequestRepository } from "./adapters/supabase/incoming-request-repository";
+import { createOrderApprovalRepository } from "./adapters/supabase/order-approval-repository";
 import { createWorkshopProfileRepository } from "./adapters/supabase/workshop-profile-repository";
 import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
@@ -84,6 +86,7 @@ import type { UserFilesRemover } from "./ports/user-files-remover";
 import type { Analytics } from "./ports/analytics";
 import type { Clock } from "./ports/clock";
 import type { IncomingRequestRepository } from "./ports/incoming-request-repository";
+import type { OrderApprovalRepository } from "./ports/order-approval-repository";
 import type { BillingRepository } from "./ports/billing-repository";
 import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
@@ -144,6 +147,8 @@ export interface Container {
   readonly workshopProfiles: WorkshopProfileRepository;
   /** Requests sent through public request links: the public write path and the cleanup. */
   readonly incomingRequests: IncomingRequestRepository;
+  /** Client approval links of orders: made by the workshop, used by the client without an account. */
+  readonly orderApprovals: OrderApprovalRepository;
   /** The signed-in user's designs. */
   readonly designs: DesignRepository;
   /** Append-only versions of the signed-in user's designs. */
@@ -190,8 +195,10 @@ export interface Container {
   readonly orderPhotoStorage: PhotoStorage;
   /** Private bucket of photos sent through public request links (signed uploads only). */
   readonly requestPhotoStorage: PhotoStorage;
-  /** Whether public request links are served (REQUEST_LINK_PUBLIC_ENABLED). */
+  /** Whether public links (request page and client approval page) are served (REQUEST_LINK_PUBLIC_ENABLED). */
   readonly requestLinkPublicEnabled: boolean;
+  /** Public address of the web app, the start of every approval link (APP_URL). */
+  readonly appUrl: string;
   /** One row per AI call and the daily counts (written through the API role). */
   readonly aiUsage: AiUsageRepository;
   /** Unsupported garment features the analysis saw, for product research (written through the API role). */
@@ -253,6 +260,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     quotes: createQuoteRepository(withUser),
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
     incomingRequests: createIncomingRequestRepository(withApiRole),
+    orderApprovals: createOrderApprovalRepository(withApiRole),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
     chat: createChatRepository(withUser),
@@ -469,6 +477,7 @@ export function createContainer(overrides: Partial<Container> = {}): Container {
   const container: Container = {
     clock: createSystemClock(),
     requestLinkPublicEnabled: isRequestLinkPublic(),
+    appUrl: loadAppUrl(),
     appInfo: loadBuildInfo(),
     ...createObservability(),
     tokenVerifier: createTokenVerifier(),

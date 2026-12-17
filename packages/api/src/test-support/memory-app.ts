@@ -23,6 +23,7 @@ import { createMemoryOrderPaymentRepository } from "../adapters/memory/order-pay
 import { createMemoryStockRepository } from "../adapters/memory/stock-repository";
 import { createMemoryQuoteRepository } from "../adapters/memory/quote-repository";
 import { createMemoryIncomingRequestRepository } from "../adapters/memory/incoming-request-repository";
+import { createMemoryOrderApprovalRepository } from "../adapters/memory/order-approval-repository";
 import { createMemoryWorkshopProfileRepository } from "../adapters/memory/workshop-profile-repository";
 import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
@@ -121,6 +122,7 @@ function memoryRepositories(
     quotes: createMemoryQuoteRepository(store),
     workshopProfiles: createMemoryWorkshopProfileRepository(store),
     incomingRequests: createMemoryIncomingRequestRepository(store, { now: () => new Date() }),
+    orderApprovals: createMemoryOrderApprovalRepository(store),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
     chat: createMemoryChatRepository(store),
@@ -160,7 +162,7 @@ export interface MemoryAppOptions {
   readonly ai?: AiDeps;
   /** Changes to the jobs configuration (the daily cap, the rate limit). */
   readonly jobsConfig?: Partial<JobsConfig>;
-  /** Whether public request links are served (default true; tests of the off state pass false). */
+  /** Whether public links are served (default true; tests of the off state pass false). */
   readonly requestLinkPublicEnabled?: boolean;
   /** Credits every user has on top of her lots (default 0; tests that save versions will need some). */
   readonly startingCredits?: number;

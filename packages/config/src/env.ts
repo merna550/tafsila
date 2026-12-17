@@ -232,6 +232,20 @@ export function isRequestLinkPublic(source: Record<string, string | undefined> =
   return (source.APP_ENV || "local") !== "production";
 }
 
+/**
+ * Reads the public address of the web app (the start of links sent to clients); trailing slashes are removed.
+ *
+ * @param source - Key/value map to read from (defaults to process.env).
+ * @returns APP_URL, or the local address.
+ * @example
+ * loadAppUrl({ APP_URL: "https://tafsila.app/" }); // "https://tafsila.app"
+ */
+export function loadAppUrl(source: Record<string, string | undefined> = process.env): string {
+  let url = source.APP_URL || "http://localhost:3000";
+  while (url.endsWith("/")) url = url.slice(0, -1);
+  return url;
+}
+
 /** Browser-safe configuration handed to client components at request time (the DSN and project key are public by design). */
 export interface PublicConfig {
   /** Sentry DSN, or undefined when error reporting is off. */

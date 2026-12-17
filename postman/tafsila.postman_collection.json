@@ -830,6 +830,189 @@
           "response": []
         },
         {
+          "name": "04d6a Make the client approval link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has url\", () => pm.expect(pm.response.json()).to.have.property(\"url\"));",
+                  "pm.test(\"has expiresAt\", () => pm.expect(pm.response.json()).to.have.property(\"expiresAt\"));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));",
+                  "pm.environment.set(\"approvalToken\", pm.response.json().url.split(\"/a/\")[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "approval"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6b The client reads the spec without a token header fields only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has workshopName\", () => pm.expect(pm.response.json()).to.have.property(\"workshopName\"));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));",
+                  "pm.test(\"has snapshot\", () => pm.expect(pm.response.json()).to.have.property(\"snapshot\"));",
+                  "pm.test(\"has photoUrl\", () => pm.expect(pm.response.json()).to.have.property(\"photoUrl\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6c The client leaves a note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"A little shorter please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/note",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "note"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6d The client approves (the order moves to measuring)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6e Approving again is the same answer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/{{approvalToken}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "{{approvalToken}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04e Move the order to sewing",
           "event": [
             {
@@ -4532,6 +4715,41 @@
           "response": []
         },
         {
+          "name": "ERR GET /api/public/approvals/{token} for a wrong token returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/approvals/AAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "approvals",
+                "AAAAAAAAAAAAAAAAAAAAAA"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR GET /api/public/workshops/{slug} for an unknown or closed workshop returns 404",
           "event": [
             {
@@ -5902,7 +6120,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "b4837ae888ba4a294878f5db8c88f4eeaac9681aa84faf25aef2779681a251bd"
+    "_postman_id": "7eefe18483e2e00c1d72e5acc20dd7316445a27ee918a8b53a5944a0b31e34fd"
   },
   "auth": {
     "type": "bearer",

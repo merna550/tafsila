@@ -11,13 +11,13 @@ const rootEnv = new URL("../../.env.local", import.meta.url).pathname;
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 /**
- * Headers of the public request page: never indexed and no referrer, so a shared link is not leaked onward (issue #441).
+ * Headers of the public pages (request page and client approval page): never indexed and no referrer, so a shared link is not leaked onward (issue #441).
  *
  * @returns One header rule per language prefix.
  */
 function noindexHeaders(): Promise<{ source: string; headers: { key: string; value: string }[] }[]> {
   return Promise.resolve(
-    ["/w/:slug", "/en/w/:slug"].map((source) => ({
+    ["/w/:slug", "/en/w/:slug", "/a/:token", "/en/a/:token"].map((source) => ({
       source,
       headers: [
         { key: "Referrer-Policy", value: "no-referrer" },

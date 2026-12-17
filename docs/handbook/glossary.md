@@ -384,6 +384,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** FR-PROJ-02 stores `pxPerMm` per device; accuracy target is 2 mm over 50 cm ([SRS NFR-01](../SRS.md)). **Level:** beginner  
 **Learn:** <https://en.wikipedia.org/wiki/Sewing_pattern>
 
+<a id="capability-link"></a>
+
+### Capability link
+
+**Plain words:** A link that is its own key: whoever holds it can use it, with no account. The secret is a long random token in the address, so it cannot be guessed. Arabic: رابط بمفتاح.  
+**In Tafsila:** the client approval link `/{locale}/a/{token}` (issue #444): 128 random bits, only their SHA-256 stored, 30 days, and a wrong, expired or replaced token all answer the same 404 ([tutorial](../backend/tutorials/client-approval.md)). **Level:** intermediate  
+**Learn:** <https://www.w3.org/2001/tag/doc/capability-urls/>
+
 <a id="cascade-delete"></a>
 
 ### Cascade delete

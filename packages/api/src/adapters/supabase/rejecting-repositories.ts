@@ -9,6 +9,7 @@ import type { OrderPaymentRepository } from "../../ports/order-payment-repositor
 import type { StockRepository } from "../../ports/stock-repository";
 import type { QuoteRepository } from "../../ports/quote-repository";
 import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
+import type { OrderApprovalRepository } from "../../ports/order-approval-repository";
 import type { WorkshopProfileRepository } from "../../ports/workshop-profile-repository";
 import type { OrderRepository } from "../../ports/order-repository";
 import type { DesignRepository } from "../../ports/design-repository";
@@ -35,6 +36,7 @@ export interface Repositories {
   readonly quotes: QuoteRepository;
   readonly workshopProfiles: WorkshopProfileRepository;
   readonly incomingRequests: IncomingRequestRepository;
+  readonly orderApprovals: OrderApprovalRepository;
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly chat: ChatRepository;
@@ -129,6 +131,15 @@ function rejectingIncomingRequests(): IncomingRequestRepository {
 }
 
 /**
+ * The order approval repository whose every method rejects.
+ *
+ * @returns Rejecting order approval repository.
+ */
+function rejectingOrderApprovals(): OrderApprovalRepository {
+  return { create: failing(), open: failing(), approve: failing(), addNote: failing() };
+}
+
+/**
  * The client repository whose every method rejects.
  *
  * @returns Rejecting client repository.
@@ -169,6 +180,7 @@ function rejectingOrders(): OrderRepository {
     remove: failing(),
     listEvents: failing(),
     recordMessage: failing(),
+    canEdit: failing(),
     getPhotoPaths: failing(),
     setPhotoPaths: failing(),
   };
@@ -189,6 +201,7 @@ export function createRejectingRepositories(): Repositories {
     quotes: rejectingQuotes(),
     workshopProfiles: rejectingWorkshopProfiles(),
     incomingRequests: rejectingIncomingRequests(),
+    orderApprovals: rejectingOrderApprovals(),
     designs: {
       create: failing(),
       list: failing(),

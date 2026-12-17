@@ -300,6 +300,11 @@ export function createOrderRepository(withUser: WithUser): OrderRepository {
       }),
     listEvents: (ctx, orderId) => withUser(ctx, (tx) => readEvents(tx, orderId)),
     recordMessage: (ctx, orderId, kind) => withUser(ctx, (tx) => insertMessageEvent(tx, ctx, orderId, kind)),
+    canEdit: (ctx, id) =>
+      withUser(ctx, async (tx) => {
+        const rows = await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, id)).for("update");
+        return rows.length > 0;
+      }),
     getPhotoPaths: (ctx, id) =>
       withUser(ctx, async (tx) => {
         const [row] = await tx

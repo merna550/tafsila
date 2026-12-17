@@ -6,6 +6,7 @@ import type {
   IncomingRequestRepository,
   StoredIncomingRequest,
 } from "../../ports/incoming-request-repository";
+import { messageOf, safeDbError, sqlState } from "./safe-db-error";
 import type { WithApiRole } from "./with-user";
 
 /** SQLSTATE of `raise exception` in plpgsql. */
@@ -25,18 +26,6 @@ interface ExpiredRow {
 }
 
 /**
- * Reads the text of a thrown value and its cause.
- *
- * @param error - Thrown value.
- * @returns The messages joined.
- */
-function messageOf(error: unknown): string {
-  const own = (error as { message?: unknown }).message;
-  const cause = (error as { cause?: { message?: unknown } }).cause?.message;
-  return `${typeof own === "string" ? own : ""}${typeof cause === "string" ? cause : ""}`;
-}
-
-/**
  * Turns the cap refusal of the database function into the domain error.
  *
  * @param error - Thrown value.
@@ -45,12 +34,10 @@ function messageOf(error: unknown): string {
  *   note), which must not reach logs or Sentry. Only the SQLSTATE is kept, as the cause.
  */
 export function mapRefusal(error: unknown): never {
-  const state = (error as { code?: unknown; cause?: { code?: unknown } }).code;
-  const code = typeof state === "string" ? state : (error as { cause?: { code?: unknown } }).cause?.code;
-  if (code === RAISE_EXCEPTION && messageOf(error).includes("REQUESTS_LIMIT_REACHED")) {
+  if (sqlState(error) === RAISE_EXCEPTION && messageOf(error).includes("REQUESTS_LIMIT_REACHED")) {
     throw new AppError("REQUESTS_LIMIT_REACHED");
   }
-  throw new Error("incoming request insert failed", { cause: { code } });
+  throw safeDbError("incoming request insert failed", error);
 }
 
 /**

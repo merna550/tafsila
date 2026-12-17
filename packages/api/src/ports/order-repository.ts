@@ -86,6 +86,14 @@ export interface OrderRepository {
    */
   getPhotoPaths(ctx: AuthContext, id: string): Promise<string[] | undefined>;
   /**
+   * Whether the caller may edit the order (the same check the database makes for an update: a `for update` read under RLS).
+   *
+   * @param ctx - Verified caller.
+   * @param id - Order id.
+   * @returns True when the order exists and the caller may change it.
+   */
+  canEdit(ctx: AuthContext, id: string): Promise<boolean>;
+  /**
    * Replaces the photo paths of an order (does not touch storage and does not change `updatedAt`).
    *
    * @param ctx - Verified caller.
