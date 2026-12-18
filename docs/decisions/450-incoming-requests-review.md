@@ -1,4 +1,4 @@
-# 450 - Incoming requests: review, accept, decline
+# ADR-450 · 2026-12-18 · Incoming requests: review, accept, decline
 
 Status: accepted (issue #450, SRS FR-WS-19, builds on ADR-441).
 
