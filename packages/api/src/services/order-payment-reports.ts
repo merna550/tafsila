@@ -201,7 +201,13 @@ export async function outstandingByClient(
       remainingPiastres: orders.reduce((sum, order) => sum + order.remainingPiastres, 0),
       openOrders: orders.length,
       oldestLateOrder: oldest
-        ? { id: oldest.id, number: oldest.number, title: oldest.title, dueDate: oldest.dueDate }
+        ? {
+            id: oldest.id,
+            number: oldest.number,
+            title: oldest.title,
+            dueDate: oldest.dueDate,
+            remainingPiastres: oldest.remainingPiastres,
+          }
         : null,
       daysLate: oldest ? daysLate(oldest.dueDate, today) : 0,
     };

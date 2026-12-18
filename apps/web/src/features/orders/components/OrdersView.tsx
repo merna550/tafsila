@@ -1,5 +1,5 @@
 "use client";
-/** The orders area under the header: a board / list switch (kept in the address as `?view=list`) and, in list view, a search box. */
+/** The orders area under the header: a board / list switch (kept in the address as `?view=list`) and, in list view, a search box (filled from `?q=`, which the workshop home's search sends). */
 import type { Order } from "@tafsila/schemas";
 import { Input, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
@@ -29,9 +29,11 @@ interface OrdersViewProps {
 export function OrdersView({ orders, today }: Readonly<OrdersViewProps>): ReactElement {
   const t = useTranslations("orders.views");
   const tList = useTranslations("orders.list");
-  const initial: OrdersViewMode = useSearchParams().get("view") === "list" ? "list" : "board";
+  const params = useSearchParams();
+  const startQuery = params.get("q") ?? "";
+  const initial: OrdersViewMode = params.get("view") === "list" || startQuery !== "" ? "list" : "board";
   const [mode, setMode] = useState<OrdersViewMode>(initial);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(startQuery);
   /**
    * Switches the view and records it in the address.
    *

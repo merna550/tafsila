@@ -8,7 +8,16 @@ import { Link, usePathname } from "@/shared/i18n";
 export interface NavItem {
   /** Key under `nav` in messages. */
   readonly key:
-    "orders" | "clients" | "sizeCharts" | "stock" | "payments" | "profile" | "designs" | "settings" | "admin";
+    | "home"
+    | "orders"
+    | "clients"
+    | "sizeCharts"
+    | "stock"
+    | "payments"
+    | "profile"
+    | "designs"
+    | "settings"
+    | "admin";
   /** Path without the language prefix. */
   readonly href: string;
 }
@@ -17,6 +26,7 @@ export interface NavItem {
  * The links of the bar. The credits chip comes with its milestone (M7).
  */
 export const NAV_ITEMS: readonly NavItem[] = [
+  { key: "home", href: "/home" },
   { key: "orders", href: "/orders" },
   { key: "clients", href: "/clients" },
   { key: "designs", href: "/designs" },

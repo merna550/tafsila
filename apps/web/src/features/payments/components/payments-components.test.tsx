@@ -90,7 +90,13 @@ describe("OutstandingTable", () => {
       client: { id: "c1", name: "Mona" },
       remainingPiastres: 180000,
       openOrders: 2,
-      oldestLateOrder: { id: "o1", number: 3, title: "Dress", dueDate: "2026-12-01" },
+      oldestLateOrder: {
+        id: "o1",
+        number: 3,
+        title: "Dress",
+        dueDate: "2026-12-01",
+        remainingPiastres: 100000,
+      },
       daysLate: 16,
     },
     {
