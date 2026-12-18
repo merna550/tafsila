@@ -2766,5 +2766,80 @@
     "pickOrder": {
       "none": "كل الطلبات مدفوعة بالكامل، فلا شيء لتسجيله."
     }
+  },
+  "pricing": {
+    "open": "التسعير",
+    "title": "التسعير",
+    "breadcrumb": "المسار",
+    "heading": "تسعير · {title}",
+    "fromCost": "سعّريها من التكلفة ←",
+    "invalidAmount": "–",
+    "quantityOf": "كمية {kind} بوحدة {unit}",
+    "unitOf": "تكلفة الوحدة من {kind} بالجنيه",
+    "noteOf": "ملاحظة على {kind}",
+    "notePlaceholder": "ملاحظة (اختياري)",
+    "removeLine": "احذفي سطر {kind}",
+    "kinds": {
+      "main_fabric": "القماش الرئيسي",
+      "lining": "البطانة",
+      "accessories": "الإكسسوار",
+      "outsourced": "التطريز والشغل الخارجي",
+      "labour": "الشغل",
+      "overhead": "مصاريف الورشة"
+    },
+    "units": {
+      "main_fabric": "م",
+      "lining": "م",
+      "accessories": "قطعة",
+      "outsourced": "قطعة",
+      "labour": "ساعة"
+    },
+    "cost": {
+      "title": "التكلفة الحقيقية",
+      "fabricLink": "الأمتار جاية من حاسبة القماش ←",
+      "overheadOf": "{percent}٪ من السطور اللي فوق",
+      "total": "إجمالي التكلفة",
+      "addLine": "+ ضيفي سطر تكلفة",
+      "settingsNote": "أجر الساعة ومصاريف الورشة بتتحسب من إعداداتك مرة واحدة، وتتطبّق على كل قطعة.",
+      "settingsLink": "افتحي الإعدادات"
+    },
+    "margin": {
+      "title": "هامش الربح",
+      "box": "هامش الربح بالنسبة المئوية",
+      "valueText": "{percent} في المئة",
+      "suggested": "السعر المقترح",
+      "profit": "ربحك منها {amount}",
+      "round": "قرّبيه لـ {amount}"
+    },
+    "similar": {
+      "title": "سعّرتي شبهها بكام قبل كده",
+      "empty": "مفيش قطع زي دي اتسعّرت قبل كده.",
+      "noQuote": "من غير تكلفة محفوظة",
+      "margin": "هامش {percent}٪"
+    },
+    "loss": {
+      "label": "تنبيه خسارة",
+      "title": "{name} كان خسارة تقريبًا",
+      "body": "سعّرتيه {price} وتكلفته طلعت {cost}: هامش {percent}٪ بس (أقل من {threshold}٪). اتأكدي إن كل التكاليف، الشغل الخارجي كمان، داخلة في الحساب."
+    },
+    "template": {
+      "pick": "ابدئي من قالب",
+      "dialogTitle": "احفظيه كقالب",
+      "dialogDescription": "بنحتفظ بسطور التكلفة والهامش دول عشان تبدأي بيهم القطعة الجاية.",
+      "name": "اسم القالب",
+      "nameRequired": "اكتبي اسم للقالب.",
+      "garment": "نوع القطعة",
+      "cancel": "إلغاء",
+      "save": "احفظي القالب",
+      "close": "إغلاق"
+    },
+    "actions": {
+      "template": "احفظيه كقالب",
+      "setPrice": "ثبّتي السعر على الطلب"
+    },
+    "toasts": {
+      "priceSet": "السعر اتثبّت على الطلب",
+      "templateSaved": "القالب اتحفظ"
+    }
   }
 }
