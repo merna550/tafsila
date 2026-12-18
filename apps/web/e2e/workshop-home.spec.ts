@@ -71,7 +71,9 @@ test("workshop home: numbers, stage bar, late reminder, new order and empty stat
 
   // The reminder opens the WhatsApp dialog with the remaining amount.
   await page.getByTestId("late-row").getByRole("button", { name: t.whatsapp.entry.remind }).click();
-  await expect(page.getByRole("dialog").getByTestId("whatsapp-preview")).toContainText(/2,?400|٢٬?٤٠٠/);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: t.whatsapp.dialog.kinds.paymentReminder }).click();
+  await expect(dialog.getByTestId("whatsapp-preview")).toContainText(/2,?400|٢٬?٤٠٠/);
   await page.keyboard.press("Escape");
 
   // The search opens the orders list with the text.
