@@ -51,7 +51,7 @@ export function MarginCard({
           min={0}
           max={MAX_MARGIN_PERCENT}
           inputMode="numeric"
-          className="w-24 text-text"
+          className="w-24! text-text"
           aria-label={t("box")}
           value={margin}
           onChange={(event) => onMargin(Number(event.target.value))}

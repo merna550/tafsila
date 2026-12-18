@@ -34,7 +34,7 @@ export function CostLineRow({ line, total, onChange, onRemove }: Readonly<CostLi
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          className="w-24"
+          className="w-24!"
           inputMode="decimal"
           aria-label={t("quantityOf", { kind, unit })}
           value={line.quantity}
@@ -42,14 +42,14 @@ export function CostLineRow({ line, total, onChange, onRemove }: Readonly<CostLi
         />
         <span className="text-sm text-muted">{unit} ×</span>
         <Input
-          className="w-28"
+          className="w-28!"
           inputMode="decimal"
           aria-label={t("unitOf", { kind })}
           value={line.unit}
           onChange={(event) => onChange({ unit: event.target.value })}
         />
         <Input
-          className="min-w-32 flex-1"
+          className="min-w-32! flex-1!"
           aria-label={t("noteOf", { kind })}
           placeholder={t("notePlaceholder")}
           value={line.label}
