@@ -2,6 +2,7 @@
 import type { ReactElement } from "react";
 import { FittingLink } from "@/features/fitting";
 import { OrderDetailScreen } from "@/features/orders";
+import { PriceFromCostLink, PricingLink } from "@/features/pricing";
 
 /**
  * Renders one order.
@@ -14,5 +15,11 @@ export default async function OrderPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>): Promise<ReactElement> {
   const { id } = await params;
-  return <OrderDetailScreen id={id} fitting={<FittingLink orderId={id} />} />;
+  return (
+    <OrderDetailScreen
+      id={id}
+      fitting={<FittingLink orderId={id} />}
+      pricing={{ button: <PricingLink orderId={id} />, formLink: <PriceFromCostLink orderId={id} /> }}
+    />
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 /** The /orders/[id] screen: title, number and stage pill, the dated stage track, the piece, pattern, account and client cards and the dialogs. */
-import type { Order } from "@tafsila/schemas";
+import type { MeasurementSet, Order } from "@tafsila/schemas";
 import { Breadcrumb, Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
@@ -29,7 +29,12 @@ interface OrderDetailScreenProps {
   readonly id: string;
   /** The link to the fitting screen, shown while the order is at the fitting stage (an element from the page: this feature must not import fitting). */
   readonly fitting?: ReactNode;
+  /** The link to the pricing screen, shown on every order, and the "price it from cost" link of the edit form (elements from the page, for the same reason). */
+  readonly pricing?: { readonly button: ReactNode; readonly formLink: ReactNode };
 }
+
+/** No pricing links: the order page without the pricing screen. */
+const NO_PRICING = { button: null, formLink: null } as const;
 
 /**
  * Shows the path "Orders / #number".
@@ -70,6 +75,8 @@ interface OrderHeaderProps {
   readonly phone: string | null | undefined;
   /** The fitting link, or nothing. */
   readonly fitting: ReactNode;
+  /** The pricing link, or nothing. */
+  readonly pricing: ReactNode;
 }
 
 /**
@@ -85,6 +92,7 @@ function OrderHeader({
   onStage,
   phone,
   fitting,
+  pricing,
 }: Readonly<OrderHeaderProps>): ReactElement {
   const t = useTranslations("orders");
   const tStages = useTranslations("orders.stages");
@@ -106,11 +114,36 @@ function OrderHeader({
           {t("detail.edit")}
         </Button>
         {order.stage === "fitting" ? fitting : null}
+        {pricing}
         <SendUpdateButton order={order} phone={phone} />
         <Button onClick={onStage}>{t("detail.changeStage")}</Button>
       </div>
     </header>
   );
+}
+
+/**
+ * The client's phone, the measurement set and the linked pattern of the order, once loaded.
+ *
+ * @param order - The order.
+ * @returns The phone (or undefined) and the set (or null).
+ */
+function useClientInfo(order: Order): {
+  phone: string | null | undefined;
+  measurements: MeasurementSet | null;
+  pattern: { designTitle: string | undefined; versionNo: number | undefined };
+} {
+  const design = useOrderDesign(order.designId);
+  const versions = useVersions(order.designId ?? "");
+  const client = useClient(order.clientId);
+  const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
+  const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
+  const versionNo = versions.versions.find((v) => v.id === order.patternVersionId)?.versionNo;
+  return {
+    phone: client.data?.phone,
+    measurements,
+    pattern: { designTitle: design.data?.design.title, versionNo },
+  };
 }
 
 /**
@@ -123,17 +156,16 @@ function OrderHeader({
 function OrderDetailContent({
   order,
   fitting,
-}: Readonly<{ order: Order; fitting: ReactNode }>): ReactElement {
-  const locale = useLocale() as AppLocale;
-  const dir = DIRECTION[locale];
+  pricing,
+}: Readonly<{
+  order: Order;
+  fitting: ReactNode;
+  pricing: NonNullable<OrderDetailScreenProps["pricing"]>;
+}>): ReactElement {
+  const dir = DIRECTION[useLocale() as AppLocale];
   const clients = useClients("", 100);
   const events = useOrderEvents(order.id);
-  const design = useOrderDesign(order.designId);
-  const versions = useVersions(order.designId ?? "");
-  const client = useClient(order.clientId);
-  const phone = client.data?.phone;
-  const sets = useClientMeasurementSets(order.measurementSetId === null ? null : order.clientId);
-  const measurements = sets.data?.items.find((set) => set.id === order.measurementSetId) ?? null;
+  const { phone, measurements, pattern } = useClientInfo(order);
   const [dialog, setDialog] = useState<OrderDialog>(null);
   /**
    * Closes whichever dialog is open.
@@ -155,14 +187,12 @@ function OrderDetailContent({
         onStage={() => setDialog("stage")}
         phone={phone}
         fitting={fitting}
+        pricing={pricing.button}
       />
       <OrderDetailBody
         order={order}
         dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
-        pattern={{
-          designTitle: design.data?.design.title,
-          versionNo: versions.versions.find((v) => v.id === order.patternVersionId)?.versionNo,
-        }}
+        pattern={pattern}
         phone={phone}
         measurements={measurements}
         photos={<OrderPhotosSection orderId={order.id} />}
@@ -178,6 +208,7 @@ function OrderDetailContent({
         pending={pending}
         dir={dir}
         clients={clients.clients}
+        priceLink={pricing.formLink}
       />
       <OrderActionDialogs order={order} dialog={dialog} onClose={close} />
     </div>
@@ -190,13 +221,17 @@ function OrderDetailContent({
  * @param props - The order id.
  * @returns The screen.
  */
-export function OrderDetailScreen({ id, fitting }: Readonly<OrderDetailScreenProps>): ReactElement {
+export function OrderDetailScreen({
+  id,
+  fitting,
+  pricing = NO_PRICING,
+}: Readonly<OrderDetailScreenProps>): ReactElement {
   const order = useOrder(id);
   const error = order.error;
   if (error instanceof ApiError && (error.kind === "not-found" || error.kind === "validation")) notFound();
   return (
     <DataState isPending={order.isPending} error={error} isEmpty={false} onRetry={() => void order.refetch()}>
-      {order.data ? <OrderDetailContent order={order.data} fitting={fitting} /> : null}
+      {order.data ? <OrderDetailContent order={order.data} fitting={fitting} pricing={pricing} /> : null}
     </DataState>
   );
 }

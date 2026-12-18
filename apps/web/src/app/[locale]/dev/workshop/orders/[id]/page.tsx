@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { FittingLink } from "@/features/fitting";
 import { OrderDetailScreen } from "@/features/orders";
+import { PriceFromCostLink, PricingLink } from "@/features/pricing";
 import { WorkshopShell } from "@/features/workshop-shell";
 
 /**
@@ -20,7 +21,11 @@ export default async function OrderDevPage({
   const { id } = await params;
   return (
     <WorkshopShell initial="M" isAdmin>
-      <OrderDetailScreen id={id} fitting={<FittingLink orderId={id} />} />
+      <OrderDetailScreen
+        id={id}
+        fitting={<FittingLink orderId={id} />}
+        pricing={{ button: <PricingLink orderId={id} />, formLink: <PriceFromCostLink orderId={id} /> }}
+      />
     </WorkshopShell>
   );
 }

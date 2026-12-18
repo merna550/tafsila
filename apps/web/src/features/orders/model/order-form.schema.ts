@@ -2,7 +2,7 @@
 import type { CreateOrderInput, CreateSetFromChartInput, Order, UpdateOrderInput } from "@tafsila/schemas";
 import { parseCm } from "@tafsila/utils";
 import { z } from "zod";
-import { parsePiastres, piastresToInput } from "./order-view";
+import { parsePiastres, piastresToInput } from "@/entities/order";
 
 /** Longest title and notes, as in the API contract (`@tafsila/schemas` order.ts). */
 export const MAX_TITLE_LENGTH = 120;
