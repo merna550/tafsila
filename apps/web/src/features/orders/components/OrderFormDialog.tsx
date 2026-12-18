@@ -1,7 +1,7 @@
 /** Drawer to create or edit an order: client, garment, pattern link, measurements, money, dates, fabric and notes. */
 import { Button, FormField, Input, Select, Sheet, Textarea } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { isOrderFormErrorKey, type OrderFormValues } from "../model/order-form.schema";
 import { formatPounds } from "@/entities/order";
@@ -30,6 +30,8 @@ interface OrderFormDialogProps {
   readonly dir: "rtl" | "ltr";
   /** Clients to choose from. */
   readonly clients: readonly { readonly id: string; readonly name: string }[];
+  /** A "price it from cost" link shown under the price field when editing (an element from the page: this feature must not import pricing). */
+  readonly priceLink?: ReactNode;
 }
 
 /** Props for {@link ClientField}. */
@@ -124,6 +126,8 @@ function GarmentFields({ form, text }: Readonly<GroupProps>): ReactElement {
 
 /** Props for {@link MoneyDateFields}. */
 interface MoneyDateFieldsProps extends GroupProps {
+  /** The link under the price field. */
+  readonly priceLink?: ReactNode;
   /** True when editing: the deposit is not asked again. */
   readonly editing: boolean;
 }
@@ -134,12 +138,16 @@ interface MoneyDateFieldsProps extends GroupProps {
  * @param props - The form, the error translator and whether it is an edit.
  * @returns The grid of fields.
  */
-function MoneyDateFields({ form, text, editing }: Readonly<MoneyDateFieldsProps>): ReactElement {
+function MoneyDateFields({ form, text, editing, priceLink }: Readonly<MoneyDateFieldsProps>): ReactElement {
   const t = useTranslations("orders.form");
   const { errors } = form.formState;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <FormField label={t("price")} error={text(errors.price?.message)}>
+      <FormField
+        label={t("price")}
+        error={text(errors.price?.message)}
+        hint={editing ? priceLink : undefined}
+      >
         {(control) => <Input inputMode="decimal" {...control} {...form.register("price")} />}
       </FormField>
       {editing ? null : (
@@ -165,7 +173,7 @@ function MoneyDateFields({ form, text, editing }: Readonly<MoneyDateFieldsProps>
 
 /** Props for {@link OrderFormFields}. */
 interface OrderFormFieldsProps
-  extends Pick<OrderFormDialogProps, "dir" | "editing" | "clients" | "onSubmit">, GroupProps {}
+  extends Pick<OrderFormDialogProps, "dir" | "editing" | "clients" | "onSubmit" | "priceLink">, GroupProps {}
 
 /**
  * The form's fields in their order: client, garment, pattern, measurements, money and dates, notes.
@@ -174,7 +182,7 @@ interface OrderFormFieldsProps
  * @returns The form element.
  */
 function OrderFormFields(props: Readonly<OrderFormFieldsProps>): ReactElement {
-  const { form, dir, editing, clients, text, onSubmit } = props;
+  const { form, dir, editing, clients, text, onSubmit, priceLink } = props;
   const t = useTranslations("orders.form");
   const { errors } = form.formState;
   return (
@@ -189,7 +197,7 @@ function OrderFormFields(props: Readonly<OrderFormFieldsProps>): ReactElement {
       <GarmentFields form={form} text={text} />
       <OrderPatternField form={form} dir={dir} error={text(errors.patternVersionId?.message)} />
       <OrderMeasurementsField form={form} dir={dir} editing={editing} text={text} />
-      <MoneyDateFields form={form} text={text} editing={editing} />
+      <MoneyDateFields form={form} text={text} editing={editing} priceLink={priceLink} />
       <FormField label={t("notes")} error={text(errors.notes?.message)}>
         {(control) => <Textarea {...control} {...form.register("notes")} />}
       </FormField>
@@ -224,7 +232,7 @@ function RemainingLine({ form }: Readonly<{ form: UseFormReturn<OrderFormValues>
  * @returns The drawer.
  */
 export function OrderFormDialog(props: Readonly<OrderFormDialogProps>): ReactElement {
-  const { open, onOpenChange, editing, form, onSubmit, pending, dir, clients } = props;
+  const { open, onOpenChange, editing, form, onSubmit, pending, dir, clients, priceLink } = props;
   const t = useTranslations("orders.form");
   /**
    * Translates a schema message key, or passes an API message through.
@@ -264,6 +272,7 @@ export function OrderFormDialog(props: Readonly<OrderFormDialogProps>): ReactEle
         clients={clients}
         text={text}
         onSubmit={onSubmit}
+        priceLink={priceLink}
       />
     </Sheet>
   );

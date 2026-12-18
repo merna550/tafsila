@@ -2827,5 +2827,80 @@
     "pickOrder": {
       "none": "Every order is paid in full, so there is nothing to record."
     }
+  },
+  "pricing": {
+    "open": "Pricing",
+    "title": "Pricing",
+    "breadcrumb": "Path",
+    "heading": "Pricing · {title}",
+    "fromCost": "Price it from cost →",
+    "invalidAmount": "–",
+    "quantityOf": "Quantity of {kind}, in {unit}",
+    "unitOf": "Cost of one unit of {kind}, in pounds",
+    "noteOf": "Note on {kind}",
+    "notePlaceholder": "Note (optional)",
+    "removeLine": "Remove the {kind} line",
+    "kinds": {
+      "main_fabric": "Main fabric",
+      "lining": "Lining",
+      "accessories": "Accessories",
+      "outsourced": "Outsourced work",
+      "labour": "Labour",
+      "overhead": "Workshop costs"
+    },
+    "units": {
+      "main_fabric": "m",
+      "lining": "m",
+      "accessories": "pcs",
+      "outsourced": "pcs",
+      "labour": "h"
+    },
+    "cost": {
+      "title": "Real cost",
+      "fabricLink": "Metres come from the fabric calculator ←",
+      "overheadOf": "{percent}% of the lines above",
+      "total": "Total cost",
+      "addLine": "+ Add a cost line",
+      "settingsNote": "Hourly rate and workshop costs come from your settings once and apply to every piece.",
+      "settingsLink": "Open settings"
+    },
+    "margin": {
+      "title": "Profit margin",
+      "box": "Profit margin, in percent",
+      "valueText": "{percent} percent",
+      "suggested": "Suggested price",
+      "profit": "You make {amount} from it",
+      "round": "Round to {amount}"
+    },
+    "similar": {
+      "title": "Pieces like this you priced",
+      "empty": "No earlier pieces of this kind yet.",
+      "noQuote": "no cost saved",
+      "margin": "margin {percent}%"
+    },
+    "loss": {
+      "label": "Loss warning",
+      "title": "{name} was almost a loss",
+      "body": "You priced it {price} and it cost {cost}: a margin of only {percent}% (under {threshold}%). Check that every cost, outsourced work included, is in the quote."
+    },
+    "template": {
+      "pick": "Start from a template",
+      "dialogTitle": "Save as a template",
+      "dialogDescription": "Keeps these cost lines and the margin to start the next piece from.",
+      "name": "Template name",
+      "nameRequired": "Write a name for the template.",
+      "garment": "Garment type",
+      "cancel": "Cancel",
+      "save": "Save template",
+      "close": "Close"
+    },
+    "actions": {
+      "template": "Save as template",
+      "setPrice": "Set the price on the order"
+    },
+    "toasts": {
+      "priceSet": "The price is set on the order",
+      "templateSaved": "Template saved"
+    }
   }
 }

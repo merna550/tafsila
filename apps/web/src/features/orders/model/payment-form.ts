@@ -1,6 +1,7 @@
 /** Pure model of the record-payment form: the quick amounts, validation and the "paid in full" hint. */
 import type { CreateOrderPaymentInput, OrderPaymentMethod } from "@tafsila/schemas";
-import { balanceOf, parsePiastres, piastresToInput } from "./order-view";
+import { parsePiastres, piastresToInput } from "@/entities/order";
+import { balanceOf } from "./order-view";
 
 /** The quick choices above the amount field. */
 export const QUICK_AMOUNTS = ["all", "half", "other"] as const;
