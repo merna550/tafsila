@@ -191,6 +191,21 @@ describe("GET /workshop/home", () => {
     expect(json.lateTop).toEqual([]);
   });
 
+  it("lists a delivered order with money left as late, with 0 days", async () => {
+    const user = "dddddddd-0000-4000-8000-00000000000d";
+    const client = await newClient(user, "سلمى");
+    await seedOrder(user, {
+      clientId: client,
+      title: "طقم",
+      price: 70000,
+      dueDate: "2027-01-30",
+      stage: "delivered",
+      pays: [[20000, "2026-12-16"]],
+    });
+    const { json } = await get<WorkshopHome>(user, "/workshop/home");
+    expect(json.lateTop).toMatchObject([{ orderTitle: "طقم", remainingPiastres: 50000, daysLate: 0 }]);
+  });
+
   it("counts this week's delivery from Saturday", async () => {
     now = new Date("2026-12-19T08:00:00Z"); // the next Saturday: a new week
     const { json } = await get<WorkshopHome>(USER_A, "/workshop/home");

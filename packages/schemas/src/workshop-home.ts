@@ -30,7 +30,11 @@ export const homeLateRowSchema = z.object({
   orderNumber: z.number().int().meta({ example: 1002 }),
   orderTitle: z.string().meta({ example: "فستان سهرة كحلي" }),
   remainingPiastres: z.number().int().min(1),
-  daysLate: z.number().int().min(1),
+  daysLate: z
+    .number()
+    .int()
+    .min(0)
+    .meta({ description: "0 for a delivered order with money left and no due date passed" }),
 });
 
 /** Response of GET /api/workshop/home. */

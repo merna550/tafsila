@@ -153,7 +153,8 @@
     "orders": "Orders",
     "sizeCharts": "Size charts",
     "stock": "Fabric stock",
-    "profile": "Profile"
+    "profile": "Profile",
+    "home": "Home"
   },
   "measurements": {
     "unit": "cm",
@@ -2662,6 +2663,57 @@
       "nothing": "There was nothing left to apply. The screen was reloaded.",
       "invalid": "The pattern cannot be drawn with these corrections.",
       "invalidTitle": "Nothing was applied or saved to the pattern"
+    }
+  },
+  "workshopHome": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "search": "Search clients or orders",
+    "firstVisit": "Your workshop is new. Create the first order to fill this screen.",
+    "cards": {
+      "collected": "Collected this month",
+      "owed": "Owed by clients",
+      "open": "Open orders",
+      "newClients": "New clients this month",
+      "change": {
+        "up": "Up {percent}% on last month",
+        "down": "Down {percent}% on last month",
+        "same": "Same as last month",
+        "none": "Nothing collected last month"
+      },
+      "late": "Of which {amount} late",
+      "deliveredThisWeek": "{count, plural, one {# delivered this week} other {# delivered this week}}",
+      "totalClients": "{count, plural, one {# client in total} other {# clients in total}}"
+    },
+    "stages": {
+      "title": "Where the orders are now",
+      "openBoard": "Open the board"
+    },
+    "appointments": {
+      "title": "Today's appointments",
+      "empty": "No appointments today.",
+      "kinds": {
+        "measuring": "Measuring",
+        "fitting": "Fitting",
+        "delivery": "Delivery"
+      }
+    },
+    "chart": {
+      "title": "Collected per month",
+      "subtitle": "Last 6 months, thousand EGP",
+      "alt": "Collected per month. {summary}",
+      "month": "Month",
+      "collected": "Collected",
+      "emptyHint": "Nothing collected yet. Record a payment on an order and the bars appear."
+    },
+    "late": {
+      "title": "Late payments",
+      "empty": "No late payments. Well done.",
+      "unpaid": "Delivered, not paid",
+      "days": "{count, plural, one {# day late} other {# days late}}"
     }
   }
 }
