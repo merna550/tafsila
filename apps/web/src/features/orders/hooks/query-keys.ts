@@ -1,7 +1,8 @@
 /** Query keys of the orders feature. Mutations invalidate `orderKeys.all`, which covers the board and every order. */
+import { ORDERS_KEY } from "@/entities/order";
 
 /** Prefix of everything about orders. */
-const ALL = ["orders"] as const;
+const ALL = ORDERS_KEY;
 
 /**
  * Key of the board list.
