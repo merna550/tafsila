@@ -1,0 +1,82 @@
+/** The movements of the period as a table: date, client, order, method, amount and a status pill. */
+import type { PaymentListItem, PaymentStatus } from "@tafsila/schemas";
+import { Badge, type BadgeTone, type TableColumn } from "@tafsila/ui";
+import { useLocale, useTranslations } from "next-intl";
+import type { ReactElement } from "react";
+import { useMoney } from "@/entities/order";
+import { formatCairoDay, type DateLocale } from "@/shared/format";
+import { Link } from "@/shared/i18n";
+import { ResponsiveTable } from "./ResponsiveTable";
+
+/** Props for {@link MovementsTable}. */
+interface MovementsTableProps {
+  /** The payments to show, newest first. */
+  readonly items: readonly PaymentListItem[];
+}
+
+/** The badge tone of each status: a deposit is information, a partial payment waits, a full one is done. */
+const STATUS_TONE: Readonly<Record<PaymentStatus, BadgeTone>> = {
+  deposit: "info",
+  partial: "warning",
+  full: "success",
+};
+
+/**
+ * Builds the columns.
+ *
+ * @returns The columns.
+ */
+function useColumns(): TableColumn<PaymentListItem>[] {
+  const t = useTranslations("payments.table");
+  const tStatus = useTranslations("payments.status");
+  const tMethod = useTranslations("orders.paymentDialog.methods");
+  const locale = useLocale() as DateLocale;
+  const money = useMoney();
+  return [
+    { id: "date", header: t("date"), cell: (row) => formatCairoDay(row.paidOn, locale) },
+    {
+      id: "client",
+      header: t("client"),
+      cell: (row) => <strong className="text-text">{row.client.name}</strong>,
+    },
+    {
+      id: "order",
+      header: t("order"),
+      cell: (row) => (
+        <Link href={`/orders/${row.orderId}`} className="text-primary underline">
+          {t("orderValue", { number: row.orderNumber, title: row.orderTitle })}
+        </Link>
+      ),
+    },
+    { id: "method", header: t("method"), cell: (row) => tMethod(row.method) },
+    {
+      id: "amount",
+      header: t("amount"),
+      numeric: true,
+      cell: (row) => <strong className="whitespace-nowrap text-text">{money(row.amountPiastres)}</strong>,
+    },
+    {
+      id: "status",
+      header: t("status"),
+      cell: (row) => <Badge tone={STATUS_TONE[row.status]}>{tStatus(row.status)}</Badge>,
+    },
+  ];
+}
+
+/**
+ * Renders the movements table (cards under 640 px).
+ *
+ * @param props - The rows.
+ * @returns The table.
+ */
+export function MovementsTable({ items }: Readonly<MovementsTableProps>): ReactElement {
+  const t = useTranslations("payments.table");
+  return (
+    <ResponsiveTable
+      caption={t("captionMovements")}
+      columns={useColumns()}
+      rows={items}
+      getRowKey={(row) => row.id}
+    />
+  );
+}

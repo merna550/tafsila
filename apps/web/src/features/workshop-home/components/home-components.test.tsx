@@ -131,6 +131,7 @@ describe("LateRows", () => {
     expect(html).toContain("EGP 1,800");
     expect(html).toContain("12 days late");
     expect(html).toContain("REMIND");
+    expect(html).toContain('href="/payments"');
   });
 
   it("says delivered-not-paid for a row with 0 days", () => {

@@ -1,3 +1,4 @@
 /** Public entry of the order entity: what the orders and clients features share (stage colours and money text). */
 export { STAGE_STYLES, type StageStyle } from "./stage-styles";
+export { PAYMENT_REPORTS_KEY } from "./payment-keys";
 export { formatPounds, useMoney } from "./money";

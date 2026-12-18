@@ -69,7 +69,17 @@ interface LateRowsProps {
 export function LateRows({ rows }: Readonly<LateRowsProps>): ReactElement {
   const t = useTranslations("workshopHome.late");
   return (
-    <Card data-testid="home-late" title={t("title")}>
+    <Card
+      data-testid="home-late"
+      title={
+        <span className="flex flex-wrap items-baseline justify-between gap-2">
+          {t("title")}
+          <Link href="/payments" className="text-sm font-medium text-primary underline">
+            {t("allPayments")}
+          </Link>
+        </span>
+      }
+    >
       {rows.length === 0 ? (
         <p className="m-0 text-muted">{t("empty")}</p>
       ) : (

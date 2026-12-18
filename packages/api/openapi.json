@@ -22706,7 +22706,8 @@
                     "enum": [
                       "stageUpdate",
                       "paymentReminder",
-                      "fittingAppointment"
+                      "fittingAppointment",
+                      "paymentReceipt"
                     ],
                     "example": "stageUpdate"
                   }

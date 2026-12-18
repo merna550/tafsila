@@ -1,12 +1,13 @@
 /** The stage, payment and delete dialogs of an order page; the page says which one is open. */
-import type { Order } from "@tafsila/schemas";
+import type { Order, OrderPayment } from "@tafsila/schemas";
 import { useLocale } from "next-intl";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { DIRECTION, useRouter, type AppLocale } from "@/shared/i18n";
 import { useOrderActions } from "./hooks/use-order-actions";
-import { balanceOf } from "./model/order-view";
+import type { PaymentSubmission } from "./model/payment-form";
 import { DeleteOrderDialog } from "./components/DeleteOrderDialog";
-import { RecordPaymentDialog } from "./components/RecordPaymentDialog";
+import { PaymentReceiptDialog } from "./PaymentReceiptDialog";
+import { RecordPaymentDialog } from "./RecordPaymentDialog";
 import { StageChangeDialog } from "./components/StageChangeDialog";
 
 /** Which dialog of an order page is open. */
@@ -36,6 +37,7 @@ export function OrderActionDialogs({
   const dir = DIRECTION[useLocale() as AppLocale];
   const router = useRouter();
   const actions = useOrderActions(order);
+  const [receipt, setReceipt] = useState<{ order: Order; payment: OrderPayment } | null>(null);
   /**
    * Runs an action and closes the dialog when it worked.
    *
@@ -47,6 +49,17 @@ export function OrderActionDialogs({
     if (!(await run())) return;
     onClose();
     after?.();
+  };
+  /**
+   * Records the payment, closes the dialog and, when asked, opens the receipt message (for the order as it was before).
+   *
+   * @param submission - What the dialog collected.
+   */
+  const record = async ({ payment, receipt: wantsReceipt }: PaymentSubmission): Promise<void> => {
+    const stored = await actions.recordPayment(payment);
+    if (stored === null) return;
+    onClose();
+    if (wantsReceipt) setReceipt({ order, payment: stored });
   };
   /**
    * Turns the dialog's open flag into a close call.
@@ -68,14 +81,20 @@ export function OrderActionDialogs({
         dir={dir}
       />
       <RecordPaymentDialog
-        key={order.paidPiastres}
         open={dialog === "payment"}
         onOpenChange={change}
-        balance={balanceOf(order)}
-        onConfirm={(payment) => void finish(() => actions.recordPayment(payment))}
+        orders={[order]}
+        onConfirm={(submission) => void record(submission)}
         pending={actions.pending}
         dir={dir}
       />
+      {receipt ? (
+        <PaymentReceiptDialog
+          order={receipt.order}
+          payment={receipt.payment}
+          onClose={() => setReceipt(null)}
+        />
+      ) : null}
       <DeleteOrderDialog
         open={dialog === "delete"}
         onOpenChange={change}

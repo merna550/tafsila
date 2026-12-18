@@ -45,13 +45,13 @@ Every kept board, its requirement and its issue. "Built" means already in `main`
 | `OrderDetail`                     | FR-WS-05, -06, -08        | built #418; #433, #436, #447 |
 | `NewOrder`                        | FR-WS-05, -07             | built #418; #433, #443       |
 | `StageChange`                     | FR-ORD-03, FR-WS-06       | built #418; #427             |
-| `RecordPayment`                   | FR-WS-08                  | built #418; #430, #447       |
+| `RecordPayment`                   | FR-WS-08                  | built #418, #447; #430       |
 | `Clients`                         | FR-WS-01, -02             | built #409; #425, #437       |
 | `ClientProfile`                   | FR-WS-03                  | #437                         |
 | `NewClient`                       | FR-WS-01                  | built #409; #437             |
 | `ImportContacts`                  | FR-WS-04                  | #429                         |
 | `WhatsApp`                        | FR-WS-11                  | #426, #434                   |
-| `Payments`                        | FR-WS-09                  | #438, #447                   |
+| `Payments`                        | FR-WS-09                  | built #438, #447             |
 | `Reports`                         | FR-WS-12                  | #449, #454                   |
 | `ReportPrint`                     | FR-WS-13                  | #454                         |
 | `SizeCharts`, `NewSizeChart`      | FR-WS-14                  | #428, #435                   |

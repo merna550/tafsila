@@ -97,7 +97,7 @@ Size M fits (about 25 files, one route, one screen, no migration unless an index
 - **Appointment tag comes from the appointment kind, not the stage** (decision 4 of the plan). `orders.next_appointment_kind` already exists (measuring, fitting, delivery), so deriving it from the stage would be less exact. The row colour still uses the order's stage token.
 - **Late row remainder**: `oldestLateOrder` of `GET /order-payments/outstanding` gets `remainingPiastres` (the plan's "optional field"); it is required, not optional, because every late order has a remainder.
 - **`daysLate` may be 0** in the home late rows: a delivered order with money left and no passed due date is late by the ADR-410 rule. The row says "Delivered, not paid".
-- **"All payments" link and the render's Tools/Team entries are not built**: there is no payments page yet (#447), so no dead link.
+- **Under "owed" there is no link** (the render has "of which late →"); the late card has "All payments" (the page came with #447). The render's Tools/Team entries are not built.
 - **Seed data unchanged**: the #438 seed already has late payments and collected money; an appointment "today" cannot be a fixed seed row. The e2e and the screenshots cover it.
 - **Extra reuse**: `NewOrderAction` (button + dialog) was extracted from `OrdersScreen` and is shared by the home; `StatTile` got an optional `hint`; the orders list reads `?q=` so the home search lands filtered. `StatTile` and the home title used `text-3xl`, which the token scale does not define, so they rendered at body size; they now use `text-2xl`.
 - No DB test of seed numbers (no database in the build environment); `workshop-home.db.test.ts` checks the queries' shape and runs in CI with Supabase.
