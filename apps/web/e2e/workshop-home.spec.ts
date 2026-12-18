@@ -80,5 +80,6 @@ test("workshop home: numbers, stage bar, late reminder, new order and empty stat
   await page.getByRole("searchbox", { name: t.workshopHome.search }).fill("Evening");
   await page.getByRole("searchbox", { name: t.workshopHome.search }).press("Enter");
   await expect(page).toHaveURL(/\/orders\?view=list&q=Evening$/);
-  await expect(page.getByRole("link", { name: /Evening dress/ }).first()).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveValue("Evening");
+  await expect(page.getByText("Evening dress").first()).toBeVisible();
 });
