@@ -91,3 +91,14 @@ A0 header (issue #290, sheet 1 of the A0 file):
 The export dialog rows: `A0 (محل الطباعة)` / `A0 (copy shop)`, hint "ورقة واحدة كبيرة لمحل الطباعة. اطلبي منهم الطباعة بحجم 100%." / "One big sheet for a copy shop. Ask the shop to print at 100%."
 
 Add a row here in the same PR whenever a new product term appears.
+
+## Incoming requests (#450)
+
+| Where                 | العربية                                | English                                       |
+| --------------------- | -------------------------------------- | --------------------------------------------- |
+| Drawer title          | طلبات واردة من رابطك                   | Requests from your link                       |
+| Banner                | N طلبات واردة من رابطك                 | N requests from your link                     |
+| Actions               | قبول وتسعير · سؤال عبر واتساب · اعتذار | Accept and price · Ask on WhatsApp · Decline  |
+| Already handled (409) | الطلب ده اتقبل أو اتعتذر عنه قبل كده   | This request was already accepted or declined |
+
+"Request" (طلب وارد) is what a client sends through the link; once accepted it becomes an "order" (طلب في اللوحة).
