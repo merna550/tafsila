@@ -7,6 +7,7 @@ export const WHATSAPP_TEMPLATES = {
   paymentReminder: ["client", "piece", "remaining", "workshop"],
   paymentReceipt: ["client", "piece", "amount", "date", "remaining", "workshop"],
   reportSent: ["client", "number", "workshop"],
+  requestReply: ["client", "piece", "workshop"],
   requestAccept: ["client", "piece", "amount", "workshop"],
   requestDecline: ["client", "piece", "workshop"],
   approvalLink: ["client", "piece", "link", "workshop"],

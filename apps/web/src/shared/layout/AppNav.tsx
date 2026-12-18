@@ -8,7 +8,16 @@ import { Link, usePathname } from "@/shared/i18n";
 export interface NavItem {
   /** Key under `nav` in messages. */
   readonly key:
-    "orders" | "clients" | "sizeCharts" | "stock" | "payments" | "profile" | "designs" | "settings" | "admin";
+    | "orders"
+    | "requests"
+    | "clients"
+    | "sizeCharts"
+    | "stock"
+    | "payments"
+    | "profile"
+    | "designs"
+    | "settings"
+    | "admin";
   /** Path without the language prefix. */
   readonly href: string;
 }

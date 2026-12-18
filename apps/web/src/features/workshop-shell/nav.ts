@@ -21,6 +21,9 @@ function entry(key: NavItem["key"]): NavItem {
   return found;
 }
 
+/** The entry for the requests from the workshop's link: it opens the drawer on the orders page, so it has no page of its own and is not part of the old top bar. */
+const REQUESTS_ITEM: NavItem = { key: "requests", href: "/orders?requests=1" };
+
 /**
  * The sections of the sidebar. Only pages that exist get an entry: orders, team and
  * reports are added by the issues that build them, never as dead links.
@@ -30,7 +33,10 @@ function entry(key: NavItem["key"]): NavItem {
  */
 export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
   return [
-    { key: "workshop", items: [entry("orders"), entry("clients"), entry("sizeCharts"), entry("stock")] },
+    {
+      key: "workshop",
+      items: [entry("orders"), REQUESTS_ITEM, entry("clients"), entry("sizeCharts"), entry("stock")],
+    },
     { key: "money", items: [entry("payments")] },
     { key: "patterns", items: [entry("designs")] },
     { key: "account", items: [entry("profile"), entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },

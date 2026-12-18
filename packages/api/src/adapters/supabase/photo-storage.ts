@@ -33,6 +33,7 @@ export function createSupabasePhotoStorage(
 ): PhotoStorage {
   const bucket = encodeURIComponent(bucketName);
   return {
+    bucket: bucketName,
     createUploadUrls: (paths) =>
       Promise.all(
         paths.map(async (path) => {
@@ -59,10 +60,15 @@ export function createSupabasePhotoStorage(
     },
     remove: (paths) => storage.removePaths(bucketName, paths),
     countFiles: async (prefix) => (await storage.listFiles(bucketName, prefix)).length,
-    async copy(from, to) {
+    async copy(from, to, destination) {
       await storage.call("/object/copy", {
         method: "POST",
-        body: { bucketId: bucketName, sourceKey: from, destinationKey: to },
+        body: {
+          bucketId: bucketName,
+          sourceKey: from,
+          destinationKey: to,
+          ...(destination?.bucket ? { destinationBucket: destination.bucket } : {}),
+        },
       });
     },
     async removeFolder(userId, folderId) {

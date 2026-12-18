@@ -7,7 +7,8 @@ import type {
   StoredIncomingRequest,
 } from "../../ports/incoming-request-repository";
 import { messageOf, safeDbError, sqlState } from "./safe-db-error";
-import type { WithApiRole } from "./with-user";
+import { createOwnerRequestMethods } from "./incoming-request-repository.owner";
+import type { WithApiRole, WithUser } from "./with-user";
 
 /** SQLSTATE of `raise exception` in plpgsql. */
 const RAISE_EXCEPTION = "P0001";
@@ -44,10 +45,15 @@ export function mapRefusal(error: unknown): never {
  * Creates the Drizzle incoming request repository.
  *
  * @param withApiRole - Door to the private functions.
+ * @param withUser - Door that runs as the signed-in user (the owner side).
  * @returns An IncomingRequestRepository.
  */
-export function createIncomingRequestRepository(withApiRole: WithApiRole): IncomingRequestRepository {
+export function createIncomingRequestRepository(
+  withApiRole: WithApiRole,
+  withUser: WithUser,
+): IncomingRequestRepository {
   return {
+    ...createOwnerRequestMethods(withUser, withApiRole),
     async create(input) {
       // The extensions are one of jpg, png, webp (checked by the use case); the function checks them again.
       const extensions = `{${input.photoExtensions.join(",")}}`;
