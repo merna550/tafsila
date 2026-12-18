@@ -85,3 +85,97 @@ export const createIncomingRequestResponseSchema = z
 
 /** Parsed public request response. */
 export type CreateIncomingRequestResponse = z.infer<typeof createIncomingRequestResponseSchema>;
+
+// ------------------------------------------------------------ owner side (SRS FR-WS-19, issue #450)
+
+/** Largest price or deposit, in piastres (the same bound as an order). */
+const MAX_PIASTRES = 1_000_000_000;
+
+/** Most requests one list page returns (the daily cap is 20 per workshop, so one page holds a day). */
+export const MAX_REQUEST_PAGE = 20;
+
+/** A request photo the owner may look at: its position and a short-lived read URL. Never a storage path. */
+export const requestPhotoViewSchema = z
+  .object({
+    index: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_REQUEST_PHOTOS - 1),
+    signedUrl: z.string().meta({ description: "Read URL valid for 5 minutes; show it in an image tag only" }),
+  })
+  .strict();
+
+/** One request as the owner reads it. */
+export const incomingRequestSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string().max(MAX_REQUEST_NAME),
+    phone: z.string().meta({ example: "+201001234567", description: "E.164" }),
+    piece: z.string().max(MAX_REQUEST_PIECE),
+    note: z.string().max(MAX_REQUEST_NOTE).nullable(),
+    neededBy: z.iso.date().nullable(),
+    measurements: z.record(z.string(), z.number()).nullable().meta({ description: "Millimetres" }),
+    status: z.enum(["new", "accepted", "declined"]),
+    createdAt: z.iso.datetime(),
+    photos: z.array(requestPhotoViewSchema).max(MAX_REQUEST_PHOTOS),
+  })
+  .strict();
+
+/** Parsed request for the owner. */
+export type IncomingRequest = z.infer<typeof incomingRequestSchema>;
+
+/** Query of GET /api/requests. */
+export const listRequestsQuerySchema = z
+  .object({
+    status: z.enum(["new", "all"]).default("new"),
+    limit: z.coerce.number().int().min(1).max(MAX_REQUEST_PAGE).default(MAX_REQUEST_PAGE),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .strict();
+
+/** Parsed list query. */
+export type ListRequestsQuery = z.infer<typeof listRequestsQuerySchema>;
+
+/** Response of GET /api/requests: one page, newest first, and the count of new requests (the badge). */
+export const listRequestsResponseSchema = z
+  .object({
+    items: z.array(incomingRequestSchema),
+    total: z.number().int().min(0),
+    newCount: z.number().int().min(0).meta({ description: "New requests that have not expired" }),
+  })
+  .strict();
+
+/** Parsed list response. */
+export type ListRequestsResponse = z.infer<typeof listRequestsResponseSchema>;
+
+/** Body of POST /api/requests/{id}/accept. The owner is the caller, never the body. */
+export const acceptRequestInputSchema = z
+  .object({
+    pricePiastres: z.number().int().min(0).max(MAX_PIASTRES).meta({ example: 150_000 }),
+    depositPaidPiastres: z.number().int().min(0).max(MAX_PIASTRES).optional().meta({ example: 50_000 }),
+    dueDate: z.iso.date().optional().meta({ example: "2027-01-15" }),
+  })
+  .strict()
+  .refine((value) => (value.depositPaidPiastres ?? 0) <= value.pricePiastres, {
+    message: "The deposit is above the price",
+    path: ["depositPaidPiastres"],
+  });
+
+/** Parsed accept body. */
+export type AcceptRequestInput = z.infer<typeof acceptRequestInputSchema>;
+
+/** Response of the accept: the new order and whether the photos came with it. */
+export const acceptRequestResponseSchema = z
+  .object({
+    orderId: z.uuid(),
+    clientId: z.uuid(),
+    clientCreated: z.boolean().meta({ description: "False when a client with this phone already existed" }),
+    photosCopied: z
+      .boolean()
+      .meta({ description: "False when the order was created but a photo could not be copied" }),
+  })
+  .strict();
+
+/** Parsed accept response. */
+export type AcceptRequestResponse = z.infer<typeof acceptRequestResponseSchema>;
