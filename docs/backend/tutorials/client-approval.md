@@ -30,3 +30,10 @@ Approving moves an order in `waiting_deposit` to `measuring`, once; an order in 
 ## Where the data lives
 
 Table `order_approvals` has no write grant and no readable token hash; four `private` functions change it and only `api_app` and `service_role` can call them. Expiry is judged with the instant the API passes in (the `Clock` port), so tests move time. Events `approval_sent`, `approval_opened`, `approval_note` and `approval_approved` are written by the functions into `order_events` (a note's text is never in an event). The page is `noindex`, sends no referrer and Sentry events mask `/a/<token>`.
+
+## Reading the link and changing an approved order (#452)
+
+- `GET /api/orders/{id}/approval` returns where the live link stands (status, times, the client's note, `drift`). It never returns the token or its hash; `404` when the order has no live link.
+- `POST /api/orders/{id}/change-requests` changes an **approved** order (price, due date, fabric, lining, pattern version) with a reason, logs one `change_request` event with only the differences, supersedes the approved link and returns the new URL once. `409 CHANGE_REQUEST_NOT_NEEDED` while the order is not approved.
+- After approval, `PATCH /api/orders/{id}` and "apply quote" answer `422 CHANGE_REQUEST_REQUIRED` for those fields.
+- Orders carry `approvalStatus` (`sent`, `opened`, `noted`, `approved` or null) for the board.

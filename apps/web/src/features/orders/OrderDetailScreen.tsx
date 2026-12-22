@@ -20,7 +20,7 @@ import { useOrderDesign } from "./hooks/use-order-design";
 import { useOrderEvents } from "./hooks/use-order-events";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrder } from "./hooks/use-orders";
-import { STAGE_STYLES } from "@/entities/order";
+import { ApprovalPill, STAGE_STYLES } from "@/entities/order";
 import { stageDates } from "./model/order-view";
 
 /** Props for {@link OrderDetailScreen}. */
@@ -29,6 +29,8 @@ interface OrderDetailScreenProps {
   readonly id: string;
   /** The link to the fitting screen, shown while the order is at the fitting stage (an element from the page: this feature must not import fitting). */
   readonly fitting?: ReactNode;
+  /** The link to the client approval screen, shown on every order (an element from the page, for the same reason). */
+  readonly approval?: ReactNode;
   /** The link to the pricing screen, shown on every order, and the "price it from cost" link of the edit form (elements from the page, for the same reason). */
   readonly pricing?: { readonly button: ReactNode; readonly formLink: ReactNode };
 }
@@ -77,6 +79,8 @@ interface OrderHeaderProps {
   readonly fitting: ReactNode;
   /** The pricing link, or nothing. */
   readonly pricing: ReactNode;
+  /** The approval link, or nothing. */
+  readonly approval: ReactNode;
 }
 
 /**
@@ -93,6 +97,7 @@ function OrderHeader({
   phone,
   fitting,
   pricing,
+  approval,
 }: Readonly<OrderHeaderProps>): ReactElement {
   const t = useTranslations("orders");
   const tStages = useTranslations("orders.stages");
@@ -105,6 +110,7 @@ function OrderHeader({
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}>
           {tStages(order.stage)}
         </span>
+        <ApprovalPill status={order.approvalStatus} className="py-1 text-sm" />
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={onDelete}>
@@ -115,6 +121,7 @@ function OrderHeader({
         </Button>
         {order.stage === "fitting" ? fitting : null}
         {pricing}
+        {approval}
         <SendUpdateButton order={order} phone={phone} />
         <Button onClick={onStage}>{t("detail.changeStage")}</Button>
       </div>
@@ -157,9 +164,11 @@ function OrderDetailContent({
   order,
   fitting,
   pricing,
+  approval,
 }: Readonly<{
   order: Order;
   fitting: ReactNode;
+  approval: ReactNode;
   pricing: NonNullable<OrderDetailScreenProps["pricing"]>;
 }>): ReactElement {
   const dir = DIRECTION[useLocale() as AppLocale];
@@ -188,6 +197,7 @@ function OrderDetailContent({
         phone={phone}
         fitting={fitting}
         pricing={pricing.button}
+        approval={approval}
       />
       <OrderDetailBody
         order={order}
@@ -224,6 +234,7 @@ function OrderDetailContent({
 export function OrderDetailScreen({
   id,
   fitting,
+  approval,
   pricing = NO_PRICING,
 }: Readonly<OrderDetailScreenProps>): ReactElement {
   const order = useOrder(id);
@@ -231,7 +242,9 @@ export function OrderDetailScreen({
   if (error instanceof ApiError && (error.kind === "not-found" || error.kind === "validation")) notFound();
   return (
     <DataState isPending={order.isPending} error={error} isEmpty={false} onRetry={() => void order.refetch()}>
-      {order.data ? <OrderDetailContent order={order.data} fitting={fitting} pricing={pricing} /> : null}
+      {order.data ? (
+        <OrderDetailContent order={order.data} fitting={fitting} pricing={pricing} approval={approval} />
+      ) : null}
     </DataState>
   );
 }

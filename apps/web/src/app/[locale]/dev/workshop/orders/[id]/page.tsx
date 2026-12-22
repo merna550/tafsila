@@ -3,6 +3,7 @@ import { loadPublicConfig } from "@tafsila/config";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { FittingLink } from "@/features/fitting";
+import { ApprovalLink } from "@/features/order-approval";
 import { OrderDetailScreen } from "@/features/orders";
 import { PriceFromCostLink, PricingLink } from "@/features/pricing";
 import { WorkshopShell } from "@/features/workshop-shell";
@@ -24,6 +25,7 @@ export default async function OrderDevPage({
       <OrderDetailScreen
         id={id}
         fitting={<FittingLink orderId={id} />}
+        approval={<ApprovalLink orderId={id} />}
         pricing={{ button: <PricingLink orderId={id} />, formLink: <PriceFromCostLink orderId={id} /> }}
       />
     </WorkshopShell>

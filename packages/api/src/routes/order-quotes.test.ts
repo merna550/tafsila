@@ -180,6 +180,20 @@ describe("order quote API", () => {
     expect(price?.data).toEqual({ fromPiastres: 100000, toPiastres: 785000 });
   });
 
+  it("refuses to apply a new price once the client approved the order (a change request is needed)", async () => {
+    const orderId = await newOrder(USER_A);
+    await saveBoard(USER_A, orderId, { rounding: "50" });
+    const link = await body(await api.call(USER_A, "POST", `/orders/${orderId}/approval`));
+    const token = (link as unknown as { url: string }).url.split("/a/")[1];
+    await api.app.request(`/api/public/approvals/${token}/approve`, {
+      method: "POST",
+      headers: { "x-real-ip": "quote-approve" },
+    });
+    const res = await api.call(USER_A, "POST", `/orders/${orderId}/quote/apply`);
+    expect(res.status).toBe(422);
+    expect((await body(res)).code).toBe("CHANGE_REQUEST_REQUIRED");
+  });
+
   it("refuses to apply a price below what was already paid", async () => {
     const orderId = await newOrder(USER_A);
     await api.call(USER_A, "POST", `/orders/${orderId}/payments`, { amountPiastres: 90000, method: "cash" });

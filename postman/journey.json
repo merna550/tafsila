@@ -287,6 +287,26 @@
     "has": ["status"]
   },
   {
+    "name": "04d6f Read where the approval stands (approved, no token in the answer)",
+    "method": "GET",
+    "path": "/api/orders/{{orderId}}/approval",
+    "status": 200,
+    "has": ["status", "snapshot", "drift"]
+  },
+  {
+    "name": "04d6g Change the approved order with a reason (a new link, the old one stops working)",
+    "method": "POST",
+    "path": "/api/orders/{{orderId}}/change-requests",
+    "body": {
+      "reason": "The client asked for a longer sleeve",
+      "changes": {
+        "pricePiastres": 900000
+      }
+    },
+    "status": 201,
+    "has": ["url", "expiresAt", "status"]
+  },
+  {
     "name": "04e Move the order to sewing",
     "method": "POST",
     "path": "/api/orders/{{orderId}}/stage",

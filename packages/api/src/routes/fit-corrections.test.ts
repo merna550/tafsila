@@ -147,6 +147,28 @@ describe("fit corrections API", () => {
     }
   });
 
+  it("applies a fitting to an approved order (it moves the version itself) while PATCH of the version stays refused", async () => {
+    const { orderId, versionId } = await newOrder(true);
+    const link = (await (await api.call(USER_A, "POST", `/orders/${orderId}/approval`)).json()) as {
+      url: string;
+    };
+    await api.app.request(`/api/public/approvals/${link.url.split("/a/")[1]}/approve`, {
+      method: "POST",
+      headers: { "x-real-ip": "fit-approved" },
+    });
+    await api.call(USER_A, "PUT", `/orders/${orderId}/fit-corrections`, WAIST_DOWN);
+    const patch = await api.call(USER_A, "PATCH", `/orders/${orderId}`, {
+      patternVersionId: "00000000-0000-4000-8000-0000000000e9",
+    });
+    expect(patch.status).toBe(422);
+    const res = await api.call(USER_A, "POST", `/orders/${orderId}/fit-corrections/apply`, {
+      updateClient: false,
+    });
+    expect(res.status).toBe(201);
+    const order = await body(await api.call(USER_A, "GET", `/orders/${orderId}`));
+    expect(order.patternVersionId).not.toBe(versionId);
+  });
+
   it("previews, then applies: one set and one version equal to the old measurements plus the deltas", async () => {
     const { orderId, clientId, versionId } = await newOrder(true);
     await api.call(USER_A, "PUT", `/orders/${orderId}/fit-corrections`, {

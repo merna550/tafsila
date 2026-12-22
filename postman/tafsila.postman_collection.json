@@ -1013,6 +1013,88 @@
           "response": []
         },
         {
+          "name": "04d6f Read where the approval stands (approved, no token in the answer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));",
+                  "pm.test(\"has snapshot\", () => pm.expect(pm.response.json()).to.have.property(\"snapshot\"));",
+                  "pm.test(\"has drift\", () => pm.expect(pm.response.json()).to.have.property(\"drift\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "approval"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04d6g Change the approved order with a reason (a new link, the old one stops working)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has url\", () => pm.expect(pm.response.json()).to.have.property(\"url\"));",
+                  "pm.test(\"has expiresAt\", () => pm.expect(pm.response.json()).to.have.property(\"expiresAt\"));",
+                  "pm.test(\"has status\", () => pm.expect(pm.response.json()).to.have.property(\"status\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The client asked for a longer sleeve\",\n  \"changes\": {\n    \"pricePiastres\": 900000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/change-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "change-requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "04e Move the order to sewing",
           "event": [
             {
@@ -6762,7 +6844,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "6d534333e64cf5904d7908a1c5a2de8de7373038d5bc28bba9398903ef95b371"
+    "_postman_id": "3ec9517379199f708db756952cb0afe4268e852acd70356becd3d0f072c9bc9d"
   },
   "auth": {
     "type": "bearer",

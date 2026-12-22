@@ -10,11 +10,18 @@ const CTX = { userId: "user-a", claims: { sub: "user-a" } } as unknown as AuthCo
  * Builds deps whose order repository answers the edit check as told; creating a link is recorded.
  *
  * @param canEdit - Whether the caller may edit the order.
+ * @param approvalStatus - The status of the order's live link, or null.
  * @returns The deps and the list of created links.
  */
-function depsFor(canEdit: boolean): { deps: OrderApprovalDeps; created: string[] } {
+function depsFor(
+  canEdit: boolean,
+  approvalStatus: string | null = null,
+): { deps: OrderApprovalDeps; created: string[] } {
   const created: string[] = [];
-  const orders = { canEdit: () => Promise.resolve(canEdit) } as unknown as OrderRepository;
+  const orders = {
+    canEdit: () => Promise.resolve(canEdit),
+    get: () => Promise.resolve({ approvalStatus }),
+  } as unknown as OrderRepository;
   const orderApprovals = {
     create: (orderId: string) => {
       created.push(orderId);
@@ -26,6 +33,7 @@ function depsFor(canEdit: boolean): { deps: OrderApprovalDeps; created: string[]
     deps: {
       orders,
       orderApprovals,
+      versions: {} as OrderApprovalDeps["versions"],
       orderPhotoStorage: {} as OrderApprovalDeps["orderPhotoStorage"],
       clock: { now: () => new Date("2027-01-01T00:00:00Z") },
       requestLinkPublicEnabled: true,
@@ -46,5 +54,19 @@ describe("createOrderApproval", () => {
     const { deps, created } = depsFor(false);
     await expect(createOrderApproval(deps, CTX, "order-1")).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(created).toEqual([]);
+  });
+
+  it("answers ORDER_ALREADY_APPROVED and makes nothing when the live link is approved", async () => {
+    const { deps, created } = depsFor(true, "approved");
+    await expect(createOrderApproval(deps, CTX, "order-1")).rejects.toMatchObject({
+      code: "ORDER_ALREADY_APPROVED",
+    });
+    expect(created).toEqual([]);
+  });
+
+  it("still makes a new link while the live link is waiting", async () => {
+    const { deps, created } = depsFor(true, "opened");
+    await createOrderApproval(deps, CTX, "order-1");
+    expect(created).toEqual(["order-1"]);
   });
 });

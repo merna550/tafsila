@@ -59,6 +59,23 @@ export const ERROR_CATALOGUE = {
     messageEn:
       "The paid amount is no longer edited on the order; record a payment with POST /api/orders/{id}/payments",
   },
+  CHANGE_REQUEST_REQUIRED: {
+    status: 422,
+    messageAr: "الطلب موافَق عليه. أي تغيير في السعر أو الموعد أو القماش يحتاج طلب تغيير وموافقة جديدة",
+    messageEn:
+      "The client approved this order; changing the price, due date, fabric or pattern version needs a change request (POST /api/orders/{id}/change-requests)",
+  },
+  ORDER_ALREADY_APPROVED: {
+    status: 409,
+    messageAr: "الطلب موافَق عليه بالفعل. أي تغيير يتم من طلب تغيير وليس برابط جديد",
+    messageEn:
+      "The order is already approved; make a change request (POST /api/orders/{id}/change-requests) instead of a new link",
+  },
+  CHANGE_REQUEST_NOT_NEEDED: {
+    status: 409,
+    messageAr: "الطلب لسه ما اتوافقش عليه. عدّلي الطلب مباشرة وابعتي رابط جديد",
+    messageEn: "The order is not approved yet; edit it directly (PATCH /api/orders/{id}) and send a new link",
+  },
   REPORT_NOT_FOUND: {
     status: 404,
     messageAr: "التقرير غير موجود",

@@ -1,6 +1,10 @@
 /** In-memory order approval repository for tests and `pnpm api:test`; supersede, expiry (the passed clock), idempotent approve and the stage move behave like the database functions. */
 import { APPROVAL_LIFETIME_DAYS, type StoredApprovalSnapshot } from "@tafsila/schemas";
-import type { OrderApprovalRepository } from "../../ports/order-approval-repository";
+import type {
+  ApprovalRead,
+  ChangeRequestWrite,
+  OrderApprovalRepository,
+} from "../../ports/order-approval-repository";
 import type { MemoryStore, OrderApprovalRow, OrderEventRow, OrderRow } from "./memory-store";
 
 /** Milliseconds in one day. */
@@ -99,6 +103,140 @@ function snapshotOf(store: MemoryStore, order: OrderRow): StoredApprovalSnapshot
 }
 
 /**
+ * Makes a live link for an order and supersedes the older one, like `private.create_order_approval`.
+ *
+ * @param store - Shared fake database.
+ * @param order - The order.
+ * @param made - Who makes it, with the hash and the time.
+ * @param made.actorId - The user.
+ * @param made.tokenHash - SHA-256 hex of the token.
+ * @param made.now - The clock value.
+ * @returns The new link.
+ */
+function makeLink(
+  store: MemoryStore,
+  order: OrderRow,
+  made: { actorId: string; tokenHash: string; now: Date },
+): OrderApprovalRow {
+  for (const old of store.orderApprovals) {
+    if (old.orderId === order.id && old.status !== "superseded") old.status = "superseded";
+  }
+  const at = made.now.toISOString();
+  const row: OrderApprovalRow = {
+    id: crypto.randomUUID(),
+    orderId: order.id,
+    ownerId: order.ownerId,
+    tokenHash: made.tokenHash,
+    snapshot: snapshotOf(store, order),
+    status: "sent",
+    note: null,
+    expiresAt: new Date(made.now.getTime() + APPROVAL_LIFETIME_DAYS * DAY_MS).toISOString(),
+    createdAt: at,
+    openedAt: null,
+    notedAt: null,
+    approvedAt: null,
+  };
+  store.orderApprovals.push(row);
+  logEvent(store, row, { kind: "approval_sent", at: made.now, actorId: made.actorId });
+  return row;
+}
+
+/**
+ * The differences a change request logs (the event keeps only these and the reason).
+ *
+ * @param order - The order before the change.
+ * @param write - The request.
+ * @returns The event data without the approval id.
+ */
+function differencesOf(order: OrderRow, write: ChangeRequestWrite): Record<string, unknown> {
+  const { pricePiastres, dueDate, fabricNote, liningNote, patternVersionId } = write.changes;
+  return {
+    reason: write.reason,
+    ...(pricePiastres === undefined ? {} : { price: { from: order.pricePiastres, to: pricePiastres } }),
+    ...(dueDate === undefined ? {} : { dueDate: { from: order.dueDate, to: dueDate } }),
+    ...(fabricNote === undefined ? {} : { fabric: true }),
+    ...(liningNote === undefined ? {} : { lining: true }),
+    ...(patternVersionId === undefined ? {} : { version: true }),
+  };
+}
+
+/**
+ * Applies a change request's fields to the stored order.
+ *
+ * @param store - Shared fake database.
+ * @param order - The order (replaced in the store).
+ * @param write - The request.
+ */
+function applyChanges(store: MemoryStore, order: OrderRow, write: ChangeRequestWrite): void {
+  const { changes } = write;
+  const next: OrderRow = {
+    ...order,
+    pricePiastres: changes.pricePiastres ?? order.pricePiastres,
+    dueDate: changes.dueDate ?? order.dueDate,
+    fabricNote: changes.fabricNote ?? order.fabricNote,
+    liningNote: changes.liningNote ?? order.liningNote,
+    patternVersionId: changes.patternVersionId ?? order.patternVersionId,
+    designId: changes.patternVersionId ? write.designId : order.designId,
+    updatedAt: write.now.toISOString(),
+  };
+  store.orders = store.orders.map((existing) => (existing === order ? next : existing));
+}
+
+/**
+ * Applies a change request like `private.create_order_change_request`: needs an approved link, changes the order, logs one
+ * event and makes the new link.
+ *
+ * @param store - Shared fake database.
+ * @param write - The request.
+ * @returns The expiry of the new link, or undefined without an approved link.
+ */
+function changeRequest(store: MemoryStore, write: ChangeRequestWrite): { expiresAt: Date } | undefined {
+  const order = store.orders.find((o) => o.id === write.orderId);
+  const approved = store.orderApprovals.find((r) => r.orderId === write.orderId && r.status === "approved");
+  if (!order || !approved) return undefined;
+  const data = differencesOf(order, write);
+  applyChanges(store, order, write);
+  store.orderEvents.push({
+    id: crypto.randomUUID(),
+    orderId: order.id,
+    ownerId: order.ownerId,
+    kind: "change_request",
+    fromStage: null,
+    toStage: null,
+    actorId: write.actorId,
+    data: { ...data, approvalId: approved.id },
+    at: write.now.toISOString(),
+  });
+  const changed = store.orders.find((o) => o.id === write.orderId) ?? order;
+  return { expiresAt: new Date(makeLink(store, changed, write).expiresAt) };
+}
+
+/**
+ * Reads the live link of an order for its owner.
+ *
+ * @param store - Shared fake database.
+ * @param ownerId - The caller.
+ * @param orderId - Order id.
+ * @returns The state, or undefined.
+ */
+function readLive(store: MemoryStore, ownerId: string, orderId: string): ApprovalRead | undefined {
+  const row = store.orderApprovals.find(
+    (r) => r.orderId === orderId && r.ownerId === ownerId && r.status !== "superseded",
+  );
+  if (!row) return undefined;
+  return {
+    status: row.status as ApprovalRead["status"],
+    createdAt: new Date(row.createdAt),
+    expiresAt: new Date(row.expiresAt),
+    openedAt: row.openedAt ? new Date(row.openedAt) : null,
+    notedAt: row.notedAt ? new Date(row.notedAt) : null,
+    approvedAt: row.approvedAt ? new Date(row.approvedAt) : null,
+    note: row.note,
+    snapshot: row.snapshot,
+  };
+}
+
+/**
  * Creates the in-memory order approval repository.
  *
  * @param store - Shared fake database.
@@ -109,28 +247,17 @@ export function createMemoryOrderApprovalRepository(store: MemoryStore): OrderAp
     create(orderId, actorId, tokenHash, now) {
       const order = store.orders.find((o) => o.id === orderId);
       if (!order) return Promise.resolve(undefined);
-      for (const old of store.orderApprovals) {
-        if (old.orderId === orderId && old.status !== "superseded") old.status = "superseded";
-      }
-      const row: OrderApprovalRow = {
-        id: crypto.randomUUID(),
-        orderId,
-        ownerId: order.ownerId,
-        tokenHash,
-        snapshot: snapshotOf(store, order),
-        status: "sent",
-        note: null,
-        expiresAt: new Date(now.getTime() + APPROVAL_LIFETIME_DAYS * DAY_MS).toISOString(),
-      };
-      store.orderApprovals.push(row);
-      logEvent(store, row, { kind: "approval_sent", at: now, actorId });
+      const row = makeLink(store, order, { actorId, tokenHash, now });
       return Promise.resolve({ expiresAt: new Date(row.expiresAt) });
     },
+    read: (ctx, orderId) => Promise.resolve(readLive(store, ctx.userId, orderId)),
+    createChangeRequest: (write) => Promise.resolve(changeRequest(store, write)),
     open(tokenHash, now) {
       const row = liveRow(store, tokenHash, now);
       if (!row) return Promise.resolve(undefined);
       if (row.status === "sent") {
         row.status = "opened";
+        row.openedAt = now.toISOString();
         logEvent(store, row, { kind: "approval_opened", at: now, actorId: null });
       }
       const workshopName =
@@ -148,6 +275,7 @@ export function createMemoryOrderApprovalRepository(store: MemoryStore): OrderAp
       if (!row) return Promise.resolve(undefined);
       if (row.status !== "approved") {
         row.status = "approved";
+        row.approvedAt = now.toISOString();
         logEvent(store, row, { kind: "approval_approved", at: now, actorId: null });
         moveToMeasuring(store, row, now);
       }
@@ -158,6 +286,7 @@ export function createMemoryOrderApprovalRepository(store: MemoryStore): OrderAp
       if (!row) return Promise.resolve(undefined);
       if (row.status === "approved") return Promise.resolve("approved");
       row.status = "noted";
+      row.notedAt = now.toISOString();
       row.note = text;
       logEvent(store, row, { kind: "approval_note", at: now, actorId: null });
       return Promise.resolve("noted");

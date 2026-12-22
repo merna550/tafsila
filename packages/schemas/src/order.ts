@@ -67,6 +67,9 @@ const linkFields = {
   measurementSetId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" }),
 };
 
+/** How far the order's live approval link has got (a superseded link is not live). */
+export const ORDER_APPROVAL_STATUSES = ["sent", "opened", "noted", "approved"] as const;
+
 /** An order as the API returns it, with the client's name so the board needs no second call. */
 export const orderSchema = z.object({
   id: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000b1" }),
@@ -90,6 +93,11 @@ export const orderSchema = z.object({
     .nullable()
     .meta({ description: "When the order was last moved to delivered; null while it is in another stage" }),
   stage: orderStageSchema,
+  approvalStatus: z
+    .enum(ORDER_APPROVAL_STATUSES)
+    .nullable()
+    .optional()
+    .meta({ description: "State of the live client approval link; null when the order has none" }),
   pricePiastres: piastres.meta({ example: 250000, description: "Agreed price" }),
   paidPiastres: piastres.meta({ example: 100000, description: "Received so far; never above the price" }),
   dueDate: dueDateSchema.nullable(),
@@ -201,6 +209,7 @@ export const ORDER_EVENT_KINDS = [
   "fitting",
   "message",
   "price",
+  "change_request",
 ] as const;
 
 /** One entry of an order's history. */
