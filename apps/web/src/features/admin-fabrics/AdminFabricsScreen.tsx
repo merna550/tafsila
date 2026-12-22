@@ -1,7 +1,7 @@
 "use client";
 /** The /admin/fabrics screen: the catalogue list with add, edit and delete. */
 import type { AdminFabric } from "@tafsila/schemas";
-import { PageHeader } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
@@ -32,7 +32,7 @@ export function AdminFabricsScreen(): ReactElement {
   };
   return (
     <>
-      <PageHeader
+      <AdminSectionHeader
         title={t("title")}
         description={t("subtitle")}
         actions={

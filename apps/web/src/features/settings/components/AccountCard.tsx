@@ -35,7 +35,7 @@ export function AccountCard(props: Readonly<AccountCardProps>): ReactElement {
   return (
     <section
       aria-labelledby="settings-account"
-      className="flex flex-col gap-4 rounded-lg bg-surface p-6 shadow-card"
+      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
     >
       <h2 id="settings-account" className="text-xl font-semibold text-text">
         {t("title")}

@@ -1,7 +1,8 @@
 "use client";
 /** The /admin/fabric-rules screen: the rules by priority with add, edit and delete, and the dialog with the preview. */
 import type { AdminFabricRule } from "@tafsila/schemas";
-import { Button, PageHeader } from "@tafsila/ui";
+import { Button } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
@@ -43,7 +44,7 @@ export function AdminFabricRulesScreen(): ReactElement {
   };
   return (
     <>
-      <PageHeader
+      <AdminSectionHeader
         title={t("title")}
         description={t("subtitle")}
         actions={<Button onClick={() => setEditing({ mode: "new" })}>{t("add")}</Button>}

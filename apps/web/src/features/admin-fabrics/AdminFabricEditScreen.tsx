@@ -1,7 +1,8 @@
 "use client";
 /** The /admin/fabrics/new and /admin/fabrics/[id] screens: one form to add a fabric or edit one. */
 import type { AdminFabric } from "@tafsila/schemas";
-import { Breadcrumb, Button, PageHeader } from "@tafsila/ui";
+import { Breadcrumb, Button } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { fabricName } from "@/features/fabric";
@@ -51,7 +52,7 @@ function Editor({ fabric }: Readonly<EditorProps>): ReactElement {
           { key: "name", content: name },
         ]}
       />
-      <PageHeader
+      <AdminSectionHeader
         title={fabric ? t("form.editTitle", { name }) : t("form.newTitle")}
         description={
           fabric

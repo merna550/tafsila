@@ -616,9 +616,19 @@
       "languageSaveFailed": "The language changed, but it could not be saved to your account",
       "units": "Unit of measure",
       "centimeters": "Centimeters",
-      "inchesSoon": "Inches are coming soon."
+      "inches": "Inches",
+      "soon": "Soon"
     },
-    "loadingLabel": "Loading settings"
+    "loadingLabel": "Loading settings",
+    "workshop": {
+      "title": "Workshop",
+      "description": "Your workshop name, logo and request links live on the profile page.",
+      "open": "Open the workshop profile"
+    },
+    "plan": {
+      "title": "Plan",
+      "description": "Workshop features are free for now. We will tell you before anything changes."
+    }
   },
   "deleteAccount": {
     "title": "Delete account",
@@ -645,14 +655,6 @@
     "home": "Back to home"
   },
   "admin": {
-    "badge": "Admin panel",
-    "backToSite": "Back to the site",
-    "nav": {
-      "label": "Admin sections",
-      "users": "Users",
-      "sizes": "Size chart",
-      "fabrics": "Fabrics and rules"
-    },
     "users": {
       "title": "Users",
       "stats": {
@@ -951,6 +953,13 @@
           "seedDress": "Basic dress"
         }
       }
+    },
+    "heading": "Admin",
+    "tabs": {
+      "label": "Admin sections",
+      "users": "Users",
+      "sizes": "System size chart",
+      "rules": "Fabric rules"
     }
   },
   "patternViewer": {

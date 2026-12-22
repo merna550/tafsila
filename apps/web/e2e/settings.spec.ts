@@ -33,6 +33,7 @@ async function openSettings(page: Page): Promise<string> {
   await expect(page).toHaveURL(/\/dashboard/);
   await page.getByRole("link", { name: t.nav.settings }).click();
   await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByTestId("workshop-shell")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: t.settings.title })).toBeVisible();
   return email;
 }

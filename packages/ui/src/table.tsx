@@ -44,7 +44,7 @@ export function Table<Row>({
   className,
 }: Readonly<TableProps<Row>>): ReactElement {
   return (
-    <div className={cx("overflow-x-auto rounded-lg border border-border bg-surface", className)}>
+    <div className={cx("relative overflow-x-auto rounded-lg border border-border bg-surface", className)}>
       <table className="w-full border-collapse text-base text-text">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-hover">

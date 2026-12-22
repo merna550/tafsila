@@ -1,2 +1,3 @@
-/** Public entry of the admin shell: the frame of every admin page. */
-export { AdminFrame, AdminFrameView, ADMIN_SECTIONS } from "./AdminFrame";
+/** Public entry of the admin shell: the heading and tabs of every admin page, and the title row of each page. */
+export { AdminTabs, AdminTabsView, ADMIN_TABS } from "./AdminTabs";
+export { AdminSectionHeader } from "./AdminSectionHeader";

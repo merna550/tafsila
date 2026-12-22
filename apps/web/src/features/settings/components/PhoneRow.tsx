@@ -1,6 +1,6 @@
 /** Read-only phone row: the number (always left-to-right) with a verified tick, or a link to verify it. */
 import type { PhoneStatusResponse } from "@tafsila/schemas";
-import { CheckIcon } from "@tafsila/ui";
+import { Badge, CheckIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -30,10 +30,10 @@ export function PhoneRow({ status }: Readonly<PhoneRowProps>): ReactElement {
         </div>
       </div>
       {verified ? (
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-success">
+        <Badge tone="success" className="gap-1.5 py-1">
           <CheckIcon className="size-4" />
           {t("verified")}
-        </span>
+        </Badge>
       ) : (
         <span className="flex items-center gap-3 text-sm font-semibold">
           <span className="text-muted">{t("notVerified")}</span>
