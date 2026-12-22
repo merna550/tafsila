@@ -238,7 +238,7 @@ export function createRejectingRepositories(): Repositories {
     fitCorrections: rejectingFitCorrections(),
     orderPayments: { create: failing(), list: failing(), void: failing() },
     orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
-    workshopHome: { counts: failing(), appointmentsOn: failing() },
+    workshopHome: { counts: failing(), appointmentsOn: failing(), canSeeMoney: failing() },
     reports: { can: failing(), clientLedger: failing(), issue: failing(), list: failing(), get: failing() },
     stock: rejectingStock(),
     quotes: rejectingQuotes(),

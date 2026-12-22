@@ -40,4 +40,11 @@ export interface WorkshopHomeRepository {
    * @returns The appointments.
    */
   appointmentsOn(ctx: AuthContext, day: string): Promise<HomeAppointment[]>;
+  /**
+   * Whether the caller holds the workshop `money` permission.
+   *
+   * @param ctx - Verified caller.
+   * @returns True when she may see money.
+   */
+  canSeeMoney(ctx: AuthContext): Promise<boolean>;
 }

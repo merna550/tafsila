@@ -1,6 +1,6 @@
 "use client";
 /** "Late payments": the biggest late balances, each with the days late and a WhatsApp reminder. */
-import type { WorkshopHome } from "@tafsila/schemas";
+import type { HomeLateRow } from "@tafsila/schemas";
 import { Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -11,7 +11,7 @@ import { Link } from "@/shared/i18n";
 /** Props for {@link LateRow}. */
 interface LateRowProps {
   /** The late payment. */
-  readonly row: WorkshopHome["lateTop"][number];
+  readonly row: HomeLateRow;
 }
 
 /**
@@ -57,7 +57,7 @@ function LateRow({ row }: Readonly<LateRowProps>): ReactElement {
 /** Props for {@link LateRows}. */
 interface LateRowsProps {
   /** The late payments, biggest first. */
-  readonly rows: WorkshopHome["lateTop"];
+  readonly rows: readonly HomeLateRow[];
 }
 
 /**

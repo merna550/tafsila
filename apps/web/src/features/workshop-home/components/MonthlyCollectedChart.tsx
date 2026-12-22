@@ -43,7 +43,7 @@ function ChartTable({ bars }: Readonly<{ bars: readonly ChartBar[] }>): ReactEle
 /** Props for {@link MonthlyCollectedChart}. */
 interface MonthlyCollectedChartProps {
   /** The six months, oldest first. */
-  readonly monthly: WorkshopHome["monthly"];
+  readonly monthly: NonNullable<WorkshopHome["monthly"]>;
 }
 
 /**

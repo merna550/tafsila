@@ -45,10 +45,10 @@ export function WorkshopHomeScreen(): ReactElement {
             <HomeStatCards home={data} />
             <OrderStageBar byStage={data.orders.byStage} />
             <div className="grid gap-6 lg:grid-cols-2">
-              <MonthlyCollectedChart monthly={data.monthly} />
+              {data.monthly ? <MonthlyCollectedChart monthly={data.monthly} /> : null}
               <TodayAppointments items={data.appointmentsToday} />
             </div>
-            <LateRows rows={data.lateTop} />
+            {data.lateTop ? <LateRows rows={data.lateTop} /> : null}
           </>
         ) : null}
       </DataState>

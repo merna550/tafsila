@@ -1,5 +1,5 @@
 "use client";
-/** The four cards: collected this month (with the change), owed (with the late part), open orders and new clients. */
+/** The cards: collected this month (with the change), owed (with the late part), open orders and new clients. */
 import type { WorkshopHome } from "@tafsila/schemas";
 import { StatTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
@@ -14,7 +14,7 @@ interface HomeStatCardsProps {
 }
 
 /**
- * Renders the cards as one description list, so a screen reader reads each as "label: value".
+ * Renders the cards (the two money cards only when the API sent the money parts) as one description list, so a screen reader reads each as "label: value".
  *
  * @param props - The home numbers.
  * @returns The cards.
@@ -22,21 +22,26 @@ interface HomeStatCardsProps {
 export function HomeStatCards({ home }: Readonly<HomeStatCardsProps>): ReactElement {
   const t = useTranslations("workshopHome.cards");
   const money = useMoney();
-  const change = describeChange(home.collected.changePercent);
+  const { collected, owed } = home;
+  const change = describeChange(collected?.changePercent ?? null);
   return (
     <dl className="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="home-cards">
-      <StatTile
-        data-testid="card-collected"
-        label={t("collected")}
-        value={money(home.collected.thisMonthPiastres)}
-        hint={t(`change.${change.direction}`, { percent: change.percent })}
-      />
-      <StatTile
-        data-testid="card-owed"
-        label={t("owed")}
-        value={money(home.owed.piastres)}
-        hint={t("late", { amount: money(home.owed.latePiastres) })}
-      />
+      {collected ? (
+        <StatTile
+          data-testid="card-collected"
+          label={t("collected")}
+          value={money(collected.thisMonthPiastres)}
+          hint={t(`change.${change.direction}`, { percent: change.percent })}
+        />
+      ) : null}
+      {owed ? (
+        <StatTile
+          data-testid="card-owed"
+          label={t("owed")}
+          value={money(owed.piastres)}
+          hint={t("late", { amount: money(owed.latePiastres) })}
+        />
+      ) : null}
       <StatTile
         data-testid="card-open"
         label={t("open")}

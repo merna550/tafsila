@@ -78,7 +78,7 @@ export interface ChartBar {
  * @param monthly - The six months, oldest first.
  * @returns One bar per month.
  */
-export function chartBars(monthly: WorkshopHome["monthly"]): ChartBar[] {
+export function chartBars(monthly: NonNullable<WorkshopHome["monthly"]>): ChartBar[] {
   const max = Math.max(...monthly.map((m) => m.collectedPiastres));
   return monthly.map((m, index) => ({
     month: m.month,

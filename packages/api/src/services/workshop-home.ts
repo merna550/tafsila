@@ -15,27 +15,26 @@ export interface WorkshopHomeDeps extends OrderPaymentReportDeps {
 /** Index of this month in the monthly series (the last one) and of the month before it. */
 const LAST_MONTH_BACK = 2;
 
+/** The money parts of the home. */
+type MoneyParts = Pick<WorkshopHome, "collected" | "owed" | "monthly" | "lateTop">;
+
+/** What a caller without the `money` permission gets instead of the money parts. */
+const NO_MONEY: MoneyParts = { collected: null, owed: null, monthly: null, lateTop: null };
+
 /**
- * Builds everything the home shows; "today", the month and the week are Cairo days from the clock.
+ * The money parts, taken from the payment reports (one source of the money rules, ADR-438).
  *
- * @param deps - Report repository, home repository and clock.
+ * @param deps - Report repository and clock.
  * @param ctx - Verified caller.
- * @returns The home body.
+ * @returns Collected, owed, the six months and the late rows.
  */
-export async function workshopHome(deps: WorkshopHomeDeps, ctx: AuthContext): Promise<WorkshopHome> {
-  const today = cairoDay(deps.clock.now());
-  const [summary, outstanding, counts, appointmentsToday] = await Promise.all([
+async function moneyParts(deps: OrderPaymentReportDeps, ctx: AuthContext): Promise<MoneyParts> {
+  const [summary, outstanding] = await Promise.all([
     paymentSummary(deps, ctx, {}),
     outstandingByClient(deps, ctx),
-    deps.workshopHome.counts(ctx, { weekStart: weekStart(today), monthStart: monthStart(today, 0) }),
-    deps.workshopHome.appointmentsOn(ctx, today),
   ]);
   const thisMonth = summary.monthly.at(-1)?.collectedPiastres ?? 0;
   const lastMonth = summary.monthly.at(-LAST_MONTH_BACK)?.collectedPiastres ?? 0;
-  const byStage = ORDER_STAGES.filter((stage) => stage !== "delivered").map((stage) => ({
-    stage,
-    count: counts.byStage[stage],
-  }));
   const lateTop = outstanding.items.flatMap((item) =>
     item.oldestLateOrder
       ? [
@@ -61,6 +60,31 @@ export async function workshopHome(deps: WorkshopHomeDeps, ctx: AuthContext): Pr
       lateCount: summary.late.orders,
       latePiastres: summary.late.amountPiastres,
     },
+    monthly: summary.monthly,
+    lateTop: lateTop.slice(0, HOME_LATE_ROWS),
+  };
+}
+
+/**
+ * Builds everything the home shows; "today", the month and the week are Cairo days from the clock. A caller without the `money` permission gets the counts and appointments but null money parts (ADR-448).
+ *
+ * @param deps - Report repository, home repository and clock.
+ * @param ctx - Verified caller.
+ * @returns The home body.
+ */
+export async function workshopHome(deps: WorkshopHomeDeps, ctx: AuthContext): Promise<WorkshopHome> {
+  const today = cairoDay(deps.clock.now());
+  const [counts, appointmentsToday, money] = await Promise.all([
+    deps.workshopHome.counts(ctx, { weekStart: weekStart(today), monthStart: monthStart(today, 0) }),
+    deps.workshopHome.appointmentsOn(ctx, today),
+    deps.workshopHome.canSeeMoney(ctx).then((allowed) => (allowed ? moneyParts(deps, ctx) : null)),
+  ]);
+  const byStage = ORDER_STAGES.filter((stage) => stage !== "delivered").map((stage) => ({
+    stage,
+    count: counts.byStage[stage],
+  }));
+  return {
+    ...(money ?? NO_MONEY),
     orders: {
       open: byStage.reduce((sum, row) => sum + row.count, 0),
       deliveredThisWeek: counts.deliveredThisWeek,
@@ -68,7 +92,5 @@ export async function workshopHome(deps: WorkshopHomeDeps, ctx: AuthContext): Pr
     },
     clients: { newThisMonth: counts.newClients, total: counts.totalClients },
     appointmentsToday,
-    monthly: summary.monthly,
-    lateTop: lateTop.slice(0, HOME_LATE_ROWS),
   };
 }

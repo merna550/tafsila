@@ -29,6 +29,7 @@ function deliveredSince(store: MemoryStore, order: OrderRow, from: string): bool
  */
 export function createMemoryWorkshopHomeRepository(store: MemoryStore): WorkshopHomeRepository {
   return {
+    canSeeMoney: (ctx) => Promise.resolve(!store.moneyDenied.has(ctx.userId)),
     counts(ctx, periods) {
       const own = store.orders.filter((order) => order.ownerId === ctx.userId);
       const byStage = Object.fromEntries(ORDER_STAGES.map((stage) => [stage, 0])) as Record<

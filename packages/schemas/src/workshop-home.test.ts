@@ -30,6 +30,11 @@ describe("workshopHomeSchema", () => {
     expect(workshopHomeSchema.safeParse(empty()).success).toBe(true);
   });
 
+  it("accepts null money parts (a caller without the money permission)", () => {
+    const body = { ...empty(), collected: null, owed: null, monthly: null, lateTop: null };
+    expect(workshopHomeSchema.safeParse(body).success).toBe(true);
+  });
+
   it("requires six months and the five open stages", () => {
     expect(workshopHomeSchema.safeParse({ ...empty(), monthly: [] }).success).toBe(false);
     const body = empty();

@@ -59,6 +59,10 @@ const home: WorkshopHome = {
   ],
 };
 
+/** The money parts of the sample, which are never null here. */
+const monthly = home.monthly!;
+const lateTop = home.lateTop!;
+
 describe("HomeStatCards", () => {
   it("shows the four numbers with their hints", () => {
     const html = renderWithIntl(<HomeStatCards home={home} />, "en");
@@ -80,6 +84,19 @@ describe("HomeStatCards", () => {
     const html = renderWithIntl(<HomeStatCards home={empty} />, "en");
     expect(html).toContain("Nothing collected last month");
     expect(html).toContain("EGP 0");
+  });
+});
+
+describe("HomeStatCards without the money permission", () => {
+  it("shows only the order and client cards", () => {
+    const html = renderWithIntl(
+      <HomeStatCards home={{ ...home, collected: null, owed: null, monthly: null, lateTop: null }} />,
+      "en",
+    );
+    expect(html).not.toContain("card-collected");
+    expect(html).not.toContain("card-owed");
+    expect(html).toContain("card-open");
+    expect(html).toContain("card-clients");
   });
 });
 
@@ -110,7 +127,7 @@ describe("TodayAppointments", () => {
 
 describe("MonthlyCollectedChart", () => {
   it("has a text alternative with every month and a hidden table", () => {
-    const html = renderWithIntl(<MonthlyCollectedChart monthly={home.monthly} />, "en");
+    const html = renderWithIntl(<MonthlyCollectedChart monthly={monthly} />, "en");
     expect(html).toContain('role="img"');
     expect(html).toContain("December: EGP 6,000");
     expect(html).toContain('class="sr-only"');
@@ -119,14 +136,14 @@ describe("MonthlyCollectedChart", () => {
   });
 
   it("gives the empty chart a hint", () => {
-    const zero = home.monthly.map((m) => ({ ...m, collectedPiastres: 0 }));
+    const zero = monthly.map((m) => ({ ...m, collectedPiastres: 0 }));
     expect(renderWithIntl(<MonthlyCollectedChart monthly={zero} />, "en")).toContain("Nothing collected yet");
   });
 });
 
 describe("LateRows", () => {
   it("lists the late row with its days and the reminder button", () => {
-    const html = renderWithIntl(<LateRows rows={home.lateTop} />, "en");
+    const html = renderWithIntl(<LateRows rows={lateTop} />, "en");
     expect(html).toContain("Mennat");
     expect(html).toContain("EGP 1,800");
     expect(html).toContain("12 days late");
@@ -135,7 +152,7 @@ describe("LateRows", () => {
   });
 
   it("says delivered-not-paid for a row with 0 days", () => {
-    const rows = [{ ...home.lateTop[0]!, daysLate: 0 }];
+    const rows = [{ ...lateTop[0]!, daysLate: 0 }];
     expect(renderWithIntl(<LateRows rows={rows} />, "en")).toContain("Delivered, not paid");
   });
 

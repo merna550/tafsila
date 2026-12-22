@@ -3,6 +3,7 @@ import { ORDER_STAGES, type OrderStage } from "@tafsila/schemas";
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import type { WorkshopHomeRepository } from "../../ports/workshop-home-repository";
 import { clients, orders } from "./schema";
+import { workshopCan } from "./workshop-can";
 import type { Tx, WithUser } from "./with-user";
 
 /**
@@ -77,6 +78,7 @@ async function clientCounts(tx: Tx, from: string): Promise<{ total: number; rece
  */
 export function createWorkshopHomeRepository(withUser: WithUser): WorkshopHomeRepository {
   return {
+    canSeeMoney: (ctx) => workshopCan(withUser, ctx, "money"),
     counts: (ctx, periods) =>
       withUser(ctx, async (tx) => {
         const byStage = await stageCounts(tx);

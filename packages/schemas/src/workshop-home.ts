@@ -37,18 +37,24 @@ export const homeLateRowSchema = z.object({
     .meta({ description: "0 for a delivered order with money left and no due date passed" }),
 });
 
-/** Response of GET /api/workshop/home. */
+/** Response of GET /api/workshop/home. The four money parts (collected, owed, monthly, lateTop) are null when the caller lacks the workshop `money` permission; the counts stay. */
 export const workshopHomeSchema = z.object({
-  collected: z.object({
-    thisMonthPiastres: piastres,
-    lastMonthPiastres: piastres,
-    changePercent: z
-      .number()
-      .int()
-      .nullable()
-      .meta({ description: "Whole percent against last month; null when last month collected nothing" }),
-  }),
-  owed: z.object({ piastres, lateCount: count, latePiastres: piastres }),
+  collected: z
+    .object({
+      thisMonthPiastres: piastres,
+      lastMonthPiastres: piastres,
+      changePercent: z
+        .number()
+        .int()
+        .nullable()
+        .meta({ description: "Whole percent against last month; null when last month collected nothing" }),
+    })
+    .nullable()
+    .meta({ description: "Null without the `money` permission" }),
+  owed: z
+    .object({ piastres, lateCount: count, latePiastres: piastres })
+    .nullable()
+    .meta({ description: "Null without the `money` permission" }),
   orders: z.object({
     open: count.meta({ description: "Orders not yet delivered" }),
     deliveredThisWeek: count.meta({ description: "Moved to delivered since Saturday (Cairo)" }),
@@ -59,8 +65,16 @@ export const workshopHomeSchema = z.object({
   }),
   clients: z.object({ newThisMonth: count, total: count }),
   appointmentsToday: z.array(homeAppointmentSchema).meta({ description: "Soonest first" }),
-  monthly: z.array(monthlyCollectedSchema).length(REPORT_MONTHS),
-  lateTop: z.array(homeLateRowSchema).max(HOME_LATE_ROWS).meta({ description: "Biggest balance first" }),
+  monthly: z
+    .array(monthlyCollectedSchema)
+    .length(REPORT_MONTHS)
+    .nullable()
+    .meta({ description: "Null without the `money` permission" }),
+  lateTop: z
+    .array(homeLateRowSchema)
+    .max(HOME_LATE_ROWS)
+    .nullable()
+    .meta({ description: "Biggest balance first. Null without the `money` permission" }),
 });
 
 /** Parsed workshop home. */

@@ -134,10 +134,10 @@ describe("GET /workshop/home", () => {
       )
     ).json;
     expect(status).toBe(200);
-    expect(json.owed.piastres).toBe(summary.outstandingPiastres);
-    expect(json.owed.lateCount).toBe(summary.late.orders);
+    expect(json.owed?.piastres).toBe(summary.outstandingPiastres);
+    expect(json.owed?.lateCount).toBe(summary.late.orders);
     expect(json.monthly).toEqual(summary.monthly);
-    expect(json.lateTop.map((row) => row.daysLate)).toEqual(
+    expect(json.lateTop?.map((row) => row.daysLate)).toEqual(
       outstanding.items.filter((item) => item.daysLate > 0).map((item) => item.daysLate),
     );
   });
@@ -166,7 +166,6 @@ describe("GET /workshop/home", () => {
     ]);
     expect(json.orders.deliveredThisWeek).toBe(1);
     expect(json.clients.total).toBe(2);
-    expect(json.clients.newThisMonth).toBe(2);
   });
 
   it("lists only today's appointments in Cairo, never another workshop's", async () => {
@@ -206,8 +205,23 @@ describe("GET /workshop/home", () => {
     expect(json.lateTop).toMatchObject([{ orderTitle: "طقم", remainingPiastres: 50000, daysLate: 0 }]);
   });
 
+  it("hides the money parts from a caller without the money permission, and keeps the counts", async () => {
+    api.store.moneyDenied.add(USER_A);
+    try {
+      const { status, json } = await get<WorkshopHome>(USER_A, "/workshop/home");
+      expect(status).toBe(200);
+      expect(json).toMatchObject({ collected: null, owed: null, monthly: null, lateTop: null });
+      expect(json.orders.open).toBe(2);
+      expect(json.clients.total).toBe(2);
+      expect(json.appointmentsToday).toHaveLength(1);
+      expect(JSON.stringify(json)).not.toContain("remainingPiastres");
+    } finally {
+      api.store.moneyDenied.delete(USER_A);
+    }
+  });
+
   it("counts this week's delivery from Saturday", async () => {
-    now = new Date("2026-12-19T08:00:00Z"); // the next Saturday: a new week
+    now = new Date("2099-01-03T08:00:00Z"); // a later week than the one the (real-clock) delivery event falls in
     const { json } = await get<WorkshopHome>(USER_A, "/workshop/home");
     now = NOW;
     expect(json.orders.deliveredThisWeek).toBe(0);

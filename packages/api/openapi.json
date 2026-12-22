@@ -39182,7 +39182,10 @@
                   "type": "object",
                   "properties": {
                     "collected": {
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "thisMonthPiastres": {
                           "type": "integer",
@@ -39204,10 +39207,14 @@
                         "thisMonthPiastres",
                         "lastMonthPiastres",
                         "changePercent"
-                      ]
+                      ],
+                      "description": "Null without the `money` permission"
                     },
                     "owed": {
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "piastres": {
                           "type": "integer",
@@ -39226,7 +39233,8 @@
                         "piastres",
                         "lateCount",
                         "latePiastres"
-                      ]
+                      ],
+                      "description": "Null without the `money` permission"
                     },
                     "orders": {
                       "type": "object",
@@ -39356,7 +39364,10 @@
                       "description": "Soonest first"
                     },
                     "monthly": {
-                      "type": "array",
+                      "type": [
+                        "array",
+                        "null"
+                      ],
                       "items": {
                         "type": "object",
                         "properties": {
@@ -39375,10 +39386,14 @@
                           "month",
                           "collectedPiastres"
                         ]
-                      }
+                      },
+                      "description": "Null without the `money` permission"
                     },
                     "lateTop": {
-                      "type": "array",
+                      "type": [
+                        "array",
+                        "null"
+                      ],
                       "items": {
                         "type": "object",
                         "properties": {
@@ -39419,7 +39434,7 @@
                         ]
                       },
                       "maxItems": 5,
-                      "description": "Biggest balance first"
+                      "description": "Biggest balance first. Null without the `money` permission"
                     }
                   },
                   "required": [
