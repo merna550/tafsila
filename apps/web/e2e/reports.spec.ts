@@ -149,6 +149,6 @@ test("reports: preview, print with a number, WhatsApp, previous reports, income,
 
   // On a phone the screen does not scroll sideways.
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(main.getByRole("heading", { name: t.reports.title })).toBeVisible();
+  await expect(main.getByRole("heading", { name: t.reports.title, level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
