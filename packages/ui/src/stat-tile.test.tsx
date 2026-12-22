@@ -16,6 +16,21 @@ describe("StatTile", () => {
     expect(html).toContain(">42<");
   });
 
+  it("shows the hint under the value, and nothing without one", () => {
+    const withHint = renderToStaticMarkup(
+      <dl>
+        <StatTile label="a" value="b" hint="up 12%" />
+      </dl>,
+    );
+    expect(withHint).toContain(">up 12%<");
+    const without = renderToStaticMarkup(
+      <dl>
+        <StatTile label="a" value="b" />
+      </dl>,
+    );
+    expect(without.match(/<dd/g)).toHaveLength(1);
+  });
+
   it("passes native props such as data attributes through", () => {
     const html = renderToStaticMarkup(
       <dl>

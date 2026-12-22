@@ -106,6 +106,7 @@ describe("OpenAPI document", () => {
       "/api/versions/{id}",
       "/api/versions/{id}/fabric",
       "/api/versions/{id}/restore",
+      "/api/workshop/home",
       "/api/workshop/portfolio",
       "/api/workshop/portfolio/{id}",
       "/api/workshop/portfolio/candidates",

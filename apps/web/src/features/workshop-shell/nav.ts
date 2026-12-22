@@ -35,7 +35,14 @@ export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
   return [
     {
       key: "workshop",
-      items: [entry("orders"), REQUESTS_ITEM, entry("clients"), entry("sizeCharts"), entry("stock")],
+      items: [
+        entry("home"),
+        entry("orders"),
+        REQUESTS_ITEM,
+        entry("clients"),
+        entry("sizeCharts"),
+        entry("stock"),
+      ],
     },
     { key: "money", items: [entry("payments")] },
     { key: "patterns", items: [entry("designs")] },
@@ -45,6 +52,7 @@ export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
 
 /** Paths (without the language prefix) that are drawn inside the workshop shell. */
 export const WORKSHOP_PATHS: readonly string[] = [
+  "/home",
   "/orders",
   "/clients",
   "/size-charts",

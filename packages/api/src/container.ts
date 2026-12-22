@@ -45,6 +45,7 @@ import { createBillingRepository } from "./adapters/supabase/billing-repository"
 import { createPlanLimits } from "./adapters/supabase/plan-limits";
 import { createClientRepository } from "./adapters/supabase/client-repository";
 import { createOrderPaymentReportRepository } from "./adapters/supabase/order-payment-report-repository";
+import { createWorkshopHomeRepository } from "./adapters/supabase/workshop-home-repository";
 import { createOrderPaymentRepository } from "./adapters/supabase/order-payment-repository";
 import { createPortfolioRepository } from "./adapters/supabase/portfolio-repository";
 import { createStockRepository } from "./adapters/supabase/stock-repository";
@@ -94,6 +95,7 @@ import type { BillingRepository } from "./ports/billing-repository";
 import type { ChatRepository } from "./ports/chat-repository";
 import type { ClientRepository } from "./ports/client-repository";
 import type { OrderPaymentReportRepository } from "./ports/order-payment-report-repository";
+import type { WorkshopHomeRepository } from "./ports/workshop-home-repository";
 import type { OrderPaymentRepository } from "./ports/order-payment-repository";
 import type { PortfolioRepository } from "./ports/portfolio-repository";
 import type { StockRepository } from "./ports/stock-repository";
@@ -147,6 +149,7 @@ export interface Container {
   readonly orderPayments: OrderPaymentRepository;
   /** Read-only payment reports: the payments page, the period summary and the balances per client. */
   readonly orderPaymentReports: OrderPaymentReportRepository;
+  readonly workshopHome: WorkshopHomeRepository;
   /** The log of issued reports (numbered per workshop and year) and the reads a client statement needs. */
   readonly reports: ReportRepository;
   /** The fabric, lining and accessories the signed-in workshop holds, and what moved them. */
@@ -269,6 +272,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     fitCorrections: createFitCorrectionRepository(withUser),
     orderPayments: createOrderPaymentRepository(withUser),
     orderPaymentReports: createOrderPaymentReportRepository(withUser),
+    workshopHome: createWorkshopHomeRepository(withUser),
     reports: createReportRepository(withUser),
     stock: createStockRepository(withUser),
     quotes: createQuoteRepository(withUser),

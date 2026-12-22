@@ -152,6 +152,7 @@ export const outstandingClientSchema = z.object({
       number: z.number().int(),
       title: z.string(),
       dueDate: z.iso.date().nullable(),
+      remainingPiastres: z.number().int().min(1).meta({ description: "What this order alone still owes" }),
     })
     .nullable()
     .meta({ description: "The late order due first, or null when none is late" }),

@@ -5,6 +5,7 @@ import type { AdminRepository } from "../../ports/admin-repository";
 import type { AccountAudit } from "../../ports/account-audit";
 import type { ClientRepository } from "../../ports/client-repository";
 import type { OrderPaymentReportRepository } from "../../ports/order-payment-report-repository";
+import type { WorkshopHomeRepository } from "../../ports/workshop-home-repository";
 import type { OrderPaymentRepository } from "../../ports/order-payment-repository";
 import type { PortfolioRepository } from "../../ports/portfolio-repository";
 import type { ReportRepository } from "../../ports/report-repository";
@@ -36,6 +37,7 @@ export interface Repositories {
   readonly fitCorrections: FitCorrectionRepository;
   readonly orderPayments: OrderPaymentRepository;
   readonly orderPaymentReports: OrderPaymentReportRepository;
+  readonly workshopHome: WorkshopHomeRepository;
   readonly reports: ReportRepository;
   readonly stock: StockRepository;
   readonly quotes: QuoteRepository;
@@ -244,6 +246,7 @@ export function createRejectingRepositories(): Repositories {
     fitCorrections: rejectingFitCorrections(),
     orderPayments: { create: failing(), list: failing(), void: failing() },
     orderPaymentReports: { listPayments: failing(), collected: failing(), openOrders: failing() },
+    workshopHome: { counts: failing(), appointmentsOn: failing(), canSeeMoney: failing() },
     reports: { can: failing(), clientLedger: failing(), issue: failing(), list: failing(), get: failing() },
     stock: rejectingStock(),
     quotes: rejectingQuotes(),

@@ -15,3 +15,5 @@ The access function is the only place that changes, so deciding later costs one 
 ## Alternatives
 
 Build roles now (delays screens, no data to validate the role matrix); drop the team (loses the ADR-410 matrix she may want).
+
+**To fix with the team (found in the audit of #448, see [ADR-448](448-workshop-home.md)):** `GET /api/order-payments`, `/order-payments/summary`, `/order-payments/outstanding` and the price fields of orders (`pricePiastres`, `paidPiastres`) are readable with only the `orders` permission. The home endpoint already checks `money`; these must do the same before team members without `money` exist.

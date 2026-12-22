@@ -40,3 +40,11 @@ curl "$API/api/order-payments/outstanding" -H "Authorization: Bearer $TOKEN"
 - **Outstanding** lists each client's remainder, biggest first, with the oldest late order and `daysLate`.
 
 A period whose `from` is after `to` is 400 `VALIDATION_FAILED`. Another workshop's payments never appear. With the seed, the pro user owes 625000 over 4 clients and 210000 of it is late (see [seed data](../seed-data.md)).
+
+## Workshop home
+
+`GET /api/workshop/home` (no query; [ADR-448](../../decisions/448-workshop-home.md)) answers everything the home screen shows in one call: `collected` (this month, last month and the whole percent change, `null` when last month is 0), `owed` (what is left, the late amount and the late order count), `orders` (open orders, delivered since Saturday, open orders per stage), `clients` (new this month and total), `appointmentsToday` (Cairo day, soonest first), `monthly` (six months) and `lateTop` (up to five clients' oldest late order, biggest balance first). The money numbers come from the same services as the three routes above, so they always agree.
+
+```bash
+curl "$API/api/workshop/home" -H "Authorization: Bearer $TOKEN"
+```
