@@ -179,6 +179,8 @@ export interface MemoryStore {
   orders: OrderRow[];
   /** Order history rows in insertion order (oldest first). */
   orderEvents: OrderEventRow[];
+  /** Users who lack the workshop `money` permission (tests of a team member; empty means everyone has it). */
+  moneyDenied: Set<string>;
   /** Order payment rows in insertion order (voided ones stay, like the ledger). */
   orderPayments: OrderPaymentRow[];
   /** Order quotes in insertion order (one per order). */
@@ -287,6 +289,7 @@ export function createMemoryStore(): MemoryStore {
     clients: [],
     orders: [],
     orderEvents: [],
+    moneyDenied: new Set<string>(),
     orderPayments: [],
     orderQuotes: [],
     priceTemplates: [],

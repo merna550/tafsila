@@ -3,6 +3,7 @@
 import { Avatar, AppShell, Logo } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactElement, type ReactNode } from "react";
+import { RequestsNavBadge } from "@/features/incoming-requests";
 import { ConnectionBanner } from "@/shared/error-display";
 import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
 import { isActive } from "@/shared/layout";
@@ -75,6 +76,7 @@ export function WorkshopShell({
                   }`}
                 >
                   {nav(item.key)}
+                  {item.key === "requests" ? <RequestsNavBadge /> : null}
                 </Link>
               );
             })}

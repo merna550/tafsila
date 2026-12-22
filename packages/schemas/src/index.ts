@@ -12,6 +12,7 @@ export * from "./order";
 export * from "./order-quote";
 export * from "./order-payment";
 export * from "./order-payment-reports";
+export * from "./workshop-home";
 export * from "./order-photos";
 export * from "./portfolio";
 export * from "./workshop-profile";

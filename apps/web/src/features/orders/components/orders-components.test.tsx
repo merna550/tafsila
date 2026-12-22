@@ -12,7 +12,10 @@ import { OrdersBoard } from "./OrdersBoard";
 import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
 let viewParam: string | null = null;
-vi.mock("next/navigation", () => ({ useSearchParams: () => ({ get: () => viewParam }) }));
+let queryParam: string | null = null;
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => ({ get: (key: string) => (key === "q" ? queryParam : viewParam) }),
+}));
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
@@ -174,5 +177,18 @@ describe("OrdersView", () => {
     expect(html).toContain("<table");
     expect(html).toContain('type="search"');
     expect(html).toContain("#1042");
+  });
+
+  it("opens the list filtered by ?q= (the home search)", () => {
+    const orders = [
+      order({ number: 1042, title: "Abaya" }),
+      order({ id: "o2", number: 1043, title: "Suit" }),
+    ];
+    viewParam = null;
+    queryParam = "suit";
+    const html = renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en");
+    queryParam = null;
+    expect(html).toContain("Suit");
+    expect(html).not.toContain("Abaya");
   });
 });

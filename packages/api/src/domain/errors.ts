@@ -268,6 +268,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "الورشة وصلت للحد اليومي من الطلبات، جربي بكرة",
     messageEn: "This workshop reached today's limit of requests, try again tomorrow",
   },
+  REQUEST_ALREADY_HANDLED: {
+    status: 409,
+    messageAr: "الطلب ده اتقبل أو اتعتذر عنه قبل كده",
+    messageEn: "This request was already accepted or declined",
+  },
   PHOTO_FRONT_REQUIRED: {
     status: 422,
     messageAr: "الصورة الأمامية مطلوبة، أضيفي صورة أمامية للقطعة",

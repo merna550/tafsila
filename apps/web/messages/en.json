@@ -154,7 +154,9 @@
     "sizeCharts": "Size charts",
     "stock": "Fabric stock",
     "profile": "Profile",
-    "payments": "Payments"
+    "home": "Home",
+    "payments": "Payments",
+    "requests": "Requests"
   },
   "measurements": {
     "unit": "cm",
@@ -2169,7 +2171,8 @@
       "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
       "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
       "approvalReminder": "Hi {client}, a gentle reminder to review and approve your {piece} so we can start cutting. The link is in our earlier message. {workshop}",
-      "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
+      "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}",
+      "requestReply": "Hi {client}, we got your request ({piece}). Could you tell us a bit more? {workshop}"
     },
     "dialog": {
       "title": "Message to {name}",
@@ -2703,6 +2706,58 @@
       "invalidTitle": "Nothing was applied or saved to the pattern"
     }
   },
+  "workshopHome": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "search": "Search clients or orders",
+    "firstVisit": "Your workshop is new. Create the first order to fill this screen.",
+    "cards": {
+      "collected": "Collected this month",
+      "owed": "Owed by clients",
+      "open": "Open orders",
+      "newClients": "New clients this month",
+      "change": {
+        "up": "Up {percent}% on last month",
+        "down": "Down {percent}% on last month",
+        "same": "Same as last month",
+        "none": "Nothing collected last month"
+      },
+      "late": "Of which {amount} late",
+      "deliveredThisWeek": "{count, plural, one {# delivered this week} other {# delivered this week}}",
+      "totalClients": "{count, plural, one {# client in total} other {# clients in total}}"
+    },
+    "stages": {
+      "title": "Where the orders are now",
+      "openBoard": "Open the board"
+    },
+    "appointments": {
+      "title": "Today's appointments",
+      "empty": "No appointments today.",
+      "kinds": {
+        "measuring": "Measuring",
+        "fitting": "Fitting",
+        "delivery": "Delivery"
+      }
+    },
+    "chart": {
+      "title": "Collected per month",
+      "subtitle": "Last 6 months, thousand EGP",
+      "alt": "Collected per month. {summary}",
+      "month": "Month",
+      "collected": "Collected",
+      "emptyHint": "Nothing collected yet. Record a payment on an order and the bars appear."
+    },
+    "late": {
+      "title": "Late payments",
+      "empty": "No late payments. Well done.",
+      "unpaid": "Delivered, not paid",
+      "allPayments": "All payments",
+      "days": "{count, plural, one {# day late} other {# days late}}"
+    }
+  },
   "payments": {
     "title": "Payments",
     "record": "Record a payment",
@@ -2849,6 +2904,72 @@
     "toasts": {
       "priceSet": "The price is set on the order",
       "templateSaved": "Template saved"
+    }
+  },
+  "requests": {
+    "title": "Requests from your link",
+    "subtitle": "{count} waiting for your reply · accepting turns a request into an order",
+    "banner": "{count, plural, one {# request from your link} other {# requests from your link}}",
+    "review": "Review requests",
+    "badgeLabel": "{count} new requests",
+    "close": "Close",
+    "loading": "Loading requests",
+    "empty": {
+      "title": "Nothing new",
+      "description": "Requests sent through your link show up here."
+    },
+    "card": {
+      "photoAlt": "Photo sent with the request: {piece}",
+      "accept": "Accept and price",
+      "ask": "Ask on WhatsApp",
+      "decline": "Decline",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "ago": {
+        "now": "just now",
+        "minutes": "{count, plural, one {# minute ago} other {# minutes ago}}",
+        "hours": "{count, plural, one {# hour ago} other {# hours ago}}",
+        "days": "{count, plural, one {# day ago} other {# days ago}}"
+      }
+    },
+    "tags": {
+      "photos": "{count, plural, one {# photo sent} other {# photos sent}}",
+      "measurements": "Measurements sent",
+      "neededBy": "Needed by {date}"
+    },
+    "accept": {
+      "title": "Accept and price",
+      "description": "{name} · {piece}",
+      "close": "Close",
+      "price": "Price (EGP)",
+      "deposit": "Deposit received (EGP)",
+      "depositHint": "Leave empty if no deposit yet.",
+      "dueDate": "Due date",
+      "dueDateHint": "Empty keeps the date the client asked for.",
+      "submit": "Accept and create order",
+      "cancel": "Cancel",
+      "done": "Order created",
+      "photosNotCopied": "The order was created but the photos could not be copied. Add them from the order page.",
+      "problems": {
+        "required": "Enter the price.",
+        "invalid": "Enter a valid amount.",
+        "tooHigh": "The deposit is more than the price."
+      }
+    },
+    "decline": {
+      "title": "Decline the request from {name}?",
+      "description": "She is not told unless you send her a message.",
+      "close": "Close",
+      "confirm": "Decline",
+      "withMessage": "Decline and send a polite message",
+      "cancel": "Cancel",
+      "done": "Request declined"
+    },
+    "link": {
+      "label": "Your request link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy, copy it by hand"
     }
   },
   "orderApproval": {

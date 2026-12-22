@@ -40,7 +40,7 @@ Every kept board, its requirement and its issue. "Built" means already in `main`
 | Board                             | FR                        | Issue(s)                     |
 | --------------------------------- | ------------------------- | ---------------------------- |
 | `Main`, `Sidebar`, `Components`   | (theme)                   | built: #407, #408            |
-| `Home`                            | FR-WS-10                  | #448                         |
+| `Home`                            | FR-WS-10                  | built #448                   |
 | `Orders`                          | FR-ORD-02, FR-WS-05, -06  | built #418; #433, #455       |
 | `OrderDetail`                     | FR-WS-05, -06, -08        | built #418; #433, #436, #447 |
 | `NewOrder`                        | FR-WS-05, -07             | built #418; #433, #443       |

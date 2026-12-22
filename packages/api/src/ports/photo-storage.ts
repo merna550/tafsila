@@ -15,6 +15,8 @@ export interface SignedRead {
 
 /** Stores design photos. Paths are `<userId>/<designId>/<slot>.<ext>`. */
 export interface PhotoStorage {
+  /** Name of the bucket this storage serves; adapters set it so another storage can copy into it. */
+  readonly bucket?: string;
   /**
    * Creates signed upload URLs; uploading to an existing path replaces the object.
    *
@@ -48,13 +50,15 @@ export interface PhotoStorage {
    */
   countFiles(prefix: string): Promise<number>;
   /**
-   * Copies one object to another path of the same bucket (the copy has its own life: deleting the source keeps it).
+   * Copies one object to another path of the same bucket, or of another bucket when `destination` is given (the
+   * copy has its own life: deleting the source keeps it).
    *
    * @param from - Source object path.
    * @param to - Destination object path.
+   * @param destination - Storage of the bucket to copy into; both must be adapters of the same kind.
    * @throws {Error} When storage fails or the source is missing.
    */
-  copy(from: string, to: string): Promise<void>;
+  copy(from: string, to: string, destination?: PhotoStorage): Promise<void>;
   /**
    * Removes every object of one folder `<userId>/<folderId>/` (a design or an order).
    *
