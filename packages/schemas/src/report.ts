@@ -210,6 +210,15 @@ export const workshopIncomeSchema = z.object({
 /** Parsed client statement. */
 export type ClientStatement = z.infer<typeof clientStatementSchema>;
 
+/** Parsed order line of a client statement. */
+export type StatementOrder = z.infer<typeof statementOrderSchema>;
+
+/** Parsed payment line of a client statement. */
+export type StatementPayment = z.infer<typeof statementPaymentSchema>;
+
+/** Parsed measurement card. */
+export type MeasurementCard = z.infer<typeof measurementCardSchema>;
+
 /** Parsed workshop income. */
 export type WorkshopIncome = z.infer<typeof workshopIncomeSchema>;
 

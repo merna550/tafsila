@@ -15,6 +15,7 @@ export interface NavItem {
     | "sizeCharts"
     | "stock"
     | "payments"
+    | "reports"
     | "profile"
     | "designs"
     | "settings"
@@ -34,6 +35,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "sizeCharts", href: "/size-charts" },
   { key: "stock", href: "/stock" },
   { key: "payments", href: "/payments" },
+  { key: "reports", href: "/reports" },
   { key: "profile", href: "/profile" },
   { key: "settings", href: "/settings" },
 ];

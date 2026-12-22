@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cairoToday, periodRange } from "./period";
+import { cairoToday } from "@/shared/format";
+import { periodRange } from "./period";
 
 const NOW = new Date("2026-12-17T10:00:00Z");
 

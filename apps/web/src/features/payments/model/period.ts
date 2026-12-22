@@ -1,4 +1,5 @@
 /** The period switch of the payments page as Cairo calendar days, matching the summary API's own day rules. */
+import { cairoToday } from "@/shared/format";
 
 /** The periods the switch offers. */
 export const PERIODS = ["month", "threeMonths", "year"] as const;
@@ -23,21 +24,6 @@ const MONTHS_IN_YEAR = 12;
 
 /** Months a period reaches back, counting this month. */
 const MONTHS_BACK: Readonly<Record<Period, number>> = { month: 1, threeMonths: 3, year: MONTHS_IN_YEAR };
-
-/**
- * Today's calendar day in Cairo (the day the API calls today).
- *
- * @param now - The current moment.
- * @returns `YYYY-MM-DD`.
- */
-export function cairoToday(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Cairo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-}
 
 /**
  * Turns a period into days: this month is the first of the month to today, 3 months starts at the first of the month two

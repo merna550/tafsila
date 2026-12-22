@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatCairoDate, formatCairoDay, formatCairoTime } from "./format-cairo-date-time";
+import {
+  formatCairoDate,
+  formatCairoDay,
+  formatCairoDayYear,
+  formatCairoTime,
+} from "./format-cairo-date-time";
 
 const MOMENT = new Date("2026-12-15T21:30:00Z");
 
@@ -17,5 +22,12 @@ describe("Cairo date and time", () => {
   it("formats a day text the same in summer and winter time", () => {
     expect(formatCairoDay("2026-12-17", "en")).toBe("December 17");
     expect(formatCairoDay("2026-07-01", "en")).toBe("July 1");
+  });
+});
+
+describe("formatCairoDayYear", () => {
+  it("writes the day with its year in both languages, Western digits", () => {
+    expect(formatCairoDayYear("2026-12-15", "en")).toBe("December 15, 2026");
+    expect(formatCairoDayYear("2026-12-15", "ar")).toBe("15 ديسمبر 2026");
   });
 });
