@@ -1,4 +1,5 @@
-/** The "Display" card: language toggle and the unit shown as text (centimeters only for now). */
+/** The "Display" card: language toggle and the unit choice (centimeters selected, inches disabled until they are supported). */
+import { Badge } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { AppLocale } from "@/shared/i18n";
@@ -23,7 +24,7 @@ export function DisplayCard({ current, onSelect }: Readonly<DisplayCardProps>): 
   return (
     <section
       aria-labelledby="settings-display"
-      className="flex flex-col gap-4 rounded-lg bg-surface p-6 shadow-card"
+      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
     >
       <h2 id="settings-display" className="text-xl font-semibold text-text">
         {t("title")}
@@ -32,10 +33,24 @@ export function DisplayCard({ current, onSelect }: Readonly<DisplayCardProps>): 
         <span className="text-sm font-semibold text-text">{t("language")}</span>
         <LanguageToggle current={current} onSelect={onSelect} />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold text-text">{t("units")}</span>
-        <span className="text-lg text-text">{t("centimeters")}</span>
-        <span className="text-sm text-muted">{t("inchesSoon")}</span>
+        <div className="flex max-w-sm gap-1 rounded-md bg-bg p-1">
+          <span
+            aria-current="true"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-sm bg-surface text-sm font-semibold text-text shadow-card"
+          >
+            {t("centimeters")}
+          </span>
+          <button
+            type="button"
+            disabled
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm text-sm font-semibold text-muted disabled:cursor-not-allowed"
+          >
+            {t("inches")}
+            <Badge>{t("soon")}</Badge>
+          </button>
+        </div>
       </div>
     </section>
   );

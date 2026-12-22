@@ -66,4 +66,24 @@ describe("WorkshopShell", () => {
     const html = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
     for (const missing of ["/team"]) expect(html).not.toContain(`href="${missing}"`);
   });
+
+  it("marks Admin for admins on /admin/sizes and Settings on /settings, once each", () => {
+    current = "/admin/sizes";
+    const admin = renderWithIntl(
+      <WorkshopShell initial="M" isAdmin>
+        x
+      </WorkshopShell>,
+      "en",
+    );
+    expect(admin).toMatch(
+      /aria-current="page"[^>]*href="\/admin\/users"|href="\/admin\/users"[^>]*aria-current="page"/,
+    );
+    expect(admin.match(/aria-current="page"/g)).toHaveLength(1);
+    current = "/settings";
+    const settings = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
+    expect(settings).toMatch(
+      /aria-current="page"[^>]*href="\/settings"|href="\/settings"[^>]*aria-current="page"/,
+    );
+    current = "/clients";
+  });
 });

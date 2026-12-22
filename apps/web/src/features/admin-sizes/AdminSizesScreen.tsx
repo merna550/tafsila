@@ -1,6 +1,6 @@
 "use client";
 /** The /admin/sizes screen: the editable size grid with CSV import and export, the placeholder banner and the save bar. */
-import { PageHeader } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import type { AdminSizeChart } from "@tafsila/schemas";
@@ -49,7 +49,7 @@ function Editor({ chart }: Readonly<EditorProps>): ReactElement {
       : t("lastEditNone");
   return (
     <>
-      <PageHeader
+      <AdminSectionHeader
         title={t("title")}
         description={lastEdit}
         actions={

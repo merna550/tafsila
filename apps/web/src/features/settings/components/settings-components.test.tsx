@@ -5,6 +5,8 @@ import { DeleteAccountCard } from "./DeleteAccountCard";
 import { DisplayCard } from "./DisplayCard";
 import { LanguageToggle } from "./LanguageToggle";
 import { PhoneRow } from "./PhoneRow";
+import { PlanNote } from "./PlanNote";
+import { WorkshopCard } from "./WorkshopCard";
 
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -42,10 +44,11 @@ describe("LanguageToggle", () => {
 });
 
 describe("DisplayCard", () => {
-  it("shows centimeters as text with the inches note", () => {
+  it("selects centimeters and shows inches as a disabled option marked soon", () => {
     const html = renderWithIntl(<DisplayCard current="ar" onSelect={noop} />);
     expect(html).toContain("سنتيمتر");
-    expect(html).toContain("وحدة الإنش قريباً.");
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>إنش/);
+    expect(html).toContain("قريباً");
   });
 });
 
@@ -54,5 +57,19 @@ describe("DeleteAccountCard", () => {
     const html = renderWithIntl(<DeleteAccountCard onOpen={noop} />);
     expect(html).toContain("حذف حسابي");
     expect(html).toContain("border-danger");
+  });
+});
+
+describe("WorkshopCard", () => {
+  it("links to the workshop profile", () => {
+    const html = renderWithIntl(<WorkshopCard />, "en");
+    expect(html).toContain('href="/profile"');
+    expect(html).toContain("Open the workshop profile");
+  });
+});
+
+describe("PlanNote", () => {
+  it("says workshop features are free for now", () => {
+    expect(renderWithIntl(<PlanNote />, "en")).toContain("free for now");
   });
 });

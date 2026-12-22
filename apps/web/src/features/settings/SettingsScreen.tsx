@@ -1,6 +1,7 @@
 "use client";
-/** The /settings screen: account (name, phone), display (language, units), delete account and sign out. */
+/** The /settings screen: account (name, phone), display, workshop link, plan note, delete account and sign out. */
 import type { Profile } from "@tafsila/schemas";
+import { PageHeader } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
@@ -10,6 +11,8 @@ import { AccountCard } from "./components/AccountCard";
 import { DeleteAccountCard } from "./components/DeleteAccountCard";
 import { DeleteAccountDialog } from "./components/DeleteAccountDialog";
 import { DisplayCard } from "./components/DisplayCard";
+import { PlanNote } from "./components/PlanNote";
+import { WorkshopCard } from "./components/WorkshopCard";
 import { useDeleteAccount } from "./hooks/use-delete-account";
 import { usePhone, useProfile } from "./hooks/use-profile";
 import { useProfileForm } from "./hooks/use-profile-form";
@@ -33,6 +36,8 @@ function SettingsContent({ profile }: Readonly<{ profile: Profile }>): ReactElem
     <>
       <AccountCard form={form} onSubmit={onSubmit} pending={pending} changed={changed} phone={phone.data} />
       <DisplayCard current={language.current} onSelect={language.switchTo} />
+      <WorkshopCard />
+      <PlanNote />
       <DeleteAccountCard onOpen={() => setDeleting(true)} />
       <DeleteAccountDialog
         open={deleting}
@@ -55,8 +60,8 @@ export function SettingsScreen(): ReactElement {
   const t = useTranslations("settings");
   const profile = useProfile();
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-semibold text-text">{t("title")}</h1>
+    <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <PageHeader title={t("title")} />
       <DataState
         isPending={profile.isPending}
         error={profile.error}
@@ -68,6 +73,6 @@ export function SettingsScreen(): ReactElement {
       <div>
         <SignOut />
       </div>
-    </main>
+    </div>
   );
 }

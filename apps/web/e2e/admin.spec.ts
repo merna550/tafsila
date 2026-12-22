@@ -30,10 +30,33 @@ test.describe("admin area", () => {
     await page.goto(`${prefix}/dashboard`);
     await page.getByRole("link", { name: t.nav.admin }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
-    await expect(page.getByRole("heading", { level: 1, name: t.admin.users.title })).toBeVisible();
+    await expect(page.getByTestId("workshop-shell")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: t.admin.heading })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: t.admin.users.title })).toBeVisible();
     await expect(page.getByText(t.admin.users.stats.users, { exact: true })).toBeVisible();
     await expect(page.getByRole("table")).toBeVisible();
     await expect(page.getByText(t.admin.users.privacy)).toBeVisible();
+  });
+
+  test("the tabs move between users, size chart and fabric rules", async ({ page }, testInfo) => {
+    const { prefix, t } = projectLocale(testInfo);
+    await signInAsAdmin(page, t, prefix);
+    await page.goto(`${prefix}/admin/users`);
+    const tabs = page.getByRole("navigation", { name: t.admin.tabs.label });
+    await tabs.getByRole("link", { name: t.admin.tabs.sizes }).click();
+    await expect(page).toHaveURL(/\/admin\/sizes$/);
+    await expect(tabs.getByRole("link", { name: t.admin.tabs.sizes })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await tabs.getByRole("link", { name: t.admin.tabs.rules }).click();
+    await expect(page).toHaveURL(/\/admin\/fabrics$/);
+    await expect(tabs.getByRole("link", { name: t.admin.tabs.rules })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await tabs.getByRole("link", { name: t.admin.tabs.users }).click();
+    await expect(page).toHaveURL(/\/admin\/users$/);
   });
 
   test("search narrows the table and the filter is a pressed button", async ({ page }, testInfo) => {

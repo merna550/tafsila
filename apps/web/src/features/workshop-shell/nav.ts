@@ -59,6 +59,8 @@ export const WORKSHOP_PATHS: readonly string[] = [
   "/payments",
   "/reports",
   "/profile",
+  "/settings",
+  "/admin",
   "/dev/workshop",
 ];
 

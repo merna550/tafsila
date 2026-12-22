@@ -39,4 +39,11 @@ describe("workshop nav", () => {
     expect(isWorkshopPath("/clientsx")).toBe(false);
     expect(isWorkshopPath("/designs")).toBe(false);
   });
+
+  it("counts /settings and /admin (and below) as workshop paths", () => {
+    expect(isWorkshopPath("/settings")).toBe(true);
+    expect(isWorkshopPath("/admin/users")).toBe(true);
+    expect(isWorkshopPath("/admin/fabrics/new")).toBe(true);
+    expect(isWorkshopPath("/administrator")).toBe(false);
+  });
 });

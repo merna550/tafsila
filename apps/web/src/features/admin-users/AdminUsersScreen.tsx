@@ -1,6 +1,6 @@
 "use client";
 /** The /admin/users screen: stat tiles, search, verified filter, the table and the privacy note. */
-import { PageHeader } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
@@ -34,7 +34,7 @@ export function AdminUsersScreen(): ReactElement {
   const filtered = q !== "" || filter !== "all";
   return (
     <>
-      <PageHeader title={t("title")} />
+      <AdminSectionHeader title={t("title")} />
       <AdminStatTiles stats={stats.data} />
       <AdminUsersToolbar text={text} onTextChange={setText} filter={filter} onFilterChange={setFilter} />
       <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>

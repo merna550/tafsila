@@ -1,6 +1,7 @@
 "use client";
 /** The /admin/users/[id] screen: one user's contact data and counts, read-only. Never measurements or notes. */
-import { Breadcrumb, Card, PageHeader } from "@tafsila/ui";
+import { Breadcrumb, Card } from "@tafsila/ui";
+import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement, type ReactNode } from "react";
 import { DataState } from "@/shared/data-state";
@@ -51,7 +52,7 @@ export function AdminUserScreen({ id }: Readonly<AdminUserScreenProps>): ReactEl
       >
         {view ? (
           <>
-            <PageHeader title={displayName(view) || t("detail.title")} />
+            <AdminSectionHeader title={displayName(view) || t("detail.title")} />
             <Card>
               <dl className="m-0 grid gap-4 sm:grid-cols-2">
                 <Item label={t("detail.email")}>
