@@ -156,7 +156,8 @@
     "profile": "Profile",
     "home": "Home",
     "payments": "Payments",
-    "requests": "Requests"
+    "requests": "Requests",
+    "reports": "Reports"
   },
   "measurements": {
     "unit": "cm",
@@ -2970,6 +2971,123 @@
       "copy": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Could not copy, copy it by hand"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Pick the type and the period, then print it or send it to the client on WhatsApp.",
+    "kindTitle": "Report type",
+    "kindLabel": "Report type",
+    "clientButton": "Period report",
+    "kinds": {
+      "client_statement": {
+        "title": "Client statement",
+        "hint": "Her orders, payments and what is left"
+      },
+      "measurement_card": {
+        "title": "Measurement card",
+        "hint": "Her newest measurements"
+      },
+      "workshop_income": {
+        "title": "Workshop income",
+        "hint": "Every payment collected in the period"
+      }
+    },
+    "form": {
+      "client": "Client",
+      "clientPlaceholder": "Choose a client",
+      "from": "From",
+      "to": "To",
+      "include": "Include",
+      "capped": "Shortened to the last 366 days, the longest period a report can cover.",
+      "includes": {
+        "orders": "Orders",
+        "payments": "Payments",
+        "totals": "Totals",
+        "notes": "Notes"
+      },
+      "problem": {
+        "missing": "Pick both days.",
+        "order": "The first day must not be after the last day.",
+        "tooLong": "A report covers at most 366 days."
+      }
+    },
+    "presets": {
+      "label": "Quick periods",
+      "lastMonth": "Last month",
+      "threeMonths": "Last 3 months",
+      "thisYear": "This year",
+      "sinceFirstOrder": "Since the first order"
+    },
+    "actions": {
+      "preview": "Preview",
+      "whatsapp": "Send on WhatsApp",
+      "print": "Print or save as PDF"
+    },
+    "previous": {
+      "title": "Previous reports",
+      "empty": "Nothing issued yet. A report you print or send is listed here with its number.",
+      "sent": {
+        "whatsapp": "Sent on WhatsApp · {date}",
+        "print": "Printed · {date}"
+      }
+    },
+    "sheet": {
+      "number": "No. {number}",
+      "preview": "Preview, not issued yet",
+      "thanks": "Thank you for your trust.",
+      "issued": "Issued from Tafsila · {date}",
+      "issuedPreview": "Issued from Tafsila",
+      "client": "Client",
+      "totals": {
+        "price": "Total",
+        "paid": "Paid",
+        "remaining": "Remaining"
+      },
+      "orders": {
+        "title": "Orders",
+        "date": "Date",
+        "piece": "Piece",
+        "stage": "Status",
+        "price": "Price",
+        "remaining": "Remaining",
+        "empty": "No orders in this period."
+      },
+      "payments": {
+        "title": "Payments",
+        "date": "Date",
+        "order": "For",
+        "orderNumber": "Order #{number}",
+        "method": "Method",
+        "amount": "Amount",
+        "empty": "No payments in this period."
+      },
+      "card": {
+        "empty": "No measurements saved for this client yet.",
+        "unit": "cm",
+        "notes": "Notes"
+      },
+      "income": {
+        "collected": "Collected",
+        "count": "Payments",
+        "byMethod": "By method",
+        "byMonth": "By month",
+        "method": "Method",
+        "percent": "Share",
+        "amount": "Amount",
+        "month": "Month"
+      }
+    },
+    "print": {
+      "back": "Back to reports",
+      "print": "Print or save as PDF"
+    },
+    "message": {
+      "statement": "{workshop}\nClient statement {number}\n{client}\n{from} – {to}\nTotal {total}, paid {paid}.",
+      "statementPlain": "{workshop}\nClient statement {number}\n{client}\n{from} – {to}",
+      "statementOwing": "{workshop}\nClient statement {number}\n{client}\n{from} – {to}\nTotal {total}, paid {paid}, remaining {remaining}.",
+      "card": "{workshop}\nMeasurement card {number}\n{client}",
+      "income": "{workshop}\nWorkshop income {number}\n{from} – {to}\nCollected {collected}."
     }
   },
   "orderApproval": {

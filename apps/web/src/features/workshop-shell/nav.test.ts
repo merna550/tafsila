@@ -12,6 +12,7 @@ describe("workshop nav", () => {
       "/size-charts",
       "/stock",
       "/payments",
+      "/reports",
       "/designs",
       "/profile",
       "/settings",
@@ -24,10 +25,12 @@ describe("workshop nav", () => {
     expect([account(false), account(true)]).toEqual([2, 3]);
   });
 
-  it("lists payments under its own money section and counts /payments as workshop", () => {
+  it("lists payments and reports under its own money section and counts /payments as workshop", () => {
     const money = workshopSections(false).find((s) => s.key === "money");
-    expect(money?.items.map((item) => item.href)).toEqual(["/payments"]);
+    expect(money?.items.map((item) => item.href)).toEqual(["/payments", "/reports"]);
     expect(isWorkshopPath("/payments")).toBe(true);
+    expect(isWorkshopPath("/reports")).toBe(true);
+    expect(isWorkshopPath("/reports/abc/print")).toBe(true);
   });
 
   it("treats /clients and what is below it as the workshop area", () => {

@@ -156,7 +156,8 @@
     "profile": "ملفي المهني",
     "home": "الرئيسية",
     "payments": "المدفوعات",
-    "requests": "الطلبات الواردة"
+    "requests": "الطلبات الواردة",
+    "reports": "التقارير"
   },
   "measurements": {
     "unit": "سم",
@@ -2962,6 +2963,123 @@
       "copy": "نسخ الرابط",
       "copied": "تم نسخ الرابط",
       "copyFailed": "تعذر النسخ، انسخيه يدويًا"
+    }
+  },
+  "reports": {
+    "title": "التقارير",
+    "description": "اختاري النوع والفترة، ثم اطبعي أو أرسلي التقرير للعميلة على واتساب.",
+    "kindTitle": "نوع التقرير",
+    "kindLabel": "نوع التقرير",
+    "clientButton": "تقرير فترة",
+    "kinds": {
+      "client_statement": {
+        "title": "كشف حساب عميلة",
+        "hint": "طلباتها ودفعاتها والمتبقّي"
+      },
+      "measurement_card": {
+        "title": "بطاقة مقاسات",
+        "hint": "آخر مقاسات العميلة"
+      },
+      "workshop_income": {
+        "title": "دخل الورشة",
+        "hint": "كل الدفعات خلال الفترة"
+      }
+    },
+    "form": {
+      "client": "العميلة",
+      "clientPlaceholder": "اختاري عميلة",
+      "from": "من",
+      "to": "إلى",
+      "include": "يشمل",
+      "capped": "تم اختصار الفترة لآخر 366 يومًا، وهي أطول فترة يغطيها التقرير.",
+      "includes": {
+        "orders": "الطلبات",
+        "payments": "الدفعات",
+        "totals": "الإجماليات",
+        "notes": "الملاحظات"
+      },
+      "problem": {
+        "missing": "اختاري اليومين.",
+        "order": "اليوم الأول لازم يكون قبل اليوم الأخير.",
+        "tooLong": "التقرير يغطي 366 يومًا كحد أقصى."
+      }
+    },
+    "presets": {
+      "label": "فترات سريعة",
+      "lastMonth": "آخر شهر",
+      "threeMonths": "آخر 3 أشهر",
+      "thisYear": "هذه السنة",
+      "sinceFirstOrder": "منذ أول طلب"
+    },
+    "actions": {
+      "preview": "معاينة التقرير",
+      "whatsapp": "إرسال واتساب",
+      "print": "طباعة أو حفظ PDF"
+    },
+    "previous": {
+      "title": "تقارير سابقة",
+      "empty": "لسه ما صدر أي تقرير. التقرير الذي تطبعينه أو ترسلينه يظهر هنا برقمه.",
+      "sent": {
+        "whatsapp": "أُرسل واتساب · {date}",
+        "print": "طُبع · {date}"
+      }
+    },
+    "sheet": {
+      "number": "رقم {number}",
+      "preview": "معاينة، لم يصدر بعد",
+      "thanks": "شكرًا لثقتك.",
+      "issued": "صدر من تفصيلة · {date}",
+      "issuedPreview": "صدر من تفصيلة",
+      "client": "العميلة",
+      "totals": {
+        "price": "الإجمالي",
+        "paid": "المدفوع",
+        "remaining": "المتبقّي"
+      },
+      "orders": {
+        "title": "الطلبات",
+        "date": "التاريخ",
+        "piece": "القطعة",
+        "stage": "الحالة",
+        "price": "السعر",
+        "remaining": "المتبقّي",
+        "empty": "لا طلبات في هذه الفترة."
+      },
+      "payments": {
+        "title": "الدفعات",
+        "date": "التاريخ",
+        "order": "عن",
+        "orderNumber": "طلب #{number}",
+        "method": "الطريقة",
+        "amount": "المبلغ",
+        "empty": "لا دفعات في هذه الفترة."
+      },
+      "card": {
+        "empty": "لا مقاسات محفوظة لهذه العميلة بعد.",
+        "unit": "سم",
+        "notes": "ملاحظات"
+      },
+      "income": {
+        "collected": "المحصّل",
+        "count": "الدفعات",
+        "byMethod": "حسب الطريقة",
+        "byMonth": "حسب الشهر",
+        "method": "الطريقة",
+        "percent": "النسبة",
+        "amount": "المبلغ",
+        "month": "الشهر"
+      }
+    },
+    "print": {
+      "back": "العودة للتقارير",
+      "print": "طباعة أو حفظ PDF"
+    },
+    "message": {
+      "statement": "{workshop}\nكشف حساب {number}\n{client}\n{from} – {to}\nالإجمالي {total}، المدفوع {paid}.",
+      "statementPlain": "{workshop}\nكشف حساب {number}\n{client}\n{from} – {to}",
+      "statementOwing": "{workshop}\nكشف حساب {number}\n{client}\n{from} – {to}\nالإجمالي {total}، المدفوع {paid}، المتبقّي {remaining}.",
+      "card": "{workshop}\nبطاقة مقاسات {number}\n{client}",
+      "income": "{workshop}\nدخل الورشة {number}\n{from} – {to}\nالمحصّل {collected}."
     }
   },
   "orderApproval": {
