@@ -42,7 +42,7 @@ export function AdminTabsView({ pathname }: Readonly<AdminTabsViewProps>): React
       <PageHeader title={t("heading")} />
       <nav
         aria-label={t("tabs.label")}
-        className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-md bg-surface-hover p-1"
+        className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-md bg-surface-hover p-1"
       >
         {ADMIN_TABS.map((tab) => {
           const active = [tab.href, ...(tab.alsoActiveOn ?? [])].some((href) => isActive(pathname, href));
@@ -51,7 +51,7 @@ export function AdminTabsView({ pathname }: Readonly<AdminTabsViewProps>): React
               key={tab.key}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-4 text-base font-semibold ${
+              className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-base font-semibold ${
                 active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
               }`}
             >
