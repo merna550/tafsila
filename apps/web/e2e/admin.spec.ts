@@ -55,6 +55,26 @@ test.describe("admin area", () => {
       "aria-current",
       "page",
     );
+    console.error(
+      "DIAG",
+      JSON.stringify(
+        await page.evaluate(() => {
+          const nav = document.querySelector("nav[aria-label]:not([aria-label=''])");
+          const links = [...document.querySelectorAll("a[href='/admin/users']")];
+          return {
+            sw: document.documentElement.scrollWidth,
+            iw: window.innerWidth,
+            sy: window.scrollY,
+            nav: nav?.getBoundingClientRect(),
+            links: links.map((l) => {
+              const r = l.getBoundingClientRect();
+              const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              return { r, hit: hit?.outerHTML.slice(0, 120) };
+            }),
+          };
+        }),
+      ),
+    );
     await tabs.getByRole("link", { name: t.admin.tabs.users }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
   });
