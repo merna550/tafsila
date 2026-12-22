@@ -25,6 +25,7 @@ import { orderQuoteRoutes } from "./routes/order-quotes";
 import { fitCorrectionRoutes } from "./routes/fit-corrections";
 import { fitPhotoRoutes } from "./routes/fit-photos";
 import { orderPhotoRoutes } from "./routes/order-photos";
+import { incomingRequestRoutes } from "./routes/incoming-requests";
 import { designAnalysisRoutes } from "./routes/design-analysis";
 import { designChatRoutes } from "./routes/design-chat";
 import { designPhotoRoutes } from "./routes/design-photos";
@@ -73,6 +74,7 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", orderQuoteRoutes(container));
   app.route("/", orderRoutes(container));
   app.route("/", orderPhotoRoutes(container));
+  app.route("/", incomingRequestRoutes(container));
   app.route("/", fitCorrectionRoutes(container));
   app.route("/", fitPhotoRoutes(container));
   app.route("/", orderApprovalRoutes(container));

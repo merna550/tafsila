@@ -10,6 +10,7 @@ export interface NavItem {
   readonly key:
     | "home"
     | "orders"
+    | "requests"
     | "clients"
     | "sizeCharts"
     | "stock"

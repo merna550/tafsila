@@ -138,7 +138,12 @@ update public.order_events set at = '2026-11-14T10:00:00+02'
 -- Incoming request (issue #441): one new request from the public link, sent two hours ago (no photos, so no storage object is needed).
 insert into public.incoming_requests (id, owner_id, client_name, client_phone, piece, note, needed_by, measurements, created_at, expires_at) values
   ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-000000000002', 'Mona Adel', '+201012345678', 'Black abaya',
-   'Same embroidery as the photo, a little wider', '2027-02-01', '{"bust": 900, "waist": 700}', now() - interval '2 hours', now() + interval '30 days' - interval '2 hours');
+   'Same embroidery as the photo, a little wider', '2027-02-01', '{"bust": 900, "waist": 700}', now() - interval '2 hours', now() + interval '30 days' - interval '2 hours'),
+  -- Issue #450: two more for the review drawer, one with sizes and a short note, one with nothing but a name and a piece.
+  ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-000000000002', 'Salma Hassan', '+201112345678', 'Engagement dress',
+   'Navy blue, long sleeves', '2027-01-10', '{"bust": 880, "waist": 690, "hip": 960, "length": 1450}', now() - interval '1 day', now() + interval '29 days'),
+  ('00000000-0000-4000-8000-0000000000f3', '00000000-0000-4000-8000-000000000002', 'Dina Samir', '+201212345678', 'Wide linen trousers',
+   null, null, null, now() - interval '3 days', now() + interval '27 days');
 
 -- Client approval (issue #444): a live link for the pro workshop's "Evening dress" order, token `SeedApprovalTokenDev01`
 -- (only its SHA-256 is stored; the page is /a/SeedApprovalTokenDev01). Dev only: it expires in ten years.

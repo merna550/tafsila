@@ -135,7 +135,15 @@ function rejectingSizeCharts(): SizeChartRepository {
  * @returns Rejecting incoming request repository.
  */
 function rejectingIncomingRequests(): IncomingRequestRepository {
-  return { create: failing(), listExpired: failing(), deleteMany: failing() };
+  return {
+    create: failing(),
+    listExpired: failing(),
+    deleteMany: failing(),
+    listForOwner: failing(),
+    getForOwner: failing(),
+    decline: failing(),
+    accept: failing(),
+  };
 }
 
 /**

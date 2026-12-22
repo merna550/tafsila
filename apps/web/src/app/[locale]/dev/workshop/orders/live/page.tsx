@@ -15,7 +15,7 @@ export default function OrdersLivePage(): ReactElement {
   return (
     <WorkshopShell initial="M" isAdmin>
       <Suspense>
-        <OrdersScreen />
+        <OrdersScreen requestLinkAvailable />
       </Suspense>
     </WorkshopShell>
   );

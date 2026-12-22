@@ -3,20 +3,29 @@
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { PageHeader } from "@tafsila/ui";
+import { RequestsBanner, RequestsDrawer, useDrawerState } from "@/features/incoming-requests";
 import { DataState } from "@/shared/data-state";
 import { NewOrderAction } from "./NewOrderAction";
 import { OrdersView } from "./components/OrdersView";
 import { useOrders } from "./hooks/use-orders";
 import { todayText } from "./model/order-view";
 
+/** Props for {@link OrdersScreen}. */
+export interface OrdersScreenProps {
+  /** Public request links are on in this environment (the page reads REQUEST_LINK_PUBLIC_ENABLED). */
+  readonly requestLinkAvailable: boolean;
+}
+
 /**
  * Loads the orders and composes the board screen.
  *
+ * @param props - The public-links flag, passed on to the requests drawer.
  * @returns The screen.
  */
-export function OrdersScreen(): ReactElement {
+export function OrdersScreen({ requestLinkAvailable }: Readonly<OrdersScreenProps>): ReactElement {
   const t = useTranslations("orders");
   const orders = useOrders();
+  const drawer = useDrawerState();
   const items = orders.data?.items ?? [];
   const open = items.filter((order) => order.stage !== "delivered").length;
   return (
@@ -26,6 +35,7 @@ export function OrdersScreen(): ReactElement {
         description={orders.data ? t("subtitle", { open }) : undefined}
         actions={<NewOrderAction />}
       />
+      <RequestsBanner onOpen={() => drawer.setOpen(true)} />
       <DataState
         isPending={orders.isPending}
         error={orders.error}
@@ -36,6 +46,11 @@ export function OrdersScreen(): ReactElement {
       >
         <OrdersView orders={items} today={todayText(new Date())} />
       </DataState>
+      <RequestsDrawer
+        open={drawer.open}
+        onOpenChange={drawer.setOpen}
+        requestLinkAvailable={requestLinkAvailable}
+      />
     </div>
   );
 }

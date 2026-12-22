@@ -155,7 +155,8 @@
     "stock": "Fabric stock",
     "profile": "Profile",
     "home": "Home",
-    "payments": "Payments"
+    "payments": "Payments",
+    "requests": "Requests"
   },
   "measurements": {
     "unit": "cm",
@@ -2169,7 +2170,8 @@
       "requestAccept": "Hi {client}, we got your request ({piece}). The price is {amount}. Shall we start? Reply to confirm. {workshop}",
       "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
       "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
-      "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
+      "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}",
+      "requestReply": "Hi {client}, we got your request ({piece}). Could you tell us a bit more? {workshop}"
     },
     "dialog": {
       "title": "Message to {name}",
@@ -2901,6 +2903,72 @@
     "toasts": {
       "priceSet": "The price is set on the order",
       "templateSaved": "Template saved"
+    }
+  },
+  "requests": {
+    "title": "Requests from your link",
+    "subtitle": "{count} waiting for your reply · accepting turns a request into an order",
+    "banner": "{count, plural, one {# request from your link} other {# requests from your link}}",
+    "review": "Review requests",
+    "badgeLabel": "{count} new requests",
+    "close": "Close",
+    "loading": "Loading requests",
+    "empty": {
+      "title": "Nothing new",
+      "description": "Requests sent through your link show up here."
+    },
+    "card": {
+      "photoAlt": "Photo sent with the request: {piece}",
+      "accept": "Accept and price",
+      "ask": "Ask on WhatsApp",
+      "decline": "Decline",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "ago": {
+        "now": "just now",
+        "minutes": "{count, plural, one {# minute ago} other {# minutes ago}}",
+        "hours": "{count, plural, one {# hour ago} other {# hours ago}}",
+        "days": "{count, plural, one {# day ago} other {# days ago}}"
+      }
+    },
+    "tags": {
+      "photos": "{count, plural, one {# photo sent} other {# photos sent}}",
+      "measurements": "Measurements sent",
+      "neededBy": "Needed by {date}"
+    },
+    "accept": {
+      "title": "Accept and price",
+      "description": "{name} · {piece}",
+      "close": "Close",
+      "price": "Price (EGP)",
+      "deposit": "Deposit received (EGP)",
+      "depositHint": "Leave empty if no deposit yet.",
+      "dueDate": "Due date",
+      "dueDateHint": "Empty keeps the date the client asked for.",
+      "submit": "Accept and create order",
+      "cancel": "Cancel",
+      "done": "Order created",
+      "photosNotCopied": "The order was created but the photos could not be copied. Add them from the order page.",
+      "problems": {
+        "required": "Enter the price.",
+        "invalid": "Enter a valid amount.",
+        "tooHigh": "The deposit is more than the price."
+      }
+    },
+    "decline": {
+      "title": "Decline the request from {name}?",
+      "description": "She is not told unless you send her a message.",
+      "close": "Close",
+      "confirm": "Decline",
+      "withMessage": "Decline and send a polite message",
+      "cancel": "Cancel",
+      "done": "Request declined"
+    },
+    "link": {
+      "label": "Your request link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy, copy it by hand"
     }
   }
 }
