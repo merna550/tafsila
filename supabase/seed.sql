@@ -17,7 +17,8 @@ from (values
   ('00000000-0000-4000-8000-000000000001'::uuid, 'trial@tafsila.test', 'Trial User'),
   ('00000000-0000-4000-8000-000000000002'::uuid, 'pro@tafsila.test', 'Pro Workshop'),
   ('00000000-0000-4000-8000-000000000003'::uuid, 'empty@tafsila.test', 'Empty User'),
-  ('00000000-0000-4000-8000-000000000004'::uuid, 'admin@tafsila.test', 'Admin User')
+  ('00000000-0000-4000-8000-000000000004'::uuid, 'admin@tafsila.test', 'Admin User'),
+  ('00000000-0000-4000-8000-000000000005'::uuid, 'week@tafsila.test', 'Week Workshop')
 ) as v (id, email, name);
 
 insert into auth.identities (
@@ -37,6 +38,8 @@ update public.profiles set phone = '+201000000002', phone_verified_at = now()
   where id = '00000000-0000-4000-8000-000000000002';
 update public.profiles set phone = '+201000000004', phone_verified_at = now(), role = 'admin'
   where id = '00000000-0000-4000-8000-000000000004';
+update public.profiles set phone = '+201000000040', phone_verified_at = now()
+  where id = '00000000-0000-4000-8000-000000000005';
 
 -- Trial phones for the seeded verified accounts: HMAC-SHA256 with the local PHONE_HASH_SECRET from .env.example,
 -- the same bytes the API's hasher produces. Staging has no seed, so its secret never appears here.
@@ -256,3 +259,44 @@ insert into public.workshop_reports (id, owner_id, year, seq, kind, client_id, f
    '{"orders": true, "payments": true, "totals": true, "notes": true}', '00000000-0000-4000-8000-000000000002');
 insert into public.workshop_report_counters (owner_id, year, last_no) values
   ('00000000-0000-4000-8000-000000000002', 2026, 1);
+
+-- Workshop week (issue #456): its own account, so the M10 exit journey never moves the hand-computed numbers of the
+-- pro workshop above. The request link is on and no request is waiting (the journey sends one). The ids end in 71-78.
+insert into public.subscriptions (user_id, product_code, status, current_period_end)
+values ('00000000-0000-4000-8000-000000000005', 'pro', 'active', now() + interval '30 days');
+insert into public.workshop_profiles (owner_id, slug, display_name, phone, area, bio, request_link_enabled) values
+  ('00000000-0000-4000-8000-000000000005', 'week-workshop', 'ورشة الأسبوع', '+201000000040', 'Maadi',
+   'Seeded workshop for the M10 exit check', true);
+insert into public.clients (id, owner_id, name, phone, area) values
+  ('00000000-0000-4000-8000-000000000071', '00000000-0000-4000-8000-000000000005', 'Nour Samir', '+201000000021', 'Maadi'),
+  ('00000000-0000-4000-8000-000000000072', '00000000-0000-4000-8000-000000000005', 'Hala Fathy', '+201000000022', 'Zamalek');
+insert into public.measurement_sets (owner_id, client_id, label, size_label, data)
+select
+  c.owner_id, c.id, c.name || ' measurements', 'M',
+  '{"unit":"mm","height":1650,"bust":920,"highBust":860,"underBust":780,"waist":740,"hip":1000,"hipDepth":200,"neck":360,"shoulderWidth":380,"backLength":400,"frontLength":430,"bustPointDistance":190,"bustHeight":250,"armLength":590,"upperArm":290,"wrist":160,"waistToKnee":580,"waistToFloor":1050}'::jsonb
+from public.clients c where c.owner_id = '00000000-0000-4000-8000-000000000005';
+-- One design with one version (the seed dress spec, built on Nour's measurements) for the fitting step.
+insert into public.designs (id, owner_id, category, title) values
+  ('00000000-0000-4000-8000-000000000073', '00000000-0000-4000-8000-000000000005', 'dress', 'Week abaya');
+insert into public.pattern_versions (
+  id, design_id, owner_id, version_no, spec, measurement_set_id, measurements, size_label,
+  ease_profile, options, engine_version, validation_status, input_hash
+)
+select '00000000-0000-4000-8000-000000000074', '00000000-0000-4000-8000-000000000073', m.owner_id, 1, p.spec, m.id, m.data, 'M',
+  'regular', '{"fabricWidthMm":1400}'::jsonb, '0.16.0', 'pass', 'fnv1a64:1208b8d84c283787'
+from public.measurement_sets m, public.pattern_versions p
+where m.client_id = '00000000-0000-4000-8000-000000000071' and p.id = '00000000-0000-4000-8000-0000000000f1';
+update public.designs set current_version_id = '00000000-0000-4000-8000-000000000074'
+  where id = '00000000-0000-4000-8000-000000000073';
+-- "Week abaya" is at the fitting stage with its pattern linked: 3000 EGP, 1000 deposit by InstaPay, so 2000 is owed.
+-- The second order was delivered and paid in full earlier in the month, so the month cards have a base.
+insert into public.orders (id, owner_id, client_id, title, garment_type, stage, price_piastres, due_date) values
+  ('00000000-0000-4000-8000-000000000075', '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000071', 'Week abaya', 'Abaya', 'fitting', 300000, current_date + 30),
+  ('00000000-0000-4000-8000-000000000076', '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000072', 'Linen jacket', 'Jacket', 'delivered', 150000, date_trunc('month', current_date)::date);
+update public.orders set design_id = '00000000-0000-4000-8000-000000000073',
+  pattern_version_id = '00000000-0000-4000-8000-000000000074',
+  measurement_set_id = (select id from public.measurement_sets where client_id = '00000000-0000-4000-8000-000000000071' limit 1)
+  where id = '00000000-0000-4000-8000-000000000075';
+insert into public.order_payments (id, order_id, owner_id, amount_piastres, method, paid_on, received_by, note) values
+  ('00000000-0000-4000-8000-000000000077', '00000000-0000-4000-8000-000000000075', '00000000-0000-4000-8000-000000000005', 100000, 'instapay', current_date, 'Week workshop', 'deposit'),
+  ('00000000-0000-4000-8000-000000000078', '00000000-0000-4000-8000-000000000076', '00000000-0000-4000-8000-000000000005', 150000, 'cash', date_trunc('month', current_date)::date, 'Week workshop', 'paid in full');

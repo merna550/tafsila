@@ -1,33 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { newEmail, signUpAndConfirm } from "./support/accounts";
 import { projectLocale } from "./support/app";
-
-/** What the page recorded instead of really printing or opening WhatsApp. */
-declare global {
-  interface Window {
-    __printCount?: number;
-    __opened?: string[];
-  }
-}
-
-/**
- * Replaces `window.print` and `window.open` with recorders, so a test can see them called without a dialog or a new tab.
- *
- * @param page - The page.
- */
-async function recordPrintAndOpen(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    window.__printCount = 0;
-    window.__opened = [];
-    window.print = () => {
-      window.__printCount = (window.__printCount ?? 0) + 1;
-    };
-    window.open = (url) => {
-      window.__opened?.push(String(url));
-      return null;
-    };
-  });
-}
+import { recordPrintAndOpen } from "./support/print-open";
 
 /** Issue #454: issue a statement by printing, send the next one on WhatsApp, check numbers, the print page, the other two kinds and the client page shortcut. */
 test("reports: preview, print with a number, WhatsApp, previous reports, income, card, client shortcut", async ({

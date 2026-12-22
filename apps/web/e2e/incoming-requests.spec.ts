@@ -1,31 +1,11 @@
 import { randomInt } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { projectLocale } from "./support/app";
 import { signInAsAdmin } from "./support/admin";
+import { sendRequest } from "./support/requests";
 
 /** The seeded pro workshop (supabase/seed.sql): its request link is on and its owner signs in with the shared seed password. */
 const PRO_EMAIL = "pro@tafsila.test";
-
-/**
- * Sends a request through the seeded workshop's public link, without a photo.
- *
- * @param page - The page.
- * @param prefix - Language URL prefix.
- * @param labels - The form labels of the page language.
- * @param name - Client name.
- */
-async function sendRequest(
-  page: Page,
-  prefix: string,
-  labels: ReturnType<typeof projectLocale>["t"]["publicRequest"]["form"],
-  name: string,
-): Promise<void> {
-  await page.goto(`${prefix}/w/pro-workshop`);
-  await page.getByLabel(labels.name, { exact: true }).fill(name);
-  await page.getByLabel(labels.phone, { exact: true }).fill(`010${randomInt(10_000_000, 99_999_999)}`);
-  await page.getByLabel(labels.piece, { exact: true }).fill("Linen jacket");
-  await page.getByRole("button", { name: labels.send }).click();
-}
 
 /** Issue #450: a request from the public form reaches the owner, who accepts it into an order and declines another. */
 test("a public request is reviewed, accepted into an order, and another one is declined", async ({
@@ -35,9 +15,9 @@ test("a public request is reviewed, accepted into an order, and another one is d
   test.setTimeout(150_000);
   const accepted = `E2E Accept ${randomInt(1_000_000)}`;
   const declined = `E2E Decline ${randomInt(1_000_000)}`;
-  await sendRequest(page, prefix, t.publicRequest.form, accepted);
+  await sendRequest(page, { prefix, slug: "pro-workshop", labels: t.publicRequest.form, name: accepted });
   await expect(page.getByText(t.publicRequest.sent.title)).toBeVisible();
-  await sendRequest(page, prefix, t.publicRequest.form, declined);
+  await sendRequest(page, { prefix, slug: "pro-workshop", labels: t.publicRequest.form, name: declined });
   await expect(page.getByText(t.publicRequest.sent.title)).toBeVisible();
 
   await signInAsAdmin(page, t, prefix, PRO_EMAIL);

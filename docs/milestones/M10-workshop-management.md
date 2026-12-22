@@ -136,7 +136,7 @@ Private buckets: `order-photos`, `request-photos`, `portfolio` (and fitting phot
 
 ## Exit criteria
 
-#456: on staging, a request from the link becomes an order, the client approves, the deposit is recorded with its method, a fitting correction makes a new pattern version, the order is delivered and paid in full, the client statement is printed and sent, and home and payments show the right numbers; with the team (if decided) a cutter sees no money. The same journey runs as an e2e test on CI.
+#456: on staging, a request from the link becomes an order, the client approves, the deposit is recorded with its method, a fitting correction makes a new pattern version, the order is delivered and paid in full, the client statement is printed and sent, and home and payments show the right numbers; the team step (a cutter sees no money) is dropped from the exit because the team is post-launch (ADR-442). The case is `docs/test-cases/ui/m10-exit.md`. The same journey runs as an e2e test on CI.
 
 ## Dependencies
 
