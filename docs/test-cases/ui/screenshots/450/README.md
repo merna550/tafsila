@@ -1,8 +1,8 @@
 # Screenshots for #450 (Incoming requests)
 
-**Not taken in this build.** The build session could not download a browser (the sandbox blocks the Playwright CDN), so no PNG exists yet. To take them: run the app, open the dev route `/dev/workshop/orders/live?requests=1` (the real orders screen in the workshop frame, drawer open), mock `GET /api/requests` with three requests and `GET /api/orders` with a few orders, and save `<view>.<ar|en>.<desktop|mobile>.png` for `requests-drawer`, `accept-dialog`, `empty` and `orders-banner` (desktop 1280 px, mobile 390 px), as in `../439/README.md`.
+Taken with Playwright (chromium) against the dev route `/dev/workshop/orders/live` (the real orders screen in the workshop frame; `?requests=1` opens the drawer); the API is mocked in the script: three requests (one with a photo shown as a tinted placeholder), three orders, a workshop profile with the link on. Desktop is 1280 px wide, mobile 390 px. Files are `<view>.<ar|en>.<desktop|mobile>.png`: `requests-drawer.*`, `accept-dialog.*` (price 1500 typed), `empty.*` (no requests) and `orders-banner.*` (banner on the board, drawer closed). The small dark "Compiling" chip at the bottom is the Next.js dev indicator, not part of the app.
 
-Compared with `docs/design/workshop-canvas/renders/IncomingRequests.desktop.png` and `Orders.desktop.png` by reading the render, the differences to expect:
+Compared with `docs/design/workshop-canvas/renders/IncomingRequests.desktop.png` and `Orders.desktop.png` the differences are:
 
 - The sidebar entry "Requests" is its own entry under "Orders" (it opens the drawer through `/orders?requests=1`); the render puts the badge on "Orders".
 - The banner has a "Review requests" button; the render's banner is text only.
