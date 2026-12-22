@@ -154,7 +154,8 @@
     "sizeCharts": "جداول المقاسات",
     "stock": "القماش والبواقي",
     "profile": "ملفي المهني",
-    "payments": "المدفوعات"
+    "payments": "المدفوعات",
+    "requests": "الطلبات الواردة"
   },
   "measurements": {
     "unit": "سم",
@@ -2160,7 +2161,8 @@
       "requestAccept": "أهلًا {client}، وصلنا طلبكِ ({piece}). السعر {amount}. هل نبدأ؟ للتأكيد يمكن الرد على هذه الرسالة. {workshop}",
       "requestDecline": "أهلًا {client}، شكرًا لطلبكِ ({piece}). نعتذر، لا يمكننا تنفيذه في هذا الوقت. {workshop}",
       "approvalLink": "أهلًا {client}، هذه تفاصيل {piece} للمراجعة والموافقة قبل القص: {link} {workshop}",
-      "teamInvite": "أهلًا {member}، دعوة للانضمام إلى {workshop} على تفصيلة بدور {role}. الرابط صالح 7 أيام: {link}"
+      "teamInvite": "أهلًا {member}، دعوة للانضمام إلى {workshop} على تفصيلة بدور {role}. الرابط صالح 7 أيام: {link}",
+      "requestReply": "أهلًا {client}، وصلنا طلبكِ ({piece}). هل يمكنكِ إخبارنا بالمزيد؟ {workshop}"
     },
     "dialog": {
       "title": "رسالة إلى {name}",
@@ -2840,6 +2842,72 @@
     "toasts": {
       "priceSet": "السعر اتثبّت على الطلب",
       "templateSaved": "القالب اتحفظ"
+    }
+  },
+  "requests": {
+    "title": "طلبات واردة من رابطك",
+    "subtitle": "{count} بانتظار ردّك · القبول يحوّل الطلب إلى طلب في اللوحة",
+    "banner": "{count, plural, one {# طلب وارد من رابطك} two {طلبان واردان من رابطك} few {# طلبات واردة من رابطك} other {# طلبًا وارد من رابطك}}",
+    "review": "مراجعة الطلبات",
+    "badgeLabel": "{count} طلبات جديدة",
+    "close": "إغلاق",
+    "loading": "جار تحميل الطلبات",
+    "empty": {
+      "title": "لا يوجد جديد",
+      "description": "الطلبات المرسلة من رابطك تظهر هنا."
+    },
+    "card": {
+      "photoAlt": "صورة أرسلتها العميلة مع الطلب: {piece}",
+      "accept": "قبول وتسعير",
+      "ask": "سؤال عبر واتساب",
+      "decline": "اعتذار",
+      "showMore": "عرض المزيد",
+      "showLess": "عرض أقل",
+      "ago": {
+        "now": "الآن",
+        "minutes": "منذ {count} دقيقة",
+        "hours": "منذ {count} ساعة",
+        "days": "منذ {count} يوم"
+      }
+    },
+    "tags": {
+      "photos": "{count, plural, one {أرسلت صورة} two {أرسلت صورتين} few {أرسلت # صور} other {أرسلت # صورة}}",
+      "measurements": "أرسلت مقاسات",
+      "neededBy": "تحتاجها {date}"
+    },
+    "accept": {
+      "title": "قبول وتسعير",
+      "description": "{name} · {piece}",
+      "close": "إغلاق",
+      "price": "السعر (ج.م)",
+      "deposit": "العربون المستلم (ج.م)",
+      "depositHint": "اتركيه فارغًا إن لم يُدفع عربون بعد.",
+      "dueDate": "موعد التسليم",
+      "dueDateHint": "إن تُرك فارغًا يبقى الموعد الذي طلبته العميلة.",
+      "submit": "قبول وإنشاء الطلب",
+      "cancel": "إلغاء",
+      "done": "تم إنشاء الطلب",
+      "photosNotCopied": "تم إنشاء الطلب لكن تعذر نسخ الصور. أضيفيها من صفحة الطلب.",
+      "problems": {
+        "required": "اكتبي السعر.",
+        "invalid": "اكتبي مبلغًا صحيحًا.",
+        "tooHigh": "العربون أكبر من السعر."
+      }
+    },
+    "decline": {
+      "title": "الاعتذار عن طلب {name}؟",
+      "description": "لن تعرف العميلة إلا إذا أرسلتِ لها رسالة.",
+      "close": "إغلاق",
+      "confirm": "اعتذار",
+      "withMessage": "اعتذار وإرسال رسالة مهذبة",
+      "cancel": "إلغاء",
+      "done": "تم الاعتذار عن الطلب"
+    },
+    "link": {
+      "label": "رابط الطلبات",
+      "copy": "نسخ الرابط",
+      "copied": "تم نسخ الرابط",
+      "copyFailed": "تعذر النسخ، انسخيه يدويًا"
     }
   }
 }

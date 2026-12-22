@@ -3,6 +3,7 @@ import { MAX_REQUESTS_PER_DAY, REQUEST_RETENTION_DAYS } from "@tafsila/schemas";
 import { AppError } from "../../domain/errors";
 import type { Clock } from "../../ports/clock";
 import type { IncomingRequestRepository } from "../../ports/incoming-request-repository";
+import { createMemoryOwnerRequestMethods } from "./incoming-request-repository.owner";
 import type { MemoryStore } from "./memory-store";
 
 /** Milliseconds in one day. */
@@ -20,6 +21,7 @@ export function createMemoryIncomingRequestRepository(
   clock: Clock,
 ): IncomingRequestRepository {
   return {
+    ...createMemoryOwnerRequestMethods(store, clock),
     create(input) {
       const owner = [...store.workshopProfiles].find(
         ([, p]) => p.slug === input.slug && p.requestLinkEnabled,
