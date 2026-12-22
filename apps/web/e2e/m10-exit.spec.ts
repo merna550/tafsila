@@ -165,7 +165,7 @@ test.describe("M10 exit: a workshop week", () => {
     }
     await expect(page.getByTestId("fit-value-waist")).toContainText("2");
     await page.getByRole("button", { name: withAnyNumber(t.fitting.actions.apply) }).click();
-    await expect(page.getByText(withAnyNumber(t.fitting.toasts.applied))).toBeVisible();
+    await expect(page.getByText(withAnyNumber(t.fitting.toasts.applied)).first()).toBeVisible();
 
     // 6. Delivery: the new order moves to delivered.
     await page.goto(orderUrl);
