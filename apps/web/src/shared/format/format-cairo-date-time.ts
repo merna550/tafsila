@@ -53,3 +53,19 @@ export function formatCairoTime(date: Date, locale: DateLocale): string {
 export function formatCairoDay(day: string, locale: DateLocale): string {
   return formatCairoDate(new Date(`${day}T12:00:00Z`), locale);
 }
+
+/**
+ * Formats a calendar day given as `YYYY-MM-DD` with its year ("15 ديسمبر 2026", "December 15, 2026"), for papers that are kept, such as a report.
+ *
+ * @param day - The day text.
+ * @param locale - App language.
+ * @returns Day, month name and year.
+ */
+export function formatCairoDayYear(day: string, locale: DateLocale): string {
+  return new Intl.DateTimeFormat(intlTag(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${day}T12:00:00Z`));
+}

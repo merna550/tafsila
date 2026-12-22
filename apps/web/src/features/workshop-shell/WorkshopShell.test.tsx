@@ -64,6 +64,6 @@ describe("WorkshopShell", () => {
 
   it("has no entry for a page that does not exist yet", () => {
     const html = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
-    for (const missing of ["/team", "/reports"]) expect(html).not.toContain(`href="${missing}"`);
+    for (const missing of ["/team"]) expect(html).not.toContain(`href="${missing}"`);
   });
 });

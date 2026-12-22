@@ -25,8 +25,7 @@ function entry(key: NavItem["key"]): NavItem {
 const REQUESTS_ITEM: NavItem = { key: "requests", href: "/orders?requests=1" };
 
 /**
- * The sections of the sidebar. Only pages that exist get an entry: orders, team and
- * reports are added by the issues that build them, never as dead links.
+ * The sections of the sidebar. Only pages that exist get an entry: the team is added by the issue that builds it, never as dead links.
  *
  * @param isAdmin - True to add the admin entry to the account section.
  * @returns The sections.
@@ -44,7 +43,7 @@ export function workshopSections(isAdmin: boolean): readonly WorkshopSection[] {
         entry("stock"),
       ],
     },
-    { key: "money", items: [entry("payments")] },
+    { key: "money", items: [entry("payments"), entry("reports")] },
     { key: "patterns", items: [entry("designs")] },
     { key: "account", items: [entry("profile"), entry("settings"), ...(isAdmin ? [ADMIN_NAV_ITEM] : [])] },
   ];
@@ -58,6 +57,7 @@ export const WORKSHOP_PATHS: readonly string[] = [
   "/size-charts",
   "/stock",
   "/payments",
+  "/reports",
   "/profile",
   "/dev/workshop",
 ];

@@ -1,0 +1,45 @@
+/* The A4 sheet of a report (FR-WS-12). On screen it is a white page; in the print dialog it is the whole page, without the app frame. Tokens only (ADR-031). */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+.report-sheet {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 210mm;
+  margin-inline: auto;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.report-page {
+  max-inline-size: 210mm;
+}
+
+.report-sheet table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.report-sheet thead {
+  display: table-header-group;
+}
+
+.report-sheet tr {
+  break-inside: avoid;
+}
+
+@media print {
+  body {
+    background: transparent;
+  }
+
+  .report-sheet {
+    max-inline-size: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

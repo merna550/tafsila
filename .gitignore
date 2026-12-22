@@ -3,7 +3,7 @@ node_modules
 .turbo
 dist
 coverage
-reports
+/reports
 playwright-report
 test-results
 .DS_Store
