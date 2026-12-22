@@ -38,5 +38,6 @@ export * from "./chat";
 export * from "./billing";
 export * from "./stock";
 export * from "./order-approval";
+export * from "./order-change-request";
 export * from "./fit-correction";
 export * from "./report";

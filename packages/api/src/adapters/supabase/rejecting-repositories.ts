@@ -142,7 +142,14 @@ function rejectingIncomingRequests(): IncomingRequestRepository {
  * @returns Rejecting order approval repository.
  */
 function rejectingOrderApprovals(): OrderApprovalRepository {
-  return { create: failing(), open: failing(), approve: failing(), addNote: failing() };
+  return {
+    create: failing(),
+    open: failing(),
+    approve: failing(),
+    addNote: failing(),
+    read: failing(),
+    createChangeRequest: failing(),
+  };
 }
 
 /**

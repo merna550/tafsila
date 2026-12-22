@@ -10,6 +10,7 @@ export const WHATSAPP_TEMPLATES = {
   requestAccept: ["client", "piece", "amount", "workshop"],
   requestDecline: ["client", "piece", "workshop"],
   approvalLink: ["client", "piece", "link", "workshop"],
+  approvalReminder: ["client", "piece", "workshop"],
   teamInvite: ["member", "workshop", "role", "link"],
 } as const;
 

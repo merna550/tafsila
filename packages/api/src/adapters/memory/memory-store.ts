@@ -247,6 +247,10 @@ export interface OrderApprovalRow {
   status: "sent" | "opened" | "noted" | "approved" | "superseded";
   note: string | null;
   expiresAt: string;
+  createdAt: string;
+  openedAt: string | null;
+  notedAt: string | null;
+  approvedAt: string | null;
 }
 
 /** A stored incoming request. */

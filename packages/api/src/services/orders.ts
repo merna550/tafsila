@@ -9,6 +9,7 @@ import type {
   Page,
   UpdateOrderInput,
 } from "@tafsila/schemas";
+import { assertNoLockedChange } from "../domain/change-request-guard";
 import { AppError, NotFoundError, ValidationError } from "../domain/errors";
 import type { ClientRepository } from "../ports/client-repository";
 import type { DesignRepository } from "../ports/design-repository";
@@ -186,7 +187,7 @@ export async function getOrder(
  * @param patch - Fields to change.
  * @returns The updated order.
  * @throws {NotFoundError} When missing or not the caller's.
- * @throws {AppError} ORDER_PAID_TOO_HIGH when the new price is below what was paid; PAID_FIELD_MOVED when `paidPiastres` is sent.
+ * @throws {AppError} ORDER_PAID_TOO_HIGH when the new price is below what was paid; PAID_FIELD_MOVED when `paidPiastres` is sent; CHANGE_REQUEST_REQUIRED when a locked field changes after approval.
  * @throws {NotFoundError} When a linked version, design or set is not the caller's.
  * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
@@ -200,6 +201,7 @@ export async function updateOrder(
   if (paidPiastres !== undefined) throw new AppError("PAID_FIELD_MOVED");
   const current = await getOrder(deps, ctx, id);
   assertPaidWithinPrice(patch.pricePiastres ?? current.pricePiastres, current.paidPiastres);
+  assertNoLockedChange(current, editable);
   const updated = await deps.orders.update(
     ctx,
     id,

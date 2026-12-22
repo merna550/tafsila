@@ -3,7 +3,7 @@ import type { Order } from "@tafsila/schemas";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
-import { STAGE_STYLES, useMoney } from "@/entities/order";
+import { ApprovalPill, STAGE_STYLES, useMoney } from "@/entities/order";
 import { balanceOf, formatDueDate, isLate } from "../model/order-view";
 
 /** Props for {@link OrderCard}. */
@@ -77,6 +77,11 @@ export function OrderCard({ order, today }: Readonly<OrderCardProps>): ReactElem
           </span>
           <MoneyPill order={order} today={today} />
         </span>
+        {order.approvalStatus ? (
+          <span className="flex">
+            <ApprovalPill status={order.approvalStatus} />
+          </span>
+        ) : null}
       </Link>
     </li>
   );

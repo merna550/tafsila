@@ -26,6 +26,7 @@ function depsFor(canEdit: boolean): { deps: OrderApprovalDeps; created: string[]
     deps: {
       orders,
       orderApprovals,
+      versions: {} as OrderApprovalDeps["versions"],
       orderPhotoStorage: {} as OrderApprovalDeps["orderPhotoStorage"],
       clock: { now: () => new Date("2027-01-01T00:00:00Z") },
       requestLinkPublicEnabled: true,

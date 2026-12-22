@@ -2168,6 +2168,7 @@
       "requestAccept": "Hi {client}, we got your request ({piece}). The price is {amount}. Shall we start? Reply to confirm. {workshop}",
       "requestDecline": "Hi {client}, thank you for your request ({piece}). Sorry, we cannot take it on right now. {workshop}",
       "approvalLink": "Hi {client}, please review and approve your {piece} before we cut: {link} {workshop}",
+      "approvalReminder": "Hi {client}, a gentle reminder to review and approve your {piece} so we can start cutting. The link is in our earlier message. {workshop}",
       "teamInvite": "Hi {member}, you are invited to join {workshop} on Tafsila as {role}. The link works for 7 days: {link}"
     },
     "dialog": {
@@ -2848,6 +2849,121 @@
     "toasts": {
       "priceSet": "The price is set on the order",
       "templateSaved": "Template saved"
+    }
+  },
+  "orderApproval": {
+    "title": "Approval before cutting · {client}",
+    "breadcrumb": "Path",
+    "approvalCrumb": "Approval",
+    "back": "Order",
+    "open": "Client approval",
+    "status": {
+      "sent": "Sent, not opened yet",
+      "opened": "She saw it and has not approved",
+      "noted": "She left a note",
+      "approved": "Approved",
+      "expired": "Link expired",
+      "none": "No link yet"
+    },
+    "pill": {
+      "waiting": "Waiting for approval",
+      "approved": "Approved"
+    },
+    "actions": {
+      "editSpecs": "Edit specs",
+      "reminder": "WhatsApp reminder",
+      "sendLink": "Send the link",
+      "newLink": "Make a new link",
+      "sending": "Making the link"
+    },
+    "timeline": {
+      "title": "Order path",
+      "sent": "Sent to the client",
+      "opened": "Opened the link",
+      "note": "Left a note",
+      "approved": "Approved",
+      "change": "Change request",
+      "waiting": "Waiting for approval",
+      "waitingSince": "The link was sent {ago}",
+      "now": "Now",
+      "reason": "Reason: {reason}",
+      "price": "Price {from} to {to}",
+      "due": "Delivery {from} to {to}",
+      "fabric": "Fabric changed",
+      "lining": "Lining changed",
+      "version": "Pattern version changed",
+      "noDate": "no date",
+      "empty": "Nothing has happened yet."
+    },
+    "preview": {
+      "caption": "What the client sees on her phone",
+      "workshop": "Your workshop",
+      "photo": "Model photo",
+      "approve": "Approve · start cutting",
+      "note": "I have a note"
+    },
+    "after": {
+      "title": "After approval",
+      "frozenTitle": "The specs are locked",
+      "frozenBody": "The pattern version, the measurements and the price stay exactly as she approved them.",
+      "cuttingTitle": "The order moves on",
+      "cuttingBody": "It moves by itself from \"waiting for deposit\" to \"measuring\".",
+      "changeTitle": "Any change is a change request",
+      "changeBody": "It is logged with the difference in price and date, and she approves it again."
+    },
+    "empty": {
+      "title": "No approval link yet",
+      "body": "Send her the link so she can review the specs and approve before you cut.",
+      "off": {
+        "title": "Approval links are off",
+        "body": "Public links are switched off on this server, so the link cannot be made."
+      }
+    },
+    "link": {
+      "title": "Link for the client",
+      "once": "Copy it now. It is shown once and cannot be read again; if you lose it, make a new link.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "whatsapp": "Send on WhatsApp",
+      "urlLabel": "Approval link",
+      "done": "Done"
+    },
+    "stale": "The order changed since the link was sent ({fields}). Make a new link so she approves what you mean.",
+    "fields": {
+      "pricePiastres": "price",
+      "dueDate": "delivery day",
+      "fabricNote": "fabric",
+      "liningNote": "lining",
+      "patternVersionId": "pattern version"
+    },
+    "change": {
+      "title": "Change after approval",
+      "intro": "She already approved. Changing the price, the day, the fabric or the pattern version needs a reason, and she must approve again.",
+      "price": "Price (EGP)",
+      "due": "Delivery day",
+      "fabric": "Fabric",
+      "lining": "Lining",
+      "version": "Pattern version",
+      "versionOption": "Version {no}",
+      "versionKeep": "Keep the current version",
+      "reason": "Reason for the change",
+      "reasonHint": "Up to {max} characters. It stays in the order history.",
+      "diffTitle": "What changes",
+      "diffNone": "Change at least one field.",
+      "diffPrice": "Price: {from} to {to}",
+      "diffDue": "Delivery: {from} to {to}",
+      "diffFabric": "Fabric: {to}",
+      "diffLining": "Lining: {to}",
+      "diffVersion": "Pattern version changes",
+      "confirm": "Confirm and make a new link",
+      "confirming": "Saving",
+      "cancel": "Cancel",
+      "priceInvalid": "Enter a valid price",
+      "reasonRequired": "Write the reason",
+      "newLink": "The change is saved. Send her the new link; the old one no longer works.",
+      "close": "Close",
+      "failed": "We could not save the change. Please try again."
     }
   }
 }

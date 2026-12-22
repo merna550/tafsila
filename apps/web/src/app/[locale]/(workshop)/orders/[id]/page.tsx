@@ -2,6 +2,7 @@
 import type { ReactElement } from "react";
 import { FittingLink } from "@/features/fitting";
 import { OrderDetailScreen } from "@/features/orders";
+import { ApprovalLink } from "@/features/order-approval";
 import { PriceFromCostLink, PricingLink } from "@/features/pricing";
 
 /**
@@ -19,6 +20,7 @@ export default async function OrderPage({
     <OrderDetailScreen
       id={id}
       fitting={<FittingLink orderId={id} />}
+      approval={<ApprovalLink orderId={id} />}
       pricing={{ button: <PricingLink orderId={id} />, formLink: <PriceFromCostLink orderId={id} /> }}
     />
   );

@@ -275,7 +275,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     workshopProfiles: createWorkshopProfileRepository(withUser, withApiRole),
     portfolio: createPortfolioRepository(withUser, withApiRole),
     incomingRequests: createIncomingRequestRepository(withApiRole),
-    orderApprovals: createOrderApprovalRepository(withApiRole),
+    orderApprovals: createOrderApprovalRepository(withApiRole, withUser),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
     chat: createChatRepository(withUser),

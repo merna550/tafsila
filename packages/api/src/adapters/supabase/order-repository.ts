@@ -27,12 +27,18 @@ const orderColumns = {
     select max(e.at) from public.order_events e
     where e.order_id = ${orders.id} and e.kind = 'stage' and e.to_stage = 'delivered'
   ) end`,
+  // The live link of the order (one at most, by the partial unique index): a subselect, not one call per card.
+  approvalStatus: sql<Order["approvalStatus"]>`(
+    select a.status from public.order_approvals a
+    where a.order_id = ${orders.id} and a.status <> 'superseded' limit 1
+  )`,
 };
 
 /** An order row as selected by {@link orderColumns}. */
 type OrderDbRow = typeof orders.$inferSelect & {
   readonly clientName: string;
   readonly deliveredAt: Date | string | null;
+  readonly approvalStatus: Order["approvalStatus"];
 };
 
 /**
@@ -60,6 +66,7 @@ function toOrder(row: OrderDbRow): Order {
     measurementSetId: row.measurementSetId,
     deliveredAt: row.deliveredAt === null ? null : new Date(row.deliveredAt).toISOString(),
     stage: row.stage,
+    approvalStatus: row.approvalStatus ?? null,
     pricePiastres: row.pricePiastres,
     paidPiastres: row.paidPiastres,
     dueDate: row.dueDate,

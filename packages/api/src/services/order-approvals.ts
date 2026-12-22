@@ -2,14 +2,20 @@
 import {
   isValidApprovalToken,
   type ApprovalNoteInput,
+  type ApprovalSnapshot,
   type ApprovalStatusResponse,
+  type ChangeRequestInput,
+  type Order,
   type OrderApprovalLink,
+  type OrderApprovalState,
   type PublicApproval,
+  type StoredApprovalSnapshot,
 } from "@tafsila/schemas";
 import { hashApprovalToken, newApprovalToken } from "../domain/approval-token";
-import { NotFoundError } from "../domain/errors";
+import { AppError, NotFoundError } from "../domain/errors";
 import { ownOrderPhotoPaths } from "../domain/order-photos";
 import type { Clock } from "../ports/clock";
+import type { PatternVersionRepository } from "../ports/pattern-version-repository";
 import type { OrderApprovalRepository } from "../ports/order-approval-repository";
 import type { OrderRepository } from "../ports/order-repository";
 import type { PhotoStorage } from "../ports/photo-storage";
@@ -20,6 +26,7 @@ import { PHOTO_READ_URL_SECONDS } from "./list-photos";
 export interface OrderApprovalDeps {
   readonly orders: OrderRepository;
   readonly orderApprovals: OrderApprovalRepository;
+  readonly versions: PatternVersionRepository;
   readonly orderPhotoStorage: PhotoStorage;
   readonly clock: Clock;
   /** Whether public links are served at all (REQUEST_LINK_PUBLIC_ENABLED). */
@@ -137,4 +144,141 @@ export async function notePublicApproval(
   );
   if (!status) throw new NotFoundError("approval");
   return { status };
+}
+
+/**
+ * The fields of the order that no longer match what the client was shown.
+ *
+ * @param order - The order as it is now.
+ * @param shown - The frozen snapshot.
+ * @returns The names of the fields that differ.
+ */
+function driftOf(order: Order, shown: StoredApprovalSnapshot): OrderApprovalState["drift"] {
+  const drift: OrderApprovalState["drift"] = [];
+  if (order.pricePiastres !== shown.pricePiastres) drift.push("pricePiastres");
+  if (order.dueDate !== shown.dueDate) drift.push("dueDate");
+  if (order.fabricNote !== shown.fabricNote) drift.push("fabricNote");
+  if (order.liningNote !== shown.liningNote) drift.push("liningNote");
+  return drift;
+}
+
+/**
+ * The snapshot without the internal photo path (the same rows the client sees).
+ *
+ * @param stored - The stored snapshot.
+ * @returns The rows shown.
+ */
+function shownSnapshot(stored: StoredApprovalSnapshot): ApprovalSnapshot {
+  return {
+    title: stored.title,
+    garmentType: stored.garmentType,
+    fabricNote: stored.fabricNote,
+    liningNote: stored.liningNote,
+    measurementsOn: stored.measurementsOn,
+    pricePiastres: stored.pricePiastres,
+    depositPiastres: stored.depositPiastres,
+    dueDate: stored.dueDate,
+  };
+}
+
+/**
+ * Reads the live approval link of an order for the workshop: its state, times, the client's note and what changed on the
+ * order since. The token and its hash are never part of it.
+ *
+ * @param deps - Orders and approvals.
+ * @param ctx - Verified caller.
+ * @param orderId - Order id.
+ * @returns The state.
+ * @throws {NotFoundError} When the order is missing, not the caller's, or has no live link.
+ */
+export async function getOrderApproval(
+  deps: Pick<OrderApprovalDeps, "orders" | "orderApprovals">,
+  ctx: AuthContext,
+  orderId: string,
+): Promise<OrderApprovalState> {
+  const order = await deps.orders.get(ctx, orderId);
+  const link = order && (await deps.orderApprovals.read(ctx, orderId));
+  if (!order || !link) throw new NotFoundError("approval");
+  return {
+    status: link.status,
+    createdAt: link.createdAt.toISOString(),
+    expiresAt: link.expiresAt.toISOString(),
+    openedAt: link.openedAt?.toISOString() ?? null,
+    notedAt: link.notedAt?.toISOString() ?? null,
+    approvedAt: link.approvedAt?.toISOString() ?? null,
+    note: link.note,
+    snapshot: shownSnapshot(link.snapshot),
+    drift: driftOf(order, link.snapshot),
+  };
+}
+
+/**
+ * Checks that an order may take a change request: it is approved and the new price still covers what was paid.
+ *
+ * @param order - The order as it is now.
+ * @param input - The request.
+ * @throws {AppError} CHANGE_REQUEST_NOT_NEEDED or ORDER_PAID_TOO_HIGH.
+ */
+function assertCanChange(order: Order, input: ChangeRequestInput): void {
+  if (order.approvalStatus !== "approved") throw new AppError("CHANGE_REQUEST_NOT_NEEDED");
+  const price = input.changes.pricePiastres;
+  if (price !== undefined && price < order.paidPiastres) throw new AppError("ORDER_PAID_TOO_HIGH");
+}
+
+/**
+ * The design of the pattern version a request links, or null when it links none.
+ *
+ * @param deps - Pattern versions.
+ * @param ctx - Verified caller.
+ * @param input - The request.
+ * @returns The design id or null.
+ * @throws {NotFoundError} When the version is missing or not the caller's.
+ */
+async function designOfChange(
+  deps: Pick<OrderApprovalDeps, "versions">,
+  ctx: AuthContext,
+  input: ChangeRequestInput,
+): Promise<string | null> {
+  const versionId = input.changes.patternVersionId;
+  if (!versionId) return null;
+  const version = await deps.versions.get(ctx, versionId);
+  if (!version) throw new NotFoundError("pattern version");
+  return version.designId;
+}
+
+/**
+ * Changes an approved order through a change request: applies the changes, logs the difference with the reason and makes a new
+ * link (the approved one stops working). The token is in the returned URL only.
+ *
+ * @param deps - Orders, versions, approvals, clock, the public switch and the app address.
+ * @param ctx - Verified caller.
+ * @param orderId - Order id.
+ * @param input - The reason and the changes.
+ * @returns The new link.
+ * @throws {NotFoundError} When links are off, the order or the version is missing or not the caller's.
+ * @throws {AppError} CHANGE_REQUEST_NOT_NEEDED when the order is not approved; ORDER_PAID_TOO_HIGH when the price would fall below what was paid.
+ */
+export async function createChangeRequest(
+  deps: OrderApprovalDeps,
+  ctx: AuthContext,
+  orderId: string,
+  input: ChangeRequestInput,
+): Promise<OrderApprovalLink> {
+  if (!deps.requestLinkPublicEnabled) throw new NotFoundError("approval");
+  const order = await deps.orders.get(ctx, orderId);
+  if (!order || !(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
+  assertCanChange(order, input);
+  const designId = await designOfChange(deps, ctx, input);
+  const token = newApprovalToken();
+  const created = await deps.orderApprovals.createChangeRequest({
+    orderId,
+    actorId: ctx.userId,
+    tokenHash: await hashApprovalToken(token),
+    now: deps.clock.now(),
+    reason: input.reason,
+    changes: input.changes,
+    designId,
+  });
+  if (!created) throw new AppError("CHANGE_REQUEST_NOT_NEEDED");
+  return { url: `${deps.appUrl}/a/${token}`, expiresAt: created.expiresAt.toISOString(), status: "sent" };
 }

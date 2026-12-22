@@ -22,6 +22,7 @@ import {
   roundToNearest50Egp,
   type PriceLineInput,
 } from "@tafsila/utils";
+import { assertNoLockedChange } from "../domain/change-request-guard";
 import { cairoDay } from "../domain/cairo-day";
 import { AppError, NotFoundError, ValidationError } from "../domain/errors";
 import type { Clock } from "../ports/clock";
@@ -287,7 +288,7 @@ export async function saveOrderQuote(
  * @param orderId - Order id.
  * @returns The updated order.
  * @throws {NotFoundError} When the order or its saved quote is missing.
- * @throws {AppError} ORDER_PAID_TOO_HIGH when what was paid is above the final price; FORBIDDEN without the money permission.
+ * @throws {AppError} ORDER_PAID_TOO_HIGH when what was paid is above the final price; FORBIDDEN without the money permission; CHANGE_REQUEST_REQUIRED when the client already approved and the price would change.
  */
 export async function applyOrderQuote(
   deps: OrderQuoteDeps,
@@ -299,6 +300,7 @@ export async function applyOrderQuote(
   const quote = await deps.quotes.get(ctx, orderId);
   if (!quote) throw new NotFoundError("quote");
   assertPaidWithinPrice(quote.finalPiastres, order.paidPiastres);
+  assertNoLockedChange(order, { pricePiastres: quote.finalPiastres });
   const updated = await deps.orders.update(ctx, orderId, { pricePiastres: quote.finalPiastres });
   if (!updated) throw new NotFoundError("order");
   return updated;

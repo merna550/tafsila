@@ -1,5 +1,6 @@
 /** Public surface of the orders feature: the two screens, the hook the client profile uses and the order parts of a profile. */
 export { OrderDetailScreen } from "./OrderDetailScreen";
+export { OrderEditAction, type OrderEditActionProps } from "./OrderEditAction";
 export { OrdersBoard } from "./components/OrdersBoard";
 export { OrdersView } from "./components/OrdersView";
 export { OrdersScreen } from "./OrdersScreen";
@@ -14,3 +15,4 @@ export { type PaymentSubmission, type PayableOrder } from "./model/payment-form"
 export { orderKeys } from "./hooks/query-keys";
 export { useOrder } from "./hooks/use-orders";
 export { balanceOf } from "./model/order-view";
+export { useOrderEvents } from "./hooks/use-order-events";

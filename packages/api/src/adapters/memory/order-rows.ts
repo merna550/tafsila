@@ -30,6 +30,18 @@ function deliveredAtOf(store: MemoryStore, row: OrderRow): string | null {
 }
 
 /**
+ * The state of the order's live approval link, or null when it has none (a superseded link is not live).
+ *
+ * @param store - Shared fake database.
+ * @param row - Stored row.
+ * @returns The link status or null.
+ */
+function approvalStatusOf(store: MemoryStore, row: OrderRow): Order["approvalStatus"] {
+  const live = store.orderApprovals.find((a) => a.orderId === row.id && a.status !== "superseded");
+  return (live?.status as Order["approvalStatus"]) ?? null;
+}
+
+/**
  * Joins the client name and derived fields onto a stored row and drops the owner.
  *
  * @param store - Shared fake database.
@@ -67,6 +79,7 @@ export function toOrder(store: MemoryStore, row: OrderRow): Order {
       row.measurementSetId,
     ),
     deliveredAt: deliveredAtOf(store, row),
+    approvalStatus: approvalStatusOf(store, row),
   };
 }
 
