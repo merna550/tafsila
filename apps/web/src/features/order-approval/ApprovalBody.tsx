@@ -14,7 +14,7 @@ import { ApprovalLinkCard } from "./components/ApprovalLinkCard";
 import { ApprovalPhonePreview } from "./components/ApprovalPhonePreview";
 import { ApprovalStatusChip } from "./components/ApprovalStatusChip";
 import { ApprovalTimeline } from "./components/ApprovalTimeline";
-import { ChangeRequestDialog } from "./components/ChangeRequestDialog";
+import { ChangeRequestDialog } from "./ChangeRequestDialog";
 import { buildTimeline } from "./model/timeline";
 
 /** Props for {@link ApprovalBody}. */

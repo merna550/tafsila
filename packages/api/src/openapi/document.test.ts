@@ -62,6 +62,7 @@ describe("OpenAPI document", () => {
       "/api/orders",
       "/api/orders/{id}",
       "/api/orders/{id}/approval",
+      "/api/orders/{id}/change-requests",
       "/api/orders/{id}/events",
       "/api/orders/{id}/fit-corrections",
       "/api/orders/{id}/fit-corrections/apply",

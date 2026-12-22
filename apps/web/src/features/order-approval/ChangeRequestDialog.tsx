@@ -6,11 +6,11 @@ import { useState, type ReactElement } from "react";
 import { useVersions } from "@/features/pattern-versions";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { useChangeRequest } from "../hooks/use-order-approval";
-import { checkChangeRequest, initialValues, type ChangeRequestValues } from "../model/change-request";
-import { ApprovalLinkCard } from "./ApprovalLinkCard";
-import { ChangeRequestFields } from "./ChangeRequestFields";
-import { ChangeSummaryList } from "./ChangeSummaryList";
+import { useChangeRequest } from "./hooks/use-order-approval";
+import { checkChangeRequest, initialValues, type ChangeRequestValues } from "./model/change-request";
+import { ApprovalLinkCard } from "./components/ApprovalLinkCard";
+import { ChangeRequestFields } from "./components/ChangeRequestFields";
+import { ChangeSummaryList } from "./components/ChangeSummaryList";
 
 /** Props for {@link ChangeRequestDialog}. */
 export interface ChangeRequestDialogProps {
