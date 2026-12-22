@@ -21,7 +21,7 @@ export default async function AdminLayout({
   if (!user) redirect({ href: "/sign-in?next=%2Fadmin%2Fusers", locale: await getLocale() });
   if ((await getSessionRole()) !== "admin") notFound();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       <AdminTabs />
       {children}
     </div>
