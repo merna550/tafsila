@@ -211,13 +211,14 @@ test.describe("M10 exit: a workshop week", () => {
       new RegExp(`\\d{4}/${String(lastNumber + 2).padStart(3, "0")}`),
     );
 
-    // 9. The numbers: 3200 collected by this order, nothing more owed than before.
+    // 9. The numbers: 3200 collected by this order, nothing more owed than before (read again until the cards have loaded).
     await page.goto(`${prefix}/home`);
-    await expect(homeCollected).toBeVisible();
-    expect(await poundsIn(homeCollected, t)).toBe(homeBefore.collected + 3200);
-    expect(await poundsIn(page.getByTestId("card-owed"), t)).toBe(homeBefore.owed);
+    await expect.poll(() => poundsIn(homeCollected, t).catch(() => -1)).toBe(homeBefore.collected + 3200);
+    await expect.poll(() => poundsIn(page.getByTestId("card-owed"), t).catch(() => -1)).toBe(homeBefore.owed);
     await page.goto(`${prefix}/payments`);
-    expect(await poundsIn(main.locator('[data-card="collected"]'), t)).toBe(paymentsBefore.collected + 3200);
-    expect(await poundsIn(main.locator('[data-card="owed"]'), t)).toBe(paymentsBefore.owed);
+    const collected = main.locator('[data-card="collected"]');
+    const owed = main.locator('[data-card="owed"]');
+    await expect.poll(() => poundsIn(collected, t).catch(() => -1)).toBe(paymentsBefore.collected + 3200);
+    await expect.poll(() => poundsIn(owed, t).catch(() => -1)).toBe(paymentsBefore.owed);
   });
 });
