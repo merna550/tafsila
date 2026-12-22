@@ -51,7 +51,7 @@ export function AdminTabsView({ pathname }: Readonly<AdminTabsViewProps>): React
               key={tab.key}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-base font-semibold ${
+              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-4 text-base font-semibold ${
                 active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
               }`}
             >
