@@ -10,8 +10,11 @@ insert into public.clients (id, owner_id, name) values
   ('bbbbbbbb-0000-4000-8000-0000000000b1', 'bbbbbbbb-0000-4000-8000-000000000002', 'B client');
 insert into public.orders (id, owner_id, client_id, title, stage, price_piastres, paid_piastres, due_date, fabric_note) values
   ('aaaaaaaa-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A dress', 'waiting_deposit', 250000, 0, '2027-01-20', 'Black satin'),
-  ('aaaaaaaa-0000-4000-8000-0000000000c4', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A paid', 'measuring', 500000, 100000, null, null),
+  ('aaaaaaaa-0000-4000-8000-0000000000c4', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000a1', 'A paid', 'measuring', 500000, 0, null, null),
   ('bbbbbbbb-0000-4000-8000-0000000000c2', 'bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-0000000000b1', 'B order', 'waiting_deposit', 1000, 0, null, null);
+
+insert into public.order_payments (order_id, owner_id, amount_piastres, method, received_by) values
+  ('aaaaaaaa-0000-4000-8000-0000000000c4', 'aaaaaaaa-0000-4000-8000-000000000001', 100000, 'cash', 'A');
 
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin
