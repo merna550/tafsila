@@ -65,6 +65,12 @@ export const ERROR_CATALOGUE = {
     messageEn:
       "The client approved this order; changing the price, due date, fabric or pattern version needs a change request (POST /api/orders/{id}/change-requests)",
   },
+  ORDER_ALREADY_APPROVED: {
+    status: 409,
+    messageAr: "الطلب موافَق عليه بالفعل. أي تغيير يتم من طلب تغيير وليس برابط جديد",
+    messageEn:
+      "The order is already approved; make a change request (POST /api/orders/{id}/change-requests) instead of a new link",
+  },
   CHANGE_REQUEST_NOT_NEEDED: {
     status: 409,
     messageAr: "الطلب لسه ما اتوافقش عليه. عدّلي الطلب مباشرة وابعتي رابط جديد",

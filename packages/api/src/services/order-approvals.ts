@@ -61,6 +61,7 @@ async function hashOrRefuse(
  * @param orderId - Order id.
  * @returns The URL and its expiry.
  * @throws {NotFoundError} When the links are off, or the order is missing or the caller may not edit it.
+ * @throws {AppError} ORDER_ALREADY_APPROVED when the live link is approved.
  */
 export async function createOrderApproval(
   deps: OrderApprovalDeps,
@@ -70,6 +71,10 @@ export async function createOrderApproval(
   if (!deps.requestLinkPublicEnabled) throw new NotFoundError("approval");
   // Making a link freezes the order's spec and may move its stage, so it needs the same permission as editing the order.
   if (!(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
+  // An approved order changes only through a change request: a plain new link would silently void her approval.
+  if ((await deps.orders.get(ctx, orderId))?.approvalStatus === "approved") {
+    throw new AppError("ORDER_ALREADY_APPROVED");
+  }
   const token = newApprovalToken();
   const created = await deps.orderApprovals.create(
     orderId,

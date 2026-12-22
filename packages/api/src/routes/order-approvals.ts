@@ -36,7 +36,14 @@ const postRoute = (c: Container) =>
         description: "The link to send to the client",
         ...jsonContent(orderApprovalLinkSchema),
       },
-      ...errorResponses("VALIDATION_FAILED", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "INTERNAL_ERROR"),
+      ...errorResponses(
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "ORDER_ALREADY_APPROVED",
+        "INTERNAL_ERROR",
+      ),
     },
   });
 

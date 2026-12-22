@@ -122,7 +122,7 @@ describe("approvalStatus on the order", () => {
     expect((await get()).approvalStatus).toBeNull();
     const token = await approvedLink();
     expect((await get()).approvalStatus).toBe("approved");
-    await api.call(USER_A, "POST", `/orders/${orderId}/approval`);
+    await request({ reason: "New link", changes: { pricePiastres: 260000 } });
     expect((await get()).approvalStatus).toBe("sent");
     expect((await pub(token, "", "ip-old")).status).toBe(404);
     const list = (await (await api.call(USER_A, "GET", "/orders")).json()) as { items: Json[] };
@@ -216,7 +216,26 @@ describe("POST /api/orders/{id}/change-requests", () => {
   });
 });
 
+describe("POST /api/orders/{id}/approval after approval", () => {
+  it("answers 409 ORDER_ALREADY_APPROVED and keeps the approved link", async () => {
+    const token = await approvedLink();
+    const res = await api.call(USER_A, "POST", `/orders/${orderId}/approval`);
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as Json).code).toBe("ORDER_ALREADY_APPROVED");
+    expect((await pub(token, "", "ip-kept")).status).toBe(200);
+  });
+});
+
 describe("PATCH after approval", () => {
+  it("keeps the pattern version locked (a fitting changes it through its own path)", async () => {
+    await approvedLink();
+    const res = await api.call(USER_A, "PATCH", `/orders/${orderId}`, {
+      patternVersionId: "00000000-0000-4000-8000-0000000000e1",
+    });
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as Json).code).toBe("CHANGE_REQUEST_REQUIRED");
+  });
+
   it("refuses a locked field with CHANGE_REQUEST_REQUIRED, lets the same value and free fields through", async () => {
     await approvedLink();
     const refused = await api.call(USER_A, "PATCH", `/orders/${orderId}`, { pricePiastres: 260000 });
