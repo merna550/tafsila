@@ -10,7 +10,7 @@ import type { ReactElement, ReactNode } from "react";
  */
 export function AuthCard({ children }: Readonly<{ children: ReactNode }>): ReactElement {
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-7 shadow-card">
+    <section className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-7 shadow-card">
       {children}
     </section>
   );

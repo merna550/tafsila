@@ -10,3 +10,4 @@ export { SignInForm } from "./SignInForm";
 export { SignUpForm } from "./SignUpForm";
 export { WelcomeTracker } from "./components/WelcomeTracker";
 export { SignOut } from "./SignOut";
+export { isAuthScreenPath } from "./model/auth-paths";
