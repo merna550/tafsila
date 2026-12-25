@@ -10,6 +10,8 @@ repo (see "Boards added in the repo" below) and exist nowhere else.
 > whole app. Each screen is built by its own issue; until an issue says so, a board here is a
 > reference, not an approved build-from design. The approved designs for the shipped product
 > are in [`../screens/`](../screens/); nothing here supersedes them.
+>
+> Built: SignIn, SignUp and ForgotPassword (#501).
 
 ## How this differs from `../screens/`
 

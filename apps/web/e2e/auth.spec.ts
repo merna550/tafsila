@@ -58,6 +58,18 @@ test.describe("auth screens", () => {
     await expect(page.getByRole("heading", { name: t.auth.forgot.title })).toBeVisible();
   });
 
+  test("the public screens do not scroll sideways on a phone", async ({ page }, testInfo) => {
+    const { prefix } = projectLocale(testInfo);
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const path of ["sign-in", "sign-up", "forgot-password"]) {
+      await page.goto(`${prefix}/${path}`);
+      const fits = await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+      expect(fits, path).toBe(true);
+    }
+  });
+
   test("a reset page without a recovery session sends the visitor to sign-in with the link notice", async ({
     page,
   }, testInfo) => {
