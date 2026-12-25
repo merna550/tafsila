@@ -21,7 +21,7 @@ interface CheckEmailNoticeProps {
 export function CheckEmailNotice({ email, kind }: Readonly<CheckEmailNoticeProps>): ReactElement {
   const t = useTranslations("auth.checkEmail");
   return (
-    <div role="status" className="flex flex-col gap-3">
+    <div role="status" className="flex flex-col gap-3 rounded-xl bg-accent-soft p-5">
       <h2 className="text-xl font-semibold">{t("title")}</h2>
       <p className="leading-7">{t(kind === "confirm" ? "body" : "resetBody", { email })}</p>
       <UiLink asChild className="self-start">
