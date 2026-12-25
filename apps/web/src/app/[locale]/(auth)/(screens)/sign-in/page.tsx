@@ -2,7 +2,7 @@
 import { loadPublicConfig } from "@tafsila/config";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
-import { AuthCard, AuthTabs, GoogleButton, SignInForm } from "@/features/auth";
+import { AuthCard, AuthHeading, AuthSwitchLink, GoogleButton, SignInForm } from "@/features/auth";
 
 /** Query of the page: `next` is where to go after signing in, `error=link` means an email link failed. */
 interface SignInPageProps {
@@ -24,18 +24,22 @@ function first(value: string | string[] | undefined): string | null {
  * Renders the sign-in screen.
  *
  * @param props - The query.
- * @returns The card.
+ * @returns The heading, card and switch link.
  */
 export default async function SignInPage({ searchParams }: Readonly<SignInPageProps>): Promise<ReactElement> {
   const query = await searchParams;
   const next = first(query.next);
-  const t = await getTranslations("authErrors");
-  const initialError = first(query.error) === "link" ? t("linkInvalid") : null;
+  const errors = await getTranslations("authErrors");
+  const t = await getTranslations("auth.signIn");
+  const initialError = first(query.error) === "link" ? errors("linkInvalid") : null;
   return (
-    <AuthCard>
-      <AuthTabs active="signIn" />
-      <SignInForm next={next} initialError={initialError} />
-      {loadPublicConfig().authGoogleEnabled ? <GoogleButton next={next} /> : null}
-    </AuthCard>
+    <>
+      <AuthHeading title={t("title")} subtitle={t("subtitle")} />
+      <AuthCard>
+        {loadPublicConfig().authGoogleEnabled ? <GoogleButton next={next} /> : null}
+        <SignInForm next={next} initialError={initialError} />
+      </AuthCard>
+      <AuthSwitchLink active="signIn" />
+    </>
   );
 }

@@ -17,7 +17,7 @@ export function ResetPasswordForm(): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold">{t("title")}</h2>
+        <h1 className="text-xl font-bold">{t("title")}</h1>
         <p className="leading-7 text-muted">{t("intro")}</p>
       </div>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">

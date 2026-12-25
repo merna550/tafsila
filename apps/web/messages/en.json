@@ -82,16 +82,6 @@
   },
   "auth": {
     "signOut": "Sign out",
-    "hero": {
-      "title": "A pattern in your client's size.",
-      "subtitle": "From a photo of the dress, ready to cut.",
-      "mannequinLabel": "A sewing mannequin with a measuring tape"
-    },
-    "tabs": {
-      "label": "Way to continue",
-      "signIn": "Sign in",
-      "signUp": "Create account"
-    },
     "fields": {
       "email": "Email",
       "password": "Password",
@@ -101,10 +91,18 @@
     },
     "signIn": {
       "submit": "Sign in",
-      "forgot": "Forgot your password?"
+      "forgot": "Forgot your password?",
+      "title": "Welcome back",
+      "subtitle": "Sign in to your account",
+      "noAccount": "No account yet?",
+      "createAccount": "Create account"
     },
     "signUp": {
-      "submit": "Create account"
+      "submit": "Create account",
+      "title": "New account",
+      "subtitle": "Get started in a minute",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in"
     },
     "or": "or",
     "google": "Continue with Google",

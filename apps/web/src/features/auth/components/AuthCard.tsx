@@ -1,20 +1,17 @@
-/** The white card that holds one auth screen; the terms line sits at its bottom, as in the design. */
-import { useTranslations } from "next-intl";
+/** The white card that holds the form of one auth screen. */
 import type { ReactElement, ReactNode } from "react";
 
 /**
  * Wraps a form in the auth card.
  *
  * @param props - The card content.
- * @param props.children - Tabs, form and the Google button.
+ * @param props.children - Google button, divider and form.
  * @returns The card.
  */
 export function AuthCard({ children }: Readonly<{ children: ReactNode }>): ReactElement {
-  const t = useTranslations("auth");
   return (
-    <section className="flex min-w-0 flex-1 basis-80 flex-col gap-5 rounded-xl bg-surface px-6 py-8 shadow-card">
+    <section className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-7 shadow-card">
       {children}
-      <p className="mt-auto text-center text-sm leading-5 text-muted">{t("terms")}</p>
     </section>
   );
 }

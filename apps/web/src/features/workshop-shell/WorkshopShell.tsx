@@ -2,11 +2,11 @@
 /** The workshop frame: indigo theme scope, dark sidebar with sections, and the account block. */
 import { Avatar, AppShell, Logo } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { useEffect, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { RequestsNavBadge } from "@/features/incoming-requests";
 import { ConnectionBanner } from "@/shared/error-display";
 import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
-import { isActive } from "@/shared/layout";
+import { isActive, useBrandOnBody } from "@/shared/layout";
 import { workshopSections } from "./nav";
 
 /** Props for {@link WorkshopShell}. */
@@ -17,18 +17,6 @@ export interface WorkshopShellProps {
   readonly initial: string;
   /** True for admins: adds the admin entry. */
   readonly isAdmin?: boolean;
-}
-
-/**
- * Sets the workshop theme scope on <body> while the frame is mounted: dialogs, drawers and menus render in a portal under <body>, outside the frame, and would otherwise be teal.
- */
-function useBrandOnBody(): void {
-  useEffect(() => {
-    document.body.dataset.brand = "workshop";
-    return () => {
-      delete document.body.dataset.brand;
-    };
-  }, []);
 }
 
 /**

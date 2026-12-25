@@ -22,14 +22,14 @@ async function signIn(page: Page, t: Messages, email: string, password: string):
 }
 
 test.describe("auth screens", () => {
-  test("sign-in opens in the project language with tabs, hero and no Google button", async ({
+  test("sign-in opens in the project language with the heading, the create-account link and no Google button", async ({
     page,
   }, testInfo) => {
     const { locale, prefix, t } = projectLocale(testInfo);
     await page.goto(`${prefix}/sign-in`);
     await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.auth.hero.title);
-    await expect(page.getByRole("link", { name: t.auth.tabs.signUp })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.auth.signIn.title);
+    await expect(page.getByRole("link", { name: t.auth.signIn.createAccount })).toBeVisible();
     await expect(page.getByRole("link", { name: t.auth.signIn.forgot })).toBeVisible();
     await expect(page.getByRole("button", { name: t.auth.google })).toHaveCount(0);
   });
@@ -47,15 +47,27 @@ test.describe("auth screens", () => {
     await expect(page.getByText(t.auth.validation.passwordShort)).toBeVisible();
   });
 
-  test("the tabs and the forgot link move between the screens", async ({ page }, testInfo) => {
+  test("the switch links and the forgot link move between the screens", async ({ page }, testInfo) => {
     const { prefix, t } = projectLocale(testInfo);
     await page.goto(`${prefix}/sign-in`);
-    await page.getByRole("link", { name: t.auth.tabs.signUp }).click();
+    await page.getByRole("link", { name: t.auth.signIn.createAccount }).click();
     await expect(page).toHaveURL(new RegExp(`${prefix}/sign-up$`));
-    await page.getByRole("link", { name: t.auth.tabs.signIn }).click();
+    await page.getByRole("link", { name: t.auth.signUp.signInLink }).click();
     await page.getByRole("link", { name: t.auth.signIn.forgot }).click();
     await expect(page).toHaveURL(new RegExp(`${prefix}/forgot-password$`));
     await expect(page.getByRole("heading", { name: t.auth.forgot.title })).toBeVisible();
+  });
+
+  test("the public screens do not scroll sideways on a phone", async ({ page }, testInfo) => {
+    const { prefix } = projectLocale(testInfo);
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const path of ["sign-in", "sign-up", "forgot-password"]) {
+      await page.goto(`${prefix}/${path}`);
+      const fits = await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+      expect(fits, path).toBe(true);
+    }
   });
 
   test("a reset page without a recovery session sends the visitor to sign-in with the link notice", async ({
