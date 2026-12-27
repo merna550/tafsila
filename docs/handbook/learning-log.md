@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-27 | #505 | A signed storage URL lasts 5 minutes, so a screen that stays open must refetch the list before then (`staleTime` and `refetchInterval` of 4 minutes, plus refetch on focus). A photo is decoration for the review, so a failed list or image shows a placeholder and never blocks the rules. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #504 | Moving a page into the workshop shell is a folder move plus one path in `WORKSHOP_PATHS`; the app frame then drops the old top bar. A shell with a sidebar must hide it when printing (`print:hidden`), or a printed sheet loses 256px. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #503 | The page after sign-in comes from one constant, `DEFAULT_AFTER_SIGN_IN`; changing it, plus a `redirects()` entry in `next.config.ts` for old bookmarks, moved the landing page without touching every caller. | [Next.js](tech/nextjs.md) |
 | 2026-12-25 | #501 | The five auth screens now share one shell component instead of a hero layout each: a route group (`(screens)`) puts the shell in its layout, so the URLs do not change and the phone-verify page, which sits outside the group, keeps its own look. The theme is set both on the shell wrapper and on `<body>` (a shared hook), because dialogs render in a portal under `<body>` and would otherwise lose the theme. | [Design system](../frontend/README.md) |

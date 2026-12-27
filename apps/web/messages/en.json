@@ -1748,10 +1748,16 @@
   },
   "uploadDesign": {
     "title": "Pattern from a photo",
-    "breadcrumb": "Breadcrumb",
-    "designs": "My designs",
-    "newDesign": "New pattern",
-    "current": "From a photo",
+    "header": {
+      "title": "Pattern from a photo",
+      "exit": "Exit",
+      "steps": "Steps",
+      "done": "done",
+      "photo": "Photo",
+      "review": "Review",
+      "measurements": "Measurements",
+      "pattern": "Pattern"
+    },
     "categoryGroup": "Garment type",
     "category": {
       "dress": "Dress",
@@ -1796,7 +1802,6 @@
       "uploadFailed": "The photo could not be uploaded. Check the connection and try again."
     },
     "analysing": {
-      "breadcrumb": "Analysis",
       "title": "Photo analysis",
       "heading": "Analysing the photos",
       "upload": "Uploading photos",
@@ -1855,10 +1860,14 @@
     }
   },
   "confirmDesign": {
-    "title": "Confirm the features",
-    "breadcrumb": "Breadcrumb",
-    "designs": "My designs",
-    "photos": "Pattern from a photo",
+    "title": "This is what we understood from the photo",
+    "subtitle": "Correct any detail before drawing. The engine draws with the real measurements; it does not trace the photo.",
+    "another": "Another photo",
+    "photo": {
+      "caption": "The photo you added",
+      "unavailable": "Photo not available",
+      "others": "Other photos"
+    },
     "aiHint": "This is the AI's suggestion and it may be wrong. Features with low confidence (under 60%) must be confirmed or changed before you continue.",
     "weak": "The AI was unsure about most of this garment. Check every feature before you continue.",
     "failed": "The photos could not be analysed. Try again, or choose the details by hand.",
@@ -1884,7 +1893,7 @@
       "hint": "We noticed these details but cannot draw them yet. The pattern is drawn without them."
     },
     "continue": {
-      "action": "Continue to the pattern",
+      "action": "Next: choose measurements",
       "left": "{count, plural, one {1 feature left to check} other {# features left to check}}",
       "allDone": "All features confirmed"
     }

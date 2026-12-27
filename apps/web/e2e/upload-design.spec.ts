@@ -19,6 +19,16 @@ test("add a phone photo, strip its GPS, start the analysis and reach the done st
   await page.getByRole("link", { name: t.designPicker.start.photo.title }).click();
   await expect(page).toHaveURL(new RegExp(`${prefix}/designs/new/photos$`));
   await expect(page.getByRole("button", { name: t.uploadDesign.start })).toBeDisabled();
+  const steps = page.getByRole("navigation", { name: t.uploadDesign.header.steps });
+  await expect(steps.locator('[aria-current="step"]')).toContainText(t.uploadDesign.header.photo);
+  await expect(page.getByRole("link", { name: t.uploadDesign.header.exit })).toHaveAttribute(
+    "href",
+    `${prefix}/designs`,
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 
   await page.getByRole("radio", { name: t.uploadDesign.category.dress }).click();
   const photo = await jpegWithGps(page, 3000, 2000);
@@ -32,6 +42,7 @@ test("add a phone photo, strip its GPS, start the analysis and reach the done st
   await expect(page.getByRole("heading", { level: 2, name: t.uploadDesign.analysing.done })).toBeVisible({
     timeout: 30_000,
   });
+  await expect(steps.locator('[aria-current="step"]')).toContainText(t.uploadDesign.header.photo);
   const uploads = await capturedUploads(page);
   expect(uploads).toHaveLength(1);
   const [upload] = uploads;

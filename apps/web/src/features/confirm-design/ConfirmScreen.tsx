@@ -1,16 +1,14 @@
 "use client";
 /** The /designs/[id]/confirm screen: confirm or correct every feature the AI read from the photos (FR-DES-03 to FR-DES-07). */
-import { PageHeader } from "@tafsila/ui";
-import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import { seedEditorDraft, useDesign } from "@/features/design-picker";
-import { useAnalysisStatus } from "@/features/upload-design";
+import { PhotoFlowHeader, useAnalysisStatus } from "@/features/upload-design";
 import { DataState } from "@/shared/data-state";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { useRouter } from "@/shared/i18n";
 import { ConfirmBody } from "./ConfirmBody";
-import { ConfirmBreadcrumb } from "./components/ConfirmBreadcrumb";
 import { FailedPanel } from "./components/FailedPanel";
+import { PhotoPane } from "./components/PhotoPane";
 
 /** Props for {@link ConfirmScreen}. */
 interface ConfirmScreenProps {
@@ -25,7 +23,6 @@ interface ConfirmScreenProps {
  * @returns The screen.
  */
 export function ConfirmScreen({ designId }: Readonly<ConfirmScreenProps>): ReactElement {
-  const t = useTranslations("confirmDesign");
   const router = useRouter();
   const handleError = useApiErrorHandler();
   const status = useAnalysisStatus(designId);
@@ -38,9 +35,8 @@ export function ConfirmScreen({ designId }: Readonly<ConfirmScreenProps>): React
   const failed = status.requestFailed || stateStatus === "failed";
   const result = status.state?.result;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <ConfirmBreadcrumb />
-      <PageHeader title={t("title")} />
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <PhotoFlowHeader current="review" />
       {failed ? (
         <FailedPanel
           retrying={status.retrying}
@@ -62,6 +58,7 @@ export function ConfirmScreen({ designId }: Readonly<ConfirmScreenProps>): React
             <ConfirmBody
               result={result}
               busy={busy}
+              photoPane={<PhotoPane designId={designId} />}
               onContinue={(spec) => {
                 setBusy(true);
                 seedEditorDraft(designId, design.data.design.category, spec);

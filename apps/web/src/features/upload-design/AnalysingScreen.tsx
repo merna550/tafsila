@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { AnalysisPanel } from "./components/AnalysisPanel";
-import { PhotoBreadcrumb } from "./components/PhotoBreadcrumb";
+import { PhotoFlowHeader } from "./components/PhotoFlowHeader";
 import { useAnalysisStatus } from "./hooks/use-analysis-status";
 
 /** Props for {@link AnalysingScreen}. */
@@ -26,7 +26,7 @@ export function AnalysingScreen({ designId }: Readonly<AnalysingScreenProps>): R
   const status = useAnalysisStatus(designId);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <PhotoBreadcrumb current={t("analysing.breadcrumb")} viaPhotos />
+      <PhotoFlowHeader current="photo" />
       <PageHeader title={t("analysing.title")} />
       <AnalysisPanel
         phase={status.requestFailed ? "failed" : status.phase}

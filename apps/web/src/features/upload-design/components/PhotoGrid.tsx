@@ -29,7 +29,7 @@ export function PhotoGrid({
 }: Readonly<PhotoGridProps>): ReactElement {
   const t = useTranslations("uploadDesign");
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-card">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start gap-3">
         {items.map((item, index) => (
           <PhotoTile
