@@ -1,7 +1,9 @@
 "use client";
 /** Keyboard and screen-reader way to measure: choose the start and the end point from lists (issue #253, FR-VIEW-03). */
+import { Select } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { type ReactElement, useId } from "react";
+import { DIRECTION } from "@/shared/i18n";
 import type { PatternScene, SnapPoint, ViewerMeasure } from "../model/types";
 
 /** Props of {@link MeasurePointList}. */
@@ -18,7 +20,7 @@ interface MeasurePointListProps {
 interface PointSelectProps {
   /** Visible label. */
   readonly label: string;
-  /** Test id. */
+  /** Test id of the wrapper (the select trigger is inside it). */
   readonly testId: string;
   /** The picked point, if any. */
   readonly value: SnapPoint | undefined;
@@ -31,7 +33,7 @@ interface PointSelectProps {
 }
 
 /**
- * A select with the snap points of every piece, grouped by piece.
+ * A select with the snap points of every piece; each label starts with the piece name.
  *
  * @param props - Component props.
  * @returns The labelled select.
@@ -46,28 +48,26 @@ function PointSelect({
 }: Readonly<PointSelectProps>): ReactElement {
   const t = useTranslations("patternViewer.measure");
   const locale = useLocale() === "ar" ? "ar" : "en";
+  const id = useId();
+  const options = scene.pieces.flatMap((piece) =>
+    piece.snapPoints.map((p, i) => ({
+      value: p.id,
+      label: t(p.kind, { piece: piece.name[locale], index: i + 1 }),
+    })),
+  );
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      {label}
-      <select
-        data-testid={testId}
+    <div className="flex flex-col gap-1 text-sm" data-testid={testId}>
+      <label htmlFor={id}>{label}</label>
+      <Select
+        id={id}
+        options={options}
         value={value?.id ?? ""}
+        placeholder={t("choose")}
         disabled={disabled}
-        onChange={(e) => onPick(e.target.value)}
-        className="min-h-11 rounded-md border border-line bg-surface px-2"
-      >
-        <option value="">{t("choose")}</option>
-        {scene.pieces.map((piece) => (
-          <optgroup key={piece.id} label={piece.name[locale]}>
-            {piece.snapPoints.map((p, i) => (
-              <option key={p.id} value={p.id}>
-                {t(p.kind, { piece: piece.name[locale], index: i + 1 })}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+        dir={DIRECTION[locale]}
+        onValueChange={onPick}
+      />
+    </div>
   );
 }
 

@@ -61,7 +61,7 @@ function Editor({ fabric }: Readonly<EditorProps>): ReactElement {
         }
         actions={
           fabric ? (
-            <Button variant="dangerOutline" onClick={() => setDeleting(true)}>
+            <Button variant="secondary" onClick={() => setDeleting(true)}>
               {t("deleteAction")}
             </Button>
           ) : undefined

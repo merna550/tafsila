@@ -119,7 +119,7 @@ function LateTile({
               sub={`${t("lateClients", { count: summary.late.clients })} · ${t("lateOrders", { count: summary.late.orders })}`}
             />
             {summary.late.clients > 0 ? (
-              <Button variant="ghost" className="-ms-3 mt-1 text-late-ink" onClick={onShowOutstanding}>
+              <Button variant="text" className="-ms-3 mt-1 text-late-ink" onClick={onShowOutstanding}>
                 {t("lateLink")}
               </Button>
             ) : null}

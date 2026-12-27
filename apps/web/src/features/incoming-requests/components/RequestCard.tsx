@@ -129,7 +129,7 @@ export function RequestCard({
           <Button variant="secondary" onClick={onAsk}>
             {t("ask")}
           </Button>
-          <Button variant="ghost" className="text-danger" onClick={onDecline}>
+          <Button variant="text" className="text-danger" onClick={onDecline}>
             {t("decline")}
           </Button>
         </div>

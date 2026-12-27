@@ -53,7 +53,7 @@ function ZoomBar({ onZoom, usableMm }: Readonly<ZoomBarProps>): ReactElement {
       <Button variant="secondary" aria-label={t("zoomOut")} onClick={() => onZoom(1 / ZOOM_STEP)}>
         −
       </Button>
-      <Button variant="ghost" onClick={() => onZoom(null)}>
+      <Button variant="text" onClick={() => onZoom(null)}>
         {t("zoomReset")}
       </Button>
       <span className="text-sm text-muted">{t("usable", { width: formatCm(usableMm) })}</span>

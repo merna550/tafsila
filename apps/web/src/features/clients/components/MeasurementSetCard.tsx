@@ -1,5 +1,5 @@
 /** A measurement set of a client: the newest one is expanded with six key values, older ones are link rows. */
-import { Badge, ChevronEndIcon } from "@tafsila/ui";
+import { Badge, ButtonLink, ChevronEndIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "@/shared/i18n";
@@ -89,12 +89,9 @@ export function MeasurementSetCard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {slot}
-          <Link
-            href={href}
-            className="inline-flex min-h-11 items-center rounded-md px-5 text-base font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
-          >
-            {t("view")}
-          </Link>
+          <ButtonLink asChild variant="secondary">
+            <Link href={href}>{t("view")}</Link>
+          </ButtonLink>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">

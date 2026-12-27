@@ -59,7 +59,7 @@ function PaymentRow({ payment, canVoid, onVoid }: Readonly<PaymentRowProps>): Re
         {voided ? <Badge tone="danger">{t("voided")}</Badge> : null}
         {!voided && canVoid ? (
           <Button
-            variant="ghost"
+            variant="text"
             className="px-2"
             aria-label={t("voidFor", { amount: money(payment.amountPiastres) })}
             onClick={() => onVoid(payment)}

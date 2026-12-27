@@ -27,7 +27,7 @@ export function DeleteAccountCard({ onOpen }: Readonly<DeleteAccountCardProps>):
       </h2>
       <p className="text-lg text-text">{t("description")}</p>
       <div>
-        <Button variant="dangerOutline" onClick={onOpen}>
+        <Button variant="secondary" onClick={onOpen}>
           {t("open")}
         </Button>
       </div>

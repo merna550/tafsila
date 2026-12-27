@@ -1,6 +1,6 @@
 "use client";
 /** The top of the history page: breadcrumb, title with the number of versions, and the way back to the pattern. */
-import { Breadcrumb, PageHeader } from "@tafsila/ui";
+import { Breadcrumb, ButtonLink, PageHeader } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -61,12 +61,9 @@ export function VersionHistoryHeader({
           </>
         }
         actions={
-          <Link
-            href={patternHref}
-            className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
-          >
-            {t("backToPattern")}
-          </Link>
+          <ButtonLink asChild variant="secondary">
+            <Link href={patternHref}>{t("backToPattern")}</Link>
+          </ButtonLink>
         }
       />
     </>
