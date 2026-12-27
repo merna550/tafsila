@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "./button";
+import { ButtonLink } from "./button-link";
+import { Chip } from "./chip";
 import { IconButton } from "./icon-button";
 import { Link } from "./link";
 import { sampleFor } from "./sample-text";
@@ -13,9 +15,22 @@ export const Variants: Story = {
     <div className="flex flex-wrap items-center gap-3">
       <Button>{sampleFor(context).send}</Button>
       <Button variant="secondary">{sampleFor(context).send}</Button>
-      <Button variant="ghost">{sampleFor(context).send}</Button>
+      <Button variant="text">{sampleFor(context).send}</Button>
       <Button variant="danger">{sampleFor(context).send}</Button>
       <Button disabled>{sampleFor(context).send}</Button>
+    </div>
+  ),
+};
+
+export const LinksAndChips: Story = {
+  render: (_, context) => (
+    <div className="flex flex-wrap items-center gap-3">
+      <ButtonLink href="#a">{sampleFor(context).link}</ButtonLink>
+      <ButtonLink href="#b" variant="secondary">
+        {sampleFor(context).link}
+      </ButtonLink>
+      <Chip selected>{sampleFor(context).send}</Chip>
+      <Chip selected={false}>{sampleFor(context).send}</Chip>
     </div>
   ),
 };
