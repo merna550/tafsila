@@ -70,7 +70,7 @@ export function ModalFrame({
           <div className="flex items-start justify-between gap-3">
             <RadixDialog.Title className="text-xl font-bold text-text">{title}</RadixDialog.Title>
             <RadixDialog.Close asChild>
-              <IconButton label={closeLabel} variant="ghost">
+              <IconButton label={closeLabel} variant="text">
                 <CloseIcon className="size-5" />
               </IconButton>
             </RadixDialog.Close>

@@ -16,12 +16,19 @@ describe("Button", () => {
     expect(html).not.toContain("rose-");
   });
 
-  it("renders the quiet danger variant as red text on a soft red fill, without an outline", () => {
-    const html = renderToStaticMarkup(<Button variant="dangerOutline">x</Button>);
-    expect(html).toContain("bg-danger-soft");
-    expect(html).toContain("text-danger");
-    expect(html).not.toContain("border-danger");
-    expect(html).toContain("motion-reduce:transform-none");
+  it("has four kinds only: no ghost and no dangerOutline", () => {
+    // @ts-expect-error ghost was renamed to text
+    renderToStaticMarkup(<Button variant="ghost">x</Button>);
+    // @ts-expect-error dangerOutline was removed (a secondary trigger opens a confirm dialog)
+    renderToStaticMarkup(<Button variant="dangerOutline">x</Button>);
+    const html = renderToStaticMarkup(<Button variant="text">x</Button>);
+    expect(html).toContain("text-primary");
+    expect(html).toContain("press");
+  });
+
+  it("lifts the primary button by 1px only without reduced motion", () => {
+    expect(renderToStaticMarkup(<Button>x</Button>)).toContain("motion-safe:hover:-translate-y-px");
+    expect(renderToStaticMarkup(<Button variant="secondary">x</Button>)).not.toContain("translate-y");
   });
 
   it("keeps a 44px touch target and merges extra classes", () => {

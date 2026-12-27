@@ -92,7 +92,7 @@ function RowActions({
       {(["purchase", "use", "adjust", "archive"] as const).map((action) => (
         <Button
           key={action}
-          variant="ghost"
+          variant="text"
           className="px-2 whitespace-nowrap"
           onClick={() => onAction(action, item)}
           aria-label={t(`${action}For`, { name })}

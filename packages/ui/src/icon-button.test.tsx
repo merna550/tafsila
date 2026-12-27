@@ -8,7 +8,7 @@ describe("IconButton", () => {
     expect(html).toContain('aria-label="إغلاق"');
   });
 
-  it("is a 44px square and ghost by default", () => {
+  it("is a 44px square and text by default", () => {
     const html = renderToStaticMarkup(<IconButton label="a">x</IconButton>);
     expect(html).toContain("w-11");
     expect(html).toContain("min-h-11");

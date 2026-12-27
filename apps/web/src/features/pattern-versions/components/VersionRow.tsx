@@ -1,6 +1,6 @@
 "use client";
 /** One row of the version history: number, state, date, size and ease, the engine notice, and the open and restore actions. */
-import { Badge, Button, Checkbox } from "@tafsila/ui";
+import { Badge, Button, ButtonLink, Checkbox } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -59,14 +59,12 @@ export function VersionRow({
           {onCompareChange ? (
             <CompareCheckbox row={row} selected={compareSelected} onChange={onCompareChange} />
           ) : null}
-          <Link
-            href={openHref}
-            className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
-            data-testid="open-version"
-          >
-            {t("open")}
-            <span className="sr-only"> {t("version", { n: row.versionNo })}</span>
-          </Link>
+          <ButtonLink asChild variant="secondary">
+            <Link href={openHref} data-testid="open-version">
+              {t("open")}
+              <span className="sr-only"> {t("version", { n: row.versionNo })}</span>
+            </Link>
+          </ButtonLink>
           {row.isCurrent ? null : (
             <Button variant="secondary" onClick={() => onRestore(row)} data-testid="restore-version">
               {t("restore")}

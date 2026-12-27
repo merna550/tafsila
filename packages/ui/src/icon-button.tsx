@@ -15,12 +15,12 @@ export interface IconButtonProps extends Omit<ButtonProps, "aria-label"> {
  * @param props - Button props plus the required `label`.
  * @returns The icon button element.
  * @example
- * <IconButton label={t("common.close")} variant="ghost"><CloseIcon /></IconButton>
+ * <IconButton label={t("common.close")} variant="text"><CloseIcon /></IconButton>
  */
 export function IconButton({
   label,
   className,
-  variant = "ghost",
+  variant = "text",
   ...rest
 }: Readonly<IconButtonProps>): ReactElement {
   return <Button aria-label={label} variant={variant} className={cx("w-11 px-0!", className)} {...rest} />;

@@ -89,10 +89,10 @@ export function RulesTable({ rules, locale, onEdit, onDelete }: Readonly<RulesTa
       header: <span className="sr-only">{t("columns.actions")}</span>,
       cell: (r) => (
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="ghost" onClick={() => onEdit(r)} aria-label={t("editNamed", { id: r.id })}>
+          <Button variant="text" onClick={() => onEdit(r)} aria-label={t("editNamed", { id: r.id })}>
             {t("editAction")}
           </Button>
-          <Button variant="ghost" onClick={() => onDelete(r)} aria-label={t("deleteNamed", { id: r.id })}>
+          <Button variant="text" onClick={() => onDelete(r)} aria-label={t("deleteNamed", { id: r.id })}>
             {t("deleteAction")}
           </Button>
         </div>

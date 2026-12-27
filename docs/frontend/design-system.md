@@ -31,26 +31,28 @@ The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`
 
 ## Which component for what
 
-| Need                                  | Component                                            | Notes                                                                                                |
-| ------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| An action                             | `Button` (`primary`, `secondary`, `ghost`, `danger`) | `min-h-11` (44px) already built in                                                                   |
-| An icon-only action                   | `IconButton`                                         | needs an accessible label from messages                                                              |
-| Navigation                            | `Link`                                               | never a `Button` that calls `router.push`                                                            |
-| Text, long text, choices              | `Input`, `Textarea`, `Select`                        | always inside a `FormField`                                                                          |
-| Yes/no, one of many, many of many     | `Switch`, `Radio`, `Checkbox`                        | switch for a setting that applies at once, checkbox for a form value                                 |
-| A grouped block of content            | `Card`                                               | optional `title` and `footer`                                                                        |
-| Status or count                       | `Badge`                                              | state is never colour alone                                                                          |
-| Tabular data                          | `Table`; sections of a page: `Tabs`                  |                                                                                                      |
-| A key number with its label           | `StatTile` (inside a `dl`)                           | admin overview; no story yet (baselines need Docker)                                                 |
-| A filter of exclusive choices         | `SegmentedControl`                                   | toggle buttons with `aria-pressed`, not tabs (no panels)                                             |
-| A picture card to pick one or several | `OptionCardGroup` (`options` array, `multiple`)      | radio pattern for one, checkbox pattern for several; drawing slot; disabled reason shown on the card |
-| A person                              | `Avatar`                                             |                                                                                                      |
-| Blocking question or short form       | `Dialog`                                             | centred, traps focus, closes on Escape                                                               |
-| Side or bottom panel (filters, menu)  | `Sheet` (`start`, `end`, `bottom`)                   | on phones prefer `bottom`                                                                            |
-| Extra explanation on hover or focus   | `Tooltip`                                            | never the only place an instruction lives                                                            |
-| Result of an action                   | `useToast().showToast`                               | tones `success`, `info`, `warning`, `danger`                                                         |
-| Loading, empty, load failed           | `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`    | all three on every data screen; wire with `DataState` (ADR-72)                                       |
-| Page frame and page title             | `AppShell`, `PageHeader`                             | `AppShell` has the banner slot used by the connection banner                                         |
+| Need                                  | Component                                           | Notes                                                                                                |
+| ------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| An action                             | `Button` (`primary`, `secondary`, `text`, `danger`) | `min-h-11` (44px) already built in; one size, no `size` prop                                         |
+| A link that looks like a button       | `ButtonLink` (`primary`, `secondary`, `text`)       | `asChild` around the router `Link`; never copy the button classes by hand                            |
+| A filter or kind toggle               | `Chip` (`selected` = `aria-pressed`)                | standalone pill; a grouped control is `SegmentedControl`                                             |
+| An icon-only action                   | `IconButton`                                        | needs an accessible label from messages                                                              |
+| Navigation                            | `Link`                                              | never a `Button` that calls `router.push`                                                            |
+| Text, long text, choices              | `Input`, `Textarea`, `Select`                       | always inside a `FormField`                                                                          |
+| Yes/no, one of many, many of many     | `Switch`, `Radio`, `Checkbox`                       | switch for a setting that applies at once, checkbox for a form value                                 |
+| A grouped block of content            | `Card`                                              | optional `title` and `footer`                                                                        |
+| Status or count                       | `Badge`                                             | state is never colour alone                                                                          |
+| Tabular data                          | `Table`; sections of a page: `Tabs`                 |                                                                                                      |
+| A key number with its label           | `StatTile` (inside a `dl`)                          | admin overview; no story yet (baselines need Docker)                                                 |
+| A filter of exclusive choices         | `SegmentedControl`                                  | toggle buttons with `aria-pressed`, not tabs (no panels)                                             |
+| A picture card to pick one or several | `OptionCardGroup` (`options` array, `multiple`)     | radio pattern for one, checkbox pattern for several; drawing slot; disabled reason shown on the card |
+| A person                              | `Avatar`                                            |                                                                                                      |
+| Blocking question or short form       | `Dialog`                                            | centred, traps focus, closes on Escape                                                               |
+| Side or bottom panel (filters, menu)  | `Sheet` (`start`, `end`, `bottom`)                  | on phones prefer `bottom`                                                                            |
+| Extra explanation on hover or focus   | `Tooltip`                                           | never the only place an instruction lives                                                            |
+| Result of an action                   | `useToast().showToast`                              | tones `success`, `info`, `warning`, `danger`                                                         |
+| Loading, empty, load failed           | `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`   | all three on every data screen; wire with `DataState` (ADR-72)                                       |
+| Page frame and page title             | `AppShell`, `PageHeader`                            | `AppShell` has the banner slot used by the connection banner                                         |
 
 Components take already-translated strings as props; none holds literal text. If you repeat JSX twice, promote it to `packages/ui` with a test and a story rather than restyling in the feature.
 
@@ -72,7 +74,7 @@ Three durations (`--duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms) and o
 
 ## Primary and secondary actions
 
-One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.
+One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `text` button / `Link`. A delete trigger on a page is `secondary` and opens a confirm dialog; `danger` is used only on the confirming button of a destructive `Dialog` (there is no `dangerOutline`), never as the page's primary action.
 
 ![Button variants in RTL](images/button-variants-rtl.png)
 ![Button variants in LTR](images/button-variants-ltr.png)

@@ -69,7 +69,7 @@ export function ConditionRow({
           onValueChange={(op) => onChange({ ...draft, op: op as ConditionDraft["op"] })}
         />
         {onRemove ? (
-          <Button variant="ghost" onClick={onRemove} aria-label={t("removeCondition", { n: number })}>
+          <Button variant="text" onClick={onRemove} aria-label={t("removeCondition", { n: number })}>
             {t("remove")}
           </Button>
         ) : null}
