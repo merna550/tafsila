@@ -134,5 +134,5 @@ test("the row menu opens with the keyboard and hides an item", async ({ page }, 
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await expect(page.getByText(t.stock.archived)).toBeVisible();
+  await expect(trigger).toHaveCount(0);
 });
