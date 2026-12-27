@@ -21,11 +21,11 @@ test("new pattern from a client, see it in the list, filter by client and delete
   await page.getByRole("radio", { name: t.designPicker.category.dress }).click();
   await expect(page).toHaveURL(new RegExp(`/designs/[0-9a-f-]{36}\\?clientId=${clientId}`));
 
-  await page
-    .getByRole("navigation", { name: t.nav.label })
-    .getByRole("link", { name: t.nav.designs })
-    .click();
+  const sidebarLink = page.locator("aside").first().getByRole("link", { name: t.nav.designs });
+  await sidebarLink.click();
   await expect(page).toHaveURL(new RegExp(`${prefix}/designs$`));
+  await expect(page.getByTestId("workshop-shell")).toBeVisible();
+  await expect(sidebarLink).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: new RegExp(t.designs.title) })).toBeVisible();
   await expect(page.getByText(t.designs.status.none)).toBeVisible();
 

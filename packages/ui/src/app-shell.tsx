@@ -91,7 +91,7 @@ function SidebarShell({
     <div className="flex min-h-dvh flex-col bg-background text-text">
       {banner ? <div data-slot="banner">{banner}</div> : null}
       <div className="flex min-w-0 flex-1 flex-col md:flex-row">
-        <aside className="flex flex-col bg-text text-background md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:overflow-y-auto">
+        <aside className="print:hidden flex flex-col bg-text text-background md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:overflow-y-auto">
           <div className="flex min-h-14 items-center gap-3 px-4 md:px-6 md:pt-6">{header}</div>
           {navigation ? (
             <nav
@@ -103,7 +103,7 @@ function SidebarShell({
           ) : null}
           {footer ? <div className="p-3 md:p-4">{footer}</div> : null}
         </aside>
-        <main className={cx("min-w-0 flex-1 p-4 md:p-8", className)}>{children}</main>
+        <main className={cx("min-w-0 flex-1 p-4 md:p-8 print:p-0", className)}>{children}</main>
       </div>
     </div>
   );

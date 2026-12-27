@@ -93,7 +93,7 @@ The pattern preview drafts in a Web Worker (`src/shared/pattern-preview/`, issue
 
 ## Design picker and editor store
 
-`features/design-picker/` (issue #244) owns `/designs/new` (category step, creates the design) and `/designs/[id]` (frame: section list, open section, reset notice). The editor store (`hooks/use-editor-store.ts`, Zustand) holds the spec being edited, the baseline, one undo level and the reset notice; the pure steps are in `model/editor-state.ts`. A draft is kept in `localStorage` under `tafsila.editor-draft.<designId>` through `shared/storage/safe-storage.ts` and is used only when it was made from the loaded spec. Sections come from `sectionsFor(specOptions(spec))`. Import the rules only from `@tafsila/engine/spec-rules`; it must not reach the geometry kit.
+`features/design-picker/` (issue #244; start cards and workshop look in #504) owns `/designs/new` (category step, creates the design) and `/designs/[id]` (frame: section list, open section, reset notice). The editor store (`hooks/use-editor-store.ts`, Zustand) holds the spec being edited, the baseline, one undo level and the reset notice; the pure steps are in `model/editor-state.ts`. A draft is kept in `localStorage` under `tafsila.editor-draft.<designId>` through `shared/storage/safe-storage.ts` and is used only when it was made from the loaded spec. Sections come from `sectionsFor(specOptions(spec))`. Import the rules only from `@tafsila/engine/spec-rules`; it must not reach the geometry kit.
 
 ## Pattern viewer
 

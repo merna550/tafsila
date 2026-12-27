@@ -37,7 +37,13 @@ describe("workshop nav", () => {
     expect(isWorkshopPath("/clients")).toBe(true);
     expect(isWorkshopPath("/clients/abc/measurements/new")).toBe(true);
     expect(isWorkshopPath("/clientsx")).toBe(false);
-    expect(isWorkshopPath("/designs")).toBe(false);
+  });
+
+  it("counts /designs and what is below it as workshop paths", () => {
+    expect(isWorkshopPath("/designs")).toBe(true);
+    expect(isWorkshopPath("/designs/new/photos")).toBe(true);
+    expect(isWorkshopPath("/designs/abc/pattern")).toBe(true);
+    expect(isWorkshopPath("/designsx")).toBe(false);
   });
 
   it("counts /settings and /admin (and below) as workshop paths", () => {
