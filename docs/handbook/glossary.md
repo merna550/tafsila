@@ -2756,6 +2756,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 
 ## Z
 
+<a id="z-index"></a>
+
+### Z-index (stacking order)
+
+**Plain words:** A number that decides which box is drawn on top when two overlap. A higher number sits above a lower one.  
+**In Tafsila:** One list of named layers in `packages/ui/src/tokens.css` (`z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast`). Selects and tooltips use `z-popover`, so they open above dialogs (#511). See [design system](../frontend/design-system.md). **Level:** beginner  
+**Learn:** <https://developer.mozilla.org/en-US/docs/Web/CSS/z-index>
+
 <a id="zod"></a>
 
 ### Zod

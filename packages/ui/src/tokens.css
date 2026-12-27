@@ -88,10 +88,10 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* Stacking order */
-  --z-dropdown: 1000;
   --z-sticky: 1100;
   --z-overlay: 1200;
   --z-modal: 1300;
+  --z-popover: 1350;
   --z-toast: 1400;
 }
 
@@ -130,8 +130,8 @@
 /* END GENERATED WORKSHOP */
 
 /* Utilities for the token groups Tailwind has no theme namespace for. */
-@utility z-dropdown {
-  z-index: var(--z-dropdown);
+@utility z-popover {
+  z-index: var(--z-popover);
 }
 @utility z-sticky {
   z-index: var(--z-sticky);
