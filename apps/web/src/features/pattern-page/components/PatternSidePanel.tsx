@@ -2,8 +2,9 @@
 /** The tabbed side panel: piece details, validation report and options. */
 import type { PatternVersion, ValidationReport as Report } from "@tafsila/schemas";
 import { Card, Tabs } from "@tafsila/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { ChatPanel } from "@/features/chat-edit";
 import { PatternOptionsPanel, type PatternOptionsValue } from "@/features/pattern-options";
 import {
@@ -82,6 +83,7 @@ function DetailsTab({
  */
 export function PatternSidePanel(props: Readonly<PatternSidePanelProps>): ReactElement {
   const t = useTranslations("patternPage.tabs");
+  const dir = DIRECTION[useLocale() as AppLocale];
   const { scene, report, viewer, selection } = props;
   const reportTab = (
     <div className="flex flex-col gap-3">
@@ -100,6 +102,7 @@ export function PatternSidePanel(props: Readonly<PatternSidePanelProps>): ReactE
     <Card className="p-4 lg:w-96 lg:flex-none" data-testid="side-panel">
       <Tabs
         label={t("label")}
+        dir={dir}
         value={props.tab}
         onValueChange={(value) => props.onTab(value as PanelTab)}
         items={[

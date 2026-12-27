@@ -154,6 +154,19 @@ export function toggleSpecialty(list: readonly string[], name: string): readonly
 }
 
 /**
+ * Tells why a typed specialty cannot be added.
+ *
+ * @param list - The chosen specialties.
+ * @param draft - The typed text.
+ * @returns "empty" for blank text, "duplicate" for one already chosen, otherwise undefined.
+ */
+export function specialtyProblem(list: readonly string[], draft: string): "empty" | "duplicate" | undefined {
+  const clean = draft.trim();
+  if (clean === "") return "empty";
+  return list.includes(clean) ? "duplicate" : undefined;
+}
+
+/**
  * Tells whether the form differs from the stored profile.
  *
  * @param values - Form values.

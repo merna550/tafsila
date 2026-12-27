@@ -208,7 +208,8 @@
       "summarySize": "{count} قياسات من {size}",
       "summaryCustom": "{count} قياسات",
       "expand": "إظهار القياسات",
-      "collapse": "إخفاء القياسات"
+      "collapse": "إخفاء القياسات",
+      "openReason": "تبقى هذه المجموعة مفتوحة حتى تصحّحي القياسات المشار إليها"
     },
     "field": {
       "adjusted": "معدَّل",
@@ -2603,6 +2604,7 @@
       "specialties": "التخصصات",
       "specialtyAdd": "إضافة تخصص",
       "specialtyAddAction": "إضافة",
+      "specialtyDuplicate": "هذا التخصص مضاف بالفعل",
       "specialtyLimit": "حتى 8 تخصصات",
       "presets": ["فساتين سهرة", "فساتين زفاف", "عبايات", "ملابس رجالي", "أطفال", "تعديلات"],
       "area": "المنطقة",

@@ -1,6 +1,13 @@
 import type { WorkshopProfile } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
-import { isDirty, toPatch, toValues, toggleSpecialty, validateProfile } from "./profile-form";
+import {
+  isDirty,
+  toPatch,
+  toValues,
+  specialtyProblem,
+  toggleSpecialty,
+  validateProfile,
+} from "./profile-form";
 
 const PROFILE: WorkshopProfile = {
   slug: "my-shop",
@@ -63,5 +70,13 @@ describe("profile form", () => {
     expect(toggleSpecialty(["a"], "  ")).toEqual(["a"]);
     const full = ["1", "2", "3", "4", "5", "6", "7", "8"];
     expect(toggleSpecialty(full, "9")).toEqual(full);
+  });
+});
+
+describe("specialtyProblem", () => {
+  it("names why a typed specialty cannot be added", () => {
+    expect(specialtyProblem(["a"], "  ")).toBe("empty");
+    expect(specialtyProblem(["a"], " a ")).toBe("duplicate");
+    expect(specialtyProblem(["a"], "b")).toBeUndefined();
   });
 });

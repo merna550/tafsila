@@ -13,8 +13,24 @@ import { INPUT_ERROR_MESSAGES, type InputErrorCode } from "../pipeline/input-err
 import { formatMessage } from "../validation/messages";
 import { withoutIgnoredParts } from "./feature-paths";
 
-/** A reason the picker refuses a value: an input error code, or the slit warning (a slit on a skirt that cannot take one). */
-export type RefusalCode = InputErrorCode | "SLIT_NOT_DRAFTED";
+/**
+ * A reason the picker refuses a value: an input error code, the slit warning (a slit on a skirt that cannot take one),
+ * or the lining stopgap (#229: the lining module cannot shorten the edge next to the hem for these parts).
+ */
+export type RefusalCode = InputErrorCode | "SLIT_NOT_DRAFTED" | "LINING_TARGET_UNSUPPORTED";
+
+/**
+ * Whether the lining module would throw LINING_TARGET_MISSING (#229) for this design. Remove with the bug.
+ *
+ * @param spec - The design with ignored parts dropped.
+ * @returns True for lining with buttons, a full-circle skirt or a slit.
+ */
+function liningUnsupported(spec: DesignSpec): boolean {
+  return (
+    spec.lining &&
+    (spec.closure.type === "buttons" || spec.skirt?.type === "circle-full" || spec.skirt?.slit !== undefined)
+  );
+}
 
 /**
  * Every refusal that applies to a design's part combinations, in a fixed order.
@@ -34,6 +50,7 @@ export function specRefusals(spec: DesignSpec): RefusalCode[] {
     drafted.skirt?.slit !== undefined && !SLIT_SKIRT_TYPES.has(drafted.skirt.type)
       ? "SLIT_NOT_DRAFTED"
       : undefined,
+    liningUnsupported(drafted) ? "LINING_TARGET_UNSUPPORTED" : undefined,
     closureIssue(drafted),
     collarCombinationIssue(drafted),
     sleeveCombinationIssue(drafted),
@@ -50,6 +67,7 @@ export function specRefusals(spec: DesignSpec): RefusalCode[] {
  * @returns Arabic and English text.
  */
 export function refusalMessage(code: RefusalCode, spec: DesignSpec): { ar: string; en: string } {
+  if (code === "LINING_TARGET_UNSUPPORTED") return formatMessage(code);
   if (code === "SLIT_NOT_DRAFTED") return formatMessage(code, { type: spec.skirt?.type ?? "" });
   return INPUT_ERROR_MESSAGES[code];
 }

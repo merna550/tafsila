@@ -1,7 +1,7 @@
 /** The lengths to buy, one tile per fabric kind that has pieces (FR-FAB-05); metres with one decimal in Western digits. */
 import { StatTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import { Link } from "@/shared/i18n";
 import type { FabricKind } from "@/shared/fabric-nesting";
 import type { CalcView } from "../model/calc-view";
@@ -51,7 +51,7 @@ export function FabricResults({ view, blocked, projectHref }: Readonly<FabricRes
 }
 
 /**
- * The "Project the layout" link; without a computed layout it is a disabled button with the reason as its title.
+ * The "Project the layout" link; without a computed layout it is a disabled button with the reason as visible helper text (a title is invisible on touch).
  *
  * @param props - The projector href, or null when there is nothing to project.
  * @param props.href - The projector route, or null.
@@ -59,13 +59,19 @@ export function FabricResults({ view, blocked, projectHref }: Readonly<FabricRes
  */
 function ProjectLink({ href }: Readonly<{ href: string | null }>): ReactElement {
   const t = useTranslations("fabric.calc");
+  const reasonId = useId();
   const style =
     "mt-2 inline-flex min-h-11 items-center rounded-md border border-border px-4 text-base font-semibold";
   if (href === null) {
     return (
-      <button type="button" disabled title={t("projectDisabled")} className={`${style} opacity-50`}>
-        {t("project")}
-      </button>
+      <div className="mt-2 flex flex-col items-start gap-1">
+        <button type="button" disabled aria-describedby={reasonId} className={`${style} mt-0 opacity-50`}>
+          {t("project")}
+        </button>
+        <p id={reasonId} className="text-sm text-muted">
+          {t("projectDisabled")}
+        </p>
+      </div>
     );
   }
   return (
