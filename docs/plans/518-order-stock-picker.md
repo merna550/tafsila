@@ -97,4 +97,4 @@ SRS FR-WS-05 (two fields, picker), FR-WS-23 (cost from the linked item), FR-WS-2
 
 ## Deviations
 
-- The `Combobox` is tested through a pure key function (`combobox-keys.ts`) and static markup: the repo has no DOM test environment, so keyboard, RTL and the nested add dialog are covered by `e2e/order-stock-picker.spec.ts`. Story snapshots of the open list were not added for the same reason (a closed-state story only).
+- The `Combobox` is tested through a pure key function (`combobox-keys.ts`) and static markup: the repo has no DOM test environment, so keyboard, RTL and the nested add dialog are covered by `e2e/order-stock-picker.spec.ts`. No Combobox story or story snapshot: a snapshot needs a baseline image made on the CI image (Docker, ADR-99), unavailable here, and a story cannot show the list open without interaction. The open list is covered by the e2e spec.
