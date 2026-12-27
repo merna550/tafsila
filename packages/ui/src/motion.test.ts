@@ -23,7 +23,8 @@ describe("motion tokens", () => {
 
   it("builds every animate-* utility from the tokens only", () => {
     const rules = [...css.matchAll(/@utility animate-([a-z-]+) \{\s*animation: ([^;]+);/g)];
-    expect(rules.length).toBeGreaterThanOrEqual(14);
+    expect(rules.length).toBeGreaterThanOrEqual(16);
+    expect(rules.map(([, name]) => name)).toEqual(expect.arrayContaining(["rise", "grow"]));
     for (const [, name, value] of rules) {
       expect(value, `animate-${name}`).toMatch(
         /var\(--duration-(fast|base|slow)\) var\(--ease-standard\) both$/,
@@ -32,13 +33,24 @@ describe("motion tokens", () => {
   });
 
   it("animates only opacity and transform", () => {
-    const keyframes = [...css.matchAll(/@keyframes [a-z-]+ \{([\s\S]*?)\n\}/g)].map((m) => m[1] ?? "");
+    const keyframes = [...css.matchAll(/@keyframes ([a-z-]+) \{([\s\S]*?)\n\}/g)]
+      .filter((m) => m[1] !== "shimmer")
+      .map((m) => m[2] ?? "");
     expect(keyframes.length).toBeGreaterThan(0);
     for (const body of keyframes) {
       for (const [, property] of body.matchAll(/^\s{4}([a-z-]+):/gm)) {
         expect(["opacity", "transform"]).toContain(property);
       }
     }
+  });
+
+  it("allows background-position only in the skeleton shimmer, and turns it off for reduced motion", () => {
+    const shimmer = /@keyframes shimmer \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(shimmer).toContain("background-position");
+    expect(shimmer).not.toMatch(/transform|opacity|width|height/);
+    expect(css.indexOf("@media (prefers-reduced-motion: reduce)")).toBeGreaterThan(
+      css.indexOf("@utility skeleton-shimmer"),
+    );
   });
 
   it("switches animation and transition off for reduced motion", () => {

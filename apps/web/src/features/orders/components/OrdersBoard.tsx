@@ -39,8 +39,8 @@ export function OrdersBoard({ orders, today }: Readonly<OrdersBoardProps>): Reac
             <span className="rounded-full bg-surface px-2 text-xs text-muted">{groups[stage].length}</span>
           </h2>
           <ul className="flex flex-col gap-3">
-            {groups[stage].map((order) => (
-              <OrderCard key={order.id} order={order} today={today} />
+            {groups[stage].map((order, index) => (
+              <OrderCard key={order.id} order={order} today={today} index={index} />
             ))}
           </ul>
         </section>
