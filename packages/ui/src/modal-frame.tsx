@@ -36,6 +36,18 @@ export interface ModalFrameProps extends ModalProps {
 }
 
 /**
+ * Keeps Escape for an open combobox list: the first Escape closes the list, the next one closes the modal.
+ *
+ * @param event - Radix's Escape event.
+ */
+function keepEscapeForOpenList(event: KeyboardEvent): void {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.getAttribute("role") === "combobox") {
+    if (target.getAttribute("aria-expanded") === "true") event.preventDefault();
+  }
+}
+
+/**
  * Renders a modal with an overlay, a labelled panel and a close button.
  *
  * @param props - Shared modal props and the panel classes.
@@ -61,6 +73,7 @@ export function ModalFrame({
         <RadixDialog.Overlay className="fixed inset-0 z-overlay bg-text/50" />
         <RadixDialog.Content
           dir={dir}
+          onEscapeKeyDown={keepEscapeForOpenList}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={cx(
             "fixed z-modal flex flex-col gap-4 overflow-y-auto bg-surface p-5 shadow-overlay",

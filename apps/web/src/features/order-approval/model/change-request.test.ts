@@ -60,4 +60,29 @@ describe("checkChangeRequest", () => {
     expect(check.summary.version).toBe(true);
     expect(check.input?.changes.fabricNote).toBe("White satin");
   });
+
+  it("sends the picked stock item together with its new text", () => {
+    const ITEM = "00000000-0000-4000-8000-0000000000d1";
+    const check = checkChangeRequest(ORDER, {
+      ...initialValues(ORDER),
+      fabricNote: "Satin · Navy",
+      fabricItemId: ITEM,
+      reason: "x",
+    });
+    expect(check.input?.changes).toMatchObject({ fabricNote: "Satin · Navy", fabricItemId: ITEM });
+  });
+
+  it("leaves the item out when the new text was typed by hand", () => {
+    const check = checkChangeRequest(ORDER, { ...initialValues(ORDER), fabricNote: "White", reason: "x" });
+    expect(check.input?.changes).not.toHaveProperty("fabricItemId");
+  });
+
+  it("does not count another item for the same text as a change", () => {
+    const check = checkChangeRequest(ORDER, {
+      ...initialValues(ORDER),
+      fabricItemId: "00000000-0000-4000-8000-0000000000d2",
+      reason: "x",
+    });
+    expect(check.hasChange).toBe(false);
+  });
 });

@@ -1,6 +1,7 @@
 /** Public entry of `@tafsila/ui`: shared, RTL-first design-system components. */
 export * from "./button";
 export * from "./checkbox";
+export * from "./combobox";
 export * from "./code-input";
 export * from "./form-field";
 export * from "./icon-button";

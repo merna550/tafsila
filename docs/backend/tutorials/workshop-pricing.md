@@ -25,3 +25,7 @@ Sets the order price to `finalPiastres` and writes a `price` event (`GET /api/or
 ## Templates, similar prices, loss list
 
 `GET/POST /api/price-templates` and `DELETE /api/price-templates/{id}` keep named sets of lines with a margin. `GET /api/orders/{id}/similar-prices` lists the last 12 months of orders with the same garment type (price, the markup of their quote, month). `GET /api/orders/loss-list` lists delivered orders whose quote shows a markup under 15%, lowest first; in the seed it is the Kaftan.
+
+## Cost of a linked fabric (issue #518)
+
+The prefill of an order without a saved quote takes the unit cost of the stock item linked as the order's fabric or lining (even if it was archived since). An order with no link falls back to matching the note with an item's name or its "Name · Colour" label.

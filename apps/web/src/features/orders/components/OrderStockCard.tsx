@@ -1,4 +1,5 @@
 /** The "fabric from stock" card of an order page: what was used on this order and a button to use more. */
+import { stockItemLabel } from "@tafsila/utils";
 import type { OrderStockUse } from "@tafsila/schemas";
 import { Button, Card, PlusIcon } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
@@ -49,7 +50,7 @@ export function OrderStockCard({
           {uses.map((use) => (
             <li key={use.id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0 truncate font-semibold">
-                {[use.itemName, use.itemColour].filter(Boolean).join(" · ")}
+                {stockItemLabel({ name: use.itemName, colour: use.itemColour })}
               </span>
               <span className="shrink-0 text-sm text-muted">
                 <strong className="text-text">{quantityText(use)}</strong> · {date.format(new Date(use.at))}

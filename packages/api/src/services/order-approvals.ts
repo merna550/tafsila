@@ -19,14 +19,17 @@ import type { PatternVersionRepository } from "../ports/pattern-version-reposito
 import type { OrderApprovalRepository } from "../ports/order-approval-repository";
 import type { OrderRepository } from "../ports/order-repository";
 import type { PhotoStorage } from "../ports/photo-storage";
+import type { StockRepository } from "../ports/stock-repository";
 import type { AuthContext } from "../ports/token-verifier";
 import { PHOTO_READ_URL_SECONDS } from "./list-photos";
+import { assertStockItemUsable } from "./order-stock-items";
 
 /** Ports the approval use cases need. */
 export interface OrderApprovalDeps {
   readonly orders: OrderRepository;
   readonly orderApprovals: OrderApprovalRepository;
   readonly versions: PatternVersionRepository;
+  readonly stock: StockRepository;
   readonly orderPhotoStorage: PhotoStorage;
   readonly clock: Clock;
   /** Whether public links are served at all (REQUEST_LINK_PUBLIC_ENABLED). */
@@ -261,7 +264,7 @@ async function designOfChange(
  * @param input - The reason and the changes.
  * @returns The new link.
  * @throws {NotFoundError} When links are off, the order or the version is missing or not the caller's.
- * @throws {AppError} CHANGE_REQUEST_NOT_NEEDED when the order is not approved; ORDER_PAID_TOO_HIGH when the price would fall below what was paid.
+ * @throws {AppError} CHANGE_REQUEST_NOT_NEEDED when the order is not approved; ORDER_PAID_TOO_HIGH when the price would fall below what was paid; STOCK_ITEM_NOT_FOUND or STOCK_ITEM_ARCHIVED for a stock link.
  */
 export async function createChangeRequest(
   deps: OrderApprovalDeps,
@@ -274,6 +277,9 @@ export async function createChangeRequest(
   if (!order || !(await deps.orders.canEdit(ctx, orderId))) throw new NotFoundError("order");
   assertCanChange(order, input);
   const designId = await designOfChange(deps, ctx, input);
+  const { fabricItemId, liningItemId } = input.changes;
+  await assertStockItemUsable(deps, ctx, { id: fabricItemId, currentId: order.fabricItemId, kind: "fabric" });
+  await assertStockItemUsable(deps, ctx, { id: liningItemId, currentId: order.liningItemId, kind: "lining" });
   const token = newApprovalToken();
   const created = await deps.orderApprovals.createChangeRequest({
     orderId,

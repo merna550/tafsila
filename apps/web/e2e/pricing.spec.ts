@@ -71,6 +71,8 @@ function order(designId: string | null) {
     garmentType: "Evening dress",
     fabricNote: null,
     liningNote: null,
+    fabricItemId: null,
+    liningItemId: null,
     nextAppointment: null,
     designId,
     patternVersionId: null,

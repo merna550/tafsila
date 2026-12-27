@@ -46,6 +46,8 @@ const FIELDS: readonly string[] = [
   "garmentType",
   "fabricNote",
   "liningNote",
+  "fabricItemId",
+  "liningItemId",
   "fittingDate",
   "designId",
   "patternVersionId",

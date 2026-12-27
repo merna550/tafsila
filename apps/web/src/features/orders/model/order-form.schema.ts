@@ -63,6 +63,8 @@ export const orderFormSchema = z
     garmentType: z.string().trim().max(MAX_GARMENT_LENGTH, "garmentTooLong"),
     fabricNote: z.string().trim().max(MAX_FABRIC_NOTE_LENGTH, "fabricTooLong"),
     liningNote: z.string().trim().max(MAX_FABRIC_NOTE_LENGTH, "fabricTooLong"),
+    fabricItemId: z.string(),
+    liningItemId: z.string(),
     fittingDate: z.string(),
     designId: z.string(),
     patternVersionId: z.string(),
@@ -100,6 +102,8 @@ export const EMPTY_ORDER_FORM: OrderFormValues = {
   garmentType: "",
   fabricNote: "",
   liningNote: "",
+  fabricItemId: "",
+  liningItemId: "",
   fittingDate: "",
   designId: "",
   patternVersionId: "",
@@ -127,6 +131,8 @@ export function orderToForm(order: Order): OrderFormValues {
     garmentType: order.garmentType ?? "",
     fabricNote: order.fabricNote ?? "",
     liningNote: order.liningNote ?? "",
+    fabricItemId: order.fabricItemId ?? "",
+    liningItemId: order.liningItemId ?? "",
     fittingDate: fittingDay(order),
     ...linksToForm(order),
     chartId: "",
@@ -206,10 +212,34 @@ export function toCreateBody(values: OrderFormValues): CreateOrderInput {
     ...optional("garmentType", values.garmentType),
     ...optional("fabricNote", values.fabricNote),
     ...optional("liningNote", values.liningNote),
+    // An item id is only valid with its text; the picker clears the id when the text is cleared or typed over.
+    ...optional("fabricItemId", values.fabricNote === "" ? "" : values.fabricItemId),
+    ...optional("liningItemId", values.liningNote === "" ? "" : values.liningItemId),
     ...optional("designId", values.designId),
     ...optional("patternVersionId", values.patternVersionId),
     ...optional("measurementSetId", values.measurementSetId),
     ...(fitting === null ? {} : { nextAppointment: fitting }),
+  };
+}
+
+/**
+ * The stock item links of an update: an item id travels with its text only, and null clears the link.
+ *
+ * @param values - Validated form values.
+ * @returns The two item ids (null when unlinked).
+ */
+function stockLinksBody(values: OrderFormValues): Pick<UpdateOrderInput, "fabricItemId" | "liningItemId"> {
+  /**
+   * One link: the id, or null without a text or an id.
+   *
+   * @param note - The side's text.
+   * @param id - The side's item id.
+   * @returns The id or null.
+   */
+  const link = (note: string, id: string): string | null => (note === "" || id === "" ? null : id);
+  return {
+    fabricItemId: link(values.fabricNote, values.fabricItemId),
+    liningItemId: link(values.liningNote, values.liningItemId),
   };
 }
 
@@ -228,6 +258,7 @@ export function toUpdateBody(values: OrderFormValues): UpdateOrderInput {
     garmentType: values.garmentType === "" ? null : values.garmentType,
     fabricNote: values.fabricNote === "" ? null : values.fabricNote,
     liningNote: values.liningNote === "" ? null : values.liningNote,
+    ...stockLinksBody(values),
     designId: values.designId === "" ? null : values.designId,
     patternVersionId: values.patternVersionId === "" ? null : values.patternVersionId,
     measurementSetId: values.measurementSetId === "" ? null : values.measurementSetId,

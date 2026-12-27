@@ -92,6 +92,8 @@ function order() {
     garmentType: null,
     fabricNote: null,
     liningNote: null,
+    fabricItemId: null,
+    liningItemId: null,
     nextAppointment: null,
     designId: DESIGN_ID,
     patternVersionId: VERSION_ID,

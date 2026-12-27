@@ -1,4 +1,5 @@
 /** The amber banner above the list that names the items running out, so a purchase is not forgotten. */
+import { stockItemLabel } from "@tafsila/utils";
 import type { StockItem } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -20,9 +21,7 @@ export function LowStockBanner({ items }: Readonly<LowStockBannerProps>): ReactE
   const t = useTranslations("stock.low");
   const quantity = useQuantityText();
   if (items.length === 0) return null;
-  const names = items
-    .map((item) => `${[item.name, item.colour].filter(Boolean).join(" · ")} (${quantity(item)})`)
-    .join(" · ");
+  const names = items.map((item) => `${stockItemLabel(item)} (${quantity(item)})`).join(" · ");
   return (
     <section
       aria-label={t("label")}
