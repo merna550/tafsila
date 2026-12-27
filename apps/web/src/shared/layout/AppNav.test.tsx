@@ -18,7 +18,7 @@ describe("AppNav", () => {
   });
 
   it("marks nothing elsewhere and shows the initial with an account label", () => {
-    const html = renderWithIntl(<AppNavView pathname="/dashboard" initial="M" />, "en");
+    const html = renderWithIntl(<AppNavView pathname="/nowhere" initial="M" />, "en");
     expect(html).not.toContain("aria-current");
     expect(html).toContain('aria-label="My account"');
     expect(html).toContain(">M<");

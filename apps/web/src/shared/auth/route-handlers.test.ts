@@ -41,11 +41,11 @@ beforeEach(() => {
 });
 
 describe("handleConfirm", () => {
-  it("sends a confirmed sign-up to the phone screen, which continues to the dashboard welcome", async () => {
+  it("sends a confirmed sign-up to the phone screen, which continues to the home welcome", async () => {
     verifyOtp.mockResolvedValue({ error: null });
     const response = await handleConfirm(request("/auth/confirm?token_hash=abc&type=email"));
     expect(verifyOtp).toHaveBeenCalledWith({ type: "email", token_hash: "abc" });
-    expect(target(response)).toBe("/verify?next=%2Fdashboard%3Fwelcome%3D1");
+    expect(target(response)).toBe("/verify?next=%2Fhome%3Fwelcome%3D1");
   });
 
   it("sends a recovery link to the reset form", async () => {
@@ -76,9 +76,9 @@ describe("handleCallback", () => {
       data: { user: { created_at: "2020-01-01T00:00:00Z" } },
       error: null,
     });
-    const response = await handleCallback(request("/auth/callback?code=c1&next=%2Fdashboard"));
+    const response = await handleCallback(request("/auth/callback?code=c1&next=%2Fhome"));
     expect(exchangeCodeForSession).toHaveBeenCalledWith("c1");
-    expect(target(response)).toBe("/dashboard");
+    expect(target(response)).toBe("/home");
   });
 
   it("never follows an off-site next", async () => {
@@ -87,7 +87,7 @@ describe("handleCallback", () => {
       error: null,
     });
     const response = await handleCallback(request("/auth/callback?code=c1&next=https%3A%2F%2Fevil.com"));
-    expect(target(response)).toBe("/dashboard");
+    expect(target(response)).toBe("/home");
   });
 
   it("sends a failed exchange or a missing code to sign-in with the link notice", async () => {

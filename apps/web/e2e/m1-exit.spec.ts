@@ -28,7 +28,7 @@ async function verifyPhone(page: Page, t: Messages): Promise<void> {
     page.getByRole("button", { name: t.phoneVerification.code.confirm, exact: true }).click(),
   ]);
   expect(response.status(), await response.text()).toBe(200);
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/home$/);
 }
 
 test.describe("M1 exit check", () => {
@@ -67,8 +67,8 @@ test.describe("M1 exit check", () => {
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
     await expect(page.getByText(m.save.saved, { exact: true })).toBeVisible();
 
-    // Sign out (the button lives on the dashboard); the client page is guarded.
-    await page.goto(`${prefix}/dashboard`);
+    // Sign out (the button lives in settings); the client page is guarded.
+    await page.goto(`${prefix}/settings`);
     await page.getByRole("button", { name: t.auth.signOut }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto(profileUrl);

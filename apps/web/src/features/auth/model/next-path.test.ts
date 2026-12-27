@@ -3,15 +3,15 @@ import { resolveNextPath } from "./next-path";
 
 describe("resolveNextPath", () => {
   it("keeps a same-site path and drops the English prefix", () => {
-    expect(resolveNextPath("/dashboard")).toBe("/dashboard");
-    expect(resolveNextPath("/en/dashboard")).toBe("/dashboard");
-    expect(resolveNextPath("/en")).toBe("/dashboard");
+    expect(resolveNextPath("/home")).toBe("/home");
+    expect(resolveNextPath("/en/home")).toBe("/home");
+    expect(resolveNextPath("/en")).toBe("/home");
   });
 
   it.each(["//evil.com", "https://evil.com", "/\\evil.com", "", null, undefined])(
-    "falls back to the dashboard for %s",
+    "falls back to the home for %s",
     (value) => {
-      expect(resolveNextPath(value)).toBe("/dashboard");
+      expect(resolveNextPath(value)).toBe("/home");
     },
   );
 });

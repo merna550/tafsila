@@ -17,7 +17,7 @@ test.describe("admin area", () => {
     // The mail subject used to confirm the account is Arabic, so this flow runs in the Arabic desktop project only.
     test.skip(testInfo.project.name !== "ar-desktop");
     await signUpAndConfirm(page, ar, "", newEmail());
-    await page.goto("/dashboard");
+    await page.goto("/home");
     await expect(page.getByRole("link", { name: ar.nav.admin })).toHaveCount(0);
     await page.goto("/admin/users");
     await expect(page.getByRole("heading", { name: ar.notFound.title })).toBeVisible();
@@ -27,7 +27,7 @@ test.describe("admin area", () => {
   test("the admin sees the link, the stat tiles and the users table", async ({ page }, testInfo) => {
     const { prefix, t } = projectLocale(testInfo);
     await signInAsAdmin(page, t, prefix);
-    await page.goto(`${prefix}/dashboard`);
+    await page.goto(`${prefix}/home`);
     await page.getByRole("link", { name: t.nav.admin }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
     await expect(page.getByTestId("workshop-shell")).toBeVisible();

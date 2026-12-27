@@ -8,9 +8,9 @@ export type ConfirmType = "signup" | "email" | "recovery";
 export const LINK_FAILED_PATH = "/sign-in?error=link";
 /** The reset form, opened with the recovery session. */
 export const RESET_PASSWORD_PATH = "/reset-password";
-/** The dashboard with the flag that fires `signup_completed` once. */
+/** The start page with the flag that fires `signup_completed` once. */
 export const WELCOME_PATH = `${DEFAULT_AFTER_SIGN_IN}?welcome=1`;
-/** The phone verification screen (skippable); it opens `next` afterwards, here the welcome dashboard. */
+/** The phone verification screen (skippable); it opens `next` afterwards, here the welcome start page. */
 export const VERIFY_PHONE_PATH = "/verify";
 
 /**
@@ -41,15 +41,15 @@ export function parseConfirmType(value: string | null): ConfirmType | null {
  * Chooses the page after a mail link was verified.
  *
  * @param type - The verified link type.
- * @returns The reset form for recovery links, otherwise the verify-phone screen that continues to the welcome dashboard.
+ * @returns The reset form for recovery links, otherwise the verify-phone screen that continues to the welcome start page.
  */
 export function confirmDestination(type: ConfirmType): string {
   return type === "recovery" ? RESET_PASSWORD_PATH : verifyThen(WELCOME_PATH);
 }
 
 /**
- * Chooses the page after Google sign-in: new accounts go to the verify-phone screen and then the welcome dashboard,
- * others go to `next` or the dashboard.
+ * Chooses the page after Google sign-in: new accounts go to the verify-phone screen and then the welcome start page,
+ * others go to `next` or the start page.
  *
  * @param next - Raw `next` query value (only same-site paths are followed).
  * @param createdAt - ISO time the account was created.
