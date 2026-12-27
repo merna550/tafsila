@@ -56,7 +56,9 @@ function toOrder(row: OrderDbRow): Order {
     title: row.title,
     garmentType: row.garmentType,
     fabricNote: row.fabricNote,
+    fabricItemId: row.fabricItemId,
     liningNote: row.liningNote,
+    liningItemId: row.liningItemId,
     nextAppointment:
       row.nextAppointmentAt && row.nextAppointmentKind
         ? { at: row.nextAppointmentAt.toISOString(), kind: row.nextAppointmentKind }

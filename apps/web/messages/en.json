@@ -2438,6 +2438,17 @@
     }
   },
   "stock": {
+    "picker": {
+      "placeholder": "Pick from stock or type",
+      "fabricList": "Fabrics in stock",
+      "liningList": "Linings in stock",
+      "left": "{quantity} left",
+      "empty": "None left",
+      "add": "Add to stock",
+      "addNamed": "Add “{name}” to stock",
+      "fromStock": "From stock",
+      "fromStockLeft": "From stock · {quantity} left"
+    },
     "title": "Fabric and leftovers",
     "summary": {
       "count": "{count, plural, one {# item} other {# items}}",

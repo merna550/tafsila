@@ -2430,6 +2430,17 @@
     }
   },
   "stock": {
+    "picker": {
+      "placeholder": "اختاري من المخزن أو اكتبي",
+      "fabricList": "الأقمشة في المخزن",
+      "liningList": "البطانات في المخزن",
+      "left": "المتبقي {quantity}",
+      "empty": "خلص من المخزن",
+      "add": "أضيفي للمخزن",
+      "addNamed": "أضيفي «{name}» للمخزن",
+      "fromStock": "من المخزن",
+      "fromStockLeft": "من المخزن · المتبقي {quantity}"
+    },
     "title": "القماش والبواقي",
     "summary": {
       "count": "{count, plural, one {صنف واحد} two {صنفان} few {# أصناف} many {# صنفًا} other {# صنف}}",

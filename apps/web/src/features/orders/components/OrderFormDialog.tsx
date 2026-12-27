@@ -6,6 +6,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 import { isOrderFormErrorKey, type OrderFormValues } from "../model/order-form.schema";
 import { formatPounds } from "@/entities/order";
 import { remainingAfterDeposit } from "../model/order-view";
+import { OrderFabricFields } from "./OrderFabricFields";
 import { OrderMeasurementsField } from "./OrderMeasurementsField";
 import { OrderPatternField } from "./OrderPatternField";
 
@@ -126,6 +127,8 @@ function GarmentFields({ form, text }: Readonly<GroupProps>): ReactElement {
 
 /** Props for {@link MoneyDateFields}. */
 interface MoneyDateFieldsProps extends GroupProps {
+  /** Page direction. */
+  readonly dir: "rtl" | "ltr";
   /** The link under the price field. */
   readonly priceLink?: ReactNode;
   /** True when editing: the deposit is not asked again. */
@@ -138,7 +141,13 @@ interface MoneyDateFieldsProps extends GroupProps {
  * @param props - The form, the error translator and whether it is an edit.
  * @returns The grid of fields.
  */
-function MoneyDateFields({ form, text, editing, priceLink }: Readonly<MoneyDateFieldsProps>): ReactElement {
+function MoneyDateFields({
+  form,
+  dir,
+  text,
+  editing,
+  priceLink,
+}: Readonly<MoneyDateFieldsProps>): ReactElement {
   const t = useTranslations("orders.form");
   const { errors } = form.formState;
   return (
@@ -161,12 +170,7 @@ function MoneyDateFields({ form, text, editing, priceLink }: Readonly<MoneyDateF
       <FormField label={t("dueDate")} error={text(errors.dueDate?.message)}>
         {(control) => <Input type="date" {...control} {...form.register("dueDate")} />}
       </FormField>
-      <FormField label={t("fabricNote")} error={text(errors.fabricNote?.message)}>
-        {(control) => <Input autoComplete="off" {...control} {...form.register("fabricNote")} />}
-      </FormField>
-      <FormField label={t("liningNote")} error={text(errors.liningNote?.message)}>
-        {(control) => <Input autoComplete="off" {...control} {...form.register("liningNote")} />}
-      </FormField>
+      <OrderFabricFields form={form} dir={dir} text={text} />
     </div>
   );
 }
@@ -197,7 +201,7 @@ function OrderFormFields(props: Readonly<OrderFormFieldsProps>): ReactElement {
       <GarmentFields form={form} text={text} />
       <OrderPatternField form={form} dir={dir} error={text(errors.patternVersionId?.message)} />
       <OrderMeasurementsField form={form} dir={dir} editing={editing} text={text} />
-      <MoneyDateFields form={form} text={text} editing={editing} priceLink={priceLink} />
+      <MoneyDateFields form={form} dir={dir} text={text} editing={editing} priceLink={priceLink} />
       <FormField label={t("notes")} error={text(errors.notes?.message)}>
         {(control) => <Textarea {...control} {...form.register("notes")} />}
       </FormField>

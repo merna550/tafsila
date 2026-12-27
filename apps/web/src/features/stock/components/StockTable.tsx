@@ -1,7 +1,7 @@
 /** The stock items as a table (name and kind, width, remaining, cost, place, actions); cards under 640 px. */
 import type { StockItem } from "@tafsila/schemas";
 import { Button, Table, type TableColumn } from "@tafsila/ui";
-import { isLowStock } from "@tafsila/utils";
+import { isLowStock, stockItemLabel } from "@tafsila/utils";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -47,9 +47,7 @@ function NameCell({ item }: Readonly<{ item: StockItem }>): ReactElement {
     <span className="flex items-center gap-3">
       <Swatch item={item} />
       <span className="flex min-w-0 flex-col">
-        <strong className="truncate text-base font-semibold text-text">
-          {[item.name, item.colour].filter(Boolean).join(" · ")}
-        </strong>
+        <strong className="truncate text-base font-semibold text-text">{stockItemLabel(item)}</strong>
         <span className="truncate text-sm text-muted">{t(`${item.kind}One`)}</span>
       </span>
     </span>
@@ -86,7 +84,7 @@ function RowActions({
   onAction,
 }: Readonly<{ item: StockItem } & Pick<StockTableProps, "onAction">>): ReactElement {
   const t = useTranslations("stock.actions");
-  const name = [item.name, item.colour].filter(Boolean).join(" · ");
+  const name = stockItemLabel(item);
   return (
     <span className="flex flex-wrap justify-end">
       {(["purchase", "use", "adjust", "archive"] as const).map((action) => (

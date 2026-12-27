@@ -11,13 +11,16 @@ import type {
 } from "@tafsila/schemas";
 import { assertNoLockedChange } from "../domain/change-request-guard";
 import { AppError, NotFoundError, ValidationError } from "../domain/errors";
+import { withStockLinks } from "../domain/order-stock-link";
 import type { ClientRepository } from "../ports/client-repository";
 import type { DesignRepository } from "../ports/design-repository";
 import type { MeasurementSetRepository } from "../ports/measurement-set-repository";
 import type { PatternVersionRepository } from "../ports/pattern-version-repository";
 import type { OrderRepository } from "../ports/order-repository";
 import type { PhotoStorage } from "../ports/photo-storage";
+import type { StockRepository } from "../ports/stock-repository";
 import type { AuthContext } from "../ports/token-verifier";
+import { assertStockItemUsable } from "./order-stock-items";
 
 /** Ports the order use cases need. */
 export interface OrderDeps {
@@ -26,6 +29,7 @@ export interface OrderDeps {
   readonly designs: DesignRepository;
   readonly versions: PatternVersionRepository;
   readonly measurementSets: MeasurementSetRepository;
+  readonly stock: StockRepository;
 }
 
 /** Fields of an order that link it to a design, a pattern version and a measurement set. */
@@ -112,6 +116,36 @@ async function resolveOrderLinks<T extends OrderLinks>(
 }
 
 /**
+ * Checks the stock items an order's fabric and lining link to (only ids that differ from the stored ones).
+ *
+ * @param deps - Stock repository.
+ * @param ctx - Verified caller.
+ * @param links - The ids of the request and the ids the order holds now (null for a new order).
+ * @throws {AppError} STOCK_ITEM_NOT_FOUND or STOCK_ITEM_ARCHIVED.
+ * @throws {ValidationError} When an item is of the wrong kind.
+ */
+async function assertStockLinks(
+  deps: Pick<OrderDeps, "stock">,
+  ctx: AuthContext,
+  links: {
+    readonly request: Pick<UpdateOrderInput, "fabricItemId" | "liningItemId">;
+    readonly current: Pick<Order, "fabricItemId" | "liningItemId"> | null;
+  },
+): Promise<void> {
+  const { request, current } = links;
+  await assertStockItemUsable(deps, ctx, {
+    id: request.fabricItemId,
+    currentId: current?.fabricItemId ?? null,
+    kind: "fabric",
+  });
+  await assertStockItemUsable(deps, ctx, {
+    id: request.liningItemId,
+    currentId: current?.liningItemId ?? null,
+    kind: "lining",
+  });
+}
+
+/**
  * Refuses a paid amount above the price.
  *
  * @param price - Price in piastres.
@@ -130,7 +164,7 @@ export function assertPaidWithinPrice(price: number, paid: number): void {
  * @param input - Validated fields.
  * @returns The stored order.
  * @throws {NotFoundError} When the client, version, design or set is missing or not the caller's.
- * @throws {AppError} ORDER_PAID_TOO_HIGH when paid is above the price.
+ * @throws {AppError} ORDER_PAID_TOO_HIGH when paid is above the price; STOCK_ITEM_NOT_FOUND or STOCK_ITEM_ARCHIVED for a stock link.
  * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
 export async function createOrder(
@@ -140,6 +174,7 @@ export async function createOrder(
 ): Promise<Order> {
   assertPaidWithinPrice(input.pricePiastres, input.paidPiastres);
   if (!(await deps.clients.get(ctx, input.clientId))) throw new NotFoundError("client");
+  await assertStockLinks(deps, ctx, { request: input, current: null });
   return deps.orders.create(ctx, await resolveOrderLinks(deps, ctx, input, input.clientId));
 }
 
@@ -187,19 +222,21 @@ export async function getOrder(
  * @param patch - Fields to change.
  * @returns The updated order.
  * @throws {NotFoundError} When missing or not the caller's.
- * @throws {AppError} ORDER_PAID_TOO_HIGH when the new price is below what was paid; PAID_FIELD_MOVED when `paidPiastres` is sent; CHANGE_REQUEST_REQUIRED when a locked field changes after approval.
+ * @throws {AppError} ORDER_PAID_TOO_HIGH when the new price is below what was paid; PAID_FIELD_MOVED when `paidPiastres` is sent; CHANGE_REQUEST_REQUIRED when a locked field changes after approval; STOCK_ITEM_NOT_FOUND or STOCK_ITEM_ARCHIVED for a stock link.
  * @throws {NotFoundError} When a linked version, design or set is not the caller's.
  * @throws {ValidationError} When the design does not match the version or the set is another client's.
  */
 export async function updateOrder(
-  deps: Pick<OrderDeps, "orders" | "designs" | "versions" | "measurementSets">,
+  deps: Pick<OrderDeps, "orders" | "designs" | "versions" | "measurementSets" | "stock">,
   ctx: AuthContext,
   id: string,
   patch: UpdateOrderInput,
 ): Promise<Order> {
-  const { paidPiastres, ...editable } = patch;
+  const { paidPiastres, ...requested } = patch;
   if (paidPiastres !== undefined) throw new AppError("PAID_FIELD_MOVED");
   const current = await getOrder(deps, ctx, id);
+  const editable = withStockLinks(current, requested);
+  await assertStockLinks(deps, ctx, { request: editable, current });
   assertPaidWithinPrice(patch.pricePiastres ?? current.pricePiastres, current.paidPiastres);
   assertNoLockedChange(current, editable);
   const updated = await deps.orders.update(

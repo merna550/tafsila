@@ -60,6 +60,9 @@ const garmentSchema = z.string().trim().min(1).max(MAX_GARMENT_LENGTH).meta({ ex
 /** Fabric or lining note: trimmed, 1 to 200 characters. */
 const fabricNoteSchema = z.string().trim().min(1).max(MAX_FABRIC_NOTE_LENGTH).meta({ example: "ساتان أسود" });
 
+/** The stock item a fabric or lining note was picked from (SRS FR-WS-05); the note stays the agreed text. */
+const stockItemLink = z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000d1" });
+
 /** The pattern and measurement links an order can hold (all optional ids). */
 const linkFields = {
   designId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000f2" }),
@@ -83,7 +86,13 @@ export const orderSchema = z.object({
   title: titleSchema,
   garmentType: garmentSchema.nullable(),
   fabricNote: fabricNoteSchema.nullable(),
+  fabricItemId: stockItemLink
+    .nullable()
+    .meta({ description: "Stock item the fabric was picked from; null when typed by hand" }),
   liningNote: fabricNoteSchema.nullable(),
+  liningItemId: stockItemLink
+    .nullable()
+    .meta({ description: "Stock item the lining was picked from; null when typed by hand" }),
   nextAppointment: appointmentSchema.nullable(),
   designId: linkFields.designId.nullable(),
   patternVersionId: linkFields.patternVersionId.nullable(),
@@ -110,21 +119,32 @@ export const orderSchema = z.object({
 export type Order = z.infer<typeof orderSchema>;
 
 /** Body of POST /api/orders. `paidPiastres` is the deposit taken now. */
-export const createOrderInputSchema = z.object({
-  clientId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000a1" }),
-  title: titleSchema,
-  pricePiastres: piastres.default(0),
-  paidPiastres: piastres.default(0),
-  dueDate: dueDateSchema.optional(),
-  notes: notesSchema.optional(),
-  garmentType: garmentSchema.optional(),
-  fabricNote: fabricNoteSchema.optional(),
-  liningNote: fabricNoteSchema.optional(),
-  nextAppointment: appointmentSchema.optional(),
-  designId: linkFields.designId.optional(),
-  patternVersionId: linkFields.patternVersionId.optional(),
-  measurementSetId: linkFields.measurementSetId.optional(),
-});
+export const createOrderInputSchema = z
+  .object({
+    clientId: z.uuid().meta({ example: "00000000-0000-4000-8000-0000000000a1" }),
+    title: titleSchema,
+    pricePiastres: piastres.default(0),
+    paidPiastres: piastres.default(0),
+    dueDate: dueDateSchema.optional(),
+    notes: notesSchema.optional(),
+    garmentType: garmentSchema.optional(),
+    fabricNote: fabricNoteSchema.optional(),
+    fabricItemId: stockItemLink.optional(),
+    liningNote: fabricNoteSchema.optional(),
+    liningItemId: stockItemLink.optional(),
+    nextAppointment: appointmentSchema.optional(),
+    designId: linkFields.designId.optional(),
+    patternVersionId: linkFields.patternVersionId.optional(),
+    measurementSetId: linkFields.measurementSetId.optional(),
+  })
+  .refine((value) => !value.fabricItemId || value.fabricNote, {
+    message: "A fabric item needs its fabric note",
+    path: ["fabricItemId"],
+  })
+  .refine((value) => !value.liningItemId || value.liningNote, {
+    message: "A lining item needs its lining note",
+    path: ["liningItemId"],
+  });
 
 /** Parsed create-order body. */
 export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;
@@ -141,7 +161,9 @@ export const updateOrderInputSchema = z
     notes: notesSchema.nullable().optional(),
     garmentType: garmentSchema.nullable().optional(),
     fabricNote: fabricNoteSchema.nullable().optional(),
+    fabricItemId: stockItemLink.nullable().optional(),
     liningNote: fabricNoteSchema.nullable().optional(),
+    liningItemId: stockItemLink.nullable().optional(),
     nextAppointment: appointmentSchema.nullable().optional(),
     designId: linkFields.designId.nullable().optional(),
     patternVersionId: linkFields.patternVersionId.nullable().optional(),

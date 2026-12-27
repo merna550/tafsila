@@ -124,6 +124,8 @@ function orderJson(mock: ApprovalMock): Record<string, unknown> {
     garmentType: "Abaya",
     fabricNote: mock.order.fabricNote,
     liningNote: null,
+    fabricItemId: null,
+    liningItemId: null,
     nextAppointment: null,
     designId: null,
     patternVersionId: null,

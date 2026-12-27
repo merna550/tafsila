@@ -161,6 +161,23 @@ function differencesOf(order: OrderRow, write: ChangeRequestWrite): Record<strin
 }
 
 /**
+ * The stock link after a change request: a new text replaces the link too, so an absent id clears the old one (like the
+ * database function); without a new text the link stays.
+ *
+ * @param note - The new text, when the request changes it.
+ * @param itemId - The item the new text was picked from.
+ * @param current - The link the order holds now.
+ * @returns The link to store.
+ */
+function linkAfter(
+  note: string | undefined,
+  itemId: string | undefined,
+  current: string | null,
+): string | null {
+  return note === undefined ? current : (itemId ?? null);
+}
+
+/**
  * Applies a change request's fields to the stored order.
  *
  * @param store - Shared fake database.
@@ -174,7 +191,9 @@ function applyChanges(store: MemoryStore, order: OrderRow, write: ChangeRequestW
     pricePiastres: changes.pricePiastres ?? order.pricePiastres,
     dueDate: changes.dueDate ?? order.dueDate,
     fabricNote: changes.fabricNote ?? order.fabricNote,
+    fabricItemId: linkAfter(changes.fabricNote, changes.fabricItemId, order.fabricItemId),
     liningNote: changes.liningNote ?? order.liningNote,
+    liningItemId: linkAfter(changes.liningNote, changes.liningItemId, order.liningItemId),
     patternVersionId: changes.patternVersionId ?? order.patternVersionId,
     designId: changes.patternVersionId ? write.designId : order.designId,
     updatedAt: write.now.toISOString(),

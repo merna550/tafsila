@@ -10215,6 +10215,15 @@
                       "maxLength": 200,
                       "example": "ساتان أسود"
                     },
+                    "fabricItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the fabric was picked from; null when typed by hand"
+                    },
                     "liningNote": {
                       "type": [
                         "string",
@@ -10223,6 +10232,15 @@
                       "minLength": 1,
                       "maxLength": 200,
                       "example": "ساتان أسود"
+                    },
+                    "liningItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the lining was picked from; null when typed by hand"
                     },
                     "nextAppointment": {
                       "type": [
@@ -10357,7 +10375,9 @@
                     "title",
                     "garmentType",
                     "fabricNote",
+                    "fabricItemId",
                     "liningNote",
+                    "liningItemId",
                     "nextAppointment",
                     "designId",
                     "patternVersionId",
@@ -15418,11 +15438,21 @@
                     "maxLength": 200,
                     "example": "ساتان أسود"
                   },
+                  "fabricItemId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-0000000000d1"
+                  },
                   "liningNote": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
                     "example": "ساتان أسود"
+                  },
+                  "liningItemId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-0000000000d1"
                   },
                   "nextAppointment": {
                     "type": "object",
@@ -15523,6 +15553,15 @@
                       "maxLength": 200,
                       "example": "ساتان أسود"
                     },
+                    "fabricItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the fabric was picked from; null when typed by hand"
+                    },
                     "liningNote": {
                       "type": [
                         "string",
@@ -15531,6 +15570,15 @@
                       "minLength": 1,
                       "maxLength": 200,
                       "example": "ساتان أسود"
+                    },
+                    "liningItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the lining was picked from; null when typed by hand"
                     },
                     "nextAppointment": {
                       "type": [
@@ -15665,7 +15713,9 @@
                     "title",
                     "garmentType",
                     "fabricNote",
+                    "fabricItemId",
                     "liningNote",
+                    "liningItemId",
                     "nextAppointment",
                     "designId",
                     "patternVersionId",
@@ -16820,6 +16870,15 @@
                             "maxLength": 200,
                             "example": "ساتان أسود"
                           },
+                          "fabricItemId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid",
+                            "example": "00000000-0000-4000-8000-0000000000d1",
+                            "description": "Stock item the fabric was picked from; null when typed by hand"
+                          },
                           "liningNote": {
                             "type": [
                               "string",
@@ -16828,6 +16887,15 @@
                             "minLength": 1,
                             "maxLength": 200,
                             "example": "ساتان أسود"
+                          },
+                          "liningItemId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid",
+                            "example": "00000000-0000-4000-8000-0000000000d1",
+                            "description": "Stock item the lining was picked from; null when typed by hand"
                           },
                           "nextAppointment": {
                             "type": [
@@ -16962,7 +17030,9 @@
                           "title",
                           "garmentType",
                           "fabricNote",
+                          "fabricItemId",
                           "liningNote",
+                          "liningItemId",
                           "nextAppointment",
                           "designId",
                           "patternVersionId",
@@ -17672,6 +17742,15 @@
                       "maxLength": 200,
                       "example": "ساتان أسود"
                     },
+                    "fabricItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the fabric was picked from; null when typed by hand"
+                    },
                     "liningNote": {
                       "type": [
                         "string",
@@ -17680,6 +17759,15 @@
                       "minLength": 1,
                       "maxLength": 200,
                       "example": "ساتان أسود"
+                    },
+                    "liningItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the lining was picked from; null when typed by hand"
                     },
                     "nextAppointment": {
                       "type": [
@@ -17814,7 +17902,9 @@
                     "title",
                     "garmentType",
                     "fabricNote",
+                    "fabricItemId",
                     "liningNote",
+                    "liningItemId",
                     "nextAppointment",
                     "designId",
                     "patternVersionId",
@@ -18703,6 +18793,14 @@
                     "maxLength": 200,
                     "example": "ساتان أسود"
                   },
+                  "fabricItemId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-0000000000d1"
+                  },
                   "liningNote": {
                     "type": [
                       "string",
@@ -18711,6 +18809,14 @@
                     "minLength": 1,
                     "maxLength": 200,
                     "example": "ساتان أسود"
+                  },
+                  "liningItemId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-0000000000d1"
                   },
                   "nextAppointment": {
                     "type": [
@@ -18819,6 +18925,15 @@
                       "maxLength": 200,
                       "example": "ساتان أسود"
                     },
+                    "fabricItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the fabric was picked from; null when typed by hand"
+                    },
                     "liningNote": {
                       "type": [
                         "string",
@@ -18827,6 +18942,15 @@
                       "minLength": 1,
                       "maxLength": 200,
                       "example": "ساتان أسود"
+                    },
+                    "liningItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the lining was picked from; null when typed by hand"
                     },
                     "nextAppointment": {
                       "type": [
@@ -18961,7 +19085,9 @@
                     "title",
                     "garmentType",
                     "fabricNote",
+                    "fabricItemId",
                     "liningNote",
+                    "liningItemId",
                     "nextAppointment",
                     "designId",
                     "patternVersionId",
@@ -20885,6 +21011,15 @@
                       "maxLength": 200,
                       "example": "ساتان أسود"
                     },
+                    "fabricItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the fabric was picked from; null when typed by hand"
+                    },
                     "liningNote": {
                       "type": [
                         "string",
@@ -20893,6 +21028,15 @@
                       "minLength": 1,
                       "maxLength": 200,
                       "example": "ساتان أسود"
+                    },
+                    "liningItemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "example": "00000000-0000-4000-8000-0000000000d1",
+                      "description": "Stock item the lining was picked from; null when typed by hand"
                     },
                     "nextAppointment": {
                       "type": [
@@ -21027,7 +21171,9 @@
                     "title",
                     "garmentType",
                     "fabricNote",
+                    "fabricItemId",
                     "liningNote",
+                    "liningItemId",
                     "nextAppointment",
                     "designId",
                     "patternVersionId",
@@ -41419,11 +41565,21 @@
                         "maxLength": 200,
                         "example": "ساتان أبيض"
                       },
+                      "fabricItemId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Stock item the new fabric text was picked from"
+                      },
                       "liningNote": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 200,
                         "example": "بطانة قطن"
+                      },
+                      "liningItemId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Stock item the new lining text was picked from"
                       },
                       "patternVersionId": {
                         "type": "string",

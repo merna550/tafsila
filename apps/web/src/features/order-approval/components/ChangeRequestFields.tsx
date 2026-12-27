@@ -1,5 +1,6 @@
 /** The fields of the change-request dialog: price, delivery day, fabric, lining, pattern version and the reason. */
 import { FormField, Input, Select, Textarea } from "@tafsila/ui";
+import { StockItemPicker } from "@/features/stock";
 import { MAX_CHANGE_REASON } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -25,8 +26,12 @@ export interface ChangeRequestFieldsProps {
 const LINE_FIELDS = [
   { name: "price", label: "price", type: "text", mode: "decimal", ltr: true },
   { name: "dueDate", label: "due", type: "date", mode: undefined, ltr: true },
-  { name: "fabricNote", label: "fabric", type: "text", mode: undefined, ltr: false },
-  { name: "liningNote", label: "lining", type: "text", mode: undefined, ltr: false },
+] as const;
+
+/** The fabric and lining fields: free text or picked from stock. */
+const STOCK_FIELDS = [
+  { kind: "fabric", note: "fabricNote", item: "fabricItemId", label: "fabric" },
+  { kind: "lining", note: "liningNote", item: "liningItemId", label: "lining" },
 ] as const;
 
 /**
@@ -69,6 +74,38 @@ function VersionField({
 }
 
 /**
+ * The fabric and lining pickers.
+ *
+ * @param props - Values, setter and direction.
+ * @returns The two fields.
+ */
+function StockFields({
+  values,
+  onChange,
+  dir,
+}: Readonly<Pick<ChangeRequestFieldsProps, "values" | "onChange" | "dir">>): ReactElement {
+  const t = useTranslations("orderApproval.change");
+  return (
+    <>
+      {STOCK_FIELDS.map((field) => (
+        <FormField key={field.kind} label={t(field.label)}>
+          {(control) => (
+            <StockItemPicker
+              control={control}
+              kind={field.kind}
+              dir={dir}
+              text={values[field.note]}
+              itemId={values[field.item] === "" ? null : values[field.item]}
+              onChange={(pick) => onChange({ [field.note]: pick.text, [field.item]: pick.itemId ?? "" })}
+            />
+          )}
+        </FormField>
+      ))}
+    </>
+  );
+}
+
+/**
  * Draws the fields.
  *
  * @param props - Values, setter, versions and error state.
@@ -103,6 +140,7 @@ export function ChangeRequestFields({
           )}
         </FormField>
       ))}
+      <StockFields values={values} onChange={onChange} dir={dir} />
       <VersionField
         versions={versions}
         value={values.patternVersionId}

@@ -3,6 +3,7 @@ export * from "./button";
 export * from "./button-link";
 export * from "./chip";
 export * from "./checkbox";
+export * from "./combobox";
 export * from "./code-input";
 export * from "./form-field";
 export * from "./icon-button";

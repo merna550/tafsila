@@ -121,3 +121,25 @@ describe("ready size from a chart", () => {
     ).toEqual({ waistToFloor: 1055 });
   });
 });
+
+describe("stock links in the order bodies", () => {
+  const ITEM = "00000000-0000-4000-8000-0000000000d1";
+  const PICKED = { ...VALID, fabricNote: "Satin · Navy", fabricItemId: ITEM };
+
+  it("sends the picked fabric item on create and on update", () => {
+    expect(toCreateBody(PICKED)).toMatchObject({ fabricNote: "Satin · Navy", fabricItemId: ITEM });
+    expect(toUpdateBody(PICKED)).toMatchObject({ fabricNote: "Satin · Navy", fabricItemId: ITEM });
+  });
+
+  it("sends null on update and nothing on create after the text was typed over", () => {
+    const typed = { ...PICKED, fabricItemId: "" };
+    expect(toUpdateBody(typed)).toMatchObject({ fabricNote: "Satin · Navy", fabricItemId: null });
+    expect(toCreateBody(typed)).not.toHaveProperty("fabricItemId");
+  });
+
+  it("never sends an item id without its text", () => {
+    const cleared = { ...PICKED, fabricNote: "" };
+    expect(toCreateBody(cleared)).not.toHaveProperty("fabricItemId");
+    expect(toUpdateBody(cleared)).toMatchObject({ fabricNote: null, fabricItemId: null });
+  });
+});
