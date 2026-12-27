@@ -1,4 +1,5 @@
 /** The base-size chips (S to XXL) read from the default chart, with the hint under them. */
+import { Chip } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
@@ -29,16 +30,17 @@ export function SizePicker({ sizes, value, onPick, chartName }: Readonly<SizePic
       </span>
       <div role="radiogroup" aria-labelledby="size-picker-label" className="flex flex-wrap gap-2">
         {sizes.map((size) => (
-          <button
+          <Chip
             key={size}
-            type="button"
+            selected={size === value}
             role="radio"
             aria-checked={size === value}
+            aria-pressed={undefined}
             onClick={() => onPick(size)}
-            className={`min-h-11 min-w-16 rounded-md border px-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-focus ${size === value ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-text hover:bg-surface-hover"}`}
+            className="min-w-16"
           >
             {size}
-          </button>
+          </Chip>
         ))}
       </div>
       <p className="text-sm text-muted">{value ? t("hint", { size: value }) : t("pick")}</p>

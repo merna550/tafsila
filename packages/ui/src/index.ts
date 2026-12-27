@@ -14,6 +14,7 @@ export * from "./radio";
 export * from "./select";
 export * from "./switch";
 export * from "./textarea";
+export * from "./action-menu";
 export * from "./app-shell";
 export * from "./avatar";
 export * from "./badge";

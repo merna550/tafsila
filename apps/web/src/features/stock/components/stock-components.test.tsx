@@ -53,6 +53,12 @@ describe("StockTable", () => {
     const out = html(<StockTable items={[ITEM]} onAction={vi.fn()} />);
     expect(out).toContain("Log a purchase of ساتان مطفي · كحلي");
   });
+  it("keeps one visible button and puts the other actions behind a named menu", () => {
+    const out = html(<StockTable items={[ITEM]} onAction={vi.fn()} />);
+    expect(out).toContain("More actions for ساتان مطفي · كحلي");
+    expect(out).toContain('aria-haspopup="menu"');
+    expect(out).not.toContain("Adjust the count of");
+  });
   it("shows a dash for a missing cost and width", () => {
     const out = html(
       <StockTable items={[{ ...ITEM, costPiastres: null, widthCm: null }]} onAction={vi.fn()} />,

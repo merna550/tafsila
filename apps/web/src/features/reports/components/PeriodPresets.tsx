@@ -1,4 +1,5 @@
 /** The preset buttons of the period: last month, 3 months, this year, since the first order. */
+import { Chip } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { PRESETS, type PresetKey } from "../model/periods";
@@ -24,16 +25,14 @@ export function PeriodPresets({ value, onPick, busy }: Readonly<PeriodPresetsPro
   return (
     <div role="group" aria-label={t("label")} className="flex flex-wrap gap-2">
       {PRESETS.map((preset) => (
-        <button
+        <Chip
           key={preset}
-          type="button"
-          aria-pressed={value === preset}
+          selected={value === preset}
           disabled={busy && preset === "sinceFirstOrder"}
           onClick={() => onPick(preset)}
-          className="min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-text hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
         >
           {t(preset)}
-        </button>
+        </Chip>
       ))}
     </div>
   );

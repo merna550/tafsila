@@ -60,3 +60,9 @@ export const textRules = [
 /** Message for the fetch restriction. */
 export const FETCH_MESSAGE =
   "Only apps/web/src/shared/api may call fetch. Use apiRequest from shared/api so errors become ApiError.";
+
+/** Button rule: a hand-styled `<button className>` in the web app is a sixth button look; use the shared components. */
+export const buttonRules = entries(
+  ["JSXOpeningElement[name.name='button']:has(JSXAttribute[name.name='className'])"],
+  "Hand-styled button. Use Button, IconButton or Chip from @tafsila/ui; if it truly cannot, add the file with a one-line reason to eslint-rules/button-allowlist.mjs.",
+);

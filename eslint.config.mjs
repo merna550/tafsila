@@ -6,7 +6,8 @@ import sonarjs from "eslint-plugin-sonarjs";
 import importPlugin from "eslint-plugin-import-x";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
-import { FETCH_MESSAGE, textRules, tokenRules } from "./eslint-rules/frontend.mjs";
+import { FETCH_MESSAGE, buttonRules, textRules, tokenRules } from "./eslint-rules/frontend.mjs";
+import { BUTTON_ALLOWLIST } from "./eslint-rules/button-allowlist.mjs";
 
 export default tseslint.config(
   {
@@ -113,6 +114,21 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // One button system (#519): no hand-styled <button className> in the web app (packages/ui is where buttons live).
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "**/*.stories.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules, ...buttonRules] },
+  },
+  // The few files that may keep a raw button; each has a one-line reason in the allow-list (ESLint rejects an empty `files`).
+  ...(BUTTON_ALLOWLIST.length > 0
+    ? [
+        {
+          files: BUTTON_ALLOWLIST.map((entry) => entry.file),
+          rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules] },
+        },
+      ]
+    : []),
   {
     // Engine purity (SRS §3.3, decision 124): same input, same output, so no randomness and no clock.
     files: ["packages/engine/src/**/*.ts"],

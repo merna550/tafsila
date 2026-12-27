@@ -1,6 +1,6 @@
 /** Chip: a standalone toggle pill (filters, kinds); selection is exposed with `aria-pressed`. */
 import type { ButtonHTMLAttributes, ReactElement } from "react";
-import { FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
+import { DISABLED, FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
 
 /** Props for {@link Chip}: native button props plus the selected state. */
 export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -24,6 +24,7 @@ export function Chip({ selected, className, type = "button", ...rest }: Readonly
       ? "border-transparent bg-primary-soft text-primary"
       : "border-line bg-surface text-text hover:bg-surface-hover",
     FOCUS_RING,
+    DISABLED,
     className,
   );
   return <button type={type} aria-pressed={selected} className={classes} {...rest} />;

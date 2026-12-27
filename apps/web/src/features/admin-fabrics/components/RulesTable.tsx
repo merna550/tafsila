@@ -1,9 +1,10 @@
 /** The rule list ordered by priority: the conditions, the effect, the shown reason and the edit and delete actions. */
 import type { AdminFabricRule } from "@tafsila/schemas";
-import { Badge, Button, Table, type TableColumn } from "@tafsila/ui";
+import { ActionMenu, Badge, Button, Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { pickLocalized, type TextLocale } from "@/features/fabric";
+import { useDirection } from "@/shared/i18n";
 import { pathLabelKey, valueLabelKey } from "../model/condition-builder";
 import { effectBounds } from "../model/rule-view";
 
@@ -58,6 +59,7 @@ function ConditionList({ conditions }: Readonly<ConditionListProps>): ReactEleme
 export function RulesTable({ rules, locale, onEdit, onDelete }: Readonly<RulesTableProps>): ReactElement {
   const t = useTranslations("admin.fabricRules");
   const props = useTranslations("fabric.recommend.properties");
+  const dir = useDirection();
   const columns: TableColumn<AdminFabricRule>[] = [
     { id: "when", header: t("columns.when"), cell: (r) => <ConditionList conditions={r.when} /> },
     {
@@ -92,9 +94,19 @@ export function RulesTable({ rules, locale, onEdit, onDelete }: Readonly<RulesTa
           <Button variant="text" onClick={() => onEdit(r)} aria-label={t("editNamed", { id: r.id })}>
             {t("editAction")}
           </Button>
-          <Button variant="text" onClick={() => onDelete(r)} aria-label={t("deleteNamed", { id: r.id })}>
-            {t("deleteAction")}
-          </Button>
+          <ActionMenu
+            dir={dir}
+            label={t("moreFor", { id: r.id })}
+            items={[
+              {
+                key: "delete",
+                label: t("deleteAction"),
+                ariaLabel: t("deleteNamed", { id: r.id }),
+                onSelect: () => onDelete(r),
+                tone: "danger",
+              },
+            ]}
+          />
         </div>
       ),
     },

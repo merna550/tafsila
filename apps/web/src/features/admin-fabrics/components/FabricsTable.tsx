@@ -1,10 +1,10 @@
 /** The fabric list: names, the four property meters, the review status and the edit and delete actions. */
 import type { AdminFabric } from "@tafsila/schemas";
-import { Badge, Button, Table, type TableColumn } from "@tafsila/ui";
+import { ActionMenu, Badge, Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { LevelDots, SHOWN_PROPERTIES, fabricAltName, fabricName, type TextLocale } from "@/features/fabric";
-import { Link } from "@/shared/i18n";
+import { Link, useDirection } from "@/shared/i18n";
 
 /** Props of {@link FabricsTable}. */
 interface FabricsTableProps {
@@ -55,6 +55,7 @@ function NameCell({ fabric, locale }: Readonly<NameCellProps>): ReactElement {
 export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTableProps>): ReactElement {
   const t = useTranslations("admin.fabrics");
   const labels = useTranslations("fabric.recommend.properties");
+  const dir = useDirection();
   const properties = SHOWN_PROPERTIES.map((name): TableColumn<AdminFabric> => ({
     id: name,
     header: labels(name),
@@ -88,13 +89,19 @@ export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTabl
           >
             {t("edit")}
           </Link>
-          <Button
-            variant="text"
-            onClick={() => onDelete(f)}
-            aria-label={t("deleteNamed", { name: fabricName(f, locale) })}
-          >
-            {t("deleteAction")}
-          </Button>
+          <ActionMenu
+            dir={dir}
+            label={t("moreFor", { name: fabricName(f, locale) })}
+            items={[
+              {
+                key: "delete",
+                label: t("deleteAction"),
+                ariaLabel: t("deleteNamed", { name: fabricName(f, locale) }),
+                onSelect: () => onDelete(f),
+                tone: "danger",
+              },
+            ]}
+          />
         </div>
       ),
     },
