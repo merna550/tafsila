@@ -55,7 +55,7 @@ export interface ComboboxProps {
 
 /** Classes of the open list: inline under the field, so a dialog's scroll lock cannot cut it off. */
 const LIST_CLASSES =
-  "absolute inset-x-0 top-full z-popover mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-surface py-1 shadow-overlay";
+  "absolute inset-x-0 top-full z-popover mt-1 max-h-60 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-popover";
 
 /** Classes of one row. */
 const ROW_CLASSES =
