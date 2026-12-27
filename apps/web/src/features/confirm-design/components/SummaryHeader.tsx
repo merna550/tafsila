@@ -25,6 +25,10 @@ export function SummaryHeader({ result, category }: Readonly<SummaryHeaderProps>
   const picker = useTranslations("designPicker");
   return (
     <>
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 text-2xl font-bold text-text">{t("title")}</h1>
+        <p className="m-0 text-base text-muted">{t("subtitle")}</p>
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone="info">{picker(`category.${category}`)}</Badge>
         <ConfidenceBadge value={result.category.confidence} />

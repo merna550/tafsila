@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { DropZone } from "./DropZone";
+import { PhotoFlowHeader } from "./PhotoFlowHeader";
 import { PhotoGrid } from "./PhotoGrid";
 import { StartPanel } from "./StartPanel";
 import type { PhotoItem } from "../model/photo-rules";
@@ -95,5 +96,22 @@ describe("AnalysisPanel", () => {
   });
   it("links to the confirmation when done", () => {
     expect(render("done")).toContain('href="/en/designs/d1/confirm"');
+  });
+});
+
+describe("PhotoFlowHeader", () => {
+  it("marks the review step as current with the photo step done", () => {
+    const html = renderWithIntl(<PhotoFlowHeader current="review" />, "en");
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).toMatch(/data-state="current" aria-current="step"[^>]*>.*Review/);
+    expect(html).toMatch(/data-state="done"/);
+    expect(html).toContain('href="/en/designs"');
+  });
+
+  it("marks the photo step as current and no other", () => {
+    const html = renderWithIntl(<PhotoFlowHeader current="photo" />, "ar");
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).not.toContain('data-state="done"');
+    expect(html.match(/data-state="upcoming"/g)).toHaveLength(3);
   });
 });
