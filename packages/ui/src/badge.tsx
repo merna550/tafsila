@@ -11,13 +11,13 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   readonly tone?: BadgeTone;
 }
 
-/** Tailwind classes per tone (text colour on a bordered surface keeps AA contrast). */
+/** Tailwind classes per tone (ink on its soft fill keeps AA contrast; the text says the state, not the colour alone). */
 export const BADGE_TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "border-border text-muted",
-  success: "border-success text-success",
-  warning: "border-warning text-warning",
-  danger: "border-danger text-danger",
-  info: "border-info text-info",
+  neutral: "bg-surface-hover text-muted",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
+  info: "bg-primary-soft text-primary",
 };
 
 /**
@@ -32,7 +32,7 @@ export function Badge({ tone = "neutral", className, ...rest }: Readonly<BadgePr
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-full border bg-surface px-2.5 text-xs font-medium",
+        "inline-flex items-center rounded-full px-2.5 text-xs font-medium",
         BADGE_TONE_CLASSES[tone],
         className,
       )}

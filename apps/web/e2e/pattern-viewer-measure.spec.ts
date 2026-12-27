@@ -29,8 +29,10 @@ for (const locale of ["ar", "en"] as const) {
     const tapped = await readout.innerText();
 
     // Keyboard path: the same two points from the lists give the same number.
-    await page.getByTestId("measure-from").selectOption({ index: 1 });
-    await page.getByTestId("measure-to").selectOption({ index: 2 });
+    await page.getByTestId("measure-from").getByRole("combobox").click();
+    await page.getByRole("option").nth(0).click();
+    await page.getByTestId("measure-to").getByRole("combobox").click();
+    await page.getByRole("option").nth(1).click();
     await expect(readout).toHaveText(tapped);
 
     await canvas.focus();

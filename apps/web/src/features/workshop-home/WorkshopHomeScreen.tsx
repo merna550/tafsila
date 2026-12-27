@@ -1,5 +1,6 @@
 "use client";
 /** The workshop home (`/home`, board `Home`): the morning screen with money, orders by stage, today's visits and late payments. */
+import { Reveal } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { Suspense, type ReactElement } from "react";
 import { WelcomeTracker } from "@/features/auth";
@@ -30,11 +31,14 @@ export function WorkshopHomeScreen(): ReactElement {
       <Suspense>
         <WelcomeTracker />
       </Suspense>
-      <HomeHeader now={new Date()} />
+      <Reveal>
+        <HomeHeader now={new Date()} />
+      </Reveal>
       <DataState
         isPending={home.isPending}
         error={home.error}
         isEmpty={false}
+        skeleton="cards"
         onRetry={() => void home.refetch()}
       >
         {data ? (
@@ -48,13 +52,21 @@ export function WorkshopHomeScreen(): ReactElement {
                 <NewOrderAction />
               </p>
             ) : null}
-            <HomeStatCards home={data} />
-            <OrderStageBar byStage={data.orders.byStage} />
-            <div className="grid gap-6 lg:grid-cols-2">
+            <Reveal index={1}>
+              <HomeStatCards home={data} />
+            </Reveal>
+            <Reveal index={2}>
+              <OrderStageBar byStage={data.orders.byStage} />
+            </Reveal>
+            <Reveal index={3} className="grid gap-6 lg:grid-cols-2">
               {data.monthly ? <MonthlyCollectedChart monthly={data.monthly} /> : null}
               <TodayAppointments items={data.appointmentsToday} />
-            </div>
-            {data.lateTop ? <LateRows rows={data.lateTop} /> : null}
+            </Reveal>
+            {data.lateTop ? (
+              <Reveal index={4}>
+                <LateRows rows={data.lateTop} />
+              </Reveal>
+            ) : null}
           </>
         ) : null}
       </DataState>

@@ -21,7 +21,7 @@ export function MessageBubble({ role, text }: Readonly<MessageBubbleProps>): Rea
     <p
       data-testid={`chat-${role}`}
       className={`w-fit max-w-full whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm ${
-        own ? "self-start bg-primary/10 text-text" : "self-end border border-border bg-surface text-text"
+        own ? "self-start bg-primary/10 text-text" : "self-end border border-line bg-surface text-text"
       }`}
     >
       {text}

@@ -1,5 +1,5 @@
 /** The "Measurements" section of the profile: count, "new measurements" link, the newest set expanded, older ones as rows. */
-import { EmptyState } from "@tafsila/ui";
+import { ButtonLink, EmptyState } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "@/shared/i18n";
@@ -39,12 +39,9 @@ export function MeasurementSetsSection({
         <h2 className="text-xl font-semibold text-text">
           {t("title")} <span className="text-sm font-normal text-muted">({sets.length})</span>
         </h2>
-        <Link
-          href={`/clients/${clientId}/measurements/new`}
-          className="inline-flex min-h-12 items-center rounded-md bg-primary px-5 text-lg font-semibold text-on-primary hover:bg-primary-hover"
-        >
-          {t("new")}
-        </Link>
+        <ButtonLink asChild variant="primary">
+          <Link href={`/clients/${clientId}/measurements/new`}>{t("new")}</Link>
+        </ButtonLink>
       </div>
       {latest ? (
         <ul className="flex flex-col gap-4">

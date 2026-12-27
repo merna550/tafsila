@@ -1,5 +1,6 @@
 "use client";
 /** The link from the design editor to the pattern page. */
+import { ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -19,12 +20,13 @@ export function PatternLink({
 }: Readonly<{ designId: string; clientId?: string }>): ReactElement {
   const t = useTranslations("patternPage");
   return (
-    <Link
-      href={patternHref(designId, clientId === undefined ? {} : { clientId })}
-      className="inline-flex min-h-11 items-center self-start rounded-md bg-primary px-4 font-semibold text-on-primary"
-      data-testid="view-pattern"
-    >
-      {t("viewPattern")}
-    </Link>
+    <ButtonLink asChild variant="primary">
+      <Link
+        href={patternHref(designId, clientId === undefined ? {} : { clientId })}
+        data-testid="view-pattern"
+      >
+        {t("viewPattern")}
+      </Link>
+    </ButtonLink>
   );
 }

@@ -25,7 +25,7 @@ export function RequestsBanner({ onOpen }: Readonly<RequestsBannerProps>): React
     <section
       aria-label={t("title")}
       data-testid="requests-banner"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-primary-soft px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-primary-soft px-4 py-3"
     >
       <p className="text-base font-bold text-text">{t("banner", { count })}</p>
       <Button variant="secondary" onClick={onOpen}>

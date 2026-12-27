@@ -55,7 +55,7 @@ export function CostLineRow({ line, total, onChange, onRemove }: Readonly<CostLi
           value={line.label}
           onChange={(event) => onChange({ label: event.target.value })}
         />
-        <IconButton label={t("removeLine", { kind })} variant="ghost" onClick={onRemove}>
+        <IconButton label={t("removeLine", { kind })} variant="text" onClick={onRemove}>
           <CloseIcon />
         </IconButton>
       </div>

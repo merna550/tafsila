@@ -1,5 +1,5 @@
 /** The fabric editor form: names, id (new fabrics only), the property pickers, care notes and the "reviewed" box. */
-import { Button, FormField, Input } from "@tafsila/ui";
+import { Button, ButtonLink, FormField, Input } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
@@ -79,12 +79,9 @@ function FormActions({ pending }: Readonly<{ pending: boolean }>): ReactElement 
       <Button type="submit" disabled={pending}>
         {t("save")}
       </Button>
-      <Link
-        href="/admin/fabrics"
-        className="flex min-h-11 items-center rounded-md border border-border px-4 font-semibold text-text"
-      >
-        {t("cancel")}
-      </Link>
+      <ButtonLink asChild variant="secondary">
+        <Link href="/admin/fabrics">{t("cancel")}</Link>
+      </ButtonLink>
     </div>
   );
 }

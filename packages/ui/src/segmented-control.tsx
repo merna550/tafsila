@@ -1,7 +1,8 @@
 "use client";
 /** SegmentedControl: a small row of exclusive choices (a filter), each a toggle button with `aria-pressed`. */
-import type { ReactElement, ReactNode } from "react";
-import { FOCUS_RING, cx } from "./styles";
+import { useRef, type ReactElement, type ReactNode } from "react";
+import { FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
+import { indicatorStyle, useSlidingIndicator } from "./use-sliding-indicator";
 
 /** One choice of a {@link SegmentedControl}. */
 export interface Segment<Value extends string> {
@@ -40,12 +41,21 @@ export function SegmentedControl<Value extends string>({
   label,
   className,
 }: Readonly<SegmentedControlProps<Value>>): ReactElement {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const box = useSlidingIndicator(groupRef, '[aria-pressed="true"]', value);
   return (
     <div
+      ref={groupRef}
       role="group"
       aria-label={label}
-      className={cx("inline-flex gap-1 rounded-md bg-surface-hover p-1", className)}
+      className={cx("relative inline-flex gap-1 rounded-md bg-surface-hover p-1", className)}
     >
+      <span
+        aria-hidden="true"
+        data-indicator
+        style={indicatorStyle(box)}
+        className="pointer-events-none absolute start-0 top-1 bottom-1 rounded-md bg-surface shadow-card transition-transform duration-base ease-standard"
+      />
       {options.map((option) => {
         const pressed = option.value === value;
         return (
@@ -55,8 +65,8 @@ export function SegmentedControl<Value extends string>({
             aria-pressed={pressed}
             onClick={() => onChange(option.value)}
             className={cx(
-              "min-h-11 rounded-md px-4 text-base font-semibold",
-              pressed ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
+              `relative min-h-11 rounded-md px-4 text-base font-semibold ${PRESS_CLASSES}`,
+              pressed ? "text-text" : "text-muted hover:text-text",
               FOCUS_RING,
             )}
           >

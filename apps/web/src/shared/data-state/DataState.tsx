@@ -1,5 +1,5 @@
 /** The three-states pattern: loading (Skeleton), empty (EmptyState) or error (ErrorState) instead of the data screen. */
-import { EmptyState, Skeleton } from "@tafsila/ui";
+import { EmptyState, Skeleton, type SkeletonVariant } from "@tafsila/ui";
 import type { ReactElement, ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiErrorView, routeError } from "../error-display";
@@ -21,6 +21,8 @@ export interface DataStateProps {
   readonly emptyDescription?: string;
   /** Optional action of the empty state, for example "Add the first client". */
   readonly emptyAction?: ReactNode;
+  /** Loading shape that matches the screen: "table" (default), "cards", "board" or "profile". */
+  readonly skeleton?: SkeletonVariant;
   /** The data screen, rendered only when loaded and not empty. */
   readonly children: ReactNode;
 }
@@ -41,12 +43,13 @@ export function DataState({
   emptyTitle,
   emptyDescription,
   emptyAction,
+  skeleton = "table",
   children,
 }: Readonly<DataStateProps>): ReactElement {
   const t = useTranslations("errors");
   const locale = useLocale() as Locale;
   if (error) return <ApiErrorView route={routeError(error, "load", locale)} onRetry={onRetry} />;
-  if (isPending) return <Skeleton variant="table" />;
+  if (isPending) return <Skeleton variant={skeleton} />;
   if (isEmpty) {
     return (
       <EmptyState title={emptyTitle ?? t("emptyTitle")} description={emptyDescription} action={emptyAction} />

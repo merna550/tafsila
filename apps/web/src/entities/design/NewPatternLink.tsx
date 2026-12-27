@@ -1,5 +1,5 @@
 /** "New pattern" link: opens the garment-type step, for a client when her id is given. */
-import { BUTTON_VARIANT_CLASSES, PlusIcon } from "@tafsila/ui";
+import { ButtonLink, PlusIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -40,12 +40,11 @@ export function NewPatternLink({
 }: Readonly<NewPatternLinkProps>): ReactElement {
   const t = useTranslations("designs");
   return (
-    <Link
-      href={newPatternHref(clientId)}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-base font-semibold focus-visible:outline-2 focus-visible:outline-focus ${BUTTON_VARIANT_CLASSES[variant]} ${className ?? ""}`}
-    >
-      <PlusIcon className="size-5" />
-      {label ?? t("new")}
-    </Link>
+    <ButtonLink asChild variant={variant} className={className}>
+      <Link href={newPatternHref(clientId)}>
+        <PlusIcon className="size-5" />
+        {label ?? t("new")}
+      </Link>
+    </ButtonLink>
   );
 }

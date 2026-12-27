@@ -9,7 +9,8 @@ export interface DialogProps extends ModalProps {
 }
 
 /** Centres the panel without physical-direction classes. */
-const DIALOG_PANEL = "inset-0 m-auto h-fit max-h-11/12 w-11/12 rounded-lg";
+const DIALOG_PANEL =
+  "inset-0 m-auto h-fit max-h-11/12 w-11/12 rounded-lg state-open:animate-pop-in state-closed:animate-pop-out";
 
 /** Maximum width per `width` value. */
 export const DIALOG_WIDTH = { narrow: "max-w-md", wide: "max-w-2xl", "extra-wide": "max-w-4xl" } as const;

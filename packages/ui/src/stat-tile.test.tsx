@@ -41,6 +41,17 @@ describe("StatTile", () => {
   });
 });
 
+describe("StatTile countUp", () => {
+  it("renders the final formatted value for screen readers and the same first frame visually", () => {
+    const html = renderToStaticMarkup(
+      <dl>
+        <StatTile label="a" countUp={1250} format={(n) => `${n} EGP`} />
+      </dl>,
+    );
+    expect(html).toContain('<span class="sr-only">1250 EGP</span><span aria-hidden="true">1250 EGP</span>');
+  });
+});
+
 describe("SegmentedControl", () => {
   const options = [
     { value: "all", label: "All" },

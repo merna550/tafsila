@@ -47,7 +47,7 @@ export function DeclineRequestDialog({
           <Button variant="secondary" disabled={pending} onClick={() => onConfirm(true)}>
             {t("withMessage")}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="text" onClick={onClose}>
             {t("cancel")}
           </Button>
         </>

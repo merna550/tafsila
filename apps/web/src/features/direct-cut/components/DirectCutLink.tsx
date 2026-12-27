@@ -30,7 +30,7 @@ export function DirectCutLink({ href, disabled }: Readonly<DirectCutLinkProps>):
           aria-disabled="true"
           aria-describedby="direct-cut-disabled-reason"
           data-testid="open-direct-cut-disabled"
-          className={`${BUTTON} cursor-not-allowed border border-border bg-surface-hover text-muted`}
+          className={`${BUTTON} cursor-not-allowed bg-surface-hover text-muted`}
         >
           {t("label")}
         </span>
@@ -44,7 +44,7 @@ export function DirectCutLink({ href, disabled }: Readonly<DirectCutLinkProps>):
     <Link
       href={href}
       data-testid="open-direct-cut"
-      className={`${BUTTON} border border-border bg-surface text-text hover:bg-surface-hover`}
+      className={`${BUTTON} bg-primary-soft text-primary-hover hover:bg-surface-hover`}
     >
       {t("label")}
     </Link>

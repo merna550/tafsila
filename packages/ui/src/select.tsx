@@ -1,6 +1,6 @@
 /** Select: a themed dropdown built on Radix Select (keyboard, typeahead and screen-reader support included). */
 import * as RadixSelect from "@radix-ui/react-select";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "./icons";
 import { FIELD_BASE, cx } from "./styles";
 
@@ -26,6 +26,10 @@ export interface SelectProps {
   readonly onValueChange?: (value: string) => void;
   /** Text shown while nothing is chosen (already translated). */
   readonly placeholder?: string;
+  /** Text shown in the open list when `options` is empty, for example "No options yet" (already translated). */
+  readonly emptyLabel?: string;
+  /** Slot under `emptyLabel` for an action that fills the list, for example an "Add" button. */
+  readonly emptyAction?: ReactNode;
   /** Id of the trigger, so a label can point at it. */
   readonly id?: string;
   /** Form field name (renders a hidden native select for forms). */
@@ -46,11 +50,32 @@ export interface SelectProps {
 
 /** Classes of the open list. */
 const CONTENT_CLASSES =
-  "z-popover max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-border bg-surface shadow-overlay";
+  "z-popover origin-(--radix-select-content-transform-origin) state-open:animate-pop-in state-closed:animate-pop-out max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-line bg-surface shadow-popover";
 
 /** Classes of one option. */
 const ITEM_CLASSES =
   "relative flex min-h-11 cursor-pointer select-none items-center gap-2 ps-8 pe-3 text-base text-text outline-none data-highlighted:bg-surface-hover data-disabled:opacity-50";
+
+/**
+ * Renders what the open list shows when there are no options: a short label and a slot for an action.
+ *
+ * @param props - The label and the action.
+ * @param props.label - Text such as "No options yet" (already translated).
+ * @param props.action - Action that fills the list, for example an "Add" button.
+ * @returns The empty-state block, or nothing when both are missing.
+ */
+export function SelectEmpty({
+  label,
+  action,
+}: Readonly<{ label?: string; action?: ReactNode }>): ReactElement | null {
+  if (label === undefined && action === undefined) return null;
+  return (
+    <div className="flex flex-col items-start gap-2 p-3 text-base text-muted">
+      {label !== undefined && <p>{label}</p>}
+      {action}
+    </div>
+  );
+}
 
 /**
  * Renders a dropdown of options.
@@ -63,6 +88,8 @@ const ITEM_CLASSES =
 export function Select({
   options,
   placeholder,
+  emptyLabel,
+  emptyAction,
   id,
   className,
   dir,
@@ -88,6 +115,7 @@ export function Select({
       <RadixSelect.Portal>
         <RadixSelect.Content position="popper" sideOffset={4} className={CONTENT_CLASSES}>
           <RadixSelect.Viewport>
+            {options.length === 0 && <SelectEmpty label={emptyLabel} action={emptyAction} />}
             {options.map((option) => (
               <RadixSelect.Item
                 key={option.value}

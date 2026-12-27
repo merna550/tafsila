@@ -8,19 +8,20 @@ Screenshots below are the committed Storybook snapshots in `packages/ui/e2e/__sn
 
 Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tailwind palette colours fail ESLint.
 
-| Need              | Use                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page background   | `bg-background` (warm linen)                                                                                                      |
-| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                    |
-| Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                      |
-| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                 |
-| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text                                     |
-| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                                                       |
-| Lines             | `border-line` (dividers), `border-border` (control borders)                                                                       |
-| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32                                        |
-| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs                                            |
-| Elevation         | `shadow-card`, `shadow-overlay`; separation comes mostly from surface colour                                                      |
-| Layers            | `z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast` (selects and tooltips use `z-popover`, so they open above dialogs) |
+| Need              | Use                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page background   | `bg-background` (warm linen)                                                                                                                                 |
+| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                                               |
+| Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                                                 |
+| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                                            |
+| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text                                                                |
+| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                                                                                  |
+| Lines             | `border-line` (dividers, containers that need an edge), `border-border` (control borders only: inputs, checkboxes, switches)                                 |
+| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32                                                                   |
+| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs                                                                       |
+| Elevation         | `shadow-card` (cards, tables, top bar), `shadow-card-hover` (interactive card on hover), `shadow-popover` (select lists), `shadow-overlay` (dialogs, sheets) |
+| Soft status fills | `bg-success-soft`, `bg-warning-soft`, `bg-danger-soft` behind the matching text colour (badges, quiet danger button)                                         |
+| Layers            | `z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast` (selects and tooltips use `z-popover`, so they open above dialogs)                            |
 
 ## Themes
 
@@ -30,33 +31,51 @@ The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`
 
 ## Which component for what
 
-| Need                                     | Component                                            | Notes                                                                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An action                                | `Button` (`primary`, `secondary`, `ghost`, `danger`) | `min-h-11` (44px) already built in                                                                                                                    |
-| An icon-only action                      | `IconButton`                                         | needs an accessible label from messages                                                                                                               |
-| Navigation                               | `Link`                                               | never a `Button` that calls `router.push`                                                                                                             |
-| Text, long text, choices                 | `Input`, `Textarea`, `Select`                        | always inside a `FormField`                                                                                                                           |
-| Text that can also be picked from a list | `Combobox` (`options`, optional last `action` row)   | free text stays allowed; Enter on an open list picks and never submits; Escape closes the list first; the list is inline so it works inside a `Sheet` |
-| Yes/no, one of many, many of many        | `Switch`, `Radio`, `Checkbox`                        | switch for a setting that applies at once, checkbox for a form value                                                                                  |
-| A grouped block of content               | `Card`                                               | optional `title` and `footer`                                                                                                                         |
-| Status or count                          | `Badge`                                              | state is never colour alone                                                                                                                           |
-| Tabular data                             | `Table`; sections of a page: `Tabs`                  |                                                                                                                                                       |
-| A key number with its label              | `StatTile` (inside a `dl`)                           | admin overview; no story yet (baselines need Docker)                                                                                                  |
-| A filter of exclusive choices            | `SegmentedControl`                                   | toggle buttons with `aria-pressed`, not tabs (no panels)                                                                                              |
-| A picture card to pick one or several    | `OptionCardGroup` (`options` array, `multiple`)      | radio pattern for one, checkbox pattern for several; drawing slot; disabled reason shown on the card                                                  |
-| A person                                 | `Avatar`                                             |                                                                                                                                                       |
-| Blocking question or short form          | `Dialog`                                             | centred, traps focus, closes on Escape                                                                                                                |
-| Side or bottom panel (filters, menu)     | `Sheet` (`start`, `end`, `bottom`)                   | on phones prefer `bottom`                                                                                                                             |
-| Extra explanation on hover or focus      | `Tooltip`                                            | never the only place an instruction lives                                                                                                             |
-| Result of an action                      | `useToast().showToast`                               | tones `success`, `info`, `warning`, `danger`                                                                                                          |
-| Loading, empty, load failed              | `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`    | all three on every data screen; wire with `DataState` (ADR-72)                                                                                        |
-| Page frame and page title                | `AppShell`, `PageHeader`                             | `AppShell` has the banner slot used by the connection banner                                                                                          |
+| Need                                     | Component                                           | Notes                                                                                                                                                 |
+| ---------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An action                                | `Button` (`primary`, `secondary`, `text`, `danger`) | `min-h-11` (44px) already built in; one size, no `size` prop                                                                                          |
+| A link that looks like a button          | `ButtonLink` (`primary`, `secondary`, `text`)       | `asChild` around the router `Link`; never copy the button classes by hand                                                                             |
+| A filter or kind toggle                  | `Chip` (`selected` = `aria-pressed`)                | standalone pill; a grouped control is `SegmentedControl`                                                                                              |
+| An icon-only action                      | `IconButton`                                        | needs an accessible label from messages                                                                                                               |
+| Navigation                               | `Link`                                              | never a `Button` that calls `router.push`                                                                                                             |
+| Text, long text, choices                 | `Input`, `Textarea`, `Select`                       | always inside a `FormField`                                                                                                                           |
+| Text that can also be picked from a list | `Combobox` (`options`, optional last `action` row)  | free text stays allowed; Enter on an open list picks and never submits; Escape closes the list first; the list is inline so it works inside a `Sheet` |
+| Yes/no, one of many, many of many        | `Switch`, `Radio`, `Checkbox`                       | switch for a setting that applies at once, checkbox for a form value                                                                                  |
+| A grouped block of content               | `Card`                                              | optional `title` and `footer`                                                                                                                         |
+| Status or count                          | `Badge`                                             | state is never colour alone                                                                                                                           |
+| Tabular data                             | `Table`; sections of a page: `Tabs`                 |                                                                                                                                                       |
+| A key number with its label              | `StatTile` (inside a `dl`)                          | admin overview; no story yet (baselines need Docker)                                                                                                  |
+| A filter of exclusive choices            | `SegmentedControl`                                  | toggle buttons with `aria-pressed`, not tabs (no panels)                                                                                              |
+| A picture card to pick one or several    | `OptionCardGroup` (`options` array, `multiple`)     | radio pattern for one, checkbox pattern for several; drawing slot; disabled reason shown on the card                                                  |
+| A person                                 | `Avatar`                                            |                                                                                                                                                       |
+| Blocking question or short form          | `Dialog`                                            | centred, traps focus, closes on Escape                                                                                                                |
+| Side or bottom panel (filters, menu)     | `Sheet` (`start`, `end`, `bottom`)                  | on phones prefer `bottom`                                                                                                                             |
+| Extra explanation on hover or focus      | `Tooltip`                                           | never the only place an instruction lives                                                                                                             |
+| Result of an action                      | `useToast().showToast`                              | tones `success`, `info`, `warning`, `danger`                                                                                                          |
+| Loading, empty, load failed              | `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`   | all three on every data screen; wire with `DataState` (ADR-72)                                                                                        |
+| Page frame and page title                | `AppShell`, `PageHeader`                            | `AppShell` has the banner slot used by the connection banner                                                                                          |
 
 Components take already-translated strings as props; none holds literal text. If you repeat JSX twice, promote it to `packages/ui` with a test and a story rather than restyling in the feature.
 
+## Soft surfaces (issue #515)
+
+Cards, tables and the top bar have no outline: a `border-transparent` edge (kept for forced-colors mode) plus `shadow-card`. Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
+
+## Entrance, count-up and skeletons (issue #521)
+
+`Reveal` (`packages/ui`) fades a block in with a 10 px rise; `index` staggers siblings by 60 ms, capped at 8 (use `revealStyle(index)` with `animate-rise` on a tag it cannot wrap, such as an `li`). `StatTile countUp={n} format={fn}` counts from 0 in 600 ms once on mount; the final text is always in an `sr-only` span and the counting span is `aria-hidden`; reduced motion shows the final value at once. Stage bars use `origin-start animate-grow` (grows from the right in Arabic). `DataState skeleton="table|cards|board|profile"` picks a loading shape that matches the screen: `board` for orders, `cards` for home and designs, `profile` for a client, `table` (default) for lists. The shimmer moves a background, the one named exception to "opacity and transform only", and stops under reduced motion.
+
+## Motion (issue #517)
+
+Three durations (`--duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms) and one curve (`--ease-standard`, `cubic-bezier(.2,.8,.2,1)`); only `opacity` and `transform` move. Dialog, Sheet, Select, Tooltip and Toast use the `animate-*` utilities from `tokens.css` on `data-[state=open|closed]`; Sheets slide along `--dir-sign`, so start and end mirror in RTL. One global `prefers-reduced-motion: reduce` block turns all animation and transition off. Never write a duration or easing by hand; no motion library (ADR-517).
+
+### Press, lift and sliding indicator (issue #520)
+
+`press` (scale .97 while held) and `lift` (up 3px plus `shadow-card-hover`, only on devices that hover and never with reduced motion) are utilities in `tokens.css`; use the `PRESS_CLASSES` and `LIFT_CLASSES` constants from `styles.ts` in `packages/ui`, or the class names directly in the web app. `Card interactive`, enabled option cards, tab triggers, segmented buttons, order cards, start cards and sidebar items already use them. `Tabs` and `SegmentedControl` slide one `aria-hidden` indicator measured by `useSlidingIndicator` (transform only, `inset-inline-start` based so RTL works, no transition on the first paint).
+
 ## Primary and secondary actions
 
-One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (outlined) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.
+One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `text` button / `Link`. A delete trigger on a page is `secondary` and opens a confirm dialog; `danger` is used only on the confirming button of a destructive `Dialog` (there is no `dangerOutline`), never as the page's primary action.
 
 ![Button variants in RTL](images/button-variants-rtl.png)
 ![Button variants in LTR](images/button-variants-ltr.png)
@@ -94,11 +113,11 @@ Rhythm: `gap-2` inside a control group, `gap-4` between fields, `gap-6` between 
 
 Every data screen shows all three states from shared components:
 
-| State       | Component                                       | Text                                                    |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------- |
-| Loading     | `Skeleton` (`line`, `block`, `circle`, `table`) | none; `Spinner` with a label only for short waits       |
-| Empty       | `EmptyState` with a next action (a `Button`)    | says what to do, not "no data"                          |
-| Failed load | `ErrorState` with `onRetry` and `retryLabel`    | plain Arabic and the copyable reference, never a status |
+| State       | Component                                                                    | Text                                                    |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Loading     | `Skeleton` (`line`, `block`, `circle`, `table`, `cards`, `board`, `profile`) | none; `Spinner` with a label only for short waits       |
+| Empty       | `EmptyState` with a next action (a `Button`)                                 | says what to do, not "no data"                          |
+| Failed load | `ErrorState` with `onRetry` and `retryLabel`                                 | plain Arabic and the copyable reference, never a status |
 
 ![Loading in RTL](images/loading-rtl.png)
 ![EmptyState in RTL](images/empty-state-rtl.png)

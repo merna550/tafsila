@@ -24,7 +24,7 @@ export function DisplayCard({ current, onSelect }: Readonly<DisplayCardProps>): 
   return (
     <section
       aria-labelledby="settings-display"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
+      className="flex flex-col gap-4 rounded-lg border border-transparent shadow-card bg-surface p-6"
     >
       <h2 id="settings-display" className="text-xl font-semibold text-text">
         {t("title")}

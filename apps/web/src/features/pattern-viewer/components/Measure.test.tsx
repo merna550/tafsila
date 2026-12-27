@@ -35,12 +35,13 @@ describe("MeasureReadout", () => {
 });
 
 describe("MeasurePointList", () => {
-  it("has one option per snap point in each select", () => {
+  it("renders both selects as comboboxes with the start label", () => {
     const html = renderWithIntl(
       <MeasurePointList scene={scene} measure={{ active: true, points: [] }} onChange={() => undefined} />,
       "en",
     );
-    expect(html.match(/<option value="[^"]+"/g)).toHaveLength(all.length * 2);
+    expect(html.match(/role="combobox"/g)).toHaveLength(2);
+    expect(html).toContain('data-testid="measure-from"');
     expect(html).toContain('data-testid="measure-to"');
   });
 });

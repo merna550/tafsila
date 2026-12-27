@@ -64,7 +64,7 @@ function PanelButtons({
           <Button variant="secondary" onClick={onGrade}>
             {t("autoGrade", { base: chart.baseSize })}
           </Button>
-          <Button variant="dangerOutline" onClick={onDelete}>
+          <Button variant="secondary" onClick={onDelete}>
             {t("delete")}
           </Button>
         </>

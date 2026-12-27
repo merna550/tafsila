@@ -30,7 +30,7 @@ export function PeriodPresets({ value, onPick, busy }: Readonly<PeriodPresetsPro
           aria-pressed={value === preset}
           disabled={busy && preset === "sinceFirstOrder"}
           onClick={() => onPick(preset)}
-          className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
+          className="min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-text hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
         >
           {t(preset)}
         </button>

@@ -2048,6 +2048,7 @@
       "patternPhotoLink": "Start by uploading a photo",
       "design": "Design",
       "designPlaceholder": "Choose a design",
+      "noDesigns": "No designs yet. Add one from the Designs section.",
       "version": "Version",
       "versionPlaceholder": "Choose a version",
       "versionLabel": "Version {n}",

@@ -26,7 +26,7 @@ const STEPS = Array.from({ length: METER_STEPS }, (_, level) => level);
 /** Classes of one button by state. */
 const BUTTON_BASE = "min-h-11 min-w-11 flex-1 rounded-md px-2 text-base font-semibold disabled:opacity-60 ";
 const SELECTED = "border-2 border-primary bg-primary-soft text-primary";
-const UNSELECTED = "border border-border bg-surface text-text";
+const UNSELECTED = "border border-line bg-surface text-text";
 
 /**
  * Renders the group.

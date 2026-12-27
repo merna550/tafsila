@@ -65,7 +65,7 @@ export function CodeStep(props: Readonly<CodeStepProps>): ReactElement {
       {resendSeconds > 0 ? (
         <p className="-mt-3 text-muted">{t("code.resendIn", { time: formatCountdown(resendSeconds) })}</p>
       ) : (
-        <Button variant="ghost" onClick={onResend} disabled={pending} className="-mt-3 self-start">
+        <Button variant="text" onClick={onResend} disabled={pending} className="-mt-3 self-start">
           {t("code.resend")}
         </Button>
       )}

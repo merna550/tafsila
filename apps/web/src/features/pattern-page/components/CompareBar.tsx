@@ -1,6 +1,6 @@
 "use client";
 /** The bar above the version list: the hint to tick two versions and the button that opens the compare view (issue #345). */
-import { Button } from "@tafsila/ui";
+import { Button, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -27,13 +27,11 @@ export function CompareBar({ href }: Readonly<CompareBarProps>): ReactElement {
           {t("button")}
         </Button>
       ) : (
-        <Link
-          href={href}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
-          data-testid="compare-link"
-        >
-          {t("button")}
-        </Link>
+        <ButtonLink asChild variant="primary">
+          <Link href={href} data-testid="compare-link">
+            {t("button")}
+          </Link>
+        </ButtonLink>
       )}
     </div>
   );

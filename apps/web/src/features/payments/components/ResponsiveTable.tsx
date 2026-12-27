@@ -64,7 +64,7 @@ export function ResponsiveTable<Row>({
       </div>
       <ul
         aria-label={caption}
-        className="w-full divide-y divide-line overflow-hidden rounded-lg border border-border bg-surface sm:hidden"
+        className="w-full divide-y divide-line overflow-hidden rounded-lg border border-transparent shadow-card bg-surface sm:hidden"
       >
         {rows.map((row) => (
           <RowCard key={getRowKey(row)} columns={columns} row={row} />

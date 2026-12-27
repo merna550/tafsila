@@ -58,8 +58,8 @@ export const Shell: Story = {
         header={<strong className="text-lg text-primary">{text.title}</strong>}
         navigation={
           <>
-            <Button variant="ghost">{text.tabs[0]}</Button>
-            <Button variant="ghost">{text.tabs[1]}</Button>
+            <Button variant="text">{text.tabs[0]}</Button>
+            <Button variant="text">{text.tabs[1]}</Button>
           </>
         }
         navigationLabel={text.navigation}

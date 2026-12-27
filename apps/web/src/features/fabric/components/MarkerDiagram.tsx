@@ -53,7 +53,7 @@ function ZoomBar({ onZoom, usableMm }: Readonly<ZoomBarProps>): ReactElement {
       <Button variant="secondary" aria-label={t("zoomOut")} onClick={() => onZoom(1 / ZOOM_STEP)}>
         −
       </Button>
-      <Button variant="ghost" onClick={() => onZoom(null)}>
+      <Button variant="text" onClick={() => onZoom(null)}>
         {t("zoomReset")}
       </Button>
       <span className="text-sm text-muted">{t("usable", { width: formatCm(usableMm) })}</span>
@@ -148,7 +148,7 @@ export function MarkerDiagram({ scene }: Readonly<MarkerDiagramProps>): ReactEle
         aria-label={t("label")}
         data-testid="marker-diagram"
         viewBox={viewBoxAttr(view)}
-        className="h-auto w-full rounded-md border border-border bg-surface"
+        className="h-auto w-full rounded-md border border-line bg-surface"
         style={{ aspectRatio: `${full.width} / ${full.height}`, direction: "ltr" }}
       >
         <SceneShapes scene={scene} />

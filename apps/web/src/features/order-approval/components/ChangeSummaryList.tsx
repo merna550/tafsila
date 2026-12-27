@@ -40,7 +40,7 @@ export function ChangeSummaryList({ summary }: Readonly<{ summary: ChangeSummary
     summary.version ? t("diffVersion") : null,
   ].filter((line): line is string => line !== null);
   return (
-    <section aria-label={t("diffTitle")} className="rounded-md border border-border bg-background p-3">
+    <section aria-label={t("diffTitle")} className="rounded-md border border-line bg-background p-3">
       <strong className="block text-sm font-semibold text-text">{t("diffTitle")}</strong>
       {lines.length === 0 ? (
         <p className="m-0 mt-1 text-sm text-muted">{t("diffNone")}</p>

@@ -54,14 +54,14 @@ function TopShell({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-text">
       {banner ? <div data-slot="banner">{banner}</div> : null}
-      <header className="sticky top-0 z-sticky flex min-h-14 items-center gap-3 border-b border-border bg-surface px-4">
+      <header className="sticky top-0 z-sticky flex min-h-14 items-center gap-3 border-b border-line bg-surface px-4 shadow-card">
         {header}
       </header>
       <div className="flex min-w-0 flex-1 flex-col md:flex-row">
         {navigation ? (
           <nav
             aria-label={navigationLabel}
-            className="flex gap-1 overflow-x-auto border-b border-border bg-surface p-2 md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-e"
+            className="flex gap-1 overflow-x-auto border-b border-line bg-surface p-2 md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-e"
           >
             {navigation}
           </nav>

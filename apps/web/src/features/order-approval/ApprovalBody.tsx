@@ -85,7 +85,7 @@ function StaleNotice({ fields }: Readonly<{ fields: OrderApprovalState["drift"] 
   return (
     <p
       role="status"
-      className="m-0 rounded-md border border-border bg-order-waiting-soft p-3 text-order-waiting-ink"
+      className="m-0 rounded-md border border-line bg-order-waiting-soft p-3 text-order-waiting-ink"
     >
       {t("stale", { fields: fields.map((field) => t(`fields.${field}`)).join("، ") })}
     </p>

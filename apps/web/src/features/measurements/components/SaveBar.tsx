@@ -1,5 +1,5 @@
 /** The bottom row: save (disabled while an error exists), cancel, and the line that says why saving is blocked. */
-import { Button } from "@tafsila/ui";
+import { Button, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -29,12 +29,9 @@ export function SaveBar({ canSave, pending, errorCount, cancelHref }: Readonly<S
       <Button type="submit" disabled={!canSave || pending}>
         {t("submit")}
       </Button>
-      <Link
-        href={cancelHref}
-        className="inline-flex min-h-12 items-center rounded-md border border-border bg-surface px-5 text-lg font-semibold text-text hover:bg-surface-hover"
-      >
-        {t("cancel")}
-      </Link>
+      <ButtonLink asChild variant="secondary">
+        <Link href={cancelHref}>{t("cancel")}</Link>
+      </ButtonLink>
       {canSave ? null : (
         <p className="text-sm font-semibold text-danger" role="status">
           {errorCount > 0 ? t("errors", { count: errorCount }) : t("incomplete")}

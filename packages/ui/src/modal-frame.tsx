@@ -70,7 +70,7 @@ export function ModalFrame({
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger ? <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger> : null}
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-overlay bg-text/50" />
+        <RadixDialog.Overlay className="fixed inset-0 z-overlay bg-text/50 state-open:animate-fade-in state-closed:animate-fade-out" />
         <RadixDialog.Content
           dir={dir}
           onEscapeKeyDown={keepEscapeForOpenList}
@@ -83,7 +83,7 @@ export function ModalFrame({
           <div className="flex items-start justify-between gap-3">
             <RadixDialog.Title className="text-xl font-bold text-text">{title}</RadixDialog.Title>
             <RadixDialog.Close asChild>
-              <IconButton label={closeLabel} variant="ghost">
+              <IconButton label={closeLabel} variant="text">
                 <CloseIcon className="size-5" />
               </IconButton>
             </RadixDialog.Close>

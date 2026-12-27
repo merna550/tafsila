@@ -49,7 +49,7 @@ export function SectionNav({ label, items, active, onSelect }: Readonly<SectionN
             <span
               aria-hidden="true"
               className={`flex size-6 items-center justify-center rounded-full text-sm ${
-                item.done ? "bg-primary text-on-primary" : "border border-border"
+                item.done ? "bg-primary text-on-primary" : "border border-line"
               }`}
             >
               {item.done ? <CheckIcon className="size-4" /> : null}

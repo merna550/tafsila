@@ -37,7 +37,7 @@ export interface ProjectorToolbarProps {
   readonly onHelp: () => void;
 }
 
-const LINK_OUTLINE = `${LINK_BUTTON} border border-border bg-surface text-text hover:bg-surface-hover`;
+const LINK_OUTLINE = `${LINK_BUTTON} bg-primary-soft text-primary-hover hover:bg-surface-hover`;
 
 /**
  * The two line colours as a pair of toggle buttons.

@@ -1,6 +1,6 @@
-/** Card: a bordered surface that groups related content; optional header and footer slots. */
+/** Card: a soft surface (shadow, no outline) that groups related content; optional header and footer slots. */
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import { cx } from "./styles";
+import { LIFT_CLASSES, cx } from "./styles";
 
 /** Props for {@link Card}. */
 export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -8,6 +8,8 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
   readonly title?: ReactNode;
   /** Optional footer slot, for example actions. */
   readonly footer?: ReactNode;
+  /** True when the whole card is clickable: it lifts a little on hover (never with reduced motion). */
+  readonly interactive?: boolean;
 }
 
 /**
@@ -18,11 +20,20 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
  * @example
  * <Card title={t("client.details")} footer={<Button>{t("common.save")}</Button>}>...</Card>
  */
-export function Card({ title, footer, className, children, ...rest }: Readonly<CardProps>): ReactElement {
+export function Card({
+  title,
+  footer,
+  interactive,
+  className,
+  children,
+  ...rest
+}: Readonly<CardProps>): ReactElement {
   return (
     <div
       className={cx(
-        "flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card",
+        // border-transparent keeps an edge in forced-colors mode; the shadow is the visible edge
+        "flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-4 shadow-card",
+        interactive && LIFT_CLASSES,
         className,
       )}
       {...rest}

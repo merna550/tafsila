@@ -30,7 +30,8 @@ export function HomeStatCards({ home }: Readonly<HomeStatCardsProps>): ReactElem
         <StatTile
           data-testid="card-collected"
           label={t("collected")}
-          value={money(collected.thisMonthPiastres)}
+          countUp={collected.thisMonthPiastres}
+          format={money}
           hint={t(`change.${change.direction}`, { percent: change.percent })}
         />
       ) : null}
@@ -38,20 +39,21 @@ export function HomeStatCards({ home }: Readonly<HomeStatCardsProps>): ReactElem
         <StatTile
           data-testid="card-owed"
           label={t("owed")}
-          value={money(owed.piastres)}
+          countUp={owed.piastres}
+          format={money}
           hint={t("late", { amount: money(owed.latePiastres) })}
         />
       ) : null}
       <StatTile
         data-testid="card-open"
         label={t("open")}
-        value={home.orders.open}
+        countUp={home.orders.open}
         hint={t("deliveredThisWeek", { count: home.orders.deliveredThisWeek })}
       />
       <StatTile
         data-testid="card-clients"
         label={t("newClients")}
-        value={home.clients.newThisMonth}
+        countUp={home.clients.newThisMonth}
         hint={t("totalClients", { count: home.clients.total })}
       />
     </dl>

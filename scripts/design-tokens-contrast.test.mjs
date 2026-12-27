@@ -81,6 +81,8 @@ const STATUS_PAIRS = [
     `order-${stage}-soft`,
   ]),
   ["late-ink", "late-soft"],
+  ...["success", "warning", "danger"].map((tone) => [tone, `${tone}-soft`]),
+  ["ink-muted", "surface-sunken"],
 ];
 
 const THEMES = [

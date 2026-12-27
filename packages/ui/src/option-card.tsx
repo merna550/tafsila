@@ -1,7 +1,7 @@
 /** OptionCardFace: the look of one picker card (drawing, label, reason, badge), shared by the single and multiple groups. */
 import type { ReactElement, ReactNode } from "react";
 import { CheckIcon } from "./icons";
-import { FOCUS_RING, cx } from "./styles";
+import { FOCUS_RING, LIFT_CLASSES, PRESS_CLASSES, cx } from "./styles";
 
 /** Props for {@link OptionCardFace} and {@link optionCardClass}. */
 export interface OptionCardFaceProps {
@@ -22,7 +22,7 @@ export interface OptionCardFaceProps {
 }
 
 /**
- * Builds the classes of the card button (the screens draw a 2px bordered tile, 148px high).
+ * Builds the classes of the card button (a soft tile, 148px high; a ring marks the chosen one).
  *
  * @param state - Selected, disabled and low-confidence flags.
  * @param state.selected - Whether the card is chosen.
@@ -37,11 +37,12 @@ export function optionCardClass(state: {
 }): string {
   let look = "border-line bg-surface text-text hover:border-primary hover:bg-primary-soft";
   if (state.disabled) look = "cursor-not-allowed border-dashed border-line bg-surface-hover text-muted";
-  else if (state.selected) look = "border-primary bg-primary-soft text-text";
+  else if (state.selected) look = "border-primary bg-primary-soft text-text ring-2 ring-primary/30";
   if (state.lowConfidence && !state.disabled) look = cx(look, "border-dashed border-warning");
   return cx(
-    "relative flex min-h-37 min-w-11 w-full flex-col items-center justify-center gap-2 rounded-lg border-2 p-3.5 text-center",
+    "relative flex min-h-37 min-w-11 w-full flex-col items-center justify-center gap-2 rounded-lg border p-3.5 text-center",
     look,
+    !state.disabled && `${PRESS_CLASSES} ${LIFT_CLASSES}`,
     FOCUS_RING,
   );
 }

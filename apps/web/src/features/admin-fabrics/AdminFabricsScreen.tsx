@@ -1,6 +1,7 @@
 "use client";
 /** The /admin/fabrics screen: the catalogue list with add, edit and delete. */
 import type { AdminFabric } from "@tafsila/schemas";
+import { ButtonLink } from "@tafsila/ui";
 import { AdminSectionHeader } from "@/features/admin-shell";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
@@ -36,12 +37,9 @@ export function AdminFabricsScreen(): ReactElement {
         title={t("title")}
         description={t("subtitle")}
         actions={
-          <Link
-            href="/admin/fabrics/new"
-            className="flex min-h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary"
-          >
-            {t("add")}
-          </Link>
+          <ButtonLink asChild variant="primary">
+            <Link href="/admin/fabrics/new">{t("add")}</Link>
+          </ButtonLink>
         }
       />
       <DraftNote />

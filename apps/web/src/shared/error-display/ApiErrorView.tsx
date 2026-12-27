@@ -35,7 +35,7 @@ function CopyReference({ requestId }: Readonly<CopyReferenceProps>): ReactElemen
       <bdi dir="ltr" data-testid="request-id">
         {requestId}
       </bdi>
-      <Button variant="ghost" onClick={() => void copy()}>
+      <Button variant="text" onClick={() => void copy()}>
         {copied ? t("copied") : t("copyReference")}
       </Button>
     </span>

@@ -1,5 +1,5 @@
 /** The bar under the cards: how many features are left to check, and the continue button (FR-DES-04). */
-import { BUTTON_VARIANT_CLASSES, Button } from "@tafsila/ui";
+import { Button, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -33,12 +33,9 @@ export function ContinueBar({ remaining, busy, onContinue }: Readonly<ContinueBa
         <Button className="grow" disabled={!ready || busy} onClick={onContinue}>
           {t("action")}
         </Button>
-        <Link
-          href="/designs/new/photos"
-          className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-base font-semibold focus-visible:outline-2 focus-visible:outline-focus ${BUTTON_VARIANT_CLASSES.secondary}`}
-        >
-          {another("another")}
-        </Link>
+        <ButtonLink asChild variant="secondary">
+          <Link href="/designs/new/photos">{another("another")}</Link>
+        </ButtonLink>
       </div>
     </div>
   );

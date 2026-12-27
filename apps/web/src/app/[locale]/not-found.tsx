@@ -1,5 +1,5 @@
 /** The 404 page in the design system: also what a signed-in non-admin sees on /admin, so the admin area is not advertised. */
-import { EmptyState } from "@tafsila/ui";
+import { ButtonLink, EmptyState } from "@tafsila/ui";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -17,12 +17,9 @@ export default async function NotFoundPage(): Promise<ReactElement> {
         title={t("title")}
         description={t("description")}
         action={
-          <Link
-            href="/"
-            className="inline-flex min-h-12 items-center rounded-md bg-primary px-5 text-lg font-semibold text-on-primary hover:bg-primary-hover"
-          >
-            {t("home")}
-          </Link>
+          <ButtonLink asChild variant="primary">
+            <Link href="/">{t("home")}</Link>
+          </ButtonLink>
         }
       />
     </div>

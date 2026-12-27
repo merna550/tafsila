@@ -107,7 +107,7 @@ export function RequestCard({
   return (
     <li
       data-testid="request-card"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:flex-row"
+      className="flex flex-col gap-4 rounded-lg border border-transparent shadow-card bg-surface p-4 sm:flex-row"
     >
       <RequestPhotos request={request} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -129,7 +129,7 @@ export function RequestCard({
           <Button variant="secondary" onClick={onAsk}>
             {t("ask")}
           </Button>
-          <Button variant="ghost" className="text-danger" onClick={onDecline}>
+          <Button variant="text" className="text-danger" onClick={onDecline}>
             {t("decline")}
           </Button>
         </div>

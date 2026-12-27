@@ -182,6 +182,7 @@ export function ClientProfileScreen({ id, slots }: Readonly<ClientProfileScreenP
       error={error}
       isEmpty={false}
       onRetry={() => void client.refetch()}
+      skeleton="profile"
     >
       {client.data ? <ClientProfileContent client={client.data} slots={slots} /> : null}
     </DataState>

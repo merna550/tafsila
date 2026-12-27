@@ -89,7 +89,7 @@ export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTabl
             {t("edit")}
           </Link>
           <Button
-            variant="ghost"
+            variant="text"
             onClick={() => onDelete(f)}
             aria-label={t("deleteNamed", { name: fabricName(f, locale) })}
           >

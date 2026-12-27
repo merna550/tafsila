@@ -1,5 +1,6 @@
 /** One order card on the board: a stage-coloured top edge, title, client, due date and the money state (late, balance or paid). */
 import type { Order } from "@tafsila/schemas";
+import { revealStyle } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -12,6 +13,8 @@ interface OrderCardProps {
   readonly order: Order;
   /** Today as `YYYY-MM-DD`, to decide "late". */
   readonly today: string;
+  /** Position on the board; staggers the entrance (capped at 8). */
+  readonly index?: number;
 }
 
 /** Shared pill look. */
@@ -48,15 +51,15 @@ function MoneyPill({ order, today }: Readonly<OrderCardProps>): ReactElement {
  * @param props - Order and today.
  * @returns A list item.
  */
-export function OrderCard({ order, today }: Readonly<OrderCardProps>): ReactElement {
+export function OrderCard({ order, today, index = 0 }: Readonly<OrderCardProps>): ReactElement {
   const t = useTranslations("orders.card");
   const locale = useLocale();
   const style = STAGE_STYLES[order.stage];
   return (
-    <li>
+    <li className="animate-rise" style={revealStyle(index)}>
       <Link
         href={`/orders/${order.id}`}
-        className={`flex flex-col gap-2 rounded-md border border-border border-t-4 bg-surface p-3 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus ${style.edge}`}
+        className={`lift press flex flex-col gap-2 rounded-md border border-transparent border-t-4 bg-surface p-3 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus ${style.edge}`}
       >
         <span className="flex items-baseline justify-between gap-2">
           <strong className="text-base font-semibold text-text">{order.title}</strong>

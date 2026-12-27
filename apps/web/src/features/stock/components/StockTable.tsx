@@ -90,7 +90,7 @@ function RowActions({
       {(["purchase", "use", "adjust", "archive"] as const).map((action) => (
         <Button
           key={action}
-          variant="ghost"
+          variant="text"
           className="px-2 whitespace-nowrap"
           onClick={() => onAction(action, item)}
           aria-label={t(`${action}For`, { name })}
@@ -181,7 +181,7 @@ export function StockTable({ items, onAction }: Readonly<StockTableProps>): Reac
       <div className="hidden w-full sm:block">
         <Table columns={columns} rows={items} getRowKey={(item) => item.id} caption={t("caption")} />
       </div>
-      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-border bg-surface sm:hidden">
+      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-transparent shadow-card bg-surface sm:hidden">
         {items.map((item) => (
           <StockCard key={item.id} item={item} onAction={onAction} />
         ))}

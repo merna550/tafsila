@@ -39,7 +39,7 @@ export function OrderStageBar({ byStage }: Readonly<OrderStageBarProps>): ReactE
         {filled.map((row) => (
           <span
             key={row.stage}
-            className={STAGE_STYLES[row.stage].bar}
+            className={`${STAGE_STYLES[row.stage].bar} origin-start animate-grow`}
             style={{ flexGrow: row.count, flexBasis: 0 }}
           />
         ))}

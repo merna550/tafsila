@@ -71,6 +71,7 @@ describe("HomeStatCards", () => {
     expect(html).toContain("EGP 1,365");
     expect(html).toContain("Of which EGP 310 late");
     expect(html).toContain(">23<");
+    expect(html).toContain('<span class="sr-only">23</span>');
     expect(html).toContain("5 delivered this week");
     expect(html).toContain("147 clients in total");
   });
@@ -108,6 +109,8 @@ describe("OrderStageBar", () => {
     expect(html).toContain('data-testid="stage-count-measuring"');
     expect(html).toContain("<strong>7</strong>");
     expect(html).toContain('href="/orders"');
+    expect(html).toContain("animate-grow");
+    expect(html).toContain("origin-start");
   });
 });
 

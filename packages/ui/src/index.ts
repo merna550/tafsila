@@ -1,5 +1,7 @@
 /** Public entry of `@tafsila/ui`: shared, RTL-first design-system components. */
 export * from "./button";
+export * from "./button-link";
+export * from "./chip";
 export * from "./checkbox";
 export * from "./combobox";
 export * from "./code-input";
@@ -26,7 +28,10 @@ export * from "./option-card-group";
 export * from "./page-header";
 export * from "./segmented-control";
 export * from "./sheet";
+export * from "./reveal";
 export * from "./skeleton";
+export { SKELETON_SHAPE } from "./skeleton-shapes";
+export * from "./use-count-up";
 export * from "./spinner";
 export * from "./stat-tile";
 export * from "./table";
