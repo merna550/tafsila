@@ -29,6 +29,15 @@ test("add an item, buy, use on an order, adjust, and see it on the order page", 
    * @returns The accessible name.
    */
   const forSatin = (template: string): string => template.replace("{name}", "Satin · Navy");
+  /**
+   * Opens the Satin row's menu with the mouse and picks an entry.
+   *
+   * @param template - The entry's accessible name template.
+   */
+  const chooseFromMenu = async (template: string): Promise<void> => {
+    await page.getByRole("button", { name: forSatin(t.stock.actions.moreFor) }).click();
+    await page.getByRole("menuitem", { name: forSatin(template) }).click();
+  };
 
   // A client and an order to use the cloth on.
   await page.goto(`${prefix}/clients`);
@@ -68,7 +77,7 @@ test("add an item, buy, use on an order, adjust, and see it on the order page", 
   await expect(row).toContainText(metres(5));
 
   // Using more than is held is refused inside the dialog and nothing changes.
-  await page.getByRole("button", { name: forSatin(t.stock.actions.useFor) }).click();
+  await chooseFromMenu(t.stock.actions.useFor);
   await dialog.getByRole("combobox").click();
   await page.getByRole("option", { name: /Evening dress/ }).press("Enter");
   await dialog.getByLabel(t.stock.movement.quantity.use.cm).fill("6");
@@ -83,7 +92,7 @@ test("add an item, buy, use on an order, adjust, and see it on the order page", 
   await expect(row).toContainText(metres(3));
 
   // An adjustment needs a reason; with one, the count drops to the low level and the banner appears.
-  await page.getByRole("button", { name: forSatin(t.stock.actions.adjustFor) }).click();
+  await chooseFromMenu(t.stock.actions.adjustFor);
   await dialog.getByLabel(t.stock.movement.quantity.adjust.cm).fill("-1");
   await dialog.getByRole("button", { name: t.stock.movement.confirm.adjust }).click();
   await expect(dialog.getByText(t.stock.errors.required)).toBeVisible();
@@ -98,4 +107,32 @@ test("add an item, buy, use on an order, adjust, and see it on the order page", 
   const card = page.getByTestId("order-stock-card");
   await expect(card).toContainText("Satin · Navy");
   await expect(card).toContainText(metres(2));
+});
+
+/** Issue #519: a row has one visible button and a menu that works with the keyboard; the page does not scroll sideways on a phone. */
+test("the row menu opens with the keyboard and hides an item", async ({ page }, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(90_000);
+  await signUpAndConfirm(page, t, prefix, newEmail());
+  await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await page.goto(`${prefix}/stock`);
+  await page.getByRole("button", { name: t.stock.empty.action }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(t.stock.add.fields.name).fill("Linen");
+  await dialog.getByLabel(t.stock.add.fields.lowAt).fill("2");
+  await dialog.getByRole("button", { name: t.stock.add.save }).click();
+  await expect(dialog).toBeHidden();
+
+  const trigger = page.getByRole("button", { name: t.stock.actions.moreFor.replace("{name}", "Linen") });
+  await expect(trigger).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(trigger).toHaveCount(0);
 });

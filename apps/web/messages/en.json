@@ -773,6 +773,7 @@
       "edit": "Edit",
       "deleteAction": "Delete",
       "deleteNamed": "Delete {name}",
+      "moreFor": "More actions for {name}",
       "draftNote": {
         "label": "Draft:",
         "text": "The current values are a draft from general sewing knowledge and keep the \"draft\" tag until reviewed. Every change is saved in the audit log."
@@ -869,6 +870,7 @@
       "deleteAction": "Delete",
       "editNamed": "Edit rule {id}",
       "deleteNamed": "Delete rule {id}",
+      "moreFor": "More actions for rule {id}",
       "empty": {
         "title": "No rules yet",
         "description": "Add a rule to steer the recommendations."
@@ -2505,7 +2507,8 @@
       "purchaseFor": "Log a purchase of {name}",
       "useFor": "Use {name} on an order",
       "adjustFor": "Adjust the count of {name}",
-      "archiveFor": "Hide {name}"
+      "archiveFor": "Hide {name}",
+      "moreFor": "More actions for {name}"
     },
     "movement": {
       "close": "Close",

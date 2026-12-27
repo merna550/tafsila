@@ -765,6 +765,7 @@
       "edit": "تعديل",
       "deleteAction": "حذف",
       "deleteNamed": "حذف {name}",
+      "moreFor": "المزيد من الإجراءات لـ {name}",
       "draftNote": {
         "label": "مسودة:",
         "text": "القيم الحالية مسودة من معرفة عامة بالخياطة، وتبقى بوسم «مسودة» حتى تُراجع. كل تعديل يُسجَّل في سجل التعديلات."
@@ -861,6 +862,7 @@
       "deleteAction": "حذف",
       "editNamed": "تعديل القاعدة {id}",
       "deleteNamed": "حذف القاعدة {id}",
+      "moreFor": "المزيد من الإجراءات للقاعدة {id}",
       "empty": {
         "title": "لا توجد قواعد بعد",
         "description": "أضيفي قاعدة لتوجيه الترشيحات."
@@ -2497,7 +2499,8 @@
       "purchaseFor": "تسجيل شراء {name}",
       "useFor": "استخدام {name} في طلب",
       "adjustFor": "تعديل كمية {name}",
-      "archiveFor": "إخفاء {name}"
+      "archiveFor": "إخفاء {name}",
+      "moreFor": "المزيد من الإجراءات لـ {name}"
     },
     "movement": {
       "close": "إغلاق",

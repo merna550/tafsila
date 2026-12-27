@@ -1,5 +1,5 @@
 /** The filled state of the photo area: the thumbnails, the "Add photo" tile and the count line (FR-DES-01). */
-import { PlusIcon } from "@tafsila/ui";
+import { AddTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { freePlaces, slotAt, type PhotoItem } from "../model/photo-rules";
@@ -41,15 +41,9 @@ export function PhotoGrid({
           />
         ))}
         {freePlaces(items.length) > 0 ? (
-          <button
-            type="button"
-            onClick={onChoose}
-            disabled={disabled}
-            className="flex size-28 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border bg-surface text-base font-semibold text-primary"
-          >
-            <PlusIcon className="size-5" />
+          <AddTile onClick={onChoose} disabled={disabled} className="size-28 text-base">
             {t("add")}
-          </button>
+          </AddTile>
         ) : null}
       </div>
       <p className="m-0 text-sm text-muted">{t("count", { count: String(items.length) })}</p>

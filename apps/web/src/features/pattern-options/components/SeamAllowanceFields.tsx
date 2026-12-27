@@ -1,6 +1,7 @@
 "use client";
 /** The seam allowance of each edge kind, with a reset for one and for all (FR-PAT-03, issue #247). */
 import { SEAM_ALLOWANCE_LIMITS_MM, type EdgeKind } from "@tafsila/schemas";
+import { Button } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { defaultAllowanceFor, EDGE_KINDS } from "../model/pattern-options";
@@ -46,9 +47,9 @@ export function SeamAllowanceFields({
           onChange={(mm) => onChange(kind, mm)}
         />
       ))}
-      <button
-        type="button"
-        className="min-h-11 self-start rounded-md px-2 text-sm font-semibold text-primary underline disabled:text-muted disabled:no-underline"
+      <Button
+        variant="text"
+        className="self-start"
         disabled={isDefault}
         onClick={() => {
           onResetAll();
@@ -56,7 +57,7 @@ export function SeamAllowanceFields({
         }}
       >
         {t("resetAll")}
-      </button>
+      </Button>
     </fieldset>
   );
 }

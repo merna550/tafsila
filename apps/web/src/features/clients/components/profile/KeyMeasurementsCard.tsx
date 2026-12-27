@@ -1,5 +1,5 @@
 /** The overview card of the key measurements of her newest set, with a link to all her sets. */
-import { Card } from "@tafsila/ui";
+import { Button, Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n";
 import type { ReactElement } from "react";
@@ -52,9 +52,9 @@ export function KeyMeasurementsCard({
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted">{t("last", { when: latest.when, label: latest.label })}</p>
-            <button type="button" onClick={onSeeAll} className="text-sm font-semibold text-primary underline">
+            <Button variant="text" onClick={onSeeAll}>
               {t("all", { count: total })}
-            </button>
+            </Button>
           </div>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {values.map((value) => (

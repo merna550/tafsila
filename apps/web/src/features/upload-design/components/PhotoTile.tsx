@@ -1,5 +1,5 @@
 /** One photo of the step: a thumbnail with its slot name, a status line, remove and retry (FR-DES-01). */
-import { CloseIcon } from "@tafsila/ui";
+import { PhotoRemoveButton } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { PhotoItem } from "../model/photo-rules";
@@ -38,18 +38,7 @@ export function PhotoTile({ item, slot, previewUrl, onRemove }: Readonly<PhotoTi
             className="size-full object-cover"
           />
         ) : null}
-        {removable ? (
-          <button
-            type="button"
-            aria-label={t("remove")}
-            onClick={() => onRemove(item.id)}
-            className="absolute start-1 top-1 flex size-11 items-center justify-center text-text"
-          >
-            <span className="flex size-7 items-center justify-center rounded-full bg-surface shadow-card">
-              <CloseIcon className="size-4" />
-            </span>
-          </button>
-        ) : null}
+        {removable ? <PhotoRemoveButton label={t("remove")} onClick={() => onRemove(item.id)} /> : null}
       </div>
       <figcaption className="text-sm text-muted">
         <span className="font-semibold text-text">{t(`slot.${slot}`)}</span>

@@ -1,6 +1,6 @@
 /** The corrections card: one row per measurement with a numbered mark, - / + in 0.5 cm steps and a note, and a picker for another correction. */
 import type { MeasurementField } from "@tafsila/schemas";
-import { Card, Select } from "@tafsila/ui";
+import { Card, IconButton, Select } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
@@ -19,10 +19,6 @@ export interface FitRowsProps {
   /** Adds a row for a measurement. */
   readonly onAdd: (key: MeasurementField) => void;
 }
-
-/** Class of the - and + buttons: a 44 px touch target. */
-const STEP_BUTTON =
-  "flex size-11 items-center justify-center text-xl font-semibold text-text hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus";
 
 /**
  * The colour of a mark and of its value: indigo for taking in, orange for letting out.
@@ -72,14 +68,9 @@ function FitRow({ row, position, baseMm, onStep, onNote }: Readonly<FitRowProps>
         </div>
       </div>
       <div className="flex items-center self-start overflow-hidden rounded-md border border-line" dir="ltr">
-        <button
-          type="button"
-          className={STEP_BUTTON}
-          aria-label={t("minus", { name })}
-          onClick={() => onStep(row.key, -1)}
-        >
+        <IconButton label={t("minus", { name })} onClick={() => onStep(row.key, -1)}>
           &minus;
-        </button>
+        </IconButton>
         <output
           aria-label={t("value", { name })}
           className={`min-w-16 px-2 text-center text-lg font-bold ${colours.value}`}
@@ -87,14 +78,9 @@ function FitRow({ row, position, baseMm, onStep, onNote }: Readonly<FitRowProps>
         >
           {signedCm(row.deltaMm)}
         </output>
-        <button
-          type="button"
-          className={STEP_BUTTON}
-          aria-label={t("plus", { name })}
-          onClick={() => onStep(row.key, 1)}
-        >
+        <IconButton label={t("plus", { name })} onClick={() => onStep(row.key, 1)}>
           +
-        </button>
+        </IconButton>
       </div>
       <input
         type="text"

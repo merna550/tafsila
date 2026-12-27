@@ -1,7 +1,7 @@
 "use client";
 /** The photo picker of the public request form: up to 3 photos with a small preview and a remove button each. */
 import { MAX_REQUEST_PHOTOS } from "@tafsila/schemas";
-import { Button, CloseIcon, PlusIcon } from "@tafsila/ui";
+import { Button, PhotoRemoveButton, PlusIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
@@ -48,17 +48,7 @@ function Preview({ file, position, disabled, onRemove }: Readonly<PreviewProps>)
       data-testid="request-photo"
     >
       {url ? <img src={url} alt={t("photoAlt", { n: position })} className="size-full object-cover" /> : null}
-      <button
-        type="button"
-        aria-label={t("photoRemove", { n: position })}
-        disabled={disabled}
-        onClick={onRemove}
-        className="absolute start-1 top-1 flex size-11 items-center justify-center text-text disabled:opacity-50"
-      >
-        <span className="flex size-7 items-center justify-center rounded-full bg-surface shadow-card">
-          <CloseIcon className="size-4" />
-        </span>
-      </button>
+      <PhotoRemoveButton label={t("photoRemove", { n: position })} disabled={disabled} onClick={onRemove} />
     </li>
   );
 }

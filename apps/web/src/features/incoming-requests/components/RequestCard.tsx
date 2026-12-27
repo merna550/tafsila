@@ -75,14 +75,9 @@ function Note({ note }: Readonly<{ note: string }>): ReactElement {
         {note}
       </p>
       {note.length > LONG_NOTE ? (
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="min-h-11 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus"
-        >
+        <Button variant="text" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? t("showLess") : t("showMore")}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 /** A required length field in centimetres: millimetres go to the options, an error shows outside the limits (issue #247). */
-import { FormField, Input } from "@tafsila/ui";
+import { Button, FormField, Input } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { mmToCmText, parseOverride } from "@/shared/format";
@@ -86,15 +86,15 @@ export function CmField({
               {t("unit")}
             </span>
           </div>
-          <button
-            type="button"
-            className="min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline disabled:text-muted disabled:no-underline"
+          <Button
+            variant="text"
+            className="shrink-0"
             disabled={text === range.default && problem === null}
             aria-label={t("resetNamed", { name: label })}
             onClick={() => edit(range.default)}
           >
             {t("reset")}
-          </button>
+          </Button>
         </div>
       )}
     </FormField>

@@ -1,7 +1,7 @@
 "use client";
 /** SegmentedControl: a small row of exclusive choices (a filter), each a toggle button with `aria-pressed`. */
 import { useRef, type ReactElement, type ReactNode } from "react";
-import { FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
+import { DISABLED, FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
 import { indicatorStyle, useSlidingIndicator } from "./use-sliding-indicator";
 
 /** One choice of a {@link SegmentedControl}. */
@@ -10,6 +10,8 @@ export interface Segment<Value extends string> {
   readonly value: Value;
   /** Button text (already translated). */
   readonly label: ReactNode;
+  /** When true the choice is shown but cannot be picked (for example a feature that is coming). */
+  readonly disabled?: boolean;
 }
 
 /** Props for {@link SegmentedControl}. */
@@ -63,11 +65,13 @@ export function SegmentedControl<Value extends string>({
             key={option.value}
             type="button"
             aria-pressed={pressed}
+            disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={cx(
               `relative min-h-11 rounded-md px-4 text-base font-semibold ${PRESS_CLASSES}`,
               pressed ? "text-text" : "text-muted hover:text-text",
               FOCUS_RING,
+              DISABLED,
             )}
           >
             {option.label}

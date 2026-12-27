@@ -1,5 +1,5 @@
 /** The "About the workshop" card: name, bio, specialty chips, price range, lead time, area, years, bulk, and the request link switch with its slug. */
-import { Card, FormField, Input, Switch, Textarea, Button } from "@tafsila/ui";
+import { Button, Card, Chip, FormField, Input, Switch, Textarea } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import {
@@ -107,14 +107,9 @@ function Specialties({
           const on = value.includes(chip);
           return (
             <li key={chip}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => onChange(toggleSpecialty(value, chip))}
-                className={`min-h-11 rounded-full border px-4 text-base ${on ? "border-text bg-text text-surface" : "border-line bg-surface text-text"}`}
-              >
+              <Chip selected={on} onClick={() => onChange(toggleSpecialty(value, chip))}>
                 {chip}
-              </button>
+              </Chip>
             </li>
           );
         })}

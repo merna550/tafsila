@@ -1,4 +1,5 @@
 /** The message type chooser: one pill per kind, exclusive, with a reason shown on a kind that cannot be written yet. */
+import { Chip } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { MessageKind } from "../model/target";
@@ -24,21 +25,15 @@ export function KindChips({ options, value, onChange }: Readonly<KindChipsProps>
   return (
     <div role="group" aria-label={t("kindLabel")} className="flex flex-wrap gap-2">
       {options.map(({ kind, available }) => (
-        <button
+        <Chip
           key={kind}
-          type="button"
+          selected={kind === value}
           disabled={!available}
-          aria-pressed={kind === value}
           title={available ? undefined : t(`unavailable.${kind}`)}
           onClick={() => onChange(kind)}
-          className={`min-h-11 rounded-full border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-            kind === value
-              ? "border-primary bg-primary text-on-primary"
-              : "border-line bg-surface text-text hover:bg-surface-hover"
-          } ${available ? "" : "cursor-not-allowed opacity-50"}`}
         >
           {t(`kinds.${kind}`)}
-        </button>
+        </Chip>
       ))}
     </div>
   );

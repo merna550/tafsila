@@ -1,5 +1,5 @@
 /** The lengths to buy, one tile per fabric kind that has pieces (FR-FAB-05); metres with one decimal in Western digits. */
-import { StatTile } from "@tafsila/ui";
+import { Button, ButtonLink, StatTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useId, type ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -60,14 +60,12 @@ export function FabricResults({ view, blocked, projectHref }: Readonly<FabricRes
 function ProjectLink({ href }: Readonly<{ href: string | null }>): ReactElement {
   const t = useTranslations("fabric.calc");
   const reasonId = useId();
-  const style =
-    "mt-2 inline-flex min-h-11 items-center rounded-md bg-primary-soft text-primary-hover hover:bg-surface-hover px-4 text-base font-semibold";
   if (href === null) {
     return (
       <div className="mt-2 flex flex-col items-start gap-1">
-        <button type="button" disabled aria-describedby={reasonId} className={`${style} mt-0 opacity-50`}>
+        <Button variant="secondary" disabled aria-describedby={reasonId}>
           {t("project")}
-        </button>
+        </Button>
         <p id={reasonId} className="text-sm text-muted">
           {t("projectDisabled")}
         </p>
@@ -75,8 +73,8 @@ function ProjectLink({ href }: Readonly<{ href: string | null }>): ReactElement 
     );
   }
   return (
-    <Link href={href} className={`${style} text-primary hover:bg-surface-hover`}>
-      {t("project")}
-    </Link>
+    <ButtonLink asChild variant="secondary" className="mt-2">
+      <Link href={href}>{t("project")}</Link>
+    </ButtonLink>
   );
 }

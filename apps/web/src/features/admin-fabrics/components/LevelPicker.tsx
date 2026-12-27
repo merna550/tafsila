@@ -1,4 +1,5 @@
 /** A row of five buttons that pick a level on the 1 to 5 scale the admin sees (stored as 0 to 4), with an optional "none" choice. */
+import { Chip } from "@tafsila/ui";
 import { useId, type ReactElement } from "react";
 import { METER_STEPS } from "@/features/fabric";
 
@@ -23,11 +24,6 @@ export interface LevelPickerProps {
 /** Number of buttons: the scale 1 to 5. */
 const STEPS = Array.from({ length: METER_STEPS }, (_, level) => level);
 
-/** Classes of one button by state. */
-const BUTTON_BASE = "min-h-11 min-w-11 flex-1 rounded-md px-2 text-base font-semibold disabled:opacity-60 ";
-const SELECTED = "border-2 border-primary bg-primary-soft text-primary";
-const UNSELECTED = "border border-line bg-surface text-text";
-
 /**
  * Renders the group.
  *
@@ -48,17 +44,18 @@ export function LevelPicker(props: Readonly<LevelPickerProps>): ReactElement {
       </span>
       <div role="radiogroup" aria-labelledby={id} className="flex gap-1.5">
         {choices.map((choice) => (
-          <button
+          <Chip
             key={choice.key}
-            type="button"
+            selected={choice.level === value}
             role="radio"
             aria-checked={choice.level === value}
+            aria-pressed={undefined}
             disabled={disabled}
             onClick={() => onChange(choice.level)}
-            className={BUTTON_BASE + (choice.level === value ? SELECTED : UNSELECTED)}
+            className="min-w-11 flex-1"
           >
             {choice.text}
-          </button>
+          </Chip>
         ))}
       </div>
       {hint ? <p className="text-sm text-muted">{hint}</p> : null}

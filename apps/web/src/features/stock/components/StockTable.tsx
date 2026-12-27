@@ -1,10 +1,11 @@
 /** The stock items as a table (name and kind, width, remaining, cost, place, actions); cards under 640 px. */
 import type { StockItem } from "@tafsila/schemas";
-import { Button, Table, type TableColumn } from "@tafsila/ui";
+import { ActionMenu, Button, Table, type TableColumn } from "@tafsila/ui";
 import { isLowStock, stockItemLabel } from "@tafsila/utils";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
+import { useDirection } from "@/shared/i18n";
 import { useQuantityText } from "../model/quantity-text";
 
 /** What a row's buttons ask for. */
@@ -17,6 +18,9 @@ interface StockTableProps {
   /** Called when a row button is pressed. */
   readonly onAction: (action: StockAction, item: StockItem) => void;
 }
+
+/** The actions behind the menu; "purchase", the most used, stays a button. */
+const MENU_ACTIONS = ["use", "adjust", "archive"] as const;
 
 /**
  * The colour swatch: a rounded tile with the first letter of the colour (or of the name), tinted by the brand.
@@ -74,30 +78,39 @@ function RemainingCell({ item }: Readonly<{ item: StockItem }>): ReactElement {
 }
 
 /**
- * The row buttons: purchase, use on an order, adjust, hide.
+ * The row actions: the common one (purchase) as a button, the rest (use on an order, adjust, hide) in a menu.
  *
  * @param props - The item and the handler.
- * @returns The buttons.
+ * @returns The button and the menu.
  */
 function RowActions({
   item,
   onAction,
 }: Readonly<{ item: StockItem } & Pick<StockTableProps, "onAction">>): ReactElement {
   const t = useTranslations("stock.actions");
+  const dir = useDirection();
   const name = stockItemLabel(item);
   return (
-    <span className="flex flex-wrap justify-end">
-      {(["purchase", "use", "adjust", "archive"] as const).map((action) => (
-        <Button
-          key={action}
-          variant="text"
-          className="px-2 whitespace-nowrap"
-          onClick={() => onAction(action, item)}
-          aria-label={t(`${action}For`, { name })}
-        >
-          {t(action)}
-        </Button>
-      ))}
+    <span className="flex items-center justify-end">
+      <Button
+        variant="text"
+        className="px-2 whitespace-nowrap"
+        onClick={() => onAction("purchase", item)}
+        aria-label={t("purchaseFor", { name })}
+      >
+        {t("purchase")}
+      </Button>
+      <ActionMenu
+        dir={dir}
+        label={t("moreFor", { name })}
+        items={MENU_ACTIONS.map((action) => ({
+          key: action,
+          label: t(action),
+          ariaLabel: t(`${action}For`, { name }),
+          onSelect: () => onAction(action, item),
+          tone: action === "archive" ? ("danger" as const) : undefined,
+        }))}
+      />
     </span>
   );
 }
