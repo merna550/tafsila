@@ -124,6 +124,12 @@ pnpm --filter @tafsila/ui test:visual:update:docker
 - The repo is mounted read-only and copied inside the container (your `node_modules` is untouched); only `packages/ui/e2e/__snapshots__/` is written back.
 - Without Docker it stops with a clear message. Then review the changed images (`git diff --stat`) and commit them.
 
+### Without Docker: the `ui-snapshots` workflow (#523)
+
+1. Push your branch. 2. GitHub, Actions tab, `ui-snapshots`, Run workflow, type the branch name (never `main` or the default branch; only letters, digits, `.`, `_`, `/`, `-`). 3. A read-only job renews the snapshots on Linux and uploads them; a second job (write token, runs no branch code) copies only the `.png` files into `packages/ui/e2e/__snapshots__/`, fails if anything else or a non-regular file mode is staged, and commits to that branch; the job summary lists changed and new PNGs. 4. Pull the branch and review the images.
+
+Known limit: a push made with `GITHUB_TOKEN` does not start the PR checks. Push any real follow-up commit afterwards to re-run CI.
+
 ## Icons
 
 Outline, 1.5px stroke, 20 to 24px, drawn in `currentColor` so they follow `text-text`, `text-primary` or a state colour. The shared set lives in `packages/ui/src/icons.tsx` (`CheckIcon`, `ChevronDownIcon`, `CloseIcon`); add new ones there. Directional icons (arrows, chevrons, back) take `rtl:-scale-x-100`. An icon never carries meaning alone: pair it with text or an `aria-label` from messages.
