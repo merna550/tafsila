@@ -69,8 +69,8 @@ describe("PhoneNumberField", () => {
 
 describe("StepHeader", () => {
   it("links back to next and says step 2 of 2", () => {
-    const html = renderWithIntl(<StepHeader backHref="/dashboard" onBack={noop} />, "ar");
-    expect(html).toContain('href="/dashboard"');
+    const html = renderWithIntl(<StepHeader backHref="/home" onBack={noop} />, "ar");
+    expect(html).toContain('href="/home"');
     expect(html).toContain("العودة");
     expect(html).toContain("الخطوة 2 من 2");
   });

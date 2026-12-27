@@ -6,7 +6,7 @@ export type AccessDecision =
   { readonly action: "allow" } | { readonly action: "redirect"; readonly to: string };
 
 /** Paths (without the locale prefix) that need a signed-in user. */
-const PROTECTED_PREFIXES = ["/dashboard", "/clients", "/verify", "/settings", "/admin"] as const;
+const PROTECTED_PREFIXES = ["/home", "/clients", "/verify", "/settings", "/admin"] as const;
 /** Paths a signed-in user does not need. */
 const GUEST_ONLY_PATHS = ["/sign-in", "/sign-up"] as const;
 /** Non-default locale prefixes in URLs (Arabic has none, decision 25a-2). */
@@ -16,7 +16,7 @@ const LOCALE_PREFIX = /^\/en(?=\/|$)/;
  * Tells whether a path equals a prefix or is below it.
  *
  * @param path - Path without the locale prefix.
- * @param prefix - A path such as "/dashboard".
+ * @param prefix - A path such as "/home".
  * @returns True when the path is the prefix or inside it.
  */
 function isUnder(path: string, prefix: string): boolean {
@@ -31,7 +31,7 @@ function isUnder(path: string, prefix: string): boolean {
  * @param signedIn - Whether a valid session exists.
  * @returns Allow, or a redirect target that keeps the language prefix.
  * @example
- * decideAccess("/dashboard", "", false); // { action: "redirect", to: "/sign-in?next=%2Fdashboard" }
+ * decideAccess("/home", "", false); // { action: "redirect", to: "/sign-in?next=%2Fhome" }
  */
 export function decideAccess(pathname: string, search: string, signedIn: boolean): AccessDecision {
   const prefix = LOCALE_PREFIX.exec(pathname)?.[0] ?? "";

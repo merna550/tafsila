@@ -1,13 +1,14 @@
 "use client";
-/** Notice on the dashboard when the account has no verified phone; the verify screen is skippable, this brings people back. */
+/** Notice on the start page when the account has no verified phone; the verify screen is skippable, this brings people back. */
 import { Link as UiLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { DEFAULT_AFTER_SIGN_IN } from "@/shared/auth/safe-next";
 import { Link } from "@/shared/i18n";
 import { usePhoneStatus } from "./hooks/use-phone-status";
 
-/** Where the banner link goes: the verify screen, then back to the dashboard. */
-const VERIFY_HREF = "/verify?next=%2Fdashboard";
+/** Where the banner link goes: the verify screen, then back to the start page. */
+export const VERIFY_HREF = `/verify?next=${encodeURIComponent(DEFAULT_AFTER_SIGN_IN)}`;
 
 /**
  * Renders the banner only when the status loaded and the phone is not verified (nothing while loading or on error,

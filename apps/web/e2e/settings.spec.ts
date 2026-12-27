@@ -30,7 +30,7 @@ async function openSettings(page: Page): Promise<string> {
   const email = newEmail();
   await signUpAndConfirm(page, t, "", email);
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/home/);
   await page.getByRole("link", { name: t.nav.settings }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByTestId("workshop-shell")).toBeVisible();

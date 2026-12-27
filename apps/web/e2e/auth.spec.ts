@@ -104,25 +104,27 @@ test.describe("account flow with the local mail catcher", () => {
     await page.getByRole("button", { name: t.auth.signUp.submit }).click();
     await expect(page.getByRole("heading", { name: t.auth.checkEmail.title })).toBeVisible();
     await page.goto(await confirmLinkFor(email, "تأكيد"));
-    // The phone step comes first and is skippable: "back" opens the dashboard with the welcome notice.
+    // The phone step comes first and is skippable: "back" opens the home with the welcome notice.
     await expect(page).toHaveURL(/\/verify\?next=/);
     await page.getByRole("link", { name: t.phoneVerification.back }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByText(t.auth.welcome, { exact: true })).toBeVisible();
 
-    // The session survives a reload; sign out ends it and the dashboard is guarded again.
+    // The session survives a reload; sign out ends it and the home is guarded again.
     await page.reload();
-    await expect(page.getByRole("heading", { name: t.dashboard.title })).toBeVisible();
+    await expect(page.getByTestId("home-date")).toBeVisible();
+    await page.goto("/settings");
     await page.getByRole("button", { name: t.auth.signOut }).click();
     await expect(page).toHaveURL(/\/$/);
-    await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/sign-in\?next=%2Fdashboard$/);
+    await page.goto("/home");
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fhome$/);
 
     // A wrong password shows the error under the form; the right one returns to `next`.
     await signIn(page, t, email, "wrong-password-1");
     await expect(appAlert(page)).toHaveText(t.authErrors.invalidCredentials);
     await signIn(page, t, email, PASSWORD);
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/home$/);
+    await page.goto("/settings");
     await page.getByRole("button", { name: t.auth.signOut }).click();
     await expect(page).toHaveURL(/\/$/);
 
@@ -136,12 +138,13 @@ test.describe("account flow with the local mail catcher", () => {
     await page.getByLabel(t.auth.fields.newPassword).fill(NEW_PASSWORD);
     await page.getByLabel(t.auth.fields.confirmPassword).fill(NEW_PASSWORD);
     await page.getByRole("button", { name: t.auth.reset.submit }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/home$/);
+    await page.goto("/settings");
     await page.getByRole("button", { name: t.auth.signOut }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/sign-in");
     await signIn(page, t, email, NEW_PASSWORD);
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/home$/);
   });
 
   test("English: sign-in with a wrong password shows the English error and the page stays LTR", async ({

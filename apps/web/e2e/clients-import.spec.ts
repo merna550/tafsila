@@ -20,7 +20,7 @@ const PASSWORD = "password-one-1";
 const CSV = "الاسم,الهاتف\nمنى أحمد,010 1234 5678\nهبة سمير,011 1234 5678\nنورا علي,010 9999 0001\n";
 
 /**
- * Creates a fresh confirmed account, skips the verify-phone screen (#26) and lands on the dashboard.
+ * Creates a fresh confirmed account, skips the verify-phone screen (#26) and lands on the home.
  *
  * @param page - The page.
  */
@@ -36,7 +36,7 @@ async function signUpFreshUser(page: Page): Promise<void> {
   // A new account goes to the verify-phone screen first; it is skippable, and these tests do not need a phone.
   await expect(page).toHaveURL(/\/verify\?next=/);
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/home/);
 }
 
 /**

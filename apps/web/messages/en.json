@@ -36,10 +36,6 @@
     "rateLimited": "Too many requests, retry later",
     "sessionExpired": "Sign-in required or session expired"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "welcome": "Welcome to Tafsila"
-  },
   "phoneVerification": {
     "back": "Back",
     "step": "Step 2 of 2",

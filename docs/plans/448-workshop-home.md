@@ -93,7 +93,7 @@ Size M fits (about 25 files, one route, one screen, no migration unless an index
 
 ## Deviations
 
-- **Start page stays `/dashboard`.** The plan said sign-in lands on `/home`. The placeholder dashboard holds the sign-out button, the phone-not-verified notice and the welcome tracker, and about thirty e2e steps depend on that URL; moving them is a separate, riskier change. `/home` is in the sidebar as the first entry and in the shared nav. Follow-up: make the landing page `/home` when the dashboard placeholder is retired.
+- **Start page stayed `/dashboard` (superseded by ADR-503, now `/home`).** The plan said sign-in lands on `/home`. The placeholder dashboard holds the sign-out button, the phone-not-verified notice and the welcome tracker, and about thirty e2e steps depend on that URL; moving them is a separate, riskier change. `/home` is in the sidebar as the first entry and in the shared nav. Follow-up: make the landing page `/home` when the dashboard placeholder is retired.
 - **Appointment tag comes from the appointment kind, not the stage** (decision 4 of the plan). `orders.next_appointment_kind` already exists (measuring, fitting, delivery), so deriving it from the stage would be less exact. The row colour still uses the order's stage token.
 - **Late row remainder**: `oldestLateOrder` of `GET /order-payments/outstanding` gets `remainingPiastres` (the plan's "optional field"); it is required, not optional, because every late order has a remainder.
 - **`daysLate` may be 0** in the home late rows: a delivered order with money left and no passed due date is late by the ADR-410 rule. The row says "Delivered, not paid".

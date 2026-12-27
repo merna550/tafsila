@@ -8,10 +8,10 @@ const LOCALE_PREFIX = /^\/en(?=\/|$)/;
  * Accepts a same-site `next` value and removes the language prefix, because the locale-aware router adds it again.
  *
  * @param value - Raw `next` query value.
- * @returns A safe path without a language prefix; the dashboard when the value is missing or unsafe.
+ * @returns A safe path without a language prefix; the start page when the value is missing or unsafe.
  * @example
- * resolveNextPath("/en/dashboard"); // "/dashboard"
- * resolveNextPath("//evil.com"); // "/dashboard"
+ * resolveNextPath("/en/settings"); // "/settings"
+ * resolveNextPath("//evil.com"); // "/home"
  */
 export function resolveNextPath(value: string | null | undefined): string {
   const safe = sanitizeNext(value);
