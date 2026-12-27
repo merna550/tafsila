@@ -31,7 +31,7 @@ export function Tooltip({ content, children, dir, defaultOpen }: Readonly<Toolti
           <RadixTooltip.Content
             dir={dir}
             sideOffset={6}
-            className="z-popover max-w-64 rounded-md bg-text px-3 py-1.5 text-sm text-surface shadow-overlay"
+            className="z-popover state-closed:animate-tip-out state-tip-open:animate-tip-in max-w-64 rounded-md bg-text px-3 py-1.5 text-sm text-surface shadow-overlay"
           >
             {content}
           </RadixTooltip.Content>

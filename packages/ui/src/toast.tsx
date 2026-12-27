@@ -96,7 +96,7 @@ export function ToastProvider({
             dir={dir}
             onOpenChange={(open) => (open ? undefined : remove(toast.id))}
             className={cx(
-              "flex items-start gap-3 rounded-lg border-2 bg-surface p-4 shadow-overlay",
+              "flex items-start gap-3 rounded-lg border-2 bg-surface p-4 shadow-overlay state-open:animate-toast-in state-closed:animate-toast-out swipe-move:translate-x-(--radix-toast-swipe-move-x)",
               TOAST_TONE_CLASSES[toast.tone ?? "info"],
             )}
           >

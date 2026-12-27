@@ -50,7 +50,7 @@ export interface SelectProps {
 
 /** Classes of the open list. */
 const CONTENT_CLASSES =
-  "z-popover max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-line bg-surface shadow-popover";
+  "z-popover origin-(--radix-select-content-transform-origin) state-open:animate-pop-in state-closed:animate-pop-out max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-line bg-surface shadow-popover";
 
 /** Classes of one option. */
 const ITEM_CLASSES =
