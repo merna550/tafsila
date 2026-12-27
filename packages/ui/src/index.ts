@@ -36,6 +36,7 @@ export * from "./use-count-up";
 export * from "./spinner";
 export * from "./stat-tile";
 export * from "./table";
+export * from "./tile-buttons";
 export * from "./tabs";
 export * from "./toast";
 export * from "./tooltip";

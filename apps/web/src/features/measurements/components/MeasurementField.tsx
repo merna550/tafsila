@@ -1,4 +1,5 @@
 /** One measurement box: label, "how do I measure?" link, cm input, "adjusted" badge with reset link, and the error or warning line. */
+import { Button } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useId, type InputHTMLAttributes, type ReactElement } from "react";
 import type { MeasurementField as FieldKey } from "../model/field-groups";
@@ -56,7 +57,6 @@ export function MeasurementField(props: Readonly<MeasurementFieldProps>): ReactE
   const message = error ?? warning;
   const state = boxState(error, warning);
   const label = t(`labels.${field}`);
-  const linkClass = "min-h-11 text-sm font-semibold text-primary underline";
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -66,19 +66,14 @@ export function MeasurementField(props: Readonly<MeasurementFieldProps>): ReactE
             <span className="ms-1 text-xs font-normal text-accent">· {t("field.adjusted")}</span>
           ) : null}
         </label>
-        <button
-          type="button"
-          onClick={onGuide}
-          className={linkClass}
-          aria-label={`${t("field.guide")} ${label}`}
-        >
+        <Button variant="text" onClick={onGuide} aria-label={`${t("field.guide")} ${label}`}>
           {t("field.guide")}
-        </button>
+        </Button>
       </div>
       {changed && baseValue ? (
-        <button type="button" onClick={onReset} className={`${linkClass} self-start`}>
+        <Button variant="text" onClick={onReset} className="self-start">
           {t("field.reset", { size: baseValue.size, value: baseValue.cm })}
-        </button>
+        </Button>
       ) : null}
       <div className="flex items-center gap-2">
         <input

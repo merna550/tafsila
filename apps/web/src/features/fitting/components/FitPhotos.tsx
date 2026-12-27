@@ -1,7 +1,7 @@
 "use client";
 /** The fitting photos card: a front and a back place, each with the picture or an add button, and a remove button on a picture. */
 import type { FitPhotoSlot } from "@tafsila/schemas";
-import { Card, CloseIcon, PlusIcon } from "@tafsila/ui";
+import { AddTile, Card, PhotoRemoveButton } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useRef, type ReactElement } from "react";
 
@@ -42,16 +42,14 @@ function Slot({ slot, url, busy, onAdd, onRemove }: Readonly<SlotProps>): ReactE
   return (
     <li className="relative flex aspect-3/4 flex-1 items-center justify-center overflow-hidden rounded-md bg-surface-hover">
       {url === undefined ? (
-        <button
-          type="button"
+        <AddTile
           disabled={busy}
           aria-label={t("add", { slot: label })}
           onClick={() => input.current?.click()}
-          className="flex size-full flex-col items-center justify-center gap-1 border border-dashed border-line text-sm text-muted disabled:opacity-50"
+          className="size-full"
         >
-          <PlusIcon className="size-5" />
           {label}
-        </button>
+        </AddTile>
       ) : (
         <>
           <img
@@ -60,17 +58,11 @@ function Slot({ slot, url, busy, onAdd, onRemove }: Readonly<SlotProps>): ReactE
             className="size-full object-cover"
             data-testid={`fit-photo-${slot}`}
           />
-          <button
-            type="button"
+          <PhotoRemoveButton
+            label={t("remove", { slot: label })}
             disabled={busy}
-            aria-label={t("remove", { slot: label })}
             onClick={() => onRemove(slot)}
-            className="absolute start-1 top-1 flex size-11 items-center justify-center text-text disabled:opacity-50"
-          >
-            <span className="flex size-7 items-center justify-center rounded-full bg-surface shadow-card">
-              <CloseIcon className="size-4" />
-            </span>
-          </button>
+          />
         </>
       )}
       <input

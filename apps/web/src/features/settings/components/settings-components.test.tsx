@@ -39,7 +39,7 @@ describe("LanguageToggle", () => {
   it("marks only the current language as pressed", () => {
     const html = renderWithIntl(<LanguageToggle current="en" onSelect={noop} />);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>English/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*><span lang="en">English/);
   });
 });
 

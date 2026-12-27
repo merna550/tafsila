@@ -1,9 +1,16 @@
 /** The "Display" card: language toggle and the unit choice (centimeters selected, inches disabled until they are supported). */
-import { Badge } from "@tafsila/ui";
+import { Badge, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { AppLocale } from "@/shared/i18n";
 import { LanguageToggle } from "./LanguageToggle";
+
+/**
+ * Picking a unit does nothing yet: centimeters is the only unit (inches is disabled until supported).
+ */
+function keepCm(): void {
+  // Intentionally empty.
+}
 
 /** Props for {@link DisplayCard}. */
 interface DisplayCardProps {
@@ -35,22 +42,24 @@ export function DisplayCard({ current, onSelect }: Readonly<DisplayCardProps>): 
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold text-text">{t("units")}</span>
-        <div className="flex max-w-sm gap-1 rounded-md bg-bg p-1">
-          <span
-            aria-current="true"
-            className="flex min-h-11 flex-1 items-center justify-center rounded-sm bg-surface text-sm font-semibold text-text shadow-card"
-          >
-            {t("centimeters")}
-          </span>
-          <button
-            type="button"
-            disabled
-            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm text-sm font-semibold text-muted disabled:cursor-not-allowed"
-          >
-            {t("inches")}
-            <Badge>{t("soon")}</Badge>
-          </button>
-        </div>
+        <SegmentedControl
+          label={t("units")}
+          value="cm"
+          onChange={keepCm}
+          options={[
+            { value: "cm", label: t("centimeters") },
+            {
+              value: "in",
+              disabled: true,
+              label: (
+                <>
+                  {t("inches")}
+                  <Badge className="ms-2">{t("soon")}</Badge>
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
     </section>
   );

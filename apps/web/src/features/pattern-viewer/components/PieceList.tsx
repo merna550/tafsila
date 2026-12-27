@@ -1,5 +1,6 @@
 "use client";
 /** A list of all pieces for keyboard and screen-reader users; choosing one selects it (issue #248, FR-VIEW-02). */
+import { Chip } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { PatternScene } from "../model/types";
@@ -28,15 +29,15 @@ export function PieceList({ scene, selectedPieceId, onSelect }: Readonly<PieceLi
       <ul className="flex flex-wrap gap-2">
         {scene.pieces.map((piece) => (
           <li key={piece.id}>
-            <button
-              type="button"
+            <Chip
+              selected={piece.id === selectedPieceId}
+              aria-pressed={undefined}
               onClick={() => onSelect(piece.id)}
               aria-current={piece.id === selectedPieceId ? "true" : undefined}
               data-testid={`piece-list-${piece.id}`}
-              className={`min-h-11 rounded-md border px-3 text-sm ${piece.id === selectedPieceId ? "border-primary bg-primary-soft font-semibold" : "border-line"}`}
             >
               {piece.name[locale]}
-            </button>
+            </Chip>
           </li>
         ))}
       </ul>

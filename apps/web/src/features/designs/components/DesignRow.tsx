@@ -1,5 +1,5 @@
 /** One design card: garment drawing, title and type, client, last change, version count and state; the card opens the design and a button asks to delete it. */
-import { Badge } from "@tafsila/ui";
+import { Badge, Button } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { DesignRow as DesignRowView } from "@/entities/design";
@@ -49,14 +49,10 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
         </span>
       </Link>
       <div className="flex border-t border-line px-2">
-        <button
-          type="button"
-          onClick={() => onDelete(row)}
-          className="min-h-11 rounded-md px-3 text-sm font-semibold text-danger hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
-        >
+        <Button variant="text" onClick={() => onDelete(row)} className="text-danger">
           {t("delete")}
           <span className="sr-only"> {row.title}</span>
-        </button>
+        </Button>
       </div>
     </li>
   );

@@ -1,5 +1,5 @@
 /** The notice shown when the rules changed other features after a choice, with undo and close. */
-import { Button, CloseIcon } from "@tafsila/ui";
+import { Button, CloseIcon, IconButton } from "@tafsila/ui";
 import type { ReactElement } from "react";
 
 /** Props for {@link ResetNotice}. */
@@ -35,14 +35,9 @@ export function ResetNotice({
       <Button variant="secondary" onClick={onUndo}>
         {undoLabel}
       </Button>
-      <button
-        type="button"
-        aria-label={dismissLabel}
-        onClick={onDismiss}
-        className="flex size-8 items-center justify-center rounded-full hover:bg-surface-hover"
-      >
+      <IconButton label={dismissLabel} onClick={onDismiss}>
         <CloseIcon className="size-4" />
-      </button>
+      </IconButton>
     </div>
   );
 }
