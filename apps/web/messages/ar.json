@@ -2040,6 +2040,7 @@
       "patternPhotoLink": "ابدئي برفع صورة",
       "design": "التصميم",
       "designPlaceholder": "اختاري تصميمًا",
+      "noDesigns": "لا تصاميم بعد. أضيفي تصميمًا من قسم التصاميم.",
       "version": "النسخة",
       "versionPlaceholder": "اختاري نسخة",
       "versionLabel": "نسخة {n}",

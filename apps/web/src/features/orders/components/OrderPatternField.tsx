@@ -48,6 +48,7 @@ function LibraryPickers({ form, dir, error }: Readonly<OrderPatternFieldProps>):
                 {...control}
                 dir={dir}
                 placeholder={t("designPlaceholder")}
+                emptyLabel={t("noDesigns")}
                 options={designs.designs.map((d) => ({ value: d.id, label: d.title }))}
                 value={field.value === "" ? undefined : field.value}
                 onValueChange={(value) => {

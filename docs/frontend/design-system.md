@@ -8,19 +8,20 @@ Screenshots below are the committed Storybook snapshots in `packages/ui/e2e/__sn
 
 Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tailwind palette colours fail ESLint.
 
-| Need              | Use                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page background   | `bg-background` (warm linen)                                                                                                      |
-| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                    |
-| Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                      |
-| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                 |
-| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text                                     |
-| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                                                       |
-| Lines             | `border-line` (dividers), `border-border` (control borders)                                                                       |
-| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32                                        |
-| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs                                            |
-| Elevation         | `shadow-card`, `shadow-overlay`; separation comes mostly from surface colour                                                      |
-| Layers            | `z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast` (selects and tooltips use `z-popover`, so they open above dialogs) |
+| Need              | Use                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page background   | `bg-background` (warm linen)                                                                                                                                 |
+| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                                               |
+| Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                                                 |
+| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                                            |
+| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text                                                                |
+| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                                                                                  |
+| Lines             | `border-line` (dividers, containers that need an edge), `border-border` (control borders only: inputs, checkboxes, switches)                                 |
+| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32                                                                   |
+| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs                                                                       |
+| Elevation         | `shadow-card` (cards, tables, top bar), `shadow-card-hover` (interactive card on hover), `shadow-popover` (select lists), `shadow-overlay` (dialogs, sheets) |
+| Soft status fills | `bg-success-soft`, `bg-warning-soft`, `bg-danger-soft` behind the matching text colour (badges, quiet danger button)                                         |
+| Layers            | `z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast` (selects and tooltips use `z-popover`, so they open above dialogs)                            |
 
 ## Themes
 
@@ -53,9 +54,13 @@ The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`
 
 Components take already-translated strings as props; none holds literal text. If you repeat JSX twice, promote it to `packages/ui` with a test and a story rather than restyling in the feature.
 
+## Soft surfaces (issue #515)
+
+Cards, tables and the top bar have no outline: a `border-transparent` edge (kept for forced-colors mode) plus `shadow-card`. Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
+
 ## Primary and secondary actions
 
-One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (outlined) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.
+One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.
 
 ![Button variants in RTL](images/button-variants-rtl.png)
 ![Button variants in LTR](images/button-variants-ltr.png)

@@ -25,6 +25,7 @@ Every user-facing string lives in `apps/web/messages/ar.json` and `en.json`. Bot
 | ---------------------------------- | -------------------------------------------------- | ----------------------------------- |
 | client (the tailor's customer)     | عميلة / العميلات / عميلاتي                         | client / clients / my clients       |
 | delete account (confirmation word) | حذف الحساب (الكلمة: حذف)                           | delete account (word: DELETE)       |
+| empty select list                  | لا خيارات بعد                                      | No options yet                      |
 | measurement set                    | مجموعة مقاسات                                      | measurement set                     |
 | a single measurement               | قياس                                               | measurement                         |
 | standard size                      | مقاس جاهز                                          | standard size                       |
