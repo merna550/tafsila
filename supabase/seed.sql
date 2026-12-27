@@ -169,6 +169,12 @@ insert into public.stock_movements (id, item_id, owner_id, kind, quantity, order
   ('00000000-0000-4000-8000-0000000000a5', '00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-000000000002', 'use', -400, '00000000-0000-4000-8000-0000000000c3', null, null),
   ('00000000-0000-4000-8000-0000000000a6', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-000000000002', 'purchase', 300, null, 4500, null),
   ('00000000-0000-4000-8000-0000000000a7', '00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-000000000002', 'purchase', 40, null, 250, null);
+-- Pick from stock (issue #518): the linen suit's fabric and lining were picked from the items above (the texts are what the
+-- client sees; the links only help pricing and the order form). Picking deducts nothing: the 400 cm use above is the movement.
+update public.orders set
+  fabric_note = 'Black crepe · Black', fabric_item_id = '00000000-0000-4000-8000-0000000000a1',
+  lining_note = 'Satin lining · Ivory', lining_item_id = '00000000-0000-4000-8000-0000000000a2'
+  where id = '00000000-0000-4000-8000-0000000000c3';
 
 -- Pricing (issue #446): the delivered Kaftan has a saved quote that cost more than it sold for, so it is on the loss
 -- list. Lines: 3 m crepe at 250 EGP, 2 m lining at 45 EGP, 3 h labour at 150 EGP, overhead 10% (12900) = cost 141900;
