@@ -37,24 +37,6 @@ export const DialogOpen: Story = {
   },
 };
 
-export const DialogExtraWide: Story = {
-  render: (_, context) => {
-    const text = sampleFor(context);
-    return (
-      <Dialog
-        open
-        width="extra-wide"
-        dir={directionOf(context)}
-        title={text.title}
-        closeLabel={text.close}
-        footer={<Button>{text.send}</Button>}
-      >
-        {text.hint}
-      </Dialog>
-    );
-  },
-};
-
 /**
  * Builds a story that shows a sheet open on one edge.
  *

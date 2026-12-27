@@ -1,4 +1,4 @@
-# Decision 506 · 2026-12-27 · A pattern with a client's measurements opens an existing pattern; nothing is generated or charged
+# ADR-506 · 2026-12-27 · A pattern with a client's measurements opens an existing pattern; nothing is generated or charged
 
 **Context:** The `GeneratePattern` board is a dialog over a client's measurements: choose one of my patterns, ease, seam allowance, preview, "generate and open" (issue #506).
 **Decision:**
