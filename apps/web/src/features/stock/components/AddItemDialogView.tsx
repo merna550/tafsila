@@ -117,6 +117,8 @@ export function AddItemDialogView({ onClose, dir, form }: Readonly<AddItemDialog
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
+          // The dialog can sit inside another form (the order drawer): React bubbles submit through portals.
+          event.stopPropagation();
           void form.save();
         }}
       >

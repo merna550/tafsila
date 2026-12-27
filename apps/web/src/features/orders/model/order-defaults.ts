@@ -7,7 +7,9 @@ export const ORDER_DETAIL_DEFAULTS: Pick<
   | "number"
   | "garmentType"
   | "fabricNote"
+  | "fabricItemId"
   | "liningNote"
+  | "liningItemId"
   | "nextAppointment"
   | "designId"
   | "patternVersionId"
@@ -17,7 +19,9 @@ export const ORDER_DETAIL_DEFAULTS: Pick<
   number: 1001,
   garmentType: null,
   fabricNote: null,
+  fabricItemId: null,
   liningNote: null,
+  liningItemId: null,
   nextAppointment: null,
   designId: null,
   patternVersionId: null,

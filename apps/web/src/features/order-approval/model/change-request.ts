@@ -13,6 +13,10 @@ export interface ChangeRequestValues {
   readonly dueDate: string;
   readonly fabricNote: string;
   readonly liningNote: string;
+  /** The stock item the fabric text was picked from, "" when typed by hand. */
+  readonly fabricItemId: string;
+  /** The stock item the lining text was picked from, "" when typed by hand. */
+  readonly liningItemId: string;
   /** Chosen version id, "" for keep. */
   readonly patternVersionId: string;
   readonly reason: string;
@@ -57,6 +61,8 @@ export function initialValues(order: Order): ChangeRequestValues {
     dueDate: order.dueDate ?? "",
     fabricNote: order.fabricNote ?? "",
     liningNote: order.liningNote ?? "",
+    fabricItemId: order.fabricItemId ?? "",
+    liningItemId: order.liningItemId ?? "",
     patternVersionId: "",
     reason: "",
   };
@@ -87,6 +93,17 @@ function compareNumbers(order: Order, values: ChangeRequestValues, price: number
 }
 
 /**
+ * The stock item a changed text was picked from, left out when the text was typed by hand.
+ *
+ * @param key - API field name.
+ * @param id - The picked item id, or "".
+ * @returns An object with the one key, or an empty object.
+ */
+function itemOf<K extends "fabricItemId" | "liningItemId">(key: K, id: string): Partial<Record<K, string>> {
+  return id === "" ? {} : ({ [key]: id } as Record<K, string>);
+}
+
+/**
  * Compares the fabric, the lining and the pattern version with the order. A cleared text field is not a change (the API cannot
  * blank a locked field in a request).
  *
@@ -100,10 +117,11 @@ function compareTexts(order: Order, values: ChangeRequestValues): Compared {
   const fabricChanged = fabric !== "" && fabric !== order.fabricNote;
   const liningChanged = lining !== "" && lining !== order.liningNote;
   const versionChanged = values.patternVersionId !== "" && values.patternVersionId !== order.patternVersionId;
+  // The item id travels with its text only: the client approved the text, so a new id for the same text is not a change.
   return {
     changes: {
-      ...(fabricChanged ? { fabricNote: fabric } : {}),
-      ...(liningChanged ? { liningNote: lining } : {}),
+      ...(fabricChanged ? { fabricNote: fabric, ...itemOf("fabricItemId", values.fabricItemId) } : {}),
+      ...(liningChanged ? { liningNote: lining, ...itemOf("liningItemId", values.liningItemId) } : {}),
       ...(versionChanged ? { patternVersionId: values.patternVersionId } : {}),
     },
     summary: {

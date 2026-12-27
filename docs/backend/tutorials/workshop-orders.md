@@ -66,3 +66,17 @@ curl "$API/api/clients/$CLIENT/correction-hints" -H "Authorization: Bearer $TOKE
 ```
 
 An order without a linked pattern answers 409 `FIT_NO_PATTERN` (the notes stay). A pattern the engine refuses answers 422 `PATTERN_INVALID` and saves nothing, not even the measurement set. Fitting photos use `POST/GET /api/orders/$ORDER/fit-photos` and `DELETE …/fit-photos/front|back`, like the order photos.
+
+## Fabric and lining from stock (issue #518)
+
+`fabricNote` and `liningNote` stay the text. Next to each an order holds `fabricItemId` / `liningItemId`: the stock item the text was picked from, or null.
+
+```bash
+# Create with a picked fabric (the id needs its note)
+curl -X POST "$API/api/orders" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"clientId":"'$CLIENT'","title":"Dress","fabricNote":"Satin · Navy","fabricItemId":"'$ITEM'"}'
+# A new note without an id clears the link; the same note again leaves it
+curl -X PATCH "$API/api/orders/$ORDER" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"fabricNote":"Plain cotton"}'
+```
+
+An item of another workshop answers 404 `STOCK_ITEM_NOT_FOUND`; an archived one 409 `STOCK_ITEM_ARCHIVED` (only when the id changes, so an order keeps saving after its item is archived later); a lining sent as fabric is 400. A change request takes the same ids inside `changes`, valid only with their note. Picking deducts nothing: use the stock movement for that.

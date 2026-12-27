@@ -1,4 +1,5 @@
 /** Dialog to log a purchase, use stock on an order, or adjust a count: one form whose fields follow the kind of movement. */
+import { stockItemLabel } from "@tafsila/utils";
 import type { StockItem } from "@tafsila/schemas";
 import { Button, Dialog, FormField, Input, Select } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
@@ -24,16 +25,6 @@ export interface MovementDialogViewProps {
   readonly fixedOrderId?: string;
   /** The dialog's state, from `useMovementForm`. */
   readonly form: MovementForm;
-}
-
-/**
- * The name shown for an item in a picker or a title.
- *
- * @param item - The item.
- * @returns "Name · colour".
- */
-function itemLabel(item: StockItem): string {
-  return [item.name, item.colour].filter(Boolean).join(" · ");
 }
 
 /** Props for {@link Pickers}. */
@@ -72,7 +63,7 @@ function Pickers({
               value={form.chosen}
               onValueChange={form.setChosen}
               placeholder={t("pickItem")}
-              options={items.map((item) => ({ value: item.id, label: itemLabel(item) }))}
+              options={items.map((item) => ({ value: item.id, label: stockItemLabel(item) }))}
             />
           )}
         </FormField>
@@ -196,7 +187,7 @@ export function MovementDialogView(props: Readonly<MovementDialogViewProps>): Re
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
       dir={dir}
-      title={item ? `${title} · ${itemLabel(item)}` : title}
+      title={item ? `${title} · ${stockItemLabel(item)}` : title}
       closeLabel={t("close")}
     >
       <form
