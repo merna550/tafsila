@@ -1,0 +1,72 @@
+# Regenerates the Storybook visual snapshots of packages/ui on a chosen branch (issue #523).
+# Manual only. It is the only workflow with contents: write; it commits PNGs under
+# packages/ui/e2e/__snapshots__/ and nothing else. Free tier only (ADR-022).
+name: ui-snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to renew the snapshots on (not main)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ui-snapshots-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - name: Validate the branch input
+        run: |
+          if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
+            echo "::error::Refusing to write to $BRANCH"; exit 1
+          fi
+          if ! printf '%s' "$BRANCH" | grep -Eq '^[A-Za-z0-9._/-]+$'; then
+            echo "::error::Branch name has characters outside [A-Za-z0-9._/-]"; exit 1
+          fi
+          case "$BRANCH" in -*|*..*|*//*) echo "::error::Unsafe branch name"; exit 1 ;; esac
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm --filter @tafsila/ui exec playwright install --with-deps chromium
+      - name: Regenerate snapshots
+        run: pnpm --filter @tafsila/ui test:visual:update
+        env:
+          CI: "true"
+      - name: Commit and push changed snapshots
+        run: |
+          SNAP=packages/ui/e2e/__snapshots__
+          git add -A -- "$SNAP"
+          {
+            echo "## UI snapshots on \`$BRANCH\`"
+            if git diff --cached --quiet; then
+              echo "No snapshot changed."
+            else
+              echo '```'
+              git diff --cached --name-status -- "$SNAP"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(ui): renew visual snapshots (#523)"
+          git push origin "HEAD:refs/heads/$BRANCH"
