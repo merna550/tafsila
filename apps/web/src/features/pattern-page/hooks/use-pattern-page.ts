@@ -11,6 +11,7 @@ import {
 } from "@/features/pattern-options";
 import { useLeaveWarning } from "@/shared/hooks/use-leave-warning";
 import { usePatternPreview, type PreviewState } from "@/shared/pattern-preview";
+import type { PageRequest } from "../model/page-request";
 import { optionsEqual } from "../model/options-equal";
 import { buildPreviewInput } from "../model/preview-input";
 import { canSave, saveStateOf, type BaseVersion, type SaveState } from "../model/save-state";
@@ -44,17 +45,20 @@ export interface PatternPage {
   readonly baseVersion: BaseVersion | null;
   /** The server's failed report while the same inputs stay refused, else null. */
   readonly rejected: ValidationReport | null;
+  /** True while the page shows that the measurement set in the URL was not found. */
+  readonly setNotFound: boolean;
 }
 
 /**
  * The pattern page's data flow in one direction.
  *
  * @param designId - Design id from the URL.
- * @param urlClientId - Client from the URL, if any.
+ * @param request - What the URL asks for.
  * @returns Everything the screen renders and does.
  */
-export function usePatternPage(designId: string, urlClientId: string | undefined): PatternPage {
-  const { design, ready } = useLoadDesign(designId, urlClientId);
+export function usePatternPage(designId: string, request: PageRequest): PatternPage {
+  const { design, ready } = useLoadDesign(designId, request);
+  const setNotFound = usePageStore((s) => s.setNotFound);
   const spec = useEditorStore((s) => s.spec);
   const specDirty = useEditorStore(selectIsDirty);
   const storedOptions = usePageStore((s) => s.options);
@@ -93,5 +97,6 @@ export function usePatternPage(designId: string, urlClientId: string | undefined
     save: action.save,
     baseVersion,
     rejected: action.rejected,
+    setNotFound: setNotFound && ready,
   };
 }
