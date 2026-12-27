@@ -2608,6 +2608,7 @@
       "specialties": "Specialties",
       "specialtyAdd": "Add a specialty",
       "specialtyAddAction": "Add",
+      "specialtyDuplicate": "This specialty is already added",
       "specialtyLimit": "Up to 8 specialties",
       "presets": ["Evening dresses", "Wedding dresses", "Abayas", "Menswear", "Kids", "Alterations"],
       "area": "Area",

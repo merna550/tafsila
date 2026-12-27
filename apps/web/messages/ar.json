@@ -2600,6 +2600,7 @@
       "specialties": "التخصصات",
       "specialtyAdd": "إضافة تخصص",
       "specialtyAddAction": "إضافة",
+      "specialtyDuplicate": "هذا التخصص مضاف بالفعل",
       "specialtyLimit": "حتى 8 تخصصات",
       "presets": ["فساتين سهرة", "فساتين زفاف", "عبايات", "ملابس رجالي", "أطفال", "تعديلات"],
       "area": "المنطقة",
