@@ -8,19 +8,19 @@ Screenshots below are the committed Storybook snapshots in `packages/ui/e2e/__sn
 
 Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tailwind palette colours fail ESLint.
 
-| Need              | Use                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| Page background   | `bg-background` (warm linen)                                                                      |
-| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                    |
-| Text              | `text-text` for reading, `text-muted` for hints and metadata                                      |
-| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus` |
-| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text     |
-| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                       |
-| Lines             | `border-line` (dividers), `border-border` (control borders)                                       |
-| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32        |
-| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs            |
-| Elevation         | `shadow-card`, `shadow-overlay`; separation comes mostly from surface colour                      |
-| Layers            | `z-dropdown` < `z-sticky` < `z-overlay` < `z-modal` < `z-toast`                                   |
+| Need              | Use                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Page background   | `bg-background` (warm linen)                                                                                                      |
+| Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                    |
+| Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                      |
+| Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                 |
+| Highlight         | `bg-accent text-on-accent`, `bg-accent-soft` (sparingly); `saffron` is decoration, never text                                     |
+| States            | `text-success`, `text-warning`, `text-danger`, always with an icon or words                                                       |
+| Lines             | `border-line` (dividers), `border-border` (control borders)                                                                       |
+| Type              | `text-xs` 13 · `text-sm` 15 · `text-base` 17 · `text-lg` 20 · `text-xl` 24 · `text-2xl` 32                                        |
+| Shape             | `rounded-sm` badges · `rounded-md` buttons and inputs · `rounded-lg` cards and dialogs                                            |
+| Elevation         | `shadow-card`, `shadow-overlay`; separation comes mostly from surface colour                                                      |
+| Layers            | `z-sticky` < `z-overlay` < `z-modal` < `z-popover` < `z-toast` (selects and tooltips use `z-popover`, so they open above dialogs) |
 
 ## Themes
 

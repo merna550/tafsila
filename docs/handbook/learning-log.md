@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-27 | #511 | Selects and tooltips inside a dialog were drawn behind it: both used a layer lower than the dialog's. Now one named layer, `z-popover`, sits between the dialog and the toasts, and a test checks the order of the layers | [Z-index (stacking order)](glossary.md#z-index) |
 | 2026-12-27 | #505 | A signed storage URL lasts 5 minutes, so a screen that stays open must refetch the list before then (`staleTime` and `refetchInterval` of 4 minutes, plus refetch on focus). A photo is decoration for the review, so a failed list or image shows a placeholder and never blocks the rules. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #504 | Moving a page into the workshop shell is a folder move plus one path in `WORKSHOP_PATHS`; the app frame then drops the old top bar. A shell with a sidebar must hide it when printing (`print:hidden`), or a printed sheet loses 256px. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #503 | The page after sign-in comes from one constant, `DEFAULT_AFTER_SIGN_IN`; changing it, plus a `redirects()` entry in `next.config.ts` for old bookmarks, moved the landing page without touching every caller. | [Next.js](tech/nextjs.md) |
