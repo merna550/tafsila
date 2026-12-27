@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-27 | #523 | A manual workflow regenerates the Storybook snapshots on Linux and commits only the snapshot folder, so no Docker is needed locally; a push made with `GITHUB_TOKEN` does not start PR checks, so a real follow-up commit re-runs CI. | [Storybook](tech/storybook.md) |
 | 2026-12-27 | #518 | A select cannot take free text and a datalist cannot show a second line, so the order form got a combobox (an input that also offers a list); the list is drawn inline under the field because a modal's scroll lock hides anything portalled outside it. The order keeps its text as the agreed value and only remembers, in a nullable same-owner foreign key, which stock item the text came from. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #512 | A disabled control that explains itself only in a `title` tells touch users nothing, so the reason is now printed next to it. The same idea fixed the specialty button, folded groups and a lining stopgap: when something is refused, show the reason where the eye is. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #511 | Selects and tooltips inside a dialog were drawn behind it: both used a layer lower than the dialog's. Now one named layer, `z-popover`, sits between the dialog and the toasts, and a test checks the order of the layers | [Z-index (stacking order)](glossary.md#z-index) |

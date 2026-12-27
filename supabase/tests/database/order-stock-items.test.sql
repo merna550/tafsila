@@ -30,7 +30,6 @@ delete from public.stock_items where id = 'aaaaaaaa-0000-4000-8000-0000000000d1'
 select is((select fabric_item_id from public.orders where id = 'aaaaaaaa-0000-4000-8000-0000000000c1'), null, '3 deleting the item clears the fabric link');
 select is((select fabric_note || '/' || lining_note from public.orders where id = 'aaaaaaaa-0000-4000-8000-0000000000c1'), 'Satin/Cotton', '4 the texts stay');
 select is((select lining_item_id from public.orders where id = 'aaaaaaaa-0000-4000-8000-0000000000c1'), 'aaaaaaaa-0000-4000-8000-0000000000d2'::uuid, '5 the lining link is untouched');
-  || (select (lining_item_id is not null)::text from public.orders where id = 'aaaaaaaa-0000-4000-8000-0000000000c1'));
 
 -- 6-9 the change request function sets, keeps and clears the links
 select private.create_order_approval('aaaaaaaa-0000-4000-8000-0000000000c2', repeat('a', 64), '2027-01-01T10:00:00Z', 'aaaaaaaa-0000-4000-8000-000000000001');
