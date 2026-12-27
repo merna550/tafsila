@@ -14,5 +14,6 @@ describe("Chip", () => {
     expect(on).toContain("bg-primary-soft");
     expect(off).toContain("border-line");
     expect(on).toContain("min-h-11");
+    expect(on).toContain("press");
   });
 });

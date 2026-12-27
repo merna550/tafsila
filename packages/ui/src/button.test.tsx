@@ -23,7 +23,12 @@ describe("Button", () => {
     renderToStaticMarkup(<Button variant="dangerOutline">x</Button>);
     const html = renderToStaticMarkup(<Button variant="text">x</Button>);
     expect(html).toContain("text-primary");
-    expect(html).toContain("motion-reduce:transform-none");
+    expect(html).toContain("press");
+  });
+
+  it("lifts the primary button by 1px only without reduced motion", () => {
+    expect(renderToStaticMarkup(<Button>x</Button>)).toContain("motion-safe:hover:-translate-y-px");
+    expect(renderToStaticMarkup(<Button variant="secondary">x</Button>)).not.toContain("translate-y");
   });
 
   it("keeps a 44px touch target and merges extra classes", () => {
