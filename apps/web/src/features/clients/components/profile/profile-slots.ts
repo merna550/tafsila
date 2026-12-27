@@ -15,4 +15,6 @@ export interface ClientProfileSlots {
   readonly ordersTab: ReactNode;
   /** Content of the payments tab. */
   readonly paymentsTab: ReactNode;
+  /** Action on each measurement set, for example "pattern with these measurements"; reads its set with `useCardMeasurementSet`. */
+  readonly setAction?: ReactNode;
 }

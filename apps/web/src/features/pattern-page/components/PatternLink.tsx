@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
+import { patternHref } from "../model/page-request";
 
 /**
  * Renders "View pattern" for a design, keeping the client in the URL.
@@ -17,10 +18,9 @@ export function PatternLink({
   clientId,
 }: Readonly<{ designId: string; clientId?: string }>): ReactElement {
   const t = useTranslations("patternPage");
-  const query = clientId === undefined ? "" : `?clientId=${clientId}`;
   return (
     <Link
-      href={`/designs/${designId}/pattern${query}`}
+      href={patternHref(designId, clientId === undefined ? {} : { clientId })}
       className="inline-flex min-h-11 items-center self-start rounded-md bg-primary px-4 font-semibold text-on-primary"
       data-testid="view-pattern"
     >

@@ -1,12 +1,14 @@
 "use client";
 /** Hook that loads the design and its saved version into the editor and page stores, once per design. */
 import { defaultSpec } from "@tafsila/engine/spec-rules";
-import type { DesignDetail, PatternVersion } from "@tafsila/schemas";
+import type { DesignDetail, MeasurementSet, PatternVersion } from "@tafsila/schemas";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useClientMeasurementSets } from "@/features/clients";
 import { useDesign, useEditorStore } from "@/features/design-picker";
 import { useMeasurementSet } from "@/features/measurements";
 import { defaultPatternOptions, fromVersion, type PatternOptionsValue } from "@/features/pattern-options";
+import { applyRequest, requestKey, type PageRequest } from "../model/page-request";
 import type { BaseVersion } from "../model/save-state";
 import { usePageStore } from "./use-page-store";
 
@@ -49,15 +51,31 @@ function useSavedClient(
 }
 
 /**
- * Loads a design and starts both stores. A saved design's client comes from its measurement set unless the URL names one.
+ * Loads the sets of the client a URL set belongs to; waits for them so the set can be checked against her own list.
+ *
+ * @param request - The URL request.
+ * @returns The sets (empty when none or failed) and whether the lookup has finished.
+ */
+function useRequestedSets(request: PageRequest): { settled: boolean; sets: readonly MeasurementSet[] } {
+  const wanted = request.setId !== undefined && request.clientId !== undefined;
+  const sets = useClientMeasurementSets(wanted ? (request.clientId ?? null) : null);
+  return { settled: !wanted || sets.isSuccess || sets.isError, sets: sets.data?.items ?? NO_SETS };
+}
+
+/** Shared empty list, so an unloaded list keeps one identity between renders. */
+const NO_SETS: readonly MeasurementSet[] = [];
+
+/**
+ * Loads a design and starts both stores. A saved design's client comes from its measurement set unless the URL names
+ * one; a URL set, ease or seam allowance is laid over the saved options once (issue #506).
  *
  * @param designId - Design id from the URL.
- * @param urlClientId - Client from the URL, if any.
+ * @param request - What the URL asks for.
  * @returns The design query and whether the stores hold this design.
  */
 export function useLoadDesign(
   designId: string,
-  urlClientId: string | undefined,
+  request: PageRequest,
 ): { design: UseQueryResult<DesignDetail>; ready: boolean } {
   const design = useDesign(designId);
   const hydrate = useEditorStore((s) => s.hydrate);
@@ -65,12 +83,26 @@ export function useLoadDesign(
   const storedFor = usePageStore((s) => s.designId);
   const version = design.data?.currentVersion ?? null;
   const category = design.data?.design.category;
-  const { settled, clientId } = useSavedClient(version, urlClientId);
+  const saved = useSavedClient(version, request.clientId);
+  const requested = useRequestedSets(request);
+  const settled = saved.settled && requested.settled;
+  const { clientId } = saved;
+  const key = requestKey(request);
   useEffect(() => {
     if (category === undefined || !settled) return;
     hydrate(designId, version?.spec ?? defaultSpec(category));
     const start = startingPoint(version, clientId);
-    load(designId, start.options, start.base);
-  }, [category, settled, version, clientId, designId, hydrate, load]);
+    if (key === null) {
+      load(designId, start.options, start.base);
+      return;
+    }
+    const applied = applyRequest(start.options, request, requested.sets);
+    load(designId, applied.options, start.base, {
+      key,
+      baseline: start.options,
+      setNotFound: !applied.setFound,
+    });
+    // `request` is read through `key`, which names every part that chooses something.
+  }, [category, settled, version, clientId, designId, hydrate, load, key, requested.sets]);
   return { design, ready: storedFor === designId && settled };
 }

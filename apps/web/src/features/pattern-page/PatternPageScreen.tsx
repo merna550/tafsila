@@ -6,29 +6,31 @@ import { useViewerState } from "@/features/pattern-viewer";
 import { DataState } from "@/shared/data-state";
 import { PatternPageHeader } from "./components/PatternPageHeader";
 import { PatternSidePanel, type PanelTab } from "./components/PatternSidePanel";
+import { SetNotFoundNotice } from "./components/SetNotFoundNotice";
 import { ViewerPane } from "./components/ViewerPane";
 import { usePatternPage } from "./hooks/use-pattern-page";
 import { useChatApplied } from "./hooks/use-chat-applied";
 import { useReportSelection } from "./hooks/use-report-selection";
 import { editorPath, shownReport, viewerFlags } from "./model/page-flags";
+import type { PageRequest } from "./model/page-request";
 
 /** Props of {@link PatternPageScreen}. */
 interface PatternPageScreenProps {
   /** Design id from the URL. */
   readonly designId: string;
-  /** Client from `?clientId=`, if any. */
-  readonly clientId?: string;
+  /** What the URL asks for: the client, one of her sets, an ease and seam allowances. */
+  readonly request: PageRequest;
 }
 
 /**
  * Loads the design, drafts the pattern in the worker and composes the viewer, the panel and the save bar.
  *
- * @param props - Design id and the optional client.
+ * @param props - Design id and what the URL asks for.
  * @returns The screen.
  */
-export function PatternPageScreen({ designId, clientId }: Readonly<PatternPageScreenProps>): ReactElement {
+export function PatternPageScreen({ designId, request }: Readonly<PatternPageScreenProps>): ReactElement {
   const t = useTranslations("patternPage");
-  const page = usePatternPage(designId, clientId);
+  const page = usePatternPage(designId, request);
   const onChatApplied = useChatApplied(designId);
   const viewer = useViewerState();
   const selection = useReportSelection(viewer);
@@ -40,12 +42,13 @@ export function PatternPageScreen({ designId, clientId }: Readonly<PatternPageSc
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
       <PatternPageHeader
         title={page.design.data?.design.title ?? t("fallbackTitle")}
-        editHref={editorPath(designId, clientId)}
+        editHref={editorPath(designId, request.clientId)}
         historyHref={`/designs/${designId}/versions`}
         state={saveState}
         versionNo={page.baseVersion?.versionNo}
         onSave={page.save}
       />
+      <SetNotFoundNotice show={page.setNotFound} />
       <DataState
         isPending={!page.ready}
         error={page.design.error}
@@ -73,7 +76,7 @@ export function PatternPageScreen({ designId, clientId }: Readonly<PatternPageSc
             selection={selection}
             options={page.options}
             onOptions={page.setOptions}
-            preselectClientId={clientId ?? null}
+            preselectClientId={request.clientId ?? null}
             designId={designId}
             versionId={page.baseVersion?.id ?? null}
             onChatApplied={onChatApplied}

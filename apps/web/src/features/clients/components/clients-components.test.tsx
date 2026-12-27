@@ -6,6 +6,7 @@ import { toKeyValues } from "../model/measurement-summary";
 import type { ClientRowView } from "../model/client-view";
 import { ClientProfileHeader } from "./profile/ClientProfileHeader";
 import { ClientsList } from "./ClientsList";
+import { useCardMeasurementSet } from "./measurement-set-context";
 import { MeasurementSetsSection } from "./MeasurementSetsSection";
 
 vi.mock("@/shared/i18n", () => ({
@@ -185,5 +186,38 @@ describe("MeasurementSetsSection", () => {
     expect(html.match(/ cm</g)).toHaveLength(6);
     expect(html).toContain('href="/clients/c1/measurements/s2"');
     expect(html).toContain("(2)");
+  });
+
+  /**
+   * A slot that names the set it sits in, as the real action does.
+   *
+   * @returns A button carrying the set id.
+   */
+  function SlotProbe() {
+    const current = useCardMeasurementSet();
+    return <button type="button">{`act-${current.id}`}</button>;
+  }
+
+  it("puts the action on the newest set and on older ones, beside the link and never inside it", () => {
+    const html = renderWithIntl(
+      <MeasurementSetsSection
+        clientId="c1"
+        sets={[set, older]}
+        latestValues={toKeyValues(sizeM)}
+        setAction={<SlotProbe />}
+      />,
+      "en",
+    );
+    expect(html).toContain("act-s1");
+    expect(html).toContain("act-s2");
+    expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*<button/s);
+  });
+
+  it("shows no action when the page gives none", () => {
+    const html = renderWithIntl(
+      <MeasurementSetsSection clientId="c1" sets={[older]} latestValues={[]} />,
+      "en",
+    );
+    expect(html).not.toContain("<button");
   });
 });

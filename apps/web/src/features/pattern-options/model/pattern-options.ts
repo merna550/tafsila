@@ -113,6 +113,22 @@ export function withClient(
 }
 
 /**
+ * Chooses a client together with one of her sets.
+ *
+ * @param value - Current options.
+ * @param clientId - The client.
+ * @param set - One of her sets, or null for none.
+ * @returns The new options.
+ */
+export function withClientSet(
+  value: PatternOptionsValue,
+  clientId: string,
+  set: MeasurementSet | null,
+): PatternOptionsValue {
+  return { ...value, clientId, measurementSetId: set?.id ?? null };
+}
+
+/**
  * Sets one seam allowance.
  *
  * @param value - Current options.

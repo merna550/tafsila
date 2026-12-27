@@ -16,3 +16,4 @@ export type {
 } from "./model/types";
 export { pieceDetails, type PieceDetails } from "./model/piece-details";
 export { reportRows, type ReportRow, type ReportRows } from "./model/report-rows";
+export { PatternThumbnail } from "./components/PatternThumbnail";
