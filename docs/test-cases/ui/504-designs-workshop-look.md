@@ -9,7 +9,7 @@
 
 ## Test data
 
-A fresh account, one saved client, one design.
+A fresh account, one saved client, one design. Screenshots: `screenshots/504/` (library and new pattern, ar and en, desktop and 390px, taken with mocked API data).
 
 ## Cases
 
