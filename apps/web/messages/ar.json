@@ -208,7 +208,8 @@
       "summarySize": "{count} قياسات من {size}",
       "summaryCustom": "{count} قياسات",
       "expand": "إظهار القياسات",
-      "collapse": "إخفاء القياسات"
+      "collapse": "إخفاء القياسات",
+      "openReason": "تبقى هذه المجموعة مفتوحة حتى تصحّحي القياسات المشار إليها"
     },
     "field": {
       "adjusted": "معدَّل",

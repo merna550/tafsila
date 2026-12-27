@@ -131,6 +131,25 @@ describe("FieldGroup", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).not.toContain("قياسات من");
   });
+
+  it("always shows the chevron and explains why a group with a problem stays open", () => {
+    const open = renderWithIntl(
+      <FieldGroup id="arms" count={3} defaultOpen hasIssue={false}>
+        <input name="armLength" />
+      </FieldGroup>,
+      "en",
+    );
+    expect(open).toContain("<svg");
+    expect(open).not.toContain("stays open");
+    const issue = renderWithIntl(
+      <FieldGroup id="arms" count={3} defaultOpen={false} hasIssue>
+        <input name="armLength" />
+      </FieldGroup>,
+      "en",
+    );
+    expect(issue).toContain("<svg");
+    expect(issue).toContain("stays open until the highlighted measurements are fixed");
+  });
 });
 
 describe("GuideBody", () => {

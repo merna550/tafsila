@@ -1,4 +1,4 @@
-/** A group of measurement boxes in a card; the first group is open, the others fold to one summary row (values stay in the form). */
+/** A group of measurement boxes in a card; the first group is open, the others fold to one summary row (values stay in the form). The chevron always shows; a group with a problem stays open and says why. */
 import { ChevronDownIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement, type ReactNode } from "react";
@@ -38,23 +38,27 @@ export function FieldGroup({
   const [open, setOpen] = useState(defaultOpen);
   const shown = open || hasIssue;
   const panelId = `group-${id}`;
+  const summary = size ? t("summarySize", { count, size }) : t("summaryCustom", { count });
   return (
     <section className="rounded-lg bg-surface p-4 shadow-card sm:p-5">
       <button
         type="button"
         aria-expanded={shown}
         aria-controls={panelId}
-        onClick={() => setOpen(!shown)}
+        onClick={() => setOpen(hasIssue ? true : !shown)}
         className="flex min-h-11 w-full items-center justify-between gap-3 text-start"
       >
         <h2 className="text-xl font-semibold text-text">{t(id)}</h2>
-        {shown ? null : (
-          <span className="flex items-center gap-2 text-sm text-muted">
-            {size ? t("summarySize", { count, size }) : t("summaryCustom", { count })}
-            <ChevronDownIcon className="size-4" />
-          </span>
-        )}
+        <span className="flex items-center gap-2 text-sm text-muted">
+          {shown ? null : summary}
+          <ChevronDownIcon className={`size-4 transition-transform ${shown ? "rotate-180" : ""}`} />
+        </span>
       </button>
+      {hasIssue ? (
+        <p className="mt-1 text-sm text-muted" data-testid={`${panelId}-open-reason`}>
+          {t("openReason")}
+        </p>
+      ) : null}
       <div id={panelId} hidden={!shown} className="mt-4 grid gap-5 sm:grid-cols-2">
         {children}
       </div>
