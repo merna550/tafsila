@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-27 | #517 | Overlays animate with CSS keyframes keyed on Radix `data-state`: Radix keeps a closing node mounted until its animation ends, so exit motion needs no JavaScript. One `prefers-reduced-motion` block turns everything off, and Radix then unmounts at once. Sheets slide along a `--dir-sign` variable so RTL mirrors. | [Radix UI](tech/radix-ui.md) |
 | 2026-12-27 | #515 | Soft surfaces: fix the look in the shared component, not in each screen. Cards lose the control border and gain a shadow token; a `border-transparent` edge keeps forced-colors mode readable, and only inputs keep the 3:1 border. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #512 | A disabled control that explains itself only in a `title` tells touch users nothing, so the reason is now printed next to it. The same idea fixed the specialty button, folded groups and a lining stopgap: when something is refused, show the reason where the eye is. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #511 | Selects and tooltips inside a dialog were drawn behind it: both used a layer lower than the dialog's. Now one named layer, `z-popover`, sits between the dialog and the toasts, and a test checks the order of the layers | [Z-index (stacking order)](glossary.md#z-index) |
