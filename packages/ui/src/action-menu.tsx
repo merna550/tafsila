@@ -41,6 +41,7 @@ const ITEM_CLASSES =
 
 /**
  * Renders a three-dots button that opens a menu of actions.
+ * The menu is non-modal: an entry usually opens a dialog, and a modal menu leaves the page hidden from screen readers when it hands over to one.
  *
  * @param props - Trigger name, entries and direction.
  * @returns The menu.
@@ -49,7 +50,7 @@ const ITEM_CLASSES =
  */
 export function ActionMenu({ label, items, dir, className }: Readonly<ActionMenuProps>): ReactElement {
   return (
-    <RadixMenu.Root dir={dir}>
+    <RadixMenu.Root dir={dir} modal={false}>
       <RadixMenu.Trigger asChild>
         <IconButton label={label} className={className}>
           <MoreIcon className="size-5" />
