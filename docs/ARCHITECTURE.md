@@ -31,7 +31,7 @@ Details: `docs/frontend/README.md` · agent notes: `apps/web/CLAUDE.md`.
 ```
 apps/web/src/
 ├─ app/                     # Next.js routes ONLY: thin pages that compose features (no logic)
-│  └─ [locale]/(dashboard)/designs/[id]/page.tsx
+│  └─ [locale]/(workshop)/designs/[id]/page.tsx
 ├─ features/                # one folder per feature, public API via index.ts
 │  ├─ upload-design/        # components/ hooks/ (usePhotoSlots, useStartAnalysis, useAnalysisStatus) model/ index.ts
 │  ├─ confirm-spec/

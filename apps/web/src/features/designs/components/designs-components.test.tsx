@@ -76,6 +76,13 @@ describe("DesignsList", () => {
     expect(html).not.toContain("عرض المزيد");
   });
 
+  it("puts the delete button outside the link and shows no client line without a client", () => {
+    const html = renderList([ROWS[2]!]);
+    expect(html).toContain("بدون نسخة");
+    expect(html).not.toContain("العميلة:");
+    expect(html).toMatch(/<\/a><div[^>]*><button/);
+  });
+
   it("offers more only when more pages exist", () => {
     expect(renderList(ROWS, true)).toContain("عرض المزيد");
   });
@@ -93,6 +100,13 @@ describe("DesignsHeading", () => {
     expect(html).toContain("تصاميمي");
     expect(html).toContain("(5)");
     expect(html).toContain('href="/x"');
+    expect(html).toContain('href="/designs/new/photos"');
+    expect(html).toContain("مكتبة مستقلة عن ملفات العملاء");
+  });
+
+  it("has no actions on a first visit, when the empty state carries the action", () => {
+    const html = renderWithIntl(<DesignsHeading total={0} />);
+    expect(html).not.toContain('href="/designs/new/photos"');
   });
 });
 

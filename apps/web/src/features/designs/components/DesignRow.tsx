@@ -25,39 +25,39 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
   const t = useTranslations("designs.row");
   const picker = useTranslations("designPicker.category");
   return (
-    <li className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <Link
         href={`/designs/${row.id}`}
-        className="flex flex-col gap-3 rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+        className="flex flex-col hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
       >
-        <span className="flex h-28 items-center justify-center rounded-md bg-background p-3 text-primary">
+        <span className="relative flex h-36 items-center justify-center bg-background p-4 text-primary">
           <OptionIllustration path="category" value={row.category} />
-        </span>
-        <span className="flex items-start justify-between gap-2">
-          <strong className="min-w-0 break-words text-lg font-semibold text-text">{row.title}</strong>
-          <Badge tone="info" className="shrink-0">
-            {picker(row.category)}
+          <Badge tone="neutral" className="absolute end-3 top-3">
+            {t("versions", { count: row.versionCount })}
           </Badge>
         </span>
-        <span className="flex flex-col text-base text-muted">
-          {row.clientName === null ? null : <span>{t("client", { name: row.clientName })}</span>}
-          <span>{t("updated", { when: row.updated })}</span>
-        </span>
-        <span className="flex items-center justify-between gap-2 text-base">
-          <span className={row.versionCount === 0 ? "text-muted" : "font-semibold text-text"}>
-            {t("versions", { count: row.versionCount })}
+        <span className="flex flex-col gap-1 border-t border-border p-4">
+          <strong className="min-w-0 break-words text-lg font-semibold text-text">{row.title}</strong>
+          <span className="text-base text-muted">
+            {picker(row.category)}
+            {row.clientName === null ? null : ` · ${t("client", { name: row.clientName })}`}
           </span>
-          <DesignStatusBadge status={row.status} />
+          <span className="flex items-center justify-between gap-2 pt-1 text-base text-muted">
+            <span>{t("updated", { when: row.updated })}</span>
+            <DesignStatusBadge status={row.status} />
+          </span>
         </span>
       </Link>
-      <button
-        type="button"
-        onClick={() => onDelete(row)}
-        className="min-h-11 self-start rounded-md px-3 text-sm font-semibold text-danger hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
-      >
-        {t("delete")}
-        <span className="sr-only"> {row.title}</span>
-      </button>
+      <div className="flex border-t border-border px-2">
+        <button
+          type="button"
+          onClick={() => onDelete(row)}
+          className="min-h-11 rounded-md px-3 text-sm font-semibold text-danger hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          {t("delete")}
+          <span className="sr-only"> {row.title}</span>
+        </button>
+      </div>
     </li>
   );
 }

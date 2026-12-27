@@ -16,7 +16,7 @@ test("add a phone photo, strip its GPS, start the analysis and reach the done st
   await signUpAndConfirm(page, t, prefix, newEmail());
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
   await page.goto(`${prefix}/designs/new`);
-  await page.getByRole("link", { name: t.designPicker.fromPhotos }).click();
+  await page.getByRole("link", { name: t.designPicker.start.photo.title }).click();
   await expect(page).toHaveURL(new RegExp(`${prefix}/designs/new/photos$`));
   await expect(page.getByRole("button", { name: t.uploadDesign.start })).toBeDisabled();
 

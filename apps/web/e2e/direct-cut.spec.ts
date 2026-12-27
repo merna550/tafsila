@@ -96,6 +96,7 @@ test("direct cut: the print sheet has empty boxes, the version and the engine ve
   await tickFirst(page, 2);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByTestId("direct-cut-screen")).toBeHidden();
+  await expect(page.locator("aside")).toBeHidden();
   const boxes = page.getByTestId("print-box");
   expect(await boxes.count()).toBeGreaterThan(2);
   await expect(page.getByTestId("print-version").first()).toContainText(/engine|المحرك/);

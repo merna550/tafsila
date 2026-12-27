@@ -48,6 +48,14 @@ describe("WorkshopShell", () => {
     current = "/clients";
   });
 
+  it("marks My designs on /designs/new and no other entry", () => {
+    current = "/designs/new";
+    const html = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="page"[^>]*href="\/designs"|href="\/designs"[^>]*aria-current="page"/);
+    current = "/clients";
+  });
+
   it("shows the admin entry to admins only, and the language switch and account label", () => {
     const user = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
     expect(user).not.toContain("/admin/users");

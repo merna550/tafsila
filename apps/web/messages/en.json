@@ -1033,7 +1033,6 @@
   },
   "designPicker": {
     "title": "Choose the details",
-    "newTitle": "Choose the garment type",
     "breadcrumb": "Breadcrumb",
     "designs": "My designs",
     "newDesign": "New pattern",
@@ -1205,8 +1204,27 @@
       "skirt_lengthMm": "Skirt length",
       "skirt_slit_lengthMm": "Slit length"
     },
-    "fromPhotos": "From a photo",
-    "fromPhotosHint": "Upload photos of a finished garment and the analysis suggests its details"
+    "start": {
+      "title": "New pattern",
+      "subtitle": "Where do we start?",
+      "close": "Close",
+      "photo": {
+        "title": "From a model photo",
+        "text": "A photo of the garment and its details, then the system draws the pattern to measure.",
+        "action": "Upload a photo"
+      },
+      "block": {
+        "title": "From a basic block",
+        "text": "A dress, skirt or blouse, then you change the collar, sleeves and openings.",
+        "action": "Choose a garment type"
+      },
+      "copy": {
+        "title": "Copy one of mine",
+        "text": "A copy of a pattern in your library to edit without touching the original."
+      },
+      "soon": "Soon",
+      "groupTitle": "Garment type"
+    }
   },
   "patternOptions": {
     "title": "Pattern options",
@@ -1301,7 +1319,9 @@
       "cancel": "Cancel",
       "close": "Close",
       "done": "Design deleted"
-    }
+    },
+    "description": "A library apart from client files. Every pattern can be reused with any client's measurements.",
+    "fromPhoto": "From a photo"
   },
   "patternPage": {
     "viewPattern": "View pattern",

@@ -58,6 +58,7 @@ export const WORKSHOP_PATHS: readonly string[] = [
   "/stock",
   "/payments",
   "/reports",
+  "/designs",
   "/profile",
   "/settings",
   "/admin",

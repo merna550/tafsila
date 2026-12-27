@@ -43,3 +43,26 @@ test("choose a category from a client's profile, open the editor and keep the se
   await depth.fill("99");
   await expect(page.locator("p[role=alert]")).toBeVisible();
 });
+
+/** Issue #504: the three start cards, the photo card leads to the photo step, and the pages fit a phone. */
+test("new pattern: start cards, disabled copy card and no horizontal scroll", async ({ page }, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  await signUpAndConfirm(page, t, prefix, newEmail());
+  await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await page.goto(`${prefix}/designs/new`);
+  await expect(page.getByTestId("workshop-shell")).toBeVisible();
+  await expect(page.getByText(t.designPicker.start.copy.title)).toBeVisible();
+  await expect(page.getByText(t.designPicker.start.soon).first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/designs", "/designs/new"]) {
+    await page.goto(`${prefix}${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const fits = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    expect(fits).toBe(true);
+  }
+  await page.goto(`${prefix}/designs/new`);
+  await page.getByRole("link", { name: t.designPicker.start.photo.title }).click();
+  await expect(page).toHaveURL(new RegExp(`${prefix}/designs/new/photos$`));
+});
