@@ -1,7 +1,9 @@
+"use client";
 /** Tabs: switch between panels of one page, built on Radix Tabs (arrow keys, RTL aware). */
 import * as RadixTabs from "@radix-ui/react-tabs";
-import type { ReactElement, ReactNode } from "react";
-import { FOCUS_RING, cx } from "./styles";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
+import { FOCUS_RING, PRESS_CLASSES, cx } from "./styles";
+import { indicatorStyle, useSlidingIndicator } from "./use-sliding-indicator";
 
 /** One tab and its panel. */
 export interface TabItem {
@@ -39,20 +41,45 @@ export interface TabsProps {
  * @example
  * <Tabs label={t("client.sections")} items={[{ value: "info", label: t("client.info"), content: <Info /> }]} />
  */
-export function Tabs({ items, defaultValue, label, className, ...rest }: Readonly<TabsProps>): ReactElement {
+export function Tabs({
+  items,
+  defaultValue,
+  label,
+  className,
+  onValueChange,
+  ...rest
+}: Readonly<TabsProps>): ReactElement {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [inner, setInner] = useState(defaultValue ?? items[0]?.value ?? "");
+  const current = rest.value ?? inner;
+  const box = useSlidingIndicator(listRef, '[role="tab"][aria-selected="true"]', current);
   return (
     <RadixTabs.Root
       defaultValue={rest.value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
+      onValueChange={(next) => {
+        setInner(next);
+        onValueChange?.(next);
+      }}
       className={cx("flex flex-col gap-4", className)}
       {...rest}
     >
-      <RadixTabs.List aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
+      <RadixTabs.List
+        ref={listRef}
+        aria-label={label}
+        className="relative flex gap-1 overflow-x-auto border-b border-line"
+      >
+        <span
+          aria-hidden="true"
+          data-indicator
+          style={indicatorStyle(box)}
+          className="pointer-events-none absolute start-0 bottom-0 h-0.5 bg-primary transition-transform duration-base ease-standard"
+        />
         {items.map((item) => (
           <RadixTabs.Trigger
             key={item.value}
             value={item.value}
             className={cx(
-              "min-h-11 shrink-0 border-b-2 border-transparent px-4 text-base font-semibold text-muted aria-selected:border-primary aria-selected:text-primary",
+              `min-h-11 shrink-0 px-4 text-base font-semibold text-muted aria-selected:text-primary ${PRESS_CLASSES}`,
               FOCUS_RING,
             )}
           >

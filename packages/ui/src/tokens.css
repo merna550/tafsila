@@ -164,6 +164,35 @@
 }
 
 /*
+ * Interaction motion (#520): press and hover lift. Only transform (the `scale` and `translate`
+ * properties) and box-shadow change; lift applies on devices that really hover and never with reduced motion.
+ */
+@utility press {
+  transition-property: scale, translate, box-shadow, background-color, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+@utility lift {
+  transition-property: scale, translate, box-shadow, background-color, border-color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      translate: 0 -3px;
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+}
+
+/*
  * Overlay motion (#517): opacity and transform only, durations and curve from the tokens above.
  * Radix keeps a closed overlay mounted until its exit animation ends, so no script is needed.
  * Sheets slide along --dir-sign so start/end mirror in RTL.
