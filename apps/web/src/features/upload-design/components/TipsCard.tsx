@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 export function TipsCard(): ReactElement {
   const t = useTranslations("uploadDesign");
   return (
-    <div className="flex flex-col gap-3.5 rounded-lg bg-surface p-5 shadow-card">
+    <div className="flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-5 shadow-card">
       <h2 className="m-0 text-lg font-semibold">{t("tipsTitle")}</h2>
       <ul className="m-0 ps-5 text-base leading-relaxed">
         <li>{t("tips.one")}</li>

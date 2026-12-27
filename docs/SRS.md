@@ -195,7 +195,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 |---|---|---|
 | FR-DES-01 | Upload 1–3 photos (front required; back, side optional); JPG/PNG/WebP/HEIC, ≤ 10 MB each; client-side resize to ≤ 1600 px long edge | M |
 | FR-DES-02 | Choose garment category before analysis (dress/skirt/blouse) or let AI detect it; unsupported categories show "coming soon" | M |
-| FR-DES-03 | AI returns a `DesignSpec` + per-feature confidence (0–1) + notes on uncertain features | M |
+| FR-DES-03 | AI returns a `DesignSpec` + per-feature confidence (0–1) + notes on uncertain features (the review shows the uploaded photo beside the features since #505) | M |
 | FR-DES-04 | Show a **confirmation screen**: each feature shown as a visual option card; low-confidence (< 0.6) features highlighted for the user to choose | M |
 | FR-DES-05 | User can edit any feature manually from catalogue options (no AI needed) | M |
 | FR-DES-06 | Start a design without photos: a visual design picker where the user chooses each feature manually (works with zero AI; built before the AI layer and kept as the fallback) | M |

@@ -25,5 +25,15 @@ function detail(id: string): readonly ["designs", string] {
   return ["designs", id] as const;
 }
 
+/**
+ * Key of the photos of one design (under the design's key, so any design refresh also refreshes them).
+ *
+ * @param id - Design id.
+ * @returns The query key.
+ */
+function photos(id: string): readonly ["designs", string, "photos"] {
+  return ["designs", id, "photos"] as const;
+}
+
 /** All query keys for designs. Mutations invalidate `designKeys.all`. */
-export const designKeys = { all: ALL, list, detail };
+export const designKeys = { all: ALL, list, detail, photos };
