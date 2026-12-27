@@ -62,6 +62,7 @@ export function DesignsScreen({ clientId }: Readonly<DesignsScreenProps>): React
         error={list.error}
         isEmpty={isFirstVisit}
         onRetry={list.refetch}
+        skeleton="cards"
         emptyTitle={t("empty.title")}
         emptyDescription={t("empty.description")}
         emptyAction={<NewPatternLink label={t("empty.action")} />}

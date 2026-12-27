@@ -325,6 +325,47 @@
 @utility animate-toast-out {
   animation: toast-out var(--duration-fast) var(--ease-standard) both;
 }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The one named exception to "opacity and transform only": the skeleton shimmer moves a background (paint only, no layout) and is off under reduced motion. */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@utility animate-rise {
+  animation: rise var(--duration-slow) var(--ease-standard) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+@utility animate-grow {
+  animation: grow var(--duration-slow) var(--ease-standard) both;
+  animation-delay: var(--duration-slow);
+}
+@utility origin-start {
+  transform-origin: calc(50% - 50% * var(--dir-sign)) 50%;
+}
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-surface) 70%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer calc(var(--duration-slow) * 5) linear infinite;
+}
 
 /* Reduced motion: no animation and no transition anywhere; Radix then unmounts a closed overlay at once. */
 @media (prefers-reduced-motion: reduce) {

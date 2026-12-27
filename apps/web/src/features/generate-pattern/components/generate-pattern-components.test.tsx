@@ -96,7 +96,7 @@ describe("QuickPreview", () => {
   it("shows a skeleton while drafting and the pieces when done", () => {
     const running = renderWithIntl(<QuickPreview chosen preview={{ status: "running" }} />, "en");
     expect(running).not.toContain("pattern-thumbnail");
-    expect(running).toContain("animate-pulse");
+    expect(running).toContain("skeleton-shimmer");
     const done = renderWithIntl(<QuickPreview chosen preview={{ status: "done", scene }} />, "en");
     expect(done).toContain("pattern-thumbnail");
   });

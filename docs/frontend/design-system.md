@@ -58,6 +58,10 @@ Components take already-translated strings as props; none holds literal text. If
 
 Cards, tables and the top bar have no outline: a `border-transparent` edge (kept for forced-colors mode) plus `shadow-card`. Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
 
+## Entrance, count-up and skeletons (issue #521)
+
+`Reveal` (`packages/ui`) fades a block in with a 10 px rise; `index` staggers siblings by 60 ms, capped at 8 (use `revealStyle(index)` with `animate-rise` on a tag it cannot wrap, such as an `li`). `StatTile countUp={n} format={fn}` counts from 0 in 600 ms once on mount; the final text is always in an `sr-only` span and the counting span is `aria-hidden`; reduced motion shows the final value at once. Stage bars use `origin-start animate-grow` (grows from the right in Arabic). `DataState skeleton="table|cards|board|profile"` picks a loading shape that matches the screen: `board` for orders, `cards` for home and designs, `profile` for a client, `table` (default) for lists. The shimmer moves a background, the one named exception to "opacity and transform only", and stops under reduced motion.
+
 ## Motion (issue #517)
 
 Three durations (`--duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms) and one curve (`--ease-standard`, `cubic-bezier(.2,.8,.2,1)`); only `opacity` and `transform` move. Dialog, Sheet, Select, Tooltip and Toast use the `animate-*` utilities from `tokens.css` on `data-[state=open|closed]`; Sheets slide along `--dir-sign`, so start and end mirror in RTL. One global `prefers-reduced-motion: reduce` block turns all animation and transition off. Never write a duration or easing by hand; no motion library (ADR-517).
@@ -106,11 +110,11 @@ Rhythm: `gap-2` inside a control group, `gap-4` between fields, `gap-6` between 
 
 Every data screen shows all three states from shared components:
 
-| State       | Component                                       | Text                                                    |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------- |
-| Loading     | `Skeleton` (`line`, `block`, `circle`, `table`) | none; `Spinner` with a label only for short waits       |
-| Empty       | `EmptyState` with a next action (a `Button`)    | says what to do, not "no data"                          |
-| Failed load | `ErrorState` with `onRetry` and `retryLabel`    | plain Arabic and the copyable reference, never a status |
+| State       | Component                                                                    | Text                                                    |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Loading     | `Skeleton` (`line`, `block`, `circle`, `table`, `cards`, `board`, `profile`) | none; `Spinner` with a label only for short waits       |
+| Empty       | `EmptyState` with a next action (a `Button`)                                 | says what to do, not "no data"                          |
+| Failed load | `ErrorState` with `onRetry` and `retryLabel`                                 | plain Arabic and the copyable reference, never a status |
 
 ![Loading in RTL](images/loading-rtl.png)
 ![EmptyState in RTL](images/empty-state-rtl.png)

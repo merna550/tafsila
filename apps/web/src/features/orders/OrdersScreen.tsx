@@ -41,6 +41,7 @@ export function OrdersScreen({ requestLinkAvailable }: Readonly<OrdersScreenProp
         error={orders.error}
         isEmpty={orders.data !== undefined && items.length === 0}
         onRetry={() => void orders.refetch()}
+        skeleton="board"
         emptyTitle={t("empty.title")}
         emptyDescription={t("empty.description")}
       >

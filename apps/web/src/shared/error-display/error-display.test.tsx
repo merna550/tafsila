@@ -155,7 +155,7 @@ describe("DataState (three states)", () => {
         {content}
       </DataState>,
     );
-    expect(html).toContain("animate-pulse");
+    expect(html).toContain("skeleton-shimmer");
     expect(html).not.toContain("data");
   });
 
