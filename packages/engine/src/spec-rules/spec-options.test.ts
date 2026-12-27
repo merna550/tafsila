@@ -67,6 +67,29 @@ describe("specOptions", () => {
   });
 });
 
+describe("lining stopgap (#229)", () => {
+  it("refuses buttons and a full-circle skirt while lining is on, with a bilingual reason", () => {
+    const spec = { ...defaultSpec("skirt"), lining: true };
+    const circle = specOptions(spec)["skirt.type"].values.find((v) => v.value === "circle-full");
+    expect(circle?.allowed).toBe(false);
+    expect(circle?.reason?.code).toBe("LINING_TARGET_UNSUPPORTED");
+    const buttons = specOptions(spec)["closure.type"].values.find((v) => v.value === "buttons");
+    expect(buttons?.reason?.code).toBe("LINING_TARGET_UNSUPPORTED");
+    expect(buttons?.reason?.ar).toMatch(/[؀-ۿ]/);
+    expect(buttons?.reason?.en).toContain("Lining");
+  });
+
+  it("refuses lining itself when buttons are chosen, and normalizing turns lining off", () => {
+    const base = defaultSpec("blouse");
+    const spec = { ...base, closure: { ...base.closure, type: "buttons" as const }, lining: true };
+    expect(specRefusals(spec)).toContain("LINING_TARGET_UNSUPPORTED");
+    expect(specOptions({ ...spec, lining: false }).lining.values.find((v) => v.value === true)?.allowed).toBe(
+      false,
+    );
+    expect(normalizeSpec(spec).spec.lining).toBe(false);
+  });
+});
+
 describe("defaultSpec", () => {
   it.each(CATEGORIES)("is already valid for %s", (category) => {
     const spec = defaultSpec(category);

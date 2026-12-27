@@ -28,6 +28,7 @@ export interface NormalizedSpec {
 const FIXES: Readonly<Record<RefusalCode, readonly FeaturePath[]>> = {
   DRESS_ONE_PIECE_SKIRT_UNSUPPORTED: ["skirt.type"],
   SLIT_NOT_DRAFTED: ["skirt.slit"],
+  LINING_TARGET_UNSUPPORTED: ["lining"],
   CLOSURE_UNSUPPORTED: ["closure.position", "closure.type"],
   COLLAR_NECKLINE_UNSUPPORTED: ["neckline.collar"],
   COLLAR_DEPTH_UNSUPPORTED: ["neckline.collar"],
