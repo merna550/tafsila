@@ -59,7 +59,7 @@ export function OrderCard({ order, today, index = 0 }: Readonly<OrderCardProps>)
     <li className="animate-rise" style={revealStyle(index)}>
       <Link
         href={`/orders/${order.id}`}
-        className={`flex flex-col gap-2 rounded-md border border-transparent border-t-4 bg-surface p-3 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus ${style.edge}`}
+        className={`lift press flex flex-col gap-2 rounded-md border border-transparent border-t-4 bg-surface p-3 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus ${style.edge}`}
       >
         <span className="flex items-baseline justify-between gap-2">
           <strong className="text-base font-semibold text-text">{order.title}</strong>

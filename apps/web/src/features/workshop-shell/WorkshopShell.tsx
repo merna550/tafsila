@@ -59,7 +59,7 @@ export function WorkshopShell({
                   key={item.key}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-base font-semibold ${
+                  className={`press flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-base font-semibold transition-colors duration-fast ${
                     active ? "bg-surface text-text" : "text-background/85 hover:bg-background/10"
                   }`}
                 >
