@@ -66,7 +66,7 @@ export function AddTile({
       type={type}
       className={cx(
         PRESS_CLASSES,
-        "flex flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border bg-surface text-sm font-semibold text-primary hover:bg-surface-hover",
+        "flex flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-line bg-surface text-sm font-semibold text-primary hover:bg-surface-hover",
         FOCUS_RING,
         DISABLED,
         className,

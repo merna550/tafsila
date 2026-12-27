@@ -22,6 +22,7 @@ vi.mock("./hooks/use-fabric-form", () => ({ useFabricForm: vi.fn() }));
 vi.mock("./hooks/use-rule-form", () => ({ useRuleForm: vi.fn() }));
 vi.mock("@/shared/i18n", () => ({
   DIRECTION: { ar: "rtl", en: "ltr" },
+  useDirection: () => "rtl",
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
   useRouter: () => ({ push: vi.fn() }),
 }));
