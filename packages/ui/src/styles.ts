@@ -13,6 +13,12 @@ export const FIELD_BASE = `w-full rounded-md border border-border bg-surface px-
 /** Base look of small selection controls (checkbox, radio, switch). */
 export const CONTROL_BASE = `shrink-0 border border-border bg-surface transition-colors duration-fast ${FOCUS_RING} ${DISABLED}`;
 
+/** Press feedback (scale .97 while held); utility defined in tokens.css (#520). */
+export const PRESS_CLASSES = "press";
+
+/** Hover lift (up 3px with the deeper card shadow, hover devices only); utility defined in tokens.css (#520). */
+export const LIFT_CLASSES = "lift";
+
 /**
  * Joins class names, skipping empty values.
  *

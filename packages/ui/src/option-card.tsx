@@ -1,7 +1,7 @@
 /** OptionCardFace: the look of one picker card (drawing, label, reason, badge), shared by the single and multiple groups. */
 import type { ReactElement, ReactNode } from "react";
 import { CheckIcon } from "./icons";
-import { FOCUS_RING, cx } from "./styles";
+import { FOCUS_RING, LIFT_CLASSES, PRESS_CLASSES, cx } from "./styles";
 
 /** Props for {@link OptionCardFace} and {@link optionCardClass}. */
 export interface OptionCardFaceProps {
@@ -42,6 +42,7 @@ export function optionCardClass(state: {
   return cx(
     "relative flex min-h-37 min-w-11 w-full flex-col items-center justify-center gap-2 rounded-lg border p-3.5 text-center",
     look,
+    !state.disabled && `${PRESS_CLASSES} ${LIFT_CLASSES}`,
     FOCUS_RING,
   );
 }

@@ -62,6 +62,10 @@ Cards, tables and the top bar have no outline: a `border-transparent` edge (kept
 
 Three durations (`--duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms) and one curve (`--ease-standard`, `cubic-bezier(.2,.8,.2,1)`); only `opacity` and `transform` move. Dialog, Sheet, Select, Tooltip and Toast use the `animate-*` utilities from `tokens.css` on `data-[state=open|closed]`; Sheets slide along `--dir-sign`, so start and end mirror in RTL. One global `prefers-reduced-motion: reduce` block turns all animation and transition off. Never write a duration or easing by hand; no motion library (ADR-517).
 
+### Press, lift and sliding indicator (issue #520)
+
+`press` (scale .97 while held) and `lift` (up 3px plus `shadow-card-hover`, only on devices that hover and never with reduced motion) are utilities in `tokens.css`; use the `PRESS_CLASSES` and `LIFT_CLASSES` constants from `styles.ts` in `packages/ui`, or the class names directly in the web app. `Card interactive`, enabled option cards, tab triggers, segmented buttons, order cards, start cards and sidebar items already use them. `Tabs` and `SegmentedControl` slide one `aria-hidden` indicator measured by `useSlidingIndicator` (transform only, `inset-inline-start` based so RTL works, no transition on the first paint).
+
 ## Primary and secondary actions
 
 One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.

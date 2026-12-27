@@ -28,9 +28,7 @@ describe("Card", () => {
 
   it("lifts on hover only when interactive, and not with reduced motion", () => {
     const html = renderToStaticMarkup(<Card interactive>x</Card>);
-    expect(html).toContain("hover:-translate-y-0.5");
-    expect(html).toContain("hover:shadow-card-hover");
-    expect(html).toContain("motion-reduce:hover:transform-none");
+    expect(html).toMatch(/class="[^"]*\blift\b/);
   });
 
   it("omits title and footer when not given", () => {

@@ -1,6 +1,6 @@
 /** Card: a soft surface (shadow, no outline) that groups related content; optional header and footer slots. */
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import { cx } from "./styles";
+import { LIFT_CLASSES, cx } from "./styles";
 
 /** Props for {@link Card}. */
 export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -33,8 +33,7 @@ export function Card({
       className={cx(
         // border-transparent keeps an edge in forced-colors mode; the shadow is the visible edge
         "flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-4 shadow-card",
-        interactive &&
-          "transition duration-base hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:transform-none",
+        interactive && LIFT_CLASSES,
         className,
       )}
       {...rest}
