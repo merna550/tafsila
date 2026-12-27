@@ -1,7 +1,7 @@
 /** The "Measurements" section of the profile: count, "new measurements" link, the newest set expanded, older ones as rows. */
 import { EmptyState } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Link } from "@/shared/i18n";
 import type { MeasurementSetView } from "../model/client-view";
 import type { KeyValue } from "../model/measurement-summary";
@@ -15,6 +15,8 @@ interface MeasurementSetsSectionProps {
   readonly sets: readonly MeasurementSetView[];
   /** Key values of the newest set. */
   readonly latestValues: readonly KeyValue[];
+  /** Action shown on every set (the page fills it, so clients never import the pattern features). */
+  readonly setAction?: ReactNode;
 }
 
 /**
@@ -27,6 +29,7 @@ export function MeasurementSetsSection({
   clientId,
   sets,
   latestValues,
+  setAction,
 }: Readonly<MeasurementSetsSectionProps>): ReactElement {
   const t = useTranslations("clients.sets");
   const [latest, ...older] = sets;
@@ -45,9 +48,9 @@ export function MeasurementSetsSection({
       </div>
       {latest ? (
         <ul className="flex flex-col gap-4">
-          <MeasurementSetCard clientId={clientId} set={latest} values={latestValues} />
+          <MeasurementSetCard clientId={clientId} set={latest} values={latestValues} action={setAction} />
           {older.map((set) => (
-            <MeasurementSetCard key={set.id} clientId={clientId} set={set} />
+            <MeasurementSetCard key={set.id} clientId={clientId} set={set} action={setAction} />
           ))}
         </ul>
       ) : (

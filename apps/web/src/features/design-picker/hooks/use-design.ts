@@ -8,12 +8,13 @@ import { apiRequest } from "@/shared/api";
 /**
  * Loads one design and its current version; a design of another user answers NOT_FOUND like a missing one.
  *
- * @param id - Design id.
+ * @param id - Design id; null waits (no request).
  * @returns The TanStack query.
  */
-export function useDesign(id: string): UseQueryResult<DesignDetail> {
+export function useDesign(id: string | null): UseQueryResult<DesignDetail> {
   return useQuery({
-    queryKey: designKeys.detail(id),
-    queryFn: ({ signal }) => apiRequest(`/designs/${id}`, { schema: designDetailSchema, signal }),
+    queryKey: designKeys.detail(id ?? ""),
+    enabled: id !== null,
+    queryFn: ({ signal }) => apiRequest(`/designs/${id ?? ""}`, { schema: designDetailSchema, signal }),
   });
 }

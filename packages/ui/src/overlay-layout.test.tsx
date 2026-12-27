@@ -20,6 +20,7 @@ describe("Dialog", () => {
   it("has a wider panel for tables and forms", () => {
     expect(DIALOG_WIDTH.wide).toBe("max-w-2xl");
     expect(DIALOG_WIDTH.narrow).toBe("max-w-md");
+    expect(DIALOG_WIDTH["extra-wide"]).toBe("max-w-4xl");
   });
 });
 
