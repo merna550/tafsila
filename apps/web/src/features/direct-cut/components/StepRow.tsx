@@ -39,7 +39,7 @@ export function StepRow({
   const id = `step-${step.id}`;
   return (
     <li
-      className={`flex items-start gap-3 rounded-md border bg-surface p-3 ${current ? "border-2 border-primary" : "border-border"}`}
+      className={`flex items-start gap-3 rounded-md border bg-surface p-3 ${current ? "border-2 border-primary" : "border-line"}`}
       data-testid="cut-step"
       data-current={current ? "true" : undefined}
       onClick={(event) => {

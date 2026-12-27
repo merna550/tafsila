@@ -32,7 +32,7 @@ export function ApprovalPhonePreview({ snapshot }: Readonly<ApprovalPhonePreview
           <div className="flex h-28 items-center justify-center rounded-md bg-primary-soft text-sm text-primary">
             {t("photo")}
           </div>
-          <div className="rounded-md border border-border bg-surface px-3">
+          <div className="rounded-md border border-line bg-surface px-3">
             <SpecRows snapshot={snapshot} />
           </div>
           <span className="rounded-md bg-primary px-4 py-3 text-center font-semibold text-on-primary">

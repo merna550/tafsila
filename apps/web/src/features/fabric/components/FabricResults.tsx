@@ -61,7 +61,7 @@ function ProjectLink({ href }: Readonly<{ href: string | null }>): ReactElement 
   const t = useTranslations("fabric.calc");
   const reasonId = useId();
   const style =
-    "mt-2 inline-flex min-h-11 items-center rounded-md border border-border px-4 text-base font-semibold";
+    "mt-2 inline-flex min-h-11 items-center rounded-md bg-primary-soft text-primary-hover hover:bg-surface-hover px-4 text-base font-semibold";
   if (href === null) {
     return (
       <div className="mt-2 flex flex-col items-start gap-1">

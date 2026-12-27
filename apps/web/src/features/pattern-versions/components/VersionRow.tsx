@@ -61,7 +61,7 @@ export function VersionRow({
           ) : null}
           <Link
             href={openHref}
-            className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 font-semibold text-text hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
             data-testid="open-version"
           >
             {t("open")}

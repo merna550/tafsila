@@ -25,7 +25,7 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
   const t = useTranslations("designs.row");
   const picker = useTranslations("designPicker.category");
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-transparent shadow-card bg-surface">
       <Link
         href={`/designs/${row.id}`}
         className="flex flex-col hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
@@ -36,7 +36,7 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
             {t("versions", { count: row.versionCount })}
           </Badge>
         </span>
-        <span className="flex flex-col gap-1 border-t border-border p-4">
+        <span className="flex flex-col gap-1 border-t border-line p-4">
           <strong className="min-w-0 break-words text-lg font-semibold text-text">{row.title}</strong>
           <span className="text-base text-muted">
             {picker(row.category)}
@@ -48,7 +48,7 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
           </span>
         </span>
       </Link>
-      <div className="flex border-t border-border px-2">
+      <div className="flex border-t border-line px-2">
         <button
           type="button"
           onClick={() => onDelete(row)}

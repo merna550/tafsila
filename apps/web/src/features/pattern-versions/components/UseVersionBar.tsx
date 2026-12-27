@@ -35,7 +35,7 @@ export function UseVersionBar({
   return (
     <section
       aria-labelledby="use-version-title"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-transparent shadow-card bg-surface p-4"
       data-testid="use-version-bar"
     >
       <div>
@@ -56,7 +56,7 @@ export function UseVersionBar({
           aria-disabled="true"
           aria-describedby="projector-disabled-reason"
           data-testid="open-projector-disabled"
-          className={`${BUTTON} cursor-not-allowed border border-border bg-surface-hover text-muted md:hidden`}
+          className={`${BUTTON} cursor-not-allowed bg-surface-hover text-muted md:hidden`}
         >
           {t("projector")}
         </span>

@@ -45,7 +45,7 @@ export function CategoryStepScreen({ clientId }: Readonly<CategoryStepScreenProp
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <DesignsBreadcrumb current={t("newDesign")} />
-      <section className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-5 md:p-8">
+      <section className="flex flex-col gap-6 rounded-lg border border-transparent shadow-card bg-surface p-5 md:p-8">
         <header className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-2xl font-bold text-text">{t("start.title")}</h1>

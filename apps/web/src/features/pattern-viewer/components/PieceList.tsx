@@ -33,7 +33,7 @@ export function PieceList({ scene, selectedPieceId, onSelect }: Readonly<PieceLi
               onClick={() => onSelect(piece.id)}
               aria-current={piece.id === selectedPieceId ? "true" : undefined}
               data-testid={`piece-list-${piece.id}`}
-              className={`min-h-11 rounded-md border px-3 text-sm ${piece.id === selectedPieceId ? "border-primary bg-primary-soft font-semibold" : "border-border"}`}
+              className={`min-h-11 rounded-md border px-3 text-sm ${piece.id === selectedPieceId ? "border-primary bg-primary-soft font-semibold" : "border-line"}`}
             >
               {piece.name[locale]}
             </button>

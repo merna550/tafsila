@@ -31,7 +31,7 @@ export function SaveBar({ canSave, pending, errorCount, cancelHref }: Readonly<S
       </Button>
       <Link
         href={cancelHref}
-        className="inline-flex min-h-12 items-center rounded-md border border-border bg-surface px-5 text-lg font-semibold text-text hover:bg-surface-hover"
+        className="inline-flex min-h-12 items-center rounded-md px-5 text-lg font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
       >
         {t("cancel")}
       </Link>

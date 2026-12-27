@@ -70,7 +70,7 @@ function ApprovalContent({ token }: Readonly<ClientApprovalScreenProps>): ReactE
         <SpecRows snapshot={snapshot} />
       </Card>
       {approved ? (
-        <div role="status" className="rounded-lg border border-border bg-surface p-4 text-text">
+        <div role="status" className="rounded-lg border border-line bg-surface p-4 text-text">
           {t("approved.body", { workshop: workshopName })}
         </div>
       ) : (

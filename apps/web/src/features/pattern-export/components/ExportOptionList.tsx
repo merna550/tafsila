@@ -35,7 +35,7 @@ export function ExportOptionList({
           <label
             key={kind}
             className={`flex min-h-11 items-start gap-3 rounded-md px-3.5 py-3 ${
-              selected ? "border-2 border-primary bg-primary-soft" : "border border-border bg-surface"
+              selected ? "border-2 border-primary bg-primary-soft" : "border border-line bg-surface"
             }`}
           >
             <input

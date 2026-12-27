@@ -40,7 +40,7 @@ function StartCard({
   );
   if (href === undefined) {
     return (
-      <li className={`${base} border-border bg-background opacity-70`} aria-disabled="true">
+      <li className={`${base} border-line bg-background opacity-70`} aria-disabled="true">
         {body}
       </li>
     );
@@ -50,7 +50,9 @@ function StartCard({
       <Link
         href={href}
         className={`${base} focus-visible:outline-2 focus-visible:outline-focus ${
-          highlighted ? "border-primary bg-surface-hover" : "border-border bg-surface hover:bg-surface-hover"
+          highlighted
+            ? "border-primary bg-surface-hover"
+            : "border-transparent bg-surface shadow-card hover:bg-surface-hover"
         }`}
       >
         {body}

@@ -39,7 +39,7 @@ export function ReadOnlyVersionBanner({
       <div className="flex flex-wrap gap-2">
         <Link
           href={backHref}
-          className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 font-semibold text-text hover:bg-surface-hover"
+          className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
           data-testid="back-to-newest"
         >
           {t("back")}

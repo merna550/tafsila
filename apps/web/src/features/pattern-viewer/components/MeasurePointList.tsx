@@ -54,7 +54,7 @@ function PointSelect({
         value={value?.id ?? ""}
         disabled={disabled}
         onChange={(e) => onPick(e.target.value)}
-        className="min-h-11 rounded-md border border-border bg-surface px-2"
+        className="min-h-11 rounded-md border border-line bg-surface px-2"
       >
         <option value="">{t("choose")}</option>
         {scene.pieces.map((piece) => (

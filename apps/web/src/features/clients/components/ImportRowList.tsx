@@ -32,7 +32,7 @@ export function ImportRowList({ lines, selected, onToggle }: Readonly<ImportRowL
         return (
           <li
             key={line.index}
-            className={`flex min-h-11 items-center gap-3 border-b border-border py-2 ${enabled ? "" : "opacity-60"}`}
+            className={`flex min-h-11 items-center gap-3 border-b border-line py-2 ${enabled ? "" : "opacity-60"}`}
           >
             <Checkbox
               id={id}

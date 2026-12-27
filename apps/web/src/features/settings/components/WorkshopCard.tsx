@@ -13,7 +13,7 @@ export function WorkshopCard(): ReactElement {
   return (
     <section
       aria-labelledby="settings-workshop"
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6"
+      className="flex flex-col gap-3 rounded-lg border border-transparent shadow-card bg-surface p-6"
     >
       <h2 id="settings-workshop" className="text-xl font-semibold text-text">
         {t("title")}

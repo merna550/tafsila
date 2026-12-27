@@ -45,7 +45,7 @@ export function CutPieceList({
             onClick={() => onChoose(piece.pieceId)}
             data-testid="cut-piece"
             className={`flex min-h-11 items-center justify-between gap-3 rounded-md border px-3 text-start text-base font-semibold focus-visible:outline-2 focus-visible:outline-focus ${
-              current ? "border-primary bg-surface-hover text-primary" : "border-border bg-surface text-text"
+              current ? "border-primary bg-surface-hover text-primary" : "border-line bg-surface text-text"
             }`}
           >
             <span>{piece.name[locale]}</span>

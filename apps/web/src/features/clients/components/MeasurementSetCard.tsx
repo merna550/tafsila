@@ -91,7 +91,7 @@ export function MeasurementSetCard({
           {slot}
           <Link
             href={href}
-            className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-base font-semibold text-text hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center rounded-md px-5 text-base font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
           >
             {t("view")}
           </Link>

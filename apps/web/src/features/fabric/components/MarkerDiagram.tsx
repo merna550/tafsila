@@ -148,7 +148,7 @@ export function MarkerDiagram({ scene }: Readonly<MarkerDiagramProps>): ReactEle
         aria-label={t("label")}
         data-testid="marker-diagram"
         viewBox={viewBoxAttr(view)}
-        className="h-auto w-full rounded-md border border-border bg-surface"
+        className="h-auto w-full rounded-md border border-line bg-surface"
         style={{ aspectRatio: `${full.width} / ${full.height}`, direction: "ltr" }}
       >
         <SceneShapes scene={scene} />

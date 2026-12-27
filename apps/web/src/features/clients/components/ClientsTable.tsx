@@ -137,7 +137,7 @@ export function ClientsTable({ rows }: Readonly<ClientsTableProps>): ReactElemen
       <div className="hidden w-full sm:block">
         <Table columns={columns} rows={rows} getRowKey={(row) => row.id} caption={t("caption")} />
       </div>
-      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-border bg-surface sm:hidden">
+      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-transparent shadow-card bg-surface sm:hidden">
         {rows.map((row) => (
           <ClientCard key={row.id} row={row} />
         ))}

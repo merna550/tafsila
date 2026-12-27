@@ -36,7 +36,7 @@ export function ReportKindCards({ kinds, value, onChange, dir }: Readonly<Report
         <label
           key={kind}
           className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 ${
-            kind === value ? "border-2 border-primary bg-primary-soft" : "border-border bg-surface"
+            kind === value ? "border-2 border-primary bg-primary-soft" : "border-transparent bg-surface shadow-card"
           }`}
         >
           <span className="flex flex-col gap-1">

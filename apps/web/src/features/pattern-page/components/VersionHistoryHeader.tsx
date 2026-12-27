@@ -63,7 +63,7 @@ export function VersionHistoryHeader({
         actions={
           <Link
             href={patternHref}
-            className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 font-semibold text-text hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
           >
             {t("backToPattern")}
           </Link>

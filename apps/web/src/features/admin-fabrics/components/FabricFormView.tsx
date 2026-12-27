@@ -81,7 +81,7 @@ function FormActions({ pending }: Readonly<{ pending: boolean }>): ReactElement 
       </Button>
       <Link
         href="/admin/fabrics"
-        className="flex min-h-11 items-center rounded-md border border-border px-4 font-semibold text-text"
+        className="flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
       >
         {t("cancel")}
       </Link>

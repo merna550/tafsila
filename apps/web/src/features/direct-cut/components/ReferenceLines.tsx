@@ -16,7 +16,10 @@ export function ReferenceLines({ piece }: Readonly<{ piece: CutPiecePlan }>): Re
   const t = useTranslations("directCut");
   const locale = useLocale() as "ar" | "en";
   return (
-    <section aria-labelledby="reference-title" className="rounded-md border border-border bg-surface p-3">
+    <section
+      aria-labelledby="reference-title"
+      className="rounded-md border border-transparent shadow-card bg-surface p-3"
+    >
       <h2 id="reference-title" className="text-sm font-semibold text-muted">
         {t("reference")}
       </h2>
