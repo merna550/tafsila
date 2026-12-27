@@ -22,7 +22,7 @@ async function addSet(
   const { prefix, t } = env;
   await page.goto(`${prefix}/clients/${clientId}/measurements/new`);
   await page.getByLabel(t.measurements.setLabel.label).fill(set.label);
-  await page.getByRole("radio", { name: set.size }).click();
+  await page.getByRole("radio", { name: set.size, exact: true }).click();
   await page.getByRole("button", { name: t.measurements.save.submit }).click();
   await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
 }
