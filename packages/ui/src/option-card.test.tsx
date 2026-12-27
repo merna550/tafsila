@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { OptionCardGroup, toggleValue } from "./option-card-group";
 import type { OptionCardOption } from "./option-card-group";
+import { optionCardClass } from "./option-card";
 
 const OPTIONS: OptionCardOption[] = [
   { value: "a", label: "A" },
@@ -61,6 +62,17 @@ describe("OptionCardGroup single", () => {
   it("shows the check badge only on the selected card", () => {
     expect(single("a").match(/<svg/g)).toHaveLength(1);
     expect(single(undefined)).not.toContain("<svg");
+  });
+});
+
+describe("optionCardClass", () => {
+  it("draws a 1px line tile, and a ring when chosen", () => {
+    const idle = optionCardClass({ selected: false, disabled: false, lowConfidence: false });
+    expect(idle).toContain("border-line");
+    expect(idle).not.toContain("border-2");
+    const chosen = optionCardClass({ selected: true, disabled: false, lowConfidence: false });
+    expect(chosen).toContain("ring-2");
+    expect(chosen).toContain("border-primary");
   });
 });
 

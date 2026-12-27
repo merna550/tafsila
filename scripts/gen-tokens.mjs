@@ -84,8 +84,10 @@ export function resolve(list, name) {
 function colorLines(json) {
   const list = json.color.tokens;
   const lines = ["--color-*: initial;", ...brandColorLines(list, DERIVED["primary-hover"])];
-  // order stage and late-payment colours mean the same in every theme, so they are not themed
-  for (const { name } of list.filter((entry) => /^(order|late)-/.test(entry.name))) {
+  // order stage, late-payment and soft status fills mean the same in every theme, so they are not themed
+  for (const { name } of list.filter((entry) =>
+    /^(order|late|success-soft|warning-soft|danger-soft)/.test(entry.name),
+  )) {
     lines.push(`--color-${name}: ${resolve(list, name).toLowerCase()};`);
   }
   return lines;

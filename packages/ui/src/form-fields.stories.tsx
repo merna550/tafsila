@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FormField } from "./form-field";
 import { Input } from "./input";
 import { sampleFor, sizeOptions } from "./sample-text";
-import { Select } from "./select";
+import { Button } from "./button";
+import { Select, SelectEmpty } from "./select";
 import { Textarea } from "./textarea";
 
 const meta: Meta = { title: "Forms/Text fields" };
@@ -45,5 +46,17 @@ export const Dropdown: Story = {
         />
       )}
     </FormField>
+  ),
+};
+
+/** The open list of a select with no options: the label plus an action slot (a closed select shows nothing different). */
+export const EmptySelect: Story = {
+  render: (_, context) => (
+    <div className="max-w-xs rounded-md border border-line bg-surface shadow-popover">
+      <SelectEmpty
+        label={sampleFor(context).noOptions}
+        action={<Button variant="secondary">{sampleFor(context).add}</Button>}
+      />
+    </div>
   ),
 };

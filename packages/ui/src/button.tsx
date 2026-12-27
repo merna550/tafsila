@@ -14,10 +14,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** Tailwind classes per variant; logical properties keep RTL and LTR correct. */
 export const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
-  secondary: "border border-border bg-surface text-text hover:bg-surface-hover",
+  secondary: "bg-primary-soft text-primary-hover hover:bg-surface-hover",
   ghost: "text-primary hover:bg-surface-hover",
   danger: "bg-danger text-on-primary hover:opacity-90",
-  dangerOutline: "border border-danger bg-surface text-danger hover:bg-surface-hover",
+  dangerOutline: "bg-danger-soft text-danger hover:bg-surface-hover",
 };
 
 /**
@@ -35,7 +35,7 @@ export function Button({
   ...rest
 }: Readonly<ButtonProps>): ReactElement {
   const classes = cx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-base font-semibold transition-colors duration-fast",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-base font-semibold transition duration-fast active:scale-95 motion-reduce:transform-none",
     FOCUS_RING,
     DISABLED,
     BUTTON_VARIANT_CLASSES[variant],

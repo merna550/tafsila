@@ -2,7 +2,7 @@
 
 /** Visible keyboard focus ring used by every interactive control. */
 export const FOCUS_RING =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:ring-4 focus-visible:ring-focus/20";
 
 /** Dimmed, non-interactive look for disabled controls. */
 export const DISABLED = "disabled:cursor-not-allowed disabled:opacity-50";

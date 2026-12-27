@@ -21,7 +21,16 @@ describe("Card", () => {
     expect(html).toContain("<h3");
     expect(html).toContain("المحتوى");
     expect(html).toContain("تذييل");
-    expect(html).toContain("border-border");
+    expect(html).toContain("shadow-card");
+    expect(html).not.toContain("border-border");
+    expect(html).not.toContain("hover:-translate-y-0.5");
+  });
+
+  it("lifts on hover only when interactive, and not with reduced motion", () => {
+    const html = renderToStaticMarkup(<Card interactive>x</Card>);
+    expect(html).toContain("hover:-translate-y-0.5");
+    expect(html).toContain("hover:shadow-card-hover");
+    expect(html).toContain("motion-reduce:hover:transform-none");
   });
 
   it("omits title and footer when not given", () => {
@@ -34,6 +43,12 @@ describe("Badge", () => {
   it("uses the token class of its tone", () => {
     expect(renderToStaticMarkup(<Badge tone="danger">x</Badge>)).toContain("text-danger");
     expect(renderToStaticMarkup(<Badge>x</Badge>)).toContain("text-muted");
+  });
+
+  it.each(["success", "warning", "danger"] as const)("fills the %s tone softly, without a border", (tone) => {
+    const html = renderToStaticMarkup(<Badge tone={tone}>x</Badge>);
+    expect(html).toContain(`bg-${tone}-soft`);
+    expect(html).not.toMatch(/\bborder\b/);
   });
 });
 

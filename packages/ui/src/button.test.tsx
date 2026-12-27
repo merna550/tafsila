@@ -11,15 +11,17 @@ describe("Button", () => {
 
   it("applies the requested variant with token classes", () => {
     const html = renderToStaticMarkup(<Button variant="secondary">x</Button>);
-    expect(html).toContain("border-border");
+    expect(html).toContain("bg-primary-soft");
+    expect(html).not.toContain("border-border");
     expect(html).not.toContain("rose-");
   });
 
-  it("renders the outlined danger variant with a red border and text on a plain surface", () => {
+  it("renders the quiet danger variant as red text on a soft red fill, without an outline", () => {
     const html = renderToStaticMarkup(<Button variant="dangerOutline">x</Button>);
-    expect(html).toContain("border-danger");
+    expect(html).toContain("bg-danger-soft");
     expect(html).toContain("text-danger");
-    expect(html).toContain("bg-surface");
+    expect(html).not.toContain("border-danger");
+    expect(html).toContain("motion-reduce:transform-none");
   });
 
   it("keeps a 44px touch target and merges extra classes", () => {

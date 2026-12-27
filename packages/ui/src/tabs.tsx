@@ -46,7 +46,7 @@ export function Tabs({ items, defaultValue, label, className, ...rest }: Readonl
       className={cx("flex flex-col gap-4", className)}
       {...rest}
     >
-      <RadixTabs.List aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+      <RadixTabs.List aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
         {items.map((item) => (
           <RadixTabs.Trigger
             key={item.value}

@@ -44,7 +44,12 @@ export function Table<Row>({
   className,
 }: Readonly<TableProps<Row>>): ReactElement {
   return (
-    <div className={cx("relative overflow-x-auto rounded-lg border border-border bg-surface", className)}>
+    <div
+      className={cx(
+        "relative overflow-x-auto rounded-lg border border-transparent bg-surface shadow-card",
+        className,
+      )}
+    >
       <table className="w-full border-collapse text-base text-text">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-hover">
@@ -65,7 +70,7 @@ export function Table<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={getRowKey(row)} className="border-t border-border hover:bg-surface-hover">
+            <tr key={getRowKey(row)} className="border-t border-line hover:bg-surface-hover">
               {columns.map((column) => (
                 <td key={column.id} className={cx("px-4 py-3", column.numeric ? "text-end" : "text-start")}>
                   {column.cell(row)}

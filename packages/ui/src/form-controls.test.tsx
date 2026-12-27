@@ -4,7 +4,7 @@ import { Checkbox } from "./checkbox";
 import { FormField } from "./form-field";
 import { Input } from "./input";
 import { Radio, RadioGroup } from "./radio";
-import { Select } from "./select";
+import { Select, SelectEmpty } from "./select";
 import { Switch } from "./switch";
 
 describe("FormField", () => {
@@ -63,5 +63,19 @@ describe("selection controls", () => {
     const html = renderToStaticMarkup(<Select placeholder="اختاري" options={[{ value: "a", label: "أ" }]} />);
     expect(html).toContain('role="combobox"');
     expect(html).toContain("اختاري");
+  });
+});
+
+describe("SelectEmpty", () => {
+  it("shows the label and the action slot", () => {
+    const html = renderToStaticMarkup(
+      <SelectEmpty label="لا خيارات بعد" action={<button type="button">إضافة</button>} />,
+    );
+    expect(html).toContain("لا خيارات بعد");
+    expect(html).toContain("إضافة");
+  });
+
+  it("renders nothing when neither is given", () => {
+    expect(renderToStaticMarkup(<SelectEmpty />)).toBe("");
   });
 });
