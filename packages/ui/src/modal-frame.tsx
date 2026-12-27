@@ -58,7 +58,7 @@ export function ModalFrame({
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger ? <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger> : null}
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-overlay bg-text/50" />
+        <RadixDialog.Overlay className="fixed inset-0 z-overlay bg-text/50 state-open:animate-fade-in state-closed:animate-fade-out" />
         <RadixDialog.Content
           dir={dir}
           {...(description ? {} : { "aria-describedby": undefined })}

@@ -58,6 +58,10 @@ Components take already-translated strings as props; none holds literal text. If
 
 Cards, tables and the top bar have no outline: a `border-transparent` edge (kept for forced-colors mode) plus `shadow-card`. Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
 
+## Motion (issue #517)
+
+Three durations (`--duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms) and one curve (`--ease-standard`, `cubic-bezier(.2,.8,.2,1)`); only `opacity` and `transform` move. Dialog, Sheet, Select, Tooltip and Toast use the `animate-*` utilities from `tokens.css` on `data-[state=open|closed]`; Sheets slide along `--dir-sign`, so start and end mirror in RTL. One global `prefers-reduced-motion: reduce` block turns all animation and transition off. Never write a duration or easing by hand; no motion library (ADR-517).
+
 ## Primary and secondary actions
 
 One filled `primary` button per screen, in `PageHeader actions` or at the end of the form. Everything else is `secondary` (a tonal `primary-soft` fill, no outline) or a `ghost`/`Link`. `danger` is used only on the confirming button of a destructive `Dialog`, never as the page's primary action.

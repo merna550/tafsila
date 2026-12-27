@@ -90,7 +90,7 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Stacking order */
   --z-sticky: 1100;
@@ -158,4 +158,151 @@
 }
 @utility duration-slow {
   transition-duration: var(--duration-slow);
+}
+@utility ease-standard {
+  transition-timing-function: var(--ease-standard);
+}
+
+/*
+ * Overlay motion (#517): opacity and transform only, durations and curve from the tokens above.
+ * Radix keeps a closed overlay mounted until its exit animation ends, so no script is needed.
+ * Sheets slide along --dir-sign so start/end mirror in RTL.
+ */
+:root {
+  --dir-sign: 1;
+}
+[dir="rtl"] {
+  --dir-sign: -1;
+}
+@custom-variant state-open (&[data-state="open"]);
+@custom-variant state-closed (&[data-state="closed"]);
+@custom-variant state-tip-open (&:is([data-state="delayed-open"], [data-state="instant-open"]));
+@custom-variant swipe-move (&[data-swipe="move"]);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes tip-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes slide-in-start {
+  from {
+    transform: translateX(calc(-100% * var(--dir-sign)));
+  }
+}
+@keyframes slide-out-start {
+  to {
+    transform: translateX(calc(-100% * var(--dir-sign)));
+  }
+}
+@keyframes slide-in-end {
+  from {
+    transform: translateX(calc(100% * var(--dir-sign)));
+  }
+}
+@keyframes slide-out-end {
+  to {
+    transform: translateX(calc(100% * var(--dir-sign)));
+  }
+}
+@keyframes slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes slide-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@utility animate-fade-in {
+  animation: fade-in var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-fade-out {
+  animation: fade-out var(--duration-fast) var(--ease-standard) both;
+}
+@utility animate-pop-in {
+  animation: pop-in var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-pop-out {
+  animation: pop-out var(--duration-fast) var(--ease-standard) both;
+}
+@utility animate-tip-in {
+  animation: tip-in var(--duration-fast) var(--ease-standard) both;
+}
+@utility animate-tip-out {
+  animation: tip-out var(--duration-fast) var(--ease-standard) both;
+}
+@utility animate-slide-in-start {
+  animation: slide-in-start var(--duration-slow) var(--ease-standard) both;
+}
+@utility animate-slide-out-start {
+  animation: slide-out-start var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-slide-in-end {
+  animation: slide-in-end var(--duration-slow) var(--ease-standard) both;
+}
+@utility animate-slide-out-end {
+  animation: slide-out-end var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-slide-in-bottom {
+  animation: slide-in-bottom var(--duration-slow) var(--ease-standard) both;
+}
+@utility animate-slide-out-bottom {
+  animation: slide-out-bottom var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-toast-in {
+  animation: toast-in var(--duration-base) var(--ease-standard) both;
+}
+@utility animate-toast-out {
+  animation: toast-out var(--duration-fast) var(--ease-standard) both;
+}
+
+/* Reduced motion: no animation and no transition anywhere; Radix then unmounts a closed overlay at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
