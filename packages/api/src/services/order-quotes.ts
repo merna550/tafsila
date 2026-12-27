@@ -20,6 +20,7 @@ import {
   markupPercent,
   priceQuote,
   roundToNearest50Egp,
+  stockItemLabel,
   type PriceLineInput,
 } from "@tafsila/utils";
 import { assertNoLockedChange } from "../domain/change-request-guard";
@@ -146,24 +147,30 @@ function calcMilli(calc: FabricCalc | undefined, kind: "main" | "lining"): numbe
 }
 
 /**
- * The unit cost of the stock item named like a note (case and edge spaces ignored).
+ * The unit cost of the stock item a fabric or lining note stands for: the linked item first (archived or not), else an
+ * unarchived item of the kind whose name or label ("Name · Colour") equals the note.
  *
  * @param items - Stock items that are not archived.
- * @param kind - Which kind of item to look in.
- * @param note - The fabric or lining note of the order.
+ * @param line - Which kind, the note and the linked item (null when typed by hand).
  * @returns Piastres per unit, or null when nothing matches or the item has no cost.
  */
 function stockCost(
   items: readonly StockItem[],
-  kind: "fabric" | "lining",
-  note: string | null,
+  line: {
+    readonly kind: "fabric" | "lining";
+    readonly note: string | null;
+    readonly linked: StockItem | undefined;
+  },
 ): number | null {
-  const wanted = note?.trim().toLowerCase();
+  if (line.linked) return line.linked.costPiastres;
+  const wanted = line.note?.trim().toLowerCase();
   if (!wanted) return null;
-  return (
-    items.find((item) => item.kind === kind && item.name.trim().toLowerCase() === wanted)?.costPiastres ??
-    null
+  const found = items.find(
+    (item) =>
+      item.kind === line.kind &&
+      [item.name, stockItemLabel(item)].some((text) => text.trim().toLowerCase() === wanted),
   );
+  return found?.costPiastres ?? null;
 }
 
 /**
@@ -180,22 +187,24 @@ async function prefillLines(
   ctx: AuthContext,
   order: Order,
 ): Promise<QuoteLineInput[]> {
-  const [calc, items] = await Promise.all([
+  const [calc, items, fabricItem, liningItem] = await Promise.all([
     order.patternVersionId ? deps.fabricCalcs.latest(ctx, order.patternVersionId) : undefined,
     deps.stock.list(ctx, { archived: false }),
+    order.fabricItemId ? deps.stock.get(ctx, order.fabricItemId) : undefined,
+    order.liningItemId ? deps.stock.get(ctx, order.liningItemId) : undefined,
   ]);
   return [
     {
       kind: "main_fabric",
       label: order.fabricNote,
       quantityMilli: calcMilli(calc, "main"),
-      unitPiastres: stockCost(items, "fabric", order.fabricNote) ?? 0,
+      unitPiastres: stockCost(items, { kind: "fabric", note: order.fabricNote, linked: fabricItem }) ?? 0,
     },
     {
       kind: "lining",
       label: order.liningNote,
       quantityMilli: calcMilli(calc, "lining"),
-      unitPiastres: stockCost(items, "lining", order.liningNote) ?? 0,
+      unitPiastres: stockCost(items, { kind: "lining", note: order.liningNote, linked: liningItem }) ?? 0,
     },
     { kind: "labour", label: null, quantityMilli: 0, unitPiastres: null },
   ];

@@ -47,3 +47,21 @@ describe("order details schemas", () => {
     expect(listOrdersQuerySchema.safeParse({ appointmentOn: "20-12-2026" }).success).toBe(false);
   });
 });
+
+describe("order stock links", () => {
+  const ITEM = "00000000-0000-4000-8000-0000000000d1";
+
+  it("accepts an item id with its note on create", () => {
+    expect(
+      createOrderInputSchema.safeParse({ ...base, fabricNote: "Satin", fabricItemId: ITEM }).success,
+    ).toBe(true);
+  });
+
+  it("refuses an item id without its note on create", () => {
+    expect(createOrderInputSchema.safeParse({ ...base, liningItemId: ITEM }).success).toBe(false);
+  });
+
+  it("accepts null to clear a link on update", () => {
+    expect(updateOrderInputSchema.safeParse({ fabricNote: null, fabricItemId: null }).success).toBe(true);
+  });
+});

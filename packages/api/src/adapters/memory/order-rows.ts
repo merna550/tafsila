@@ -61,7 +61,15 @@ export function toOrder(store: MemoryStore, row: OrderRow): Order {
     notes: row.notes,
     garmentType: row.garmentType,
     fabricNote: row.fabricNote,
+    fabricItemId: liveLink(
+      store.stockItems.some((item) => item.id === row.fabricItemId),
+      row.fabricItemId,
+    ),
     liningNote: row.liningNote,
+    liningItemId: liveLink(
+      store.stockItems.some((item) => item.id === row.liningItemId),
+      row.liningItemId,
+    ),
     nextAppointment: row.nextAppointment,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -84,6 +92,46 @@ export function toOrder(store: MemoryStore, row: OrderRow): Order {
 }
 
 /**
+ * The optional text fields of a new order, null when omitted.
+ *
+ * @param input - Validated fields.
+ * @returns The stored values.
+ */
+function optionalTexts(
+  input: CreateOrderInput,
+): Pick<OrderRow, "dueDate" | "notes" | "garmentType" | "fabricNote" | "liningNote"> {
+  return {
+    dueDate: input.dueDate ?? null,
+    notes: input.notes ?? null,
+    garmentType: input.garmentType ?? null,
+    fabricNote: input.fabricNote ?? null,
+    liningNote: input.liningNote ?? null,
+  };
+}
+
+/**
+ * The optional links of a new order (stock items, appointment, design, version, set), null when omitted.
+ *
+ * @param input - Validated fields.
+ * @returns The stored values.
+ */
+function optionalLinks(
+  input: CreateOrderInput,
+): Pick<
+  OrderRow,
+  "fabricItemId" | "liningItemId" | "nextAppointment" | "designId" | "patternVersionId" | "measurementSetId"
+> {
+  return {
+    fabricItemId: input.fabricItemId ?? null,
+    liningItemId: input.liningItemId ?? null,
+    nextAppointment: input.nextAppointment ?? null,
+    designId: input.designId ?? null,
+    patternVersionId: input.patternVersionId ?? null,
+    measurementSetId: input.measurementSetId ?? null,
+  };
+}
+
+/**
  * Builds the stored row of a new order (the number comes from the caller's counter).
  *
  * @param base - Id, owner, number and creation time.
@@ -101,15 +149,8 @@ export function newOrderRow(
     stage: "waiting_deposit",
     pricePiastres: input.pricePiastres,
     paidPiastres: input.paidPiastres,
-    dueDate: input.dueDate ?? null,
-    notes: input.notes ?? null,
-    garmentType: input.garmentType ?? null,
-    fabricNote: input.fabricNote ?? null,
-    liningNote: input.liningNote ?? null,
-    nextAppointment: input.nextAppointment ?? null,
-    designId: input.designId ?? null,
-    patternVersionId: input.patternVersionId ?? null,
-    measurementSetId: input.measurementSetId ?? null,
+    ...optionalTexts(input),
+    ...optionalLinks(input),
     updatedAt: base.createdAt,
   };
 }

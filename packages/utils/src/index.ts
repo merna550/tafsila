@@ -10,3 +10,4 @@ export * from "./size-grading";
 export * from "./stock-value";
 export * from "./stock-quantity";
 export * from "./price-quote";
+export * from "./stock-label";

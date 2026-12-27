@@ -64,7 +64,9 @@ export const orders = pgTable(
     number: integer("number").notNull().default(0), // a trigger assigns it; the default is never stored
     garmentType: text("garment_type"),
     fabricNote: text("fabric_note"),
+    fabricItemId: uuid("fabric_item_id"),
     liningNote: text("lining_note"),
+    liningItemId: uuid("lining_item_id"),
     nextAppointmentAt: timestamp("next_appointment_at", { withTimezone: true, mode: "date" }),
     nextAppointmentKind: text("next_appointment_kind").$type<OrderAppointment["kind"]>(),
     designId: uuid("design_id"),

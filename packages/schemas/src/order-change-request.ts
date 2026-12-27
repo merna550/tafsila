@@ -27,16 +27,31 @@ export const changeRequestChangesSchema = z
     pricePiastres: z.number().int().min(0).max(MAX_PIASTRES).optional().meta({ example: 280000 }),
     dueDate: z.iso.date().optional().meta({ example: "2027-01-05" }),
     fabricNote: z.string().trim().min(1).max(MAX_NOTE).optional().meta({ example: "ساتان أبيض" }),
+    fabricItemId: z.uuid().optional().meta({ description: "Stock item the new fabric text was picked from" }),
     liningNote: z.string().trim().min(1).max(MAX_NOTE).optional().meta({ example: "بطانة قطن" }),
+    liningItemId: z.uuid().optional().meta({ description: "Stock item the new lining text was picked from" }),
     patternVersionId: z.uuid().optional().meta({ example: "00000000-0000-4000-8000-0000000000e1" }),
   })
   .strict()
   .refine(
-    (value) => Object.values(value).some((entry) => typeof entry === "number" || typeof entry === "string"),
+    (value) => {
+      const { pricePiastres, dueDate, fabricNote, liningNote, patternVersionId } = value;
+      return [pricePiastres, dueDate, fabricNote, liningNote, patternVersionId].some(
+        (entry) => typeof entry === "number" || typeof entry === "string",
+      );
+    },
     {
       message: "Send at least one change",
     },
-  );
+  )
+  .refine((value) => !value.fabricItemId || value.fabricNote, {
+    message: "A fabric item needs its fabric note",
+    path: ["fabricItemId"],
+  })
+  .refine((value) => !value.liningItemId || value.liningNote, {
+    message: "A lining item needs its lining note",
+    path: ["liningItemId"],
+  });
 
 /** Parsed changes. */
 export type ChangeRequestChanges = z.infer<typeof changeRequestChangesSchema>;
