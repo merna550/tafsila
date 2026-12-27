@@ -14,30 +14,30 @@ describe("parseConfirmType", () => {
 });
 
 describe("confirmDestination", () => {
-  it("sends recovery links to the reset form and confirmations to the phone screen, then the welcome dashboard", () => {
+  it("sends recovery links to the reset form and confirmations to the phone screen, then the welcome home", () => {
     expect(confirmDestination("recovery")).toBe("/reset-password");
-    expect(confirmDestination("signup")).toBe("/verify?next=%2Fdashboard%3Fwelcome%3D1");
-    expect(confirmDestination("email")).toBe("/verify?next=%2Fdashboard%3Fwelcome%3D1");
+    expect(confirmDestination("signup")).toBe("/verify?next=%2Fhome%3Fwelcome%3D1");
+    expect(confirmDestination("email")).toBe("/verify?next=%2Fhome%3Fwelcome%3D1");
   });
 });
 
 describe("callbackDestination", () => {
-  it("sends an account created a few seconds ago to the phone screen, then the welcome dashboard", () => {
+  it("sends an account created a few seconds ago to the phone screen, then the welcome home", () => {
     expect(callbackDestination(null, "2026-10-11T11:59:50Z", NOW)).toBe(
-      "/verify?next=%2Fdashboard%3Fwelcome%3D1%26method%3Dgoogle",
+      "/verify?next=%2Fhome%3Fwelcome%3D1%26method%3Dgoogle",
     );
   });
 
   it("follows a safe next for an older account", () => {
-    expect(callbackDestination("/dashboard", "2026-10-01T00:00:00Z", NOW)).toBe("/dashboard");
-    expect(callbackDestination("/en/dashboard", "2026-10-01T00:00:00Z", NOW)).toBe("/en/dashboard");
+    expect(callbackDestination("/home", "2026-10-01T00:00:00Z", NOW)).toBe("/home");
+    expect(callbackDestination("/en/home", "2026-10-01T00:00:00Z", NOW)).toBe("/en/home");
   });
 
   it.each(["//evil.com", "https://evil.com", "/\\evil", null])("ignores the unsafe next %s", (next) => {
-    expect(callbackDestination(next, "2026-10-01T00:00:00Z", NOW)).toBe("/dashboard");
+    expect(callbackDestination(next, "2026-10-01T00:00:00Z", NOW)).toBe("/home");
   });
 
   it("treats a missing creation time as an existing account", () => {
-    expect(callbackDestination(null, undefined, NOW)).toBe("/dashboard");
+    expect(callbackDestination(null, undefined, NOW)).toBe("/home");
   });
 });

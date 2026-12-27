@@ -1,5 +1,5 @@
 "use client";
-/** Application hook of the sign-in screen: email and password, then on to `next` (or the dashboard). */
+/** Application hook of the sign-in screen: email and password, then on to `next` (or the start page). */
 import { useRouter } from "@/shared/i18n";
 import { signIn } from "@/shared/auth";
 import { resolveNextPath } from "../model/next-path";

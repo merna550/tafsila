@@ -57,20 +57,20 @@ async function verifyWithValidCode(page: Page, t: Messages): Promise<void> {
 }
 
 /**
- * Opens the dashboard and waits for the phone status call, so a missing notice means "verified" and not "not loaded yet".
+ * Opens the home and waits for the phone status call, so a missing notice means "verified" and not "not loaded yet".
  *
  * @param page - The page.
  * @param prefix - Language URL prefix.
  */
-async function openDashboard(page: Page, prefix: string): Promise<void> {
+async function openHome(page: Page, prefix: string): Promise<void> {
   await Promise.all([
     page.waitForResponse((response) => response.url().endsWith("/api/phone") && response.status() === 200),
-    page.goto(`${prefix}/dashboard`),
+    page.goto(`${prefix}/home`),
   ]);
 }
 
 test.describe("phone verification with the local test numbers", () => {
-  test("sign up, send the code, verify, and the dashboard has no notice", async ({ page }, testInfo) => {
+  test("sign up, send the code, verify, and the home has no notice", async ({ page }, testInfo) => {
     // Runs in one project only: the numbers are shared by all projects and a verified number cannot be reused.
     test.skip(testInfo.project.name !== "ar-desktop");
     const { prefix, t } = projectLocale(testInfo);
@@ -82,17 +82,17 @@ test.describe("phone verification with the local test numbers", () => {
     await expect(page.getByText(/0:\d\d/)).toBeVisible();
     await verifyWithValidCode(page, t);
 
-    await expect(page).toHaveURL(/\/dashboard$/);
-    await openDashboard(page, prefix);
-    await expect(page.getByRole("heading", { name: t.dashboard.title })).toBeVisible();
+    await expect(page).toHaveURL(/\/home$/);
+    await openHome(page, prefix);
+    await expect(page.getByTestId("home-date")).toBeVisible();
     await expect(page.getByText(t.phoneVerification.banner.text)).toHaveCount(0);
 
     // A verified account opening the screen again is sent straight on.
-    await page.goto(`${prefix}/verify?next=%2Fdashboard`);
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto(`${prefix}/verify?next=%2Fhome`);
+    await expect(page).toHaveURL(/\/home$/);
   });
 
-  test("skipping the screen leaves a notice on the dashboard that leads back to it", async ({
+  test("skipping the screen leaves a notice on the home that leads back to it", async ({
     page,
   }, testInfo) => {
     // Runs in one project only: the numbers are shared by all projects and a verified number cannot be reused.
@@ -100,10 +100,10 @@ test.describe("phone verification with the local test numbers", () => {
     const { prefix, t } = projectLocale(testInfo);
     await signUpAndConfirm(page, t, prefix, newEmail());
     await page.getByRole("link", { name: t.phoneVerification.back }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/home/);
     await expect(page.getByText(t.phoneVerification.banner.text)).toBeVisible();
     await page.getByRole("link", { name: t.phoneVerification.banner.action }).click();
-    await expect(page).toHaveURL(/\/verify\?next=%2Fdashboard$/);
+    await expect(page).toHaveURL(/\/verify\?next=%2Fhome$/);
   });
 
   test("an invalid number is refused under the field, before any code is sent", async ({
@@ -172,7 +172,7 @@ test.describe("phone verification with the local test numbers", () => {
     await signUpAndConfirm(first, t, prefix, newEmail());
     await sendCode(first, t, NUMBER.used);
     await verifyWithValidCode(first, t);
-    await expect(first).toHaveURL(/\/dashboard/);
+    await expect(first).toHaveURL(/\/home/);
 
     const second = await (await browser.newContext({ locale: "ar-EG" })).newPage();
     await signUpAndConfirm(second, t, prefix, newEmail());
@@ -196,6 +196,6 @@ test.describe("phone verification with the local test numbers", () => {
       "010 0000 0009",
     );
     await verifyWithValidCode(page, t);
-    await expect(page).toHaveURL(/\/en\/dashboard$/);
+    await expect(page).toHaveURL(/\/en\/home$/);
   });
 });

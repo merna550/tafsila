@@ -1,8 +1,10 @@
 "use client";
 /** The workshop home (`/home`, board `Home`): the morning screen with money, orders by stage, today's visits and late payments. */
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
+import { WelcomeTracker } from "@/features/auth";
 import { NewOrderAction } from "@/features/orders";
+import { PhoneNotVerifiedBanner } from "@/features/verify-phone";
 import { DataState } from "@/shared/data-state";
 import { HomeHeader } from "./components/HomeHeader";
 import { HomeStatCards } from "./components/HomeStatCards";
@@ -24,6 +26,10 @@ export function WorkshopHomeScreen(): ReactElement {
   const firstVisit = data !== undefined && data.clients.total === 0 && data.orders.open === 0;
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <PhoneNotVerifiedBanner />
+      <Suspense>
+        <WelcomeTracker />
+      </Suspense>
       <HomeHeader now={new Date()} />
       <DataState
         isPending={home.isPending}

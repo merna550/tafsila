@@ -27,6 +27,21 @@ function noindexHeaders(): Promise<{ source: string; headers: { key: string; val
   );
 }
 
+/**
+ * The old start page `/dashboard` is gone; bookmarks and old emails go to `/home` in both languages (issue #503).
+ *
+ * @returns One redirect per language prefix.
+ */
+function dashboardRedirects(): Promise<{ source: string; destination: string; permanent: boolean }[]> {
+  return Promise.resolve(
+    ["", "/en"].map((prefix) => ({
+      source: `${prefix}/dashboard/:path*`,
+      destination: `${prefix}/home`,
+      permanent: false,
+    })),
+  );
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
@@ -44,6 +59,7 @@ const nextConfig: NextConfig = {
   ],
   poweredByHeader: false,
   headers: noindexHeaders,
+  redirects: dashboardRedirects,
 };
 
 /** Source maps are uploaded only when the staging CI provides SENTRY_AUTH_TOKEN, then deleted from the build output. */

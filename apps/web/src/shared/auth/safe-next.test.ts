@@ -3,8 +3,8 @@ import { sanitizeNext } from "./safe-next";
 
 describe("sanitizeNext", () => {
   it("accepts same-site paths", () => {
-    expect(sanitizeNext("/dashboard")).toBe("/dashboard");
-    expect(sanitizeNext("/en/dashboard?tab=1")).toBe("/en/dashboard?tab=1");
+    expect(sanitizeNext("/home")).toBe("/home");
+    expect(sanitizeNext("/en/home?tab=1")).toBe("/en/home?tab=1");
   });
 
   it.each([

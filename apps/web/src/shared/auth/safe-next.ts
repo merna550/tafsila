@@ -1,7 +1,7 @@
 /** The `next` redirect target after sign-in: only same-site paths are accepted (ADR-72), anything else is dropped. */
 
 /** Where to go when there is no safe `next`. */
-export const DEFAULT_AFTER_SIGN_IN = "/dashboard";
+export const DEFAULT_AFTER_SIGN_IN = "/home";
 
 /** First printable ASCII code; everything below, and DEL, is a control character. */
 const FIRST_PRINTABLE = 0x20;
@@ -27,7 +27,7 @@ function hasUnsafeCharacter(value: string): boolean {
  * @param value - The raw `next` query value.
  * @returns The path when it is safe, otherwise null.
  * @example
- * sanitizeNext("/dashboard"); // "/dashboard"
+ * sanitizeNext("/settings"); // "/settings"
  * sanitizeNext("//evil.com"); // null
  */
 export function sanitizeNext(value: string | null | undefined): string | null {

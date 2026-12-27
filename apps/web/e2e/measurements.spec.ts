@@ -30,7 +30,7 @@ async function shot(page: Page, name: string, locale: string): Promise<void> {
 async function signUpWithClient(page: Page, t: Messages, prefix: string): Promise<void> {
   await signUpAndConfirm(page, t, prefix, newEmail());
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/home/);
   await page.goto(`${prefix}/clients`);
   await page.getByRole("button", { name: t.clients.empty.action }).click();
   await page.getByLabel(t.clients.form.name, { exact: true }).fill(CLIENT_NAME);

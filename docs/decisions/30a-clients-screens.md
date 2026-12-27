@@ -9,7 +9,7 @@
 3. Create and edit share one dialog; delete is a confirmation dialog. Only `ClientFormDialog` moves if a page is preferred.
 4. Relative time and month names use `Intl` with Gregorian calendar and Western digits; the clock is a parameter.
 5. TanStack Query is added to `apps/web` (it was only documented): keys `["clients", {q, limit}]`, `["clients", id]`, `["measurement-sets", {clientId}]`; 30 s stale time; mutations invalidate `["clients"]`; a delete refetches only inactive queries so the open profile does not flash "not found".
-6. `/clients` is protected in `access-guard.ts`. The dashboard layout keeps its fixed `next=/dashboard` fallback: a Server Component layout cannot read the requested path, and the proxy (the primary guard) already keeps the full path.
+6. `/clients` is protected in `access-guard.ts`. The signed-in layouts keep a fixed `next=/home` fallback (`DEFAULT_AFTER_SIGN_IN`, ADR-503): a Server Component layout cannot read the requested path, and the proxy (the primary guard) already keeps the full path.
 7. Measurement links point at routes owned by #31 and show the not-found page until it merges.
 8. Search text is component state (debounced 300 ms), not a URL parameter; moving it to `?q=` is cheap later.
 9. The form schema has its own message keys (`clients.form.errors`) with the same limits as the API schema, because the API schema's messages are English.
