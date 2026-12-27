@@ -34,17 +34,17 @@ interface ClientProfileTabsProps {
 }
 
 /**
- * Renders the tabs. The overview has two columns: key measurements and orders, then account, patterns and notes.
+ * The overview tab: two columns, key measurements and orders, then account, patterns and notes.
  *
- * @param props - What each tab shows.
- * @returns The tabs.
+ * @param props - What the tabs show, and the "see all measurements" handler.
+ * @returns The overview.
  */
-export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): ReactElement {
-  const { clientId, notes, ordersCount, sets, latestValues, dir, designs, slots } = props;
-  const t = useTranslations("clients.profile.tabs");
+function ProfileOverview(
+  props: Readonly<ClientProfileTabsProps & { readonly onSeeAll: () => void }>,
+): ReactElement {
+  const { clientId, notes, sets, latestValues, designs, slots, onSeeAll } = props;
   const tNotes = useTranslations("clients.profile");
-  const [tab, setTab] = useState("overview");
-  const overview = (
+  return (
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <KeyMeasurementsCard
@@ -52,7 +52,7 @@ export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): Reac
           latest={sets[0]}
           values={latestValues}
           total={sets.length}
-          onSeeAll={() => setTab("measurements")}
+          onSeeAll={onSeeAll}
         />
         {slots.recentOrders}
       </div>
@@ -73,6 +73,19 @@ export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): Reac
       </div>
     </div>
   );
+}
+
+/**
+ * Renders the tabs. The overview has two columns: key measurements and orders, then account, patterns and notes.
+ *
+ * @param props - What each tab shows.
+ * @returns The tabs.
+ */
+export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): ReactElement {
+  const { clientId, ordersCount, sets, latestValues, dir, designs, slots } = props;
+  const t = useTranslations("clients.profile.tabs");
+  const [tab, setTab] = useState("overview");
+  const overview = <ProfileOverview {...props} onSeeAll={() => setTab("measurements")} />;
   return (
     <Tabs
       label={t("label")}
@@ -84,7 +97,14 @@ export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): Reac
         {
           value: "measurements",
           label: t("measurements"),
-          content: <MeasurementSetsSection clientId={clientId} sets={sets} latestValues={latestValues} />,
+          content: (
+            <MeasurementSetsSection
+              clientId={clientId}
+              sets={sets}
+              latestValues={latestValues}
+              setAction={slots.setAction}
+            />
+          ),
         },
         { value: "orders", label: t("orders", { count: ordersCount }), content: slots.ordersTab },
         {

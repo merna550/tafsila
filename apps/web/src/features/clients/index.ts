@@ -10,3 +10,4 @@ export { useClient } from "./hooks/use-client";
 export { useClients } from "./hooks/use-clients";
 export { useClientMeasurementSets } from "./hooks/use-client-measurement-sets";
 export { clientKeys } from "./hooks/query-keys";
+export { useCardMeasurementSet } from "./components/measurement-set-context";

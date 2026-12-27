@@ -12,6 +12,15 @@ import type { PreviewInput } from "@/shared/pattern-preview";
 import { buildPageEngineOptions } from "../model/preview-input";
 import { usePageStore } from "./use-page-store";
 
+/**
+ * Takes the request out of the address after a save: a refresh then opens the saved version, not the old request over it.
+ */
+function dropRequestFromUrl(): void {
+  const url = new URL(window.location.href);
+  for (const name of ["setId", "ease", "seam"]) url.searchParams.delete(name);
+  window.history.replaceState(window.history.state, "", url);
+}
+
 /** What one save needs. */
 interface SaveActionArgs {
   /** Design id. */
@@ -73,6 +82,7 @@ export function useSaveAction(args: SaveActionArgs): SaveAction {
           showToast({ title: t(reused ? "reused" : "done", { n: version.versionNo }), tone: "success" });
           markSpecSaved(spec);
           markSaved({ id: version.id, versionNo: version.versionNo, inputHash: version.inputHash });
+          dropRequestFromUrl();
         },
         onError: (error) => {
           const report = patternInvalidReport(error);

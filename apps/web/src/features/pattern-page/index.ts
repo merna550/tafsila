@@ -3,3 +3,6 @@ export { PatternPageScreen } from "./PatternPageScreen";
 export { PatternLink } from "./components/PatternLink";
 export { ReadOnlyVersionScreen } from "./ReadOnlyVersionScreen";
 export { VersionHistoryScreen } from "./VersionHistoryScreen";
+export { buildPreviewInput } from "./model/preview-input";
+export { parsePageRequest, patternHref, type PageRequest } from "./model/page-request";
+export { usePageStore } from "./hooks/use-page-store";

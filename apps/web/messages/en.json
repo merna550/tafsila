@@ -1321,6 +1321,9 @@
     "fromPhoto": "From a photo"
   },
   "patternPage": {
+    "request": {
+      "setNotFound": "The measurements you picked were not found for this client, so her newest set is shown."
+    },
     "viewPattern": "View pattern",
     "editDesign": "Edit design",
     "breadcrumb": "Breadcrumb",
@@ -3237,6 +3240,36 @@
       "newLink": "The change is saved. Send her the new link; the old one no longer works.",
       "close": "Close",
       "failed": "We could not save the change. Please try again."
+    }
+  },
+  "generatePattern": {
+    "action": "Pattern with these measurements",
+    "title": "Pattern with {name}'s measurements",
+    "titleNoName": "Pattern with these measurements",
+    "description": "{label} · {when}",
+    "close": "Close",
+    "cancel": "Cancel",
+    "submit": "Generate and open",
+    "seamSummary": "Seam allowance",
+    "detailFailed": "We could not load this pattern's details. Choose it again or pick another.",
+    "design": {
+      "title": "Which pattern?",
+      "search": "Search my patterns",
+      "noMatch": "No pattern matches this search.",
+      "noVersion": "No saved version",
+      "more": "Load more",
+      "new": "New pattern",
+      "empty": {
+        "title": "You have no patterns yet",
+        "description": "Make a pattern first, then come back to open it with these measurements."
+      }
+    },
+    "preview": {
+      "title": "Quick preview",
+      "choose": "Choose a pattern to see its pieces.",
+      "label": "The pieces drawn with these measurements",
+      "failed": "This pattern did not pass every check with these measurements. The pattern page shows the full report.",
+      "note": "The real pieces, drawn with these measurements."
     }
   }
 }
