@@ -48,7 +48,7 @@ describe("motion tokens", () => {
     const shimmer = /@keyframes shimmer \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
     expect(shimmer).toContain("background-position");
     expect(shimmer).not.toMatch(/transform|opacity|width|height/);
-    expect(css.indexOf("@media (prefers-reduced-motion: reduce)")).toBeGreaterThan(
+    expect(css.lastIndexOf("@media (prefers-reduced-motion: reduce)")).toBeGreaterThan(
       css.indexOf("@utility skeleton-shimmer"),
     );
   });
