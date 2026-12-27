@@ -126,7 +126,7 @@ pnpm --filter @tafsila/ui test:visual:update:docker
 
 ### Without Docker: the `ui-snapshots` workflow (#523)
 
-1. Push your branch. 2. GitHub, Actions tab, `ui-snapshots`, Run workflow, type the branch name (never `main`; only letters, digits, `.`, `_`, `/`, `-`). 3. The job renews the snapshots on Linux and commits only `packages/ui/e2e/__snapshots__/` to that branch; the job summary lists changed and new PNGs. 4. Pull the branch and review the images.
+1. Push your branch. 2. GitHub, Actions tab, `ui-snapshots`, Run workflow, type the branch name (never `main` or the default branch; only letters, digits, `.`, `_`, `/`, `-`). 3. A read-only job renews the snapshots on Linux and uploads them; a second job (write token, runs no branch code) copies only the `.png` files into `packages/ui/e2e/__snapshots__/`, fails if anything else or a non-regular file mode is staged, and commits to that branch; the job summary lists changed and new PNGs. 4. Pull the branch and review the images.
 
 Known limit: a push made with `GITHUB_TOKEN` does not start the PR checks. Push any real follow-up commit afterwards to re-run CI.
 

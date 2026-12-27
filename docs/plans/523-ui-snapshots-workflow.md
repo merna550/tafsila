@@ -5,3 +5,5 @@ New `.github/workflows/ui-snapshots.yml` (workflow_dispatch only, input `branch`
 ## Deviations
 
 None. The workflow was not run by the agent; the first real run is the manual check (TC-INFRA-523-01).
+
+Security audit follow-up: split into a read-only `render` job and a write `commit` job (no branch code), PNG-only staging with a mode check, `refs/heads/` checkout, default branch refused, actions pinned to SHAs.
