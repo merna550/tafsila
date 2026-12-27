@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import {
   MAX_SPECIALTIES,
+  specialtyProblem,
   toggleSpecialty,
   type ProfileField,
   type ProfileProblem,
@@ -22,6 +23,70 @@ export interface AboutCardProps {
 }
 
 /**
+ * The field and button that add a typed specialty: the button is off while the field is empty, a duplicate says so.
+ *
+ * @param props - The chosen specialties and the change handler.
+ * @returns The field row.
+ */
+function SpecialtyAdder({
+  value,
+  onChange,
+}: Readonly<{ value: readonly string[]; onChange: (next: readonly string[]) => void }>): ReactElement {
+  const t = useTranslations("workshopProfile.about");
+  const [draft, setDraft] = useState("");
+  const [duplicate, setDuplicate] = useState(false);
+  const full = value.length >= MAX_SPECIALTIES;
+  /**
+   * Adds the typed specialty and clears the field; a duplicate keeps the text and says so.
+   */
+  const add = (): void => {
+    const problem = specialtyProblem(value, draft);
+    if (problem === "empty") return;
+    setDuplicate(problem === "duplicate");
+    if (problem === "duplicate") return;
+    onChange(toggleSpecialty(value, draft));
+    setDraft("");
+  };
+  return (
+    <div className="flex items-end gap-2">
+      <FormField
+        label={t("specialtyAdd")}
+        hint={t("specialtyLimit")}
+        error={duplicate ? t("specialtyDuplicate") : undefined}
+        className="flex-1"
+      >
+        {(control) => (
+          <Input
+            {...control}
+            value={draft}
+            maxLength={40}
+            disabled={full}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setDuplicate(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                add();
+              }
+            }}
+          />
+        )}
+      </FormField>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={add}
+        disabled={specialtyProblem(value, draft) === "empty" || full}
+      >
+        {t("specialtyAddAction")}
+      </Button>
+    </div>
+  );
+}
+
+/**
  * The chips of the specialties: the presets, the ones already chosen, and a field to add another.
  *
  * @param props - The chosen specialties and the change handler.
@@ -32,16 +97,8 @@ function Specialties({
   onChange,
 }: Readonly<{ value: readonly string[]; onChange: (next: readonly string[]) => void }>): ReactElement {
   const t = useTranslations("workshopProfile.about");
-  const [draft, setDraft] = useState("");
   const presets = t.raw("presets") as string[];
   const chips = [...presets, ...value.filter((item) => !presets.includes(item))];
-  /**
-   * Adds the typed specialty (a new one only) and clears the field.
-   */
-  const add = (): void => {
-    if (draft.trim() !== "" && !value.includes(draft.trim())) onChange(toggleSpecialty(value, draft));
-    setDraft("");
-  };
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-base font-medium">{t("specialties")}</legend>
@@ -62,28 +119,7 @@ function Specialties({
           );
         })}
       </ul>
-      <div className="flex items-end gap-2">
-        <FormField label={t("specialtyAdd")} hint={t("specialtyLimit")} className="flex-1">
-          {(control) => (
-            <Input
-              {...control}
-              value={draft}
-              maxLength={40}
-              disabled={value.length >= MAX_SPECIALTIES}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  add();
-                }
-              }}
-            />
-          )}
-        </FormField>
-        <Button type="button" variant="secondary" onClick={add} disabled={value.length >= MAX_SPECIALTIES}>
-          {t("specialtyAddAction")}
-        </Button>
-      </div>
+      <SpecialtyAdder value={value} onChange={onChange} />
     </fieldset>
   );
 }

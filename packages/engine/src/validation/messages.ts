@@ -105,6 +105,10 @@ export const VALIDATION_MESSAGES = {
     ar: "الفتحة غير متاحة لتنورة {type} ولم تُرسم",
     en: "A slit is not available for a {type} skirt and was not drafted",
   },
+  LINING_TARGET_UNSUPPORTED: {
+    ar: "البطانة غير متاحة حاليًا مع الأزرار أو التنورة الدائرية الكاملة أو الفتحة؛ أوقفي البطانة أو غيّري هذا الاختيار",
+    en: "Lining is not available yet with buttons, a full-circle skirt or a slit; turn the lining off or change that choice",
+  },
   BODICE_DART_FREE_OK: {
     ar: "الصدر بدون بنس: تحولت البنسات إلى راحة تناسب القصة الواسعة أو شبه المحددة",
     en: "Dart-free bodice: the darts became ease, which suits a loose or semi-fitted fit",

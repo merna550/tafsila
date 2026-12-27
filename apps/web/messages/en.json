@@ -208,7 +208,8 @@
       "summarySize": "{count} measurements from {size}",
       "summaryCustom": "{count} measurements",
       "expand": "Show measurements",
-      "collapse": "Hide measurements"
+      "collapse": "Hide measurements",
+      "openReason": "This group stays open until the highlighted measurements are fixed"
     },
     "field": {
       "adjusted": "adjusted",
@@ -2611,6 +2612,7 @@
       "specialties": "Specialties",
       "specialtyAdd": "Add a specialty",
       "specialtyAddAction": "Add",
+      "specialtyDuplicate": "This specialty is already added",
       "specialtyLimit": "Up to 8 specialties",
       "presets": ["Evening dresses", "Wedding dresses", "Abayas", "Menswear", "Kids", "Alterations"],
       "area": "Area",

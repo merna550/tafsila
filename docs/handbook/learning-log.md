@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-27 | #512 | A disabled control that explains itself only in a `title` tells touch users nothing, so the reason is now printed next to it. The same idea fixed the specialty button, folded groups and a lining stopgap: when something is refused, show the reason where the eye is. | [Design system](../frontend/design-system.md) |
 | 2026-12-27 | #511 | Selects and tooltips inside a dialog were drawn behind it: both used a layer lower than the dialog's. Now one named layer, `z-popover`, sits between the dialog and the toasts, and a test checks the order of the layers | [Z-index (stacking order)](glossary.md#z-index) |
 | 2026-12-27 | #506 | A screen can ask another one for something through the URL (`?setId=&ease=&seam=`). The receiving page parses each part alone, checks the set against the client's own list, and applies the request once with a key kept in its store, so a refresh or "back" does not undo her edits; a design already open in memory takes a new request over what it held. | [Zustand](tech/zustand.md) |
 | 2026-12-27 | #505 | A signed storage URL lasts 5 minutes, so a screen that stays open must refetch the list before then (`staleTime` and `refetchInterval` of 4 minutes, plus refetch on focus). A photo is decoration for the review, so a failed list or image shows a placeholder and never blocks the rules. | [Design system](../frontend/design-system.md) |

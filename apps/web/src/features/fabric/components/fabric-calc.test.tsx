@@ -211,7 +211,9 @@ describe("FabricResults project button", () => {
   it("is disabled with the reason when nothing was placed or the layout is blocked", () => {
     const html = renderWithIntl(<FabricResults view={view} blocked={false} projectHref={href} />, "en");
     expect(html).not.toContain("layout=lining");
-    expect(html).toContain('title="Calculate the fabric first"');
+    expect(html).toContain("<p");
+    expect(html).toMatch(/<p id="([^"]+)" class="text-sm text-muted">Calculate the fabric first<\/p>/);
+    expect(html).not.toContain("title=");
     expect(renderWithIntl(<FabricResults view={view} blocked projectHref={href} />, "en")).not.toContain(
       "href=",
     );
