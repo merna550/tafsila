@@ -20,6 +20,11 @@ export default tseslint.config(
       "**/*.gen.ts",
       "postman/**",
       "supabase/**",
+      // Prototype branch of spike #541 only, never merged: throwaway code is not held to the lint rules.
+      "packages/pattern-document/**",
+      "apps/web/src/features/pattern-editor/**",
+      "apps/web/src/shared/pattern-editor/**",
+      "scripts/spike-*",
     ],
   },
   js.configs.recommended,
