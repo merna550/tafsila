@@ -102,7 +102,7 @@ test("a calibrated photo measures a known 40 cm line within 2 mm", async ({ page
       area.x + tx! + (p.x - REFERENCES.marks.x) * zoom!,
       area.y + ty! + (p.y - REFERENCES.marks.y) * zoom!,
     );
-  if (process.env.SPIKE_SHOTS) const mm = Number(await page.locator("[data-mm]").getAttribute("data-mm"));
+  const mm = Number(await page.locator("[data-mm]").getAttribute("data-mm"));
   expect(Math.abs(mm - 400)).toBeLessThan(2);
   await info.attach("measured mm", { body: String(mm) });
   if (process.env.SPIKE_SHOTS)
