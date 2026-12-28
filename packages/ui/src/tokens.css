@@ -207,6 +207,7 @@
 @custom-variant state-closed (&[data-state="closed"]);
 @custom-variant state-tip-open (&:is([data-state="delayed-open"], [data-state="instant-open"]));
 @custom-variant swipe-move (&[data-swipe="move"]);
+@custom-variant table-compact (&:where([data-density="compact"], [data-density="compact"] *));
 @keyframes fade-in {
   from {
     opacity: 0;

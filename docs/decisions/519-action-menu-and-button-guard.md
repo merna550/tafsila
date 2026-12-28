@@ -8,3 +8,5 @@ Issue: #519 · Part of M10 (ADR-410) · Builds on ADR-515 and ADR-516
 4. **Also shared:** `PhotoRemoveButton` and `AddTile` replace five copies of the round "x" on a photo and three dashed add tiles; `SegmentedControl` options can be `disabled` (language and units in Settings now use it).
 5. **Guard:** `no-restricted-syntax` selector `<button className>` for `apps/web/src` (`eslint-rules/frontend.mjs`). Exempt files are listed with a reason in `eslint-rules/button-allowlist.mjs` (8 files: whole-row or card buttons, controls on dark surfaces, colour swatches). The rule test is `scripts/button-guard.test.mjs` (it lives in `scripts/` because that is the folder `pnpm test:docs` runs).
 6. **Tables:** none of the six hand-built tables moves to `Table`: `SizeGrid` (merged group rows), `SizeChartTable` and `AutoGradeDialog` (cells are inputs), `SheetTable` (printable statement with its own print look), `PiecePanel` (compact viewer panel), `MonthlyCollectedChart` (visually hidden text alternative of a chart).
+
+_Item 6 is superseded by [ADR-560](560-shared-table.md): the shared table now covers these six._

@@ -45,7 +45,7 @@ The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`
 | Yes/no, one of many, many of many        | `Switch`, `Radio`, `Checkbox`                       | switch for a setting that applies at once, checkbox for a form value                                                                                   |
 | A grouped block of content               | `Card`                                              | optional `title` and `footer`                                                                                                                          |
 | Status or count                          | `Badge`                                             | state is never colour alone                                                                                                                            |
-| Tabular data                             | `Table`; sections of a page: `Tabs`                 |                                                                                                                                                        |
+| Tabular data                             | `Table`; sections of a page: `Tabs`                 | the one table for the whole app, see [Table](#table-560); no hand-written `<table>` in a feature                                                       |
 | A key number with its label              | `StatTile` (inside a `dl`)                          | admin overview; no story yet (baselines need Docker)                                                                                                   |
 | A filter of exclusive choices            | `SegmentedControl`                                  | toggle buttons with `aria-pressed`, not tabs (no panels)                                                                                               |
 | A picture card to pick one or several    | `OptionCardGroup` (`options` array, `multiple`)     | radio pattern for one, checkbox pattern for several; drawing slot; disabled reason shown on the card                                                   |
@@ -151,6 +151,24 @@ pnpm --filter @tafsila/ui test:visual:update:docker
 1. Push your branch. 2. GitHub, Actions tab, `ui-snapshots`, Run workflow, type the branch name (never `main` or the default branch; only letters, digits, `.`, `_`, `/`, `-`). 3. A read-only job renews the snapshots on Linux and uploads them; a second job (write token, runs no branch code) copies only the `.png` files into `packages/ui/e2e/__snapshots__/`, fails if anything else or a non-regular file mode is staged, and commits to that branch; the job summary lists changed and new PNGs. 4. Pull the branch and review the images.
 
 Known limit: a push made with `GITHUB_TOKEN` does not start the PR checks. Push any real follow-up commit afterwards to re-run CI.
+
+## Table (#560)
+
+`Table` in `packages/ui` is the only table. Describe columns as data (`columns`, `rows` or `groups`, `getRowKey`, `caption`); the look is fixed: one white rounded box with a soft shadow, a light header band, hairline rows, a soft hover tint (no lift), round avatars, colour chips for states and amounts.
+
+| Need                        | How                                                                                                                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Row name for screen readers | `rowHeader: true` on a column (`th scope="row"`)                                                                                                                                                                         |
+| Sort                        | `sortValue` on the column and `sort` from `useTableSort(columns, rows, locale)`; only for screens that hold all rows (never a server-paged list). A header cycles ascending, descending, original order; nulls sort last |
+| Select rows                 | `selection` (set of keys, labels, optional bulk `actions`); the header checkbox is mixed when some are chosen; greyed rows are left out of "select all"                                                                  |
+| Row actions                 | a column with `card: "actions"` holding an `ActionMenu`                                                                                                                                                                  |
+| Pages                       | `footer={<TablePagination ... />}`; `pageRange` clamps a page past the end                                                                                                                                               |
+| Compact rows                | `density="compact"`; hide a sub-line with `table-compact:hidden`                                                                                                                                                         |
+| Narrow screens              | `narrow="cards"`: each row becomes a card (columns go to `card` slots: title, badge, meta, note, actions, hidden); the default `scroll` keeps a grid scrolling sideways                                                  |
+| Grids and dialogs           | `look="plain"`, `look="print"`, `look="hidden"`, `groups`, `sticky`, `highlight`, `align`                                                                                                                                |
+| Loading and empty           | `DataState` with `Skeleton variant="table"` and `EmptyState`; the table has no loading prop                                                                                                                              |
+
+Rules: cells are called as functions, never mounted as component types (inputs would lose focus); a card carries no ids or test ids (use `rowProps` for the table copy); labels arrive as props. The lint guard that stops a hand-written `<table>` arrives with the last migration PR of #560 ([ADR-560](../decisions/560-shared-table.md)).
 
 ## Icons
 
