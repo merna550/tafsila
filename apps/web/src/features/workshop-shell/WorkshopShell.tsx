@@ -8,6 +8,7 @@ import { ConnectionBanner } from "@/shared/error-display";
 import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
 import { isActive, useBrandOnBody } from "@/shared/layout";
 import { workshopSections } from "./nav";
+import { sectionOf, useSectionTransitionClass } from "./use-section-transition";
 
 /** Props for {@link WorkshopShell}. */
 export interface WorkshopShellProps {
@@ -17,6 +18,24 @@ export interface WorkshopShellProps {
   readonly initial: string;
   /** True for admins: adds the admin entry. */
   readonly isAdmin?: boolean;
+}
+
+/**
+ * The page area: fades in after the visitor switches section, and stays still on first load and inside a section.
+ *
+ * @param props - The current path and the page.
+ * @returns The page in its keyed wrapper.
+ */
+function SectionContent({
+  pathname,
+  children,
+}: Readonly<{ pathname: string; children: ReactNode }>): ReactElement {
+  const transition = useSectionTransitionClass(pathname);
+  return (
+    <div key={sectionOf(pathname)} data-testid="section-content" className={transition}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -64,7 +83,7 @@ export function WorkshopShell({
                   }`}
                 >
                   {nav(item.key)}
-                  {item.key === "requests" ? <RequestsNavBadge /> : null}
+                  {item.key === "orders" ? <RequestsNavBadge /> : null}
                 </Link>
               );
             })}
@@ -80,7 +99,7 @@ export function WorkshopShell({
           </div>
         }
       >
-        {children}
+        <SectionContent pathname={pathname}>{children}</SectionContent>
       </AppShell>
     </div>
   );
