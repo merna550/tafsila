@@ -1,0 +1,455 @@
+{
+  "format": "tafsila.pattern-document",
+  "schemaVersion": 1,
+  "unit": "mm",
+  "title": "Skirt, saved with version 1",
+  "category": "skirt",
+  "sizeLabel": "custom",
+  "origin": {
+    "kind": "engine",
+    "engineVersion": "0.16.0",
+    "createdFrom": "fnv1a64:1e5c12bde6f1d1e3",
+    "detached": false
+  },
+  "settings": {
+    "seamAllowanceMm": {
+      "side": 15,
+      "neckline": 10,
+      "armhole": 10,
+      "hem": 30,
+      "other": 15
+    }
+  },
+  "variables": [],
+  "layers": [
+    {
+      "id": "pieces",
+      "name": "pieces",
+      "visible": true,
+      "locked": false,
+      "kind": "pieces"
+    }
+  ],
+  "references": [],
+  "pieces": [
+    {
+      "id": "skirt-front",
+      "layerId": "pieces",
+      "name": {
+        "ar": "أمام التنورة",
+        "en": "Skirt front"
+      },
+      "cut": {
+        "quantity": 1,
+        "onFold": true,
+        "mirror": false,
+        "fabric": "main"
+      },
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": 0
+      },
+      "nodes": [
+        {
+          "id": "n0",
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n1",
+          "at": {
+            "x": 230,
+            "y": 0.5754999284770292
+          },
+          "out": {
+            "x": 240.83333333333334,
+            "y": 67.05033328565135
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n2",
+          "at": {
+            "x": 262.5,
+            "y": 200
+          },
+          "in": {
+            "x": 262.5,
+            "y": 132.6482028378217
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n3",
+          "at": {
+            "x": 262.5,
+            "y": 580
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n4",
+          "at": {
+            "x": 0,
+            "y": 580
+          },
+          "type": "corner"
+        }
+      ],
+      "edges": [
+        {
+          "id": "waist",
+          "fromNode": "n0",
+          "toNode": "n1",
+          "kind": "other"
+        },
+        {
+          "id": "side",
+          "fromNode": "n1",
+          "toNode": "n3",
+          "kind": "side",
+          "seamAllowanceMm": 20,
+          "pairsWith": {
+            "pieceId": "skirt-back",
+            "edgeId": "side",
+            "intendedEaseMm": 0
+          }
+        },
+        {
+          "id": "hem",
+          "fromNode": "n3",
+          "toNode": "n4",
+          "kind": "hem"
+        },
+        {
+          "id": "cf",
+          "fromNode": "n4",
+          "toNode": "n0",
+          "kind": "fold"
+        }
+      ],
+      "notches": [
+        {
+          "id": "zip-stop",
+          "edgeId": "side",
+          "atMm": 180,
+          "pairsWith": {
+            "pieceId": "skirt-back",
+            "edgeId": "side"
+          },
+          "from": "start"
+        }
+      ],
+      "grainLine": [
+        {
+          "x": 131.25,
+          "y": 238
+        },
+        {
+          "x": 131.25,
+          "y": 428
+        }
+      ],
+      "darts": [
+        {
+          "id": "waist-dart",
+          "edgeId": "waist",
+          "apex": {
+            "x": 114.77480508077059,
+            "y": 90.28746822628838
+          },
+          "legs": [
+            {
+              "x": 97.5000547823792,
+              "y": 0.24396206327724193
+            },
+            {
+              "x": 132.49994521762082,
+              "y": 0.3315378651997872
+            }
+          ]
+        }
+      ],
+      "marks": [],
+      "labels": [
+        {
+          "id": "name",
+          "kind": "name",
+          "text": {
+            "ar": "أمام التنورة",
+            "en": "Skirt front"
+          },
+          "at": {
+            "x": 130.50000000000003,
+            "y": 187.34999999999994
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        },
+        {
+          "id": "cut",
+          "kind": "cut",
+          "text": {
+            "ar": "اقصّي 1 على الثنية",
+            "en": "Cut 1 on fold"
+          },
+          "at": {
+            "x": 130.50000000000003,
+            "y": 198.54999999999993
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        },
+        {
+          "id": "size",
+          "kind": "size",
+          "text": {
+            "ar": "المقاس custom - v0.16.0",
+            "en": "Size custom - v0.16.0"
+          },
+          "at": {
+            "x": 130.50000000000003,
+            "y": 209.74999999999994
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        }
+      ],
+      "bodyLines": [
+        {
+          "id": "skirt-waist",
+          "measurement": "waist",
+          "kind": "edge",
+          "edgeId": "waist"
+        },
+        {
+          "id": "skirt-hip",
+          "measurement": "hip",
+          "kind": "horizontal",
+          "atMm": 200
+        }
+      ]
+    },
+    {
+      "id": "skirt-back",
+      "layerId": "pieces",
+      "name": {
+        "ar": "خلف التنورة",
+        "en": "Skirt back"
+      },
+      "cut": {
+        "quantity": 1,
+        "onFold": true,
+        "mirror": false,
+        "fabric": "main"
+      },
+      "placement": {
+        "x": 342.5,
+        "y": 0,
+        "rotationDeg": 0
+      },
+      "nodes": [
+        {
+          "id": "n0",
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n1",
+          "at": {
+            "x": 237,
+            "y": -0.5754999284770292
+          },
+          "out": {
+            "x": 245.5,
+            "y": 66.28300004768198
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n2",
+          "at": {
+            "x": 262.5,
+            "y": 200
+          },
+          "in": {
+            "x": 262.5,
+            "y": 132.60334563895583
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n3",
+          "at": {
+            "x": 262.5,
+            "y": 580
+          },
+          "type": "corner"
+        },
+        {
+          "id": "n4",
+          "at": {
+            "x": 0,
+            "y": 580
+          },
+          "type": "corner"
+        }
+      ],
+      "edges": [
+        {
+          "id": "waist",
+          "fromNode": "n0",
+          "toNode": "n1",
+          "kind": "other"
+        },
+        {
+          "id": "side",
+          "fromNode": "n1",
+          "toNode": "n3",
+          "kind": "side",
+          "seamAllowanceMm": 20,
+          "pairsWith": {
+            "pieceId": "skirt-front",
+            "edgeId": "side",
+            "intendedEaseMm": 0
+          }
+        },
+        {
+          "id": "hem",
+          "fromNode": "n3",
+          "toNode": "n4",
+          "kind": "hem"
+        },
+        {
+          "id": "cb",
+          "fromNode": "n4",
+          "toNode": "n0",
+          "kind": "fold"
+        }
+      ],
+      "notches": [
+        {
+          "id": "zip-stop",
+          "edgeId": "side",
+          "atMm": 180,
+          "pairsWith": {
+            "pieceId": "skirt-front",
+            "edgeId": "side",
+            "reversed": false
+          },
+          "from": "start"
+        }
+      ],
+      "grainLine": [
+        {
+          "x": 131.25,
+          "y": 238
+        },
+        {
+          "x": 131.25,
+          "y": 428
+        }
+      ],
+      "darts": [
+        {
+          "id": "waist-dart",
+          "edgeId": "waist",
+          "apex": {
+            "x": 118.83995676138231,
+            "y": 139.7118372830116
+          },
+          "legs": [
+            {
+              "x": 97.50006191291249,
+              "y": -0.23675645003116902
+            },
+            {
+              "x": 139.49993808708751,
+              "y": -0.3387434784458602
+            }
+          ]
+        }
+      ],
+      "marks": [],
+      "labels": [
+        {
+          "id": "name",
+          "kind": "name",
+          "text": {
+            "ar": "خلف التنورة",
+            "en": "Skirt back"
+          },
+          "at": {
+            "x": 130.62948748390735,
+            "y": 186.968731297384
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        },
+        {
+          "id": "cut",
+          "kind": "cut",
+          "text": {
+            "ar": "اقصّي 1 على الثنية",
+            "en": "Cut 1 on fold"
+          },
+          "at": {
+            "x": 130.62948748390735,
+            "y": 198.168731297384
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        },
+        {
+          "id": "size",
+          "kind": "size",
+          "text": {
+            "ar": "المقاس custom - v0.16.0",
+            "en": "Size custom - v0.16.0"
+          },
+          "at": {
+            "x": 130.62948748390735,
+            "y": 209.36873129738402
+          },
+          "rotationDeg": 0,
+          "sizeMm": 8
+        },
+        {
+          "id": "scale-square",
+          "kind": "scale-square",
+          "text": {
+            "ar": "10 سم",
+            "en": "10 cm"
+          },
+          "at": {
+            "x": 2,
+            "y": 51.42450007152297
+          },
+          "rotationDeg": 0,
+          "sizeMm": 100
+        }
+      ],
+      "bodyLines": [
+        {
+          "id": "skirt-waist",
+          "measurement": "waist",
+          "kind": "edge",
+          "edgeId": "waist"
+        },
+        {
+          "id": "skirt-hip",
+          "measurement": "hip",
+          "kind": "horizontal",
+          "atMm": 200
+        }
+      ]
+    }
+  ]
+}

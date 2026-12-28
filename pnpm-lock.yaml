@@ -307,6 +307,9 @@ importers:
         specifier: 1.17.1
         version: 1.17.1
     devDependencies:
+      '@tafsila/pattern-document':
+        specifier: workspace:*
+        version: link:../pattern-document
       '@tafsila/test-fixtures':
         specifier: workspace:*
         version: link:../test-fixtures

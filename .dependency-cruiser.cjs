@@ -57,7 +57,7 @@ module.exports = {
       name: "pattern-document-is-pure",
       severity: "error",
       comment:
-        "The pattern document is plain data and pure functions over the schemas and the engine: no app, API, UI or framework code (ADR-541). Tests may use the export package.",
+        "The pattern document is plain data and pure functions over the schemas and the engine: no app, API, UI or framework code (ADR-541).",
       from: { path: "^packages/pattern-document" },
       to: {
         path: [
