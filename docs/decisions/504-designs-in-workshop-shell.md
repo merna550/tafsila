@@ -11,3 +11,5 @@
 - The print rule: `SidebarShell` hides its sidebar when printing, so the direct-cut sheet prints without it.
 
 **Reason:** cheap to reverse; no schema, endpoint or data change.
+
+**Update (#543):** the start-cards part of this decision is superseded by [decision 543](543-editor-start-screen.md).

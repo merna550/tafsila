@@ -44,15 +44,23 @@ test("choose a category from a client's profile, open the editor and keep the se
   await expect(page.locator("p[role=alert]")).toBeVisible();
 });
 
-/** Issue #504: the three start cards, the photo card leads to the photo step, and the pages fit a phone. */
-test("new pattern: start cards, disabled copy card and no horizontal scroll", async ({ page }, testInfo) => {
+/** Issues #504 and #543: three entry cards, from scratch is disabled with "soon", the photo path leads to the photo step, and the pages fit a phone. */
+test("new pattern: entry cards, disabled scratch card and no horizontal scroll", async ({
+  page,
+}, testInfo) => {
   const { prefix, t } = projectLocale(testInfo);
   await signUpAndConfirm(page, t, prefix, newEmail());
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
   await page.goto(`${prefix}/designs/new`);
   await expect(page.getByTestId("workshop-shell")).toBeVisible();
-  await expect(page.getByText(t.designPicker.start.copy.title)).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: new RegExp(t.designPicker.start.scratch.title) }),
+  ).toBeDisabled();
   await expect(page.getByText(t.designPicker.start.soon).first()).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: new RegExp(t.designPicker.start.library.title) }),
+  ).toBeEnabled();
+  await expect(page.getByText(t.designPicker.start.filePanel.formatDxf).first()).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["/designs", "/designs/new"]) {
     await page.goto(`${prefix}${path}`);
@@ -63,6 +71,6 @@ test("new pattern: start cards, disabled copy card and no horizontal scroll", as
     expect(fits).toBe(true);
   }
   await page.goto(`${prefix}/designs/new`);
-  await page.getByRole("link", { name: t.designPicker.start.photo.title }).click();
+  await page.getByRole("link", { name: t.designPicker.start.filePanel.choose }).click();
   await expect(page).toHaveURL(new RegExp(`${prefix}/designs/new/photos$`));
 });
