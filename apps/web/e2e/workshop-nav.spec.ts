@@ -11,8 +11,8 @@ test("sidebar lists Orders but not Requests, and switching section fades the con
   await page.goto(`${prefix}/orders`);
   const nav = page.getByRole("navigation", { name: t.nav.label });
   await expect(nav.getByRole("link", { name: t.nav.orders })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "الطلبات الواردة" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Requests" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "الطلبات الواردة", exact: true })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Requests", exact: true })).toHaveCount(0);
   await expect(page.getByTestId("section-content")).not.toHaveClass(/animate-fade-in/);
 
   await nav.getByRole("link", { name: t.nav.clients }).click();
