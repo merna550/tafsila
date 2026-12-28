@@ -252,6 +252,36 @@ describe("PATCH after approval", () => {
     ).toBe(200);
   });
 
+  it("refuses a stock link change on an approved order, lets the same id through", async () => {
+    const stock = async (kind: string, name: string): Promise<string> =>
+      (
+        (await (await api.call(USER_A, "POST", "/stock", { kind, name, unit: "cm" })).json()) as {
+          id: string;
+        }
+      ).id;
+    const fabric = await stock("fabric", "Satin");
+    const other = await stock("fabric", "Crepe");
+    const lining = await stock("lining", "Cotton");
+    const linked = await api.call(USER_A, "PATCH", `/orders/${orderId}`, {
+      fabricNote: "Satin",
+      fabricItemId: fabric,
+      liningNote: "Cotton",
+      liningItemId: lining,
+    });
+    expect(linked.status).toBe(200);
+    await approvedLink();
+    for (const patch of [{ fabricItemId: other }, { liningItemId: null }, { fabricItemId: null }]) {
+      const res = await api.call(USER_A, "PATCH", `/orders/${orderId}`, patch);
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as Json).code).toBe("CHANGE_REQUEST_REQUIRED");
+    }
+    const same = await api.call(USER_A, "PATCH", `/orders/${orderId}`, { fabricItemId: fabric, title: "T" });
+    expect(same.status).toBe(200);
+    const after = (await (await api.call(USER_A, "GET", `/orders/${orderId}`)).json()) as Json;
+    expect(after.fabricItemId).toBe(fabric);
+    expect(after.liningItemId).toBe(lining);
+  });
+
   it("leaves a plain edit before approval alone", async () => {
     await api.call(USER_A, "POST", `/orders/${orderId}/approval`);
     expect((await api.call(USER_A, "PATCH", `/orders/${orderId}`, { pricePiastres: 260000 })).status).toBe(

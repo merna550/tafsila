@@ -9,12 +9,14 @@ const MAX_PIASTRES = 1_000_000_000;
 /** Longest fabric or lining note (the same as an order). */
 const MAX_NOTE = 200;
 
-/** The order fields that cannot change after the client approved without a new approval. */
+/** The order fields that cannot change after the client approved without a new approval (the stock links too, issue #528). */
 export const APPROVED_LOCKED_FIELDS = [
   "pricePiastres",
   "dueDate",
   "fabricNote",
+  "fabricItemId",
   "liningNote",
+  "liningItemId",
   "patternVersionId",
 ] as const;
 
