@@ -48,9 +48,9 @@ for (const [name, file] of [
   ["SVG + React", "svg.tsx"],
   ["Konva", "konva.ts"],
   ["PixiJS", "pixi.ts"],
-]) {
+].filter(([n]) => !process.env.ONLY || n === process.env.ONLY)) {
   const code = await bundle(null, here + file);
-  for (const count of [300, 1000, 2000]) {
+  for (const count of process.env.NODES?.split(",").map(Number) ?? [300, 1000, 2000]) {
     const rounds = [];
     for (let r = 0; r < 3; r += 1) {
       const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });

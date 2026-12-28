@@ -3285,5 +3285,70 @@
       "failed": "This pattern did not pass every check with these measurements. The pattern page shows the full report.",
       "note": "The real pieces, drawn with these measurements."
     }
+  },
+  "patternEditorSpike": {
+    "loading": "Loading the pattern…",
+    "canvas": "Drawing area. Arrow keys pan, plus and minus zoom.",
+    "node": "Point {n}, x {x} cm, y {y} cm",
+    "cm": "{value} cm",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "photo": "Photo of the paper pattern",
+    "corner": "Corner {n}",
+    "tools": "Tools",
+    "panel": "Panel",
+    "pieces": "Pieces",
+    "layers": "Layers",
+    "photoLayer": "Photo opacity",
+    "pieceLayer": "Show the piece",
+    "undo": "Undo",
+    "redo": "Redo",
+    "export": "Export PDF",
+    "exporting": "Making the PDF…",
+    "exported": "PDF ready: {pages} pages",
+    "grid": "Grid 1 cm · cm",
+    "tool": {
+      "calibrate": "Set the photo scale (C)",
+      "measure": "Measure (M)",
+      "draw": "Edit points (P)"
+    },
+    "step": {
+      "calibrate": "Set the scale",
+      "measure": "Measure",
+      "draw": "Draw and edit"
+    },
+    "samplePhoto": "Use a sample photo",
+    "upload": "Choose a photo",
+    "calibrateHint": "Drag the four corners onto a rectangle whose size you know. A rectangle round the whole piece is the most accurate.",
+    "a4": "A4 sheet",
+    "around": "60 × 50 cm marks",
+    "width": "Real width (cm)",
+    "height": "Real height (cm)",
+    "fixScale": "Fix the scale",
+    "badCorners": "These corners do not form a rectangle. Move them and try again.",
+    "measureHint": "Click two points to measure between them.",
+    "measurement": "Measurement {n}",
+    "clear": "Clear",
+    "drawHint": "Drag any point, or choose one to see its details.",
+    "x": "X (cm)",
+    "y": "Y (cm)",
+    "type": {
+      "corner": "Corner",
+      "smooth": "Smooth",
+      "symmetric": "Symmetric"
+    },
+    "addNode": "Add a point after this one",
+    "allowance": "Seam allowance (cm)",
+    "edge": {
+      "side": "Side",
+      "neckline": "Neckline",
+      "armhole": "Armhole",
+      "hem": "Hem",
+      "fold": "Fold",
+      "other": "Seam"
+    },
+    "noCutLine": "No cut line fits this shape. Undo, or make the allowance smaller.",
+    "worker": "Cut line in {ms} ms"
   }
 }

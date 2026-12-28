@@ -23,6 +23,7 @@
     "@tafsila/export": "workspace:*",
     "@tafsila/fabric-kb": "workspace:*",
     "@tafsila/nesting": "workspace:*",
+    "@tafsila/pattern-document": "workspace:*",
     "@tafsila/schemas": "workspace:*",
     "@tafsila/test-fixtures": "workspace:*",
     "@tafsila/ui": "workspace:*",
