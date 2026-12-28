@@ -130,8 +130,9 @@ export default tseslint.config(
       ]
     : []),
   {
-    // Engine purity (SRS §3.3, decision 124): same input, same output, so no randomness and no clock.
-    files: ["packages/engine/src/**/*.ts"],
+    // Engine purity (SRS §3.3, decision 124): same input, same output, so no randomness and no clock. The pattern
+    // document (decision 548) follows it: ids come from the caller.
+    files: ["packages/engine/src/**/*.ts", "packages/pattern-document/src/**/*.ts"],
     rules: {
       "no-restricted-properties": [
         "error",

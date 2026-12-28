@@ -13,7 +13,8 @@
           "enum": [
             "dress",
             "skirt",
-            "blouse"
+            "blouse",
+            "other"
           ],
           "type": "string"
         },

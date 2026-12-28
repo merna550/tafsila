@@ -2,8 +2,8 @@
 import type { Edge, Notch, ValidationCheck } from "@tafsila/schemas";
 import { NOTCH_ALIGNMENT_TOLERANCE_MM } from "../../constants/validation";
 import { edgeLengthMm } from "../../pieces/measure";
-import type { DraftContext, PieceDraft } from "../../pipeline/draft-context";
-import type { ValidationRule } from "../../pipeline/feature-module";
+import type { PieceDraft } from "../../pipeline/draft-context";
+import type { PiecesContext, ValidationRule } from "../../pipeline/feature-module";
 import { formatMessage } from "../messages";
 
 /** One notch with its owning piece and edge. */
@@ -31,7 +31,7 @@ function notchRef(item: OwnedNotch): string {
  * @param edgeId - Edge id.
  * @returns Owned notches in distance order.
  */
-function notchesOn(ctx: DraftContext, pieceId: string, edgeId: string): OwnedNotch[] {
+function notchesOn(ctx: PiecesContext, pieceId: string, edgeId: string): OwnedNotch[] {
   const piece = ctx.pieces.find((candidate) => candidate.id === pieceId);
   const edge = piece?.edges.find((candidate) => candidate.id === edgeId);
   if (!piece || !edge) return [];
@@ -47,7 +47,7 @@ function notchesOn(ctx: DraftContext, pieceId: string, edgeId: string): OwnedNot
  * @param ctx - Finished drafting context.
  * @returns Unique source/target notch pairs.
  */
-function notchPairs(ctx: DraftContext): { source: OwnedNotch; target?: OwnedNotch }[] {
+function notchPairs(ctx: PiecesContext): { source: OwnedNotch; target?: OwnedNotch }[] {
   const seen = new Set<string>();
   const output: { source: OwnedNotch; target?: OwnedNotch }[] = [];
   for (const piece of [...ctx.pieces].sort((a, b) => a.id.localeCompare(b.id, "en"))) {
@@ -157,12 +157,12 @@ function notchCheck(source: OwnedNotch, target: OwnedNotch | undefined): Validat
  * @param ctx - Finished drafting context.
  * @returns Notch-alignment validation checks.
  */
-function notchChecks(ctx: DraftContext): readonly ValidationCheck[] {
+function notchChecks(ctx: PiecesContext): readonly ValidationCheck[] {
   return notchPairs(ctx).map(({ source, target }) => notchCheck(source, target));
 }
 
 /** Validates every notch position from the same sewing end of its paired edge. */
-export const notchAlignmentRule: ValidationRule = {
+export const notchAlignmentRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-04",
   code: "NOTCH_MISMATCH",
   appliesTo: (ctx) => ctx.pieces.some((piece) => piece.notches.length > 0),
@@ -171,4 +171,4 @@ export const notchAlignmentRule: ValidationRule = {
 };
 
 /** Core paired-notch rules. */
-export const NOTCH_RULES: readonly ValidationRule[] = [notchAlignmentRule];
+export const NOTCH_RULES: readonly ValidationRule<PiecesContext>[] = [notchAlignmentRule];

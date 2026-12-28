@@ -7,6 +7,15 @@ export const garmentCategorySchema = z.enum(["dress", "skirt", "blouse"]);
 /** A garment category. */
 export type GarmentCategory = z.infer<typeof garmentCategorySchema>;
 
+/**
+ * What a finished pattern is: a garment the engine drafts, or `other` for one drawn in the pattern editor that is none
+ * of them, such as trousers (decision 548). Designs, AI analysis and the pickers never use `other`.
+ */
+export const patternCategorySchema = z.enum([...garmentCategorySchema.options, "other"]);
+
+/** What a finished pattern is. */
+export type PatternCategory = z.infer<typeof patternCategorySchema>;
+
 /** Bodice fit and shaping. */
 const bodiceSchema = z.object({
   fit: z.enum(["fitted", "semi-fitted", "loose"]),

@@ -3,8 +3,8 @@ import type { Edge, ValidationCheck } from "@tafsila/schemas";
 import { SEAM_MATCH_TOLERANCE_MM } from "../../constants/validation";
 import { edgeRef, uniqueEdgePairs } from "../../pieces/edge-pairs";
 import { edgeLengthMm } from "../../pieces/measure";
-import type { DraftContext, PieceDraft } from "../../pipeline/draft-context";
-import type { ValidationRule } from "../../pipeline/feature-module";
+import type { PieceDraft } from "../../pipeline/draft-context";
+import type { PiecesContext, ValidationRule } from "../../pipeline/feature-module";
 import { formatMessage } from "../messages";
 
 /**
@@ -14,7 +14,7 @@ import { formatMessage } from "../messages";
  * @param ref - `piece/edge` reference.
  * @returns The piece and edge, or undefined for a broken reference.
  */
-function findEdge(ctx: DraftContext, ref: string): { piece: PieceDraft; edge: Edge } | undefined {
+function findEdge(ctx: PiecesContext, ref: string): { piece: PieceDraft; edge: Edge } | undefined {
   const slash = ref.indexOf("/");
   const piece = ctx.pieces.find((candidate) => candidate.id === ref.slice(0, slash));
   const edge = piece?.edges.find((candidate) => candidate.id === ref.slice(slash + 1));
@@ -27,7 +27,7 @@ function findEdge(ctx: DraftContext, ref: string): { piece: PieceDraft; edge: Ed
  * @param ctx - Finished drafting context.
  * @returns One check per paired seam.
  */
-function seamChecks(ctx: DraftContext): readonly ValidationCheck[] {
+function seamChecks(ctx: PiecesContext): readonly ValidationCheck[] {
   return uniqueEdgePairs(ctx.pieces).map(({ piece, edge, targetRef }) => {
     const sourceRef = edgeRef(piece.id, edge.id);
     const target = findEdge(ctx, targetRef);
@@ -64,7 +64,7 @@ function seamChecks(ctx: DraftContext): readonly ValidationCheck[] {
 }
 
 /** Validates every unique paired seam against its declared ease. */
-export const seamMatchRule: ValidationRule = {
+export const seamMatchRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-01",
   code: "SEAM_MATCH_MISMATCH",
   appliesTo: (ctx) => ctx.pieces.some((piece) => piece.edges.some((edge) => edge.pairsWith !== undefined)),
@@ -73,4 +73,4 @@ export const seamMatchRule: ValidationRule = {
 };
 
 /** Core paired-seam rules. */
-export const SEAM_MATCH_RULES: readonly ValidationRule[] = [seamMatchRule];
+export const SEAM_MATCH_RULES: readonly ValidationRule<PiecesContext>[] = [seamMatchRule];

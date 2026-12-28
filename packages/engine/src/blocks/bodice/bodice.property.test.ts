@@ -13,7 +13,8 @@ import {
   segmentPoints,
   selfIntersections,
 } from "../../geometry";
-import { completePiece, generatePattern } from "../../pipeline/generate-pattern";
+import { completePiece } from "../../pipeline/complete-piece";
+import { generatePattern } from "../../pipeline/generate-pattern";
 import { dartLegLengthsMm, edgeLengthMm } from "../../pieces/measure";
 import { bodiceCase } from "../../test-utils/bodice-input";
 import { draftBodice } from "./draft-bodice";

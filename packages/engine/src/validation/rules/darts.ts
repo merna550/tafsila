@@ -2,8 +2,7 @@
 import type { Dart, ValidationCheck } from "@tafsila/schemas";
 import { DART_LEG_TOLERANCE_MM } from "../../constants/validation";
 import { dartLegLengthsMm } from "../../pieces/measure";
-import type { DraftContext } from "../../pipeline/draft-context";
-import type { ValidationRule } from "../../pipeline/feature-module";
+import type { PiecesContext, ValidationRule } from "../../pipeline/feature-module";
 import { formatMessage } from "../messages";
 
 /**
@@ -25,7 +24,7 @@ function apexSetbackMm(dart: Dart): number | undefined {
  * @param ctx - Finished drafting context.
  * @returns Dart-leg validation checks.
  */
-function dartLegChecks(ctx: DraftContext): readonly ValidationCheck[] {
+function dartLegChecks(ctx: PiecesContext): readonly ValidationCheck[] {
   return ctx.pieces.flatMap((piece) =>
     [...piece.darts]
       .sort((a, b) => a.id.localeCompare(b.id, "en"))
@@ -49,7 +48,7 @@ function dartLegChecks(ctx: DraftContext): readonly ValidationCheck[] {
 }
 
 /** Validates both legs of every dart, with measured deltas in the report. */
-export const dartLegRule: ValidationRule = {
+export const dartLegRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-07",
   code: "DART_LEGS_MISMATCH",
   appliesTo: (ctx) => ctx.pieces.some((piece) => piece.darts.length > 0),
@@ -63,7 +62,7 @@ export const dartLegRule: ValidationRule = {
  * @param ctx - Finished drafting context.
  * @returns Dart-apex validation checks.
  */
-function dartApexChecks(ctx: DraftContext): readonly ValidationCheck[] {
+function dartApexChecks(ctx: PiecesContext): readonly ValidationCheck[] {
   return ctx.pieces.flatMap((piece) =>
     piece.darts.flatMap((dart) => {
       const measuredMm = apexSetbackMm(dart);
@@ -88,7 +87,7 @@ function dartApexChecks(ctx: DraftContext): readonly ValidationCheck[] {
 }
 
 /** Validates declared bust-point setback limits for dart apexes. */
-export const dartApexRule: ValidationRule = {
+export const dartApexRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-07",
   code: "DART_APEX_PAST_LIMIT",
   appliesTo: (ctx) =>
@@ -98,4 +97,4 @@ export const dartApexRule: ValidationRule = {
 };
 
 /** Core dart rules. */
-export const DART_RULES: readonly ValidationRule[] = [dartLegRule, dartApexRule];
+export const DART_RULES: readonly ValidationRule<PiecesContext>[] = [dartLegRule, dartApexRule];

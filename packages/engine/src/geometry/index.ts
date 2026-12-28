@@ -9,4 +9,5 @@ export * from "./polygon";
 export * from "./proximity";
 export * from "./roots";
 export * from "./segment";
+export * from "./subdivide";
 export * from "./transform";

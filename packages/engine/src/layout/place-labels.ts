@@ -47,19 +47,12 @@ function assembledGarment(spec: DraftContext["spec"]): AssembledGarment | undefi
   return isOnePieceDress(spec) ? "dress" : undefined;
 }
 
-/**
- * The lines of a piece's label block, in print order.
- *
- * @param piece - The piece.
- * @param ctx - Context, for the size and client labels.
- * @returns Name, cut info, then size line.
- */
-function blockLines(piece: PieceDraft, ctx: DraftContext): BlockLine[] {
-  return [
-    { kind: "name", text: pieceNameText(piece, assembledGarment(ctx.spec)) },
-    { kind: "cut", text: cutInfoText(piece.cut) },
-    { kind: "size", text: sizeLabelText(ctx.options.sizeLabel, ctx.options.clientLabel) },
-  ];
+/** The texts of a piece's label block that do not follow from the piece itself. */
+export interface BlockTexts {
+  /** The name line. */
+  readonly name: Bilingual;
+  /** The size line. */
+  readonly size: Bilingual;
 }
 
 /** Size of the block at one text height. */
@@ -256,6 +249,28 @@ export function placeBlock(piece: PieceDraft, lines: readonly BlockLine[]): Labe
 }
 
 /**
+ * One piece with its name, cut and size labels placed again; any other label stays.
+ *
+ * @param piece - The piece (needs its cut path for the fallback).
+ * @param texts - The name and size lines; the cut line comes from the piece.
+ * @returns The piece with labels.
+ */
+export function withPlacedLabels(piece: PieceDraft, texts: BlockTexts): PieceDraft {
+  const lines: BlockLine[] = [
+    { kind: "name", text: texts.name },
+    { kind: "cut", text: cutInfoText(piece.cut) },
+    { kind: "size", text: texts.size },
+  ];
+  return {
+    ...piece,
+    labels: [
+      ...(piece.labels ?? []).filter((l) => !OWNED_KINDS.includes(l.kind)),
+      ...placeBlock(piece, lines),
+    ],
+  };
+}
+
+/**
  * The label step: name, cut and size labels on every piece.
  *
  * @param ctx - Current context.
@@ -264,11 +279,10 @@ export function placeBlock(piece: PieceDraft, lines: readonly BlockLine[]): Labe
 export const placeLabelsStep: Step = (ctx) =>
   withPieces(
     ctx,
-    ctx.pieces.map((piece) => ({
-      ...piece,
-      labels: [
-        ...(piece.labels ?? []).filter((l) => !OWNED_KINDS.includes(l.kind)),
-        ...placeBlock(piece, blockLines(piece, ctx)),
-      ],
-    })),
+    ctx.pieces.map((piece) =>
+      withPlacedLabels(piece, {
+        name: pieceNameText(piece, assembledGarment(ctx.spec)),
+        size: sizeLabelText(ctx.options.sizeLabel, ctx.options.clientLabel),
+      }),
+    ),
   );

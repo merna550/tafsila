@@ -1,8 +1,7 @@
 /** Structural rules that every finished pattern piece must pass (FR-VAL-05). */
 import type { Piece, ValidationCheck } from "@tafsila/schemas";
 import { isClosed, samePoint, samplePath, selfIntersections } from "../../geometry";
-import type { DraftContext } from "../../pipeline/draft-context";
-import type { ValidationRule } from "../../pipeline/feature-module";
+import type { PiecesContext, ValidationRule } from "../../pipeline/feature-module";
 import { formatMessage } from "../messages";
 
 /**
@@ -43,11 +42,11 @@ function crossingCount(path: Piece["stitchPath"]): number {
 }
 
 /** Fails when a stitch or cut outline is open. */
-export const closedOutlineRule: ValidationRule = {
+export const closedOutlineRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-05",
   code: "STRUCT_OPEN_PATH",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const refs = ctx.pieces
       .filter(
         (piece) => !isClosed(piece.stitchPath) || piece.cutPath === undefined || !isClosed(piece.cutPath),
@@ -66,11 +65,11 @@ export const closedOutlineRule: ValidationRule = {
 };
 
 /** Fails when a closed stitch or cut outline crosses itself. */
-export const selfIntersectionRule: ValidationRule = {
+export const selfIntersectionRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-05",
   code: "STRUCT_SELF_INTERSECTION",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const crossings = ctx.pieces
       .map((piece) => ({
         piece: piece.id,
@@ -91,11 +90,11 @@ export const selfIntersectionRule: ValidationRule = {
 };
 
 /** Fails when a cut edge lacks allowance or a non-fold piece has no distinct cutting line. */
-export const seamAllowancePresentRule: ValidationRule = {
+export const seamAllowancePresentRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-05",
   code: "STRUCT_MISSING_SA",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const refs = ctx.pieces.flatMap((piece) => {
       const edgeRefs = piece.edges
         .filter((edge) => edge.kind !== "fold" && edge.seamAllowanceMm <= 0)
@@ -120,7 +119,7 @@ export const seamAllowancePresentRule: ValidationRule = {
 };
 
 /** All structural rules, before labels and plausibility checks. */
-export const STRUCTURAL_RULES: readonly ValidationRule[] = [
+export const STRUCTURAL_RULES: readonly ValidationRule<PiecesContext>[] = [
   closedOutlineRule,
   selfIntersectionRule,
   seamAllowancePresentRule,
