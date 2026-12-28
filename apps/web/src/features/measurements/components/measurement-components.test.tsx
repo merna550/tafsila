@@ -4,6 +4,7 @@ import { renderWithIntl } from "@/shared/i18n/testing";
 import { ALL_FIELDS } from "../model/field-groups";
 import { FieldGroup } from "./FieldGroup";
 import { GuideBody } from "./GuideDialog";
+import { GuideIllustration } from "./GuideIllustration";
 import { MeasurementField } from "./MeasurementField";
 import { SaveBar } from "./SaveBar";
 import { SizePicker } from "./SizePicker";
@@ -74,14 +75,13 @@ describe("MeasurementField", () => {
 });
 
 describe("SizePicker", () => {
-  it("shows the chips with the picked one checked, the hint and the chart name", () => {
-    const html = renderWithIntl(
-      <SizePicker sizes={["S", "M", "L"]} value="M" onPick={noop} chartName="PLACEHOLDER chart" />,
-    );
+  it("shows the chips with the picked one checked, the hint and a link to the size charts", () => {
+    const html = renderWithIntl(<SizePicker sizes={["S", "M", "L"]} value="M" onPick={noop} />);
     expect(html.match(/role="radio"/g)).toHaveLength(3);
     expect(html).toContain('aria-checked="true"');
     expect(html).toContain("وتبقى بقية القياسات من M.");
-    expect(html).toContain("PLACEHOLDER chart");
+    expect(html).toMatch(/href="\/size-charts"[^>]*target="_blank"|target="_blank"[^>]*href="\/size-charts"/);
+    expect(html).not.toContain("PLACEHOLDER");
   });
 });
 
@@ -160,5 +160,20 @@ describe("GuideBody", () => {
       expect(html).toContain("<ol");
       expect(html.match(/<li/g)?.length).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe("GuideIllustration", () => {
+  it("draws the dress form with the dashed line of the field and tags it", () => {
+    const html = renderWithIntl(<GuideIllustration field="waist" label="رسم" />);
+    expect(html).toContain('data-field="waist"');
+    expect(html).toContain('stroke-dasharray="4 3"');
+    expect(html).toContain('aria-label="رسم"');
+  });
+
+  it("draws no measuring line when no box is focused", () => {
+    const html = renderWithIntl(<GuideIllustration label="Figure" />, "en");
+    expect(html).not.toContain('stroke-dasharray="4 3"');
+    expect(html).toContain('aria-label="Figure"');
   });
 });

@@ -79,7 +79,6 @@ export function MeasurementEditor({ client, chart, set }: Readonly<MeasurementEd
       <MeasurementForm
         state={editor.state}
         chart={chart.sizes}
-        chartName={chart.name}
         mode={editor.mode}
         onModeChange={editor.changeMode}
         onGuide={setGuideField}

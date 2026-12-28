@@ -2,7 +2,7 @@
 import type { SizeChart } from "@tafsila/schemas";
 import { formatCm } from "@tafsila/utils";
 import { useTranslations } from "next-intl";
-import type { BaseSyntheticEvent, ReactElement } from "react";
+import { useState, type BaseSyntheticEvent, type ReactElement } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { FIELD_GROUPS, type MeasurementField as FieldKey } from "../model/field-groups";
 import type { IssueView } from "../model/issues";
@@ -39,8 +39,6 @@ export interface MeasurementFormProps {
   readonly state: FormStateView;
   /** The default chart (sizes and the values behind "reset"). */
   readonly chart: SizeChart;
-  /** Name of the chart. */
-  readonly chartName: string;
   /** Current start mode. */
   readonly mode: StartMode;
   /** Switches the start mode. */
@@ -95,10 +93,13 @@ function hasProblem(state: FormStateView, field: FieldKey): boolean {
  * @returns The form element with the tips card beside it.
  */
 export function MeasurementForm(props: Readonly<MeasurementFormProps>): ReactElement {
-  const { state, chart, chartName, mode, onModeChange, onGuide, onSubmit, pending, cancelHref, dir } = props;
+  const { state, chart, mode, onModeChange, onGuide, onSubmit, pending, cancelHref, dir } = props;
   const errors = useTranslations("measurements.errors");
   const { form, issues, changed } = state;
+  const [focused, setFocused] = useState<FieldKey>();
   const sizeLabel = form.watch("sizeLabel");
+  // A size alone hides the boxes; a set that already has adjusted boxes keeps them visible so they can be edited.
+  const showGroups = mode === "custom" || changed.length > 0;
   const base = sizeLabel ? sizeOf(chart, sizeLabel) : undefined;
   return (
     <form onSubmit={onSubmit} noValidate className="grid items-start gap-6 lg:grid-cols-3">
@@ -106,36 +107,40 @@ export function MeasurementForm(props: Readonly<MeasurementFormProps>): ReactEle
         <StartModeTabs
           form={form}
           sizes={Object.keys(chart)}
-          chartName={chartName}
           mode={mode}
           onModeChange={onModeChange}
           onPickSize={state.pickSize}
           dir={dir}
         />
-        {FIELD_GROUPS.map((group, index) => (
-          <FieldGroup
-            key={group.id}
-            id={group.id}
-            count={group.fields.length}
-            size={sizeLabel || undefined}
-            defaultOpen={index === 0}
-            hasIssue={group.fields.some((field) => hasProblem(state, field))}
-          >
-            {group.fields.map((field) => (
-              <MeasurementField
-                key={field}
-                field={field}
-                inputProps={form.register(`fields.${field}`)}
-                error={errorText(state, field, errors)}
-                warning={issues.warnings[field]?.[0]?.text}
-                changed={changed.includes(field)}
-                baseValue={{ size: sizeLabel, cm: base?.[field] === undefined ? "—" : formatCm(base[field]) }}
-                onReset={() => state.resetToSize(field)}
-                onGuide={() => onGuide(field)}
-              />
-            ))}
-          </FieldGroup>
-        ))}
+        {showGroups &&
+          FIELD_GROUPS.map((group, index) => (
+            <FieldGroup
+              key={group.id}
+              id={group.id}
+              count={group.fields.length}
+              size={sizeLabel || undefined}
+              defaultOpen={index === 0}
+              hasIssue={group.fields.some((field) => hasProblem(state, field))}
+            >
+              {group.fields.map((field) => (
+                <MeasurementField
+                  key={field}
+                  field={field}
+                  inputProps={form.register(`fields.${field}`)}
+                  error={errorText(state, field, errors)}
+                  warning={issues.warnings[field]?.[0]?.text}
+                  changed={changed.includes(field)}
+                  baseValue={{
+                    size: sizeLabel,
+                    cm: base?.[field] === undefined ? "—" : formatCm(base[field]),
+                  }}
+                  onReset={() => state.resetToSize(field)}
+                  onGuide={() => onGuide(field)}
+                  onFocusField={() => setFocused(field)}
+                />
+              ))}
+            </FieldGroup>
+          ))}
         <SaveBar
           canSave={state.canSave}
           pending={pending}
@@ -143,7 +148,7 @@ export function MeasurementForm(props: Readonly<MeasurementFormProps>): ReactEle
           cancelHref={cancelHref}
         />
       </div>
-      <MeasuringTips />
+      <MeasuringTips field={focused} />
     </form>
   );
 }

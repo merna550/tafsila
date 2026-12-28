@@ -62,7 +62,7 @@ async function typeMeasurement(page: Page, label: string, value: string): Promis
 }
 
 test.describe("measurement form", () => {
-  test("add a client, save from a size with one override, then edit and reset it", async ({
+  test("add a client, pick a size, switch to custom to adjust it, save, then edit", async ({
     page,
   }, testInfo) => {
     // One full run in Arabic on desktop; the mail subject used to confirm the account is Arabic.
@@ -71,15 +71,24 @@ test.describe("measurement form", () => {
     const m = t.measurements;
     await signUpWithClient(page, t, prefix);
 
-    // Start a new set from size M; one box is adjusted.
+    // Start a new set from size M.
     await page.getByRole("link", { name: t.clients.sets.new }).click();
     await expect(page).toHaveURL(/\/measurements\/new$/);
     await page.getByLabel(m.setLabel.label).fill("صيف 2026");
     await page.getByRole("radio", { name: "M" }).click();
+    // A ready size hides the custom boxes, offers the size chart and shows no developer text.
+    await expect(page.locator('input[name="fields.bust"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: m.sizes.openChart })).toHaveAttribute(
+      "href",
+      /\/size-charts$/,
+    );
+    await expect(page.getByText(/PLACEHOLDER|demo values/)).toHaveCount(0);
+    await shot(page, "from-size", "ar");
+
+    // Switching to custom shows the boxes with the size's values.
+    await page.getByRole("tab", { name: m.mode.custom }).click();
     await expect(measurementBox(page, m.labels.bust)).toHaveValue("96");
     await typeMeasurement(page, m.labels.waist, "76");
-    await expect(page.getByText(m.field.adjusted)).toBeVisible();
-    await shot(page, "from-size", "ar");
 
     // A warning is shown but does not block saving.
     await typeMeasurement(page, m.labels.waist, "110");
@@ -111,12 +120,11 @@ test.describe("measurement form", () => {
     await expect(page.getByText(m.save.saved, { exact: true })).toBeVisible();
     await expect(page.getByText(/صيف 2026/).first()).toBeVisible();
 
-    // Edit the saved set: the waist still shows as adjusted and can be reset to size M.
+    // Edit the saved (custom) set: the boxes hold the saved values.
     await page.getByRole("tab", { name: t.clients.profile.tabs.measurements, exact: true }).click();
     await page.getByRole("link", { name: t.clients.sets.view }).first().click();
     await expect(measurementBox(page, m.labels.waist)).toHaveValue("76");
-    await page.getByRole("button", { name: /M \(78\)/ }).click();
-    await expect(measurementBox(page, m.labels.waist)).toHaveValue("78");
+    await typeMeasurement(page, m.labels.waist, "78");
     await page.getByRole("button", { name: m.save.submit }).click();
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
   });
