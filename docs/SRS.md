@@ -259,7 +259,7 @@ The engine runs these checks on every generation and returns a report (`pass | w
 | FR-EXP-01 | PDF A4 tiled with overlap marks, page grid map, and 10 cm test square on page 1. Built in a browser worker by `buildA4Pdf` ([ADR-288](decisions/288-pdf-builder.md)); the export dialog and worker are [ADR-289](decisions/289-export-worker.md) | M |
 | FR-EXP-02 | PDF A0 (copy shop) single sheet(s) | M |
 | FR-EXP-03 | SVG export (option in the export dialog, [ADR-289](decisions/289-export-worker.md)) | S |
-| FR-EXP-04 | DXF (AAMA) export for plotters | C |
+| FR-EXP-04 | DXF (AAMA) export for plotters. Planned with the pattern editor, FR-EDIT-11 ([ADR-541](decisions/541-pattern-editor.md)) | C |
 | FR-EXP-05 | Exports generated as background jobs for large files; user notified when ready; files stored 30 days. Deferred: M4 builds PDFs in a browser worker from a saved version, with no stored file ([ADR-281](decisions/281-m4-scope.md)) | M |
 
 ### 4.10 Fabric Yardage (FAB)
@@ -361,6 +361,28 @@ Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-managemen
 | FR-WS-28 | A workshop is shared by members with fixed roles (lead tailor, cutter, reception; the owner has everything); the database refuses what a role may not see, and tailors and cutters never see prices or payments. _Open: `needs:decision` on #442_ | S |
 | FR-WS-29 | The owner invites a member by name, WhatsApp number and role with a single-use link valid 7 days, and can revoke an invite or remove a member | S |
 | FR-WS-30 | An activity log shows stage changes, payments and measurement edits with who and when | S |
+
+### 4.18 Pattern editor (EDIT)
+
+One editor for a blank sheet, a pattern of ours, an electronic file or a photo of a paper pattern (epic #540). _Status: planned; stack and format chosen in [ADR-541](decisions/541-pattern-editor.md) (spike #541), nothing built on `main`._ Phases are those of the ADR; plan limits follow #535.
+
+| ID | Requirement | Pri | Phase |
+|---|---|---|---|
+| FR-EDIT-01 | A pattern can be edited as a versioned document separate from its `DesignSpec`: pieces, nodes, curves, seams, notches, grain line, layers. Stored in mm, shown in cm ([format](engine/pattern-document.md)) | S | P1a |
+| FR-EDIT-02 | A pattern made by the engine opens as a document that exports identically until it is edited; the first geometry edit cuts the link to the design and the user is told | S | P1a, P1c |
+| FR-EDIT-03 | Points and curve handles are moved by mouse, finger, pen or keyboard (1 mm steps); the cut line follows within 50 ms; every edit can be undone and redone | S | P1c |
+| FR-EDIT-04 | Edited documents are saved automatically and keep versions | S | P1b |
+| FR-EDIT-05 | An edited pattern uses the existing exports: A4, A0, SVG, projector and direct cut, at true size | S | P1c |
+| FR-EDIT-06 | A piece can be drawn from a blank sheet with lines, curves, snapping, guides and layers | S | P2a |
+| FR-EDIT-07 | Seam allowance is set per piece or per edge; the cut line never crosses itself, and when no valid one exists the user is told and export is refused | S | P2b |
+| FR-EDIT-08 | Notches, grain line and construction marks can be placed and are printed in every export | S | P2b |
+| FR-EDIT-09 | Darts, mirroring, and slash and spread | S | P2c |
+| FR-EDIT-10 | SVG, vector PDF and DXF patterns can be imported at true size; file content is read as data only | S | P1d, P2d |
+| FR-EDIT-11 | A document can be exported as DXF for cutting shops (FR-EXP-04) | C | P2d |
+| FR-EDIT-12 | A photo of a paper pattern is placed under the drawing and scaled from known sizes, within 2 mm over 50 cm when two A4 sheets or a rectangle around the piece are in the photo; distances are measured on it in cm | S | P3a |
+| FR-EDIT-13 | The outline of a piece photographed on a plain background is traced into an editable piece, on the device | S | P3b |
+| FR-EDIT-14 | Lengths can depend on the client's measurements | C | P4 |
+| FR-EDIT-15 | A document can be graded to other sizes | C | P5 |
 
 ---
 

@@ -1182,6 +1182,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** Runs in the `Docker image` workflow; see [troubleshooting](troubleshooting.md#hadolint-dl3018-fails-the-docker-ci-job) and [ADR-007](../DECISIONS.md). **Card:** [Docker](tech/docker.md) · **Level:** intermediate  
 **Learn:** <https://github.com/hadolint/hadolint>
 
+<a id="curve-handle"></a>
+
+### Handle (curve)
+
+**Plain words:** The small arm on a point of a curve. Its direction and length decide how the line leaves the point.  
+**In Tafsila:** Nodes of the planned pattern editor have one handle in and one out, stored as absolute positions ([decision 541](../decisions/541-pattern-editor.md)); see [Bezier curve](#bezier-curve). **Level:** beginner  
+**Learn:** <https://pomax.github.io/bezierinfo/>
+
 <a id="healthcheck"></a>
 
 ### Health check
@@ -1237,6 +1245,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **Plain words:** A small, fast web framework for writing HTTP APIs in TypeScript.  
 **In Tafsila:** `packages/api` builds a Hono app (`createApp`) that Next.js mounts at `/api` ([ADR-005](../DECISIONS.md)). **Card:** [Hono](tech/hono.md) · **Level:** intermediate  
 **Learn:** <https://hono.dev/docs/>
+
+<a id="homography"></a>
+
+### Homography
+
+**Plain words:** The rule that turns points of a flat thing in a slanted photo into its real, straight-on positions. Four known points are enough to find it.  
+**In Tafsila:** Turns a photo of a paper pattern into true centimetres in the planned pattern editor, from the four corners of a sheet of known size ([decision 541](../decisions/541-pattern-editor.md)). **Level:** advanced  
+**Learn:** <https://en.wikipedia.org/wiki/Homography_(computer_vision)>
 
 <a id="hook"></a>
 
@@ -1681,6 +1697,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **In Tafsila:** Required version `>=22.22.2 <23` (`package.json` engines, `.nvmrc`). **Card:** [Node.js](tech/nodejs.md) · **Level:** beginner  
 **Learn:** <https://nodejs.org/en/learn/getting-started/introduction-to-nodejs>
 
+<a id="node-pattern"></a>
+
+### Node (pattern)
+
+**Plain words:** A point of a drawn outline that you can drag. The outline runs from node to node.  
+**In Tafsila:** The planned pattern editor stores each piece as nodes with ids, so seams stay in place when a node is added ([decision 541](../decisions/541-pattern-editor.md)); not to be confused with [Node.js](#node). **Level:** beginner  
+**Learn:** <https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorial/Paths>
+
 <a id="notch"></a>
 
 ### Notch
@@ -1708,6 +1732,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** A browser drawing surface that works inside a Web Worker, so heavy image work does not freeze the page.  
 **In Tafsila:** `shared/image-prepare` draws each chosen photo at most 1600 px wide and re-encodes it to JPEG on an OffscreenCanvas, which also removes [EXIF](#exif); browsers without it use a normal canvas on the main thread (#341). **Level:** intermediate  
 **Learn:** <https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas>
+
+<a id="offset-clean-up"></a>
+
+### Offset clean-up
+
+**Plain words:** Removing the small loops that appear when a line is moved sideways round a tight corner.  
+**In Tafsila:** The planned editor removes them from the cut line of hand-drawn shapes and keeps the curves; see [path offset](#path-offset) ([decision 541](../decisions/541-pattern-editor.md)). **Level:** advanced  
+**Learn:** <https://pomax.github.io/bezierinfo/#offsetting>
 
 <a id="openapi"></a>
 
