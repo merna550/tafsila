@@ -368,8 +368,8 @@ One editor for a blank sheet, a pattern of ours, an electronic file or a photo o
 
 | ID | Requirement | Pri | Phase |
 |---|---|---|---|
-| FR-EDIT-01 | A pattern can be edited as a versioned document separate from its `DesignSpec`: pieces, nodes, curves, seams, notches, grain line, layers. Stored in mm, shown in cm ([format](engine/pattern-document.md)) | S | P1a |
-| FR-EDIT-02 | A pattern made by the engine opens as a document that exports identically until it is edited; the first geometry edit cuts the link to the design and the user is told | S | P1a, P1c |
+| FR-EDIT-01 | A pattern can be edited as a versioned document separate from its `DesignSpec`: pieces, nodes, curves, seams, notches, grain line, layers. Stored in mm, shown in cm ([format](engine/pattern-document.md)). Built in `packages/pattern-document` (#548); saving is P1b | S | P1a |
+| FR-EDIT-02 | A pattern made by the engine opens as a document that exports identically until it is edited (coordinates within 1e-9 mm, [ADR-548](decisions/548-pattern-document-core.md)); the first geometry edit cuts the link to the design and the user is told | S | P1a, P1c |
 | FR-EDIT-03 | Points and curve handles are moved by mouse, finger, pen or keyboard (1 mm steps); the cut line follows within 50 ms; every edit can be undone and redone | S | P1c |
 | FR-EDIT-04 | Edited documents are saved automatically and keep versions | S | P1b |
 | FR-EDIT-05 | An edited pattern uses the existing exports: A4, A0, SVG, projector and direct cut, at true size | S | P1c |
@@ -479,7 +479,7 @@ interface PatternResult {
   sewingOrder: SewingStep[];
   validation: ValidationReport;
   notions?: Notion[];                     // bought notions { id, kind: 'elastic' | 'zip' | 'button', name, lengthMm, widthMm, quantity }: waist elastic (#140), the zip and the buttons (#143)
-  meta: { category: GarmentCategory; sizeLabel: string; createdFrom: string /* hash of inputs */ };
+  meta: { category: GarmentCategory | 'other' /* a hand-drawn garment, #548 */; sizeLabel: string; createdFrom: string /* hash of inputs */ };
 }
 interface Piece {
   id: string;                             // 'front-bodice'

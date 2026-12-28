@@ -2,8 +2,7 @@
 import type { ValidationCheck } from "@tafsila/schemas";
 import { GEOMETRY_EPSILON_MM } from "../../constants/geometry";
 import { distance } from "../../geometry";
-import type { DraftContext } from "../../pipeline/draft-context";
-import type { ValidationRule } from "../../pipeline/feature-module";
+import type { PiecesContext, ValidationRule } from "../../pipeline/feature-module";
 import { formatMessage } from "../messages";
 
 /**
@@ -16,11 +15,11 @@ function labelsPass(): ValidationCheck {
 }
 
 /** Fails when a piece has no usable grain line. */
-export const grainLineRule: ValidationRule = {
+export const grainLineRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-06",
   code: "LABELS_NO_GRAIN",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const refs = ctx.pieces
       .filter((piece) => distance(piece.grainLine[0], piece.grainLine[1]) <= GEOMETRY_EPSILON_MM)
       .map((piece) => piece.id)
@@ -38,11 +37,11 @@ export const grainLineRule: ValidationRule = {
 };
 
 /** Fails when a piece lacks either its Arabic or English name. */
-export const pieceNameRule: ValidationRule = {
+export const pieceNameRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-06",
   code: "LABELS_NO_NAME",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const refs = ctx.pieces
       .filter((piece) => piece.name.ar.trim() === "" || piece.name.en.trim() === "")
       .map((piece) => piece.id)
@@ -60,11 +59,11 @@ export const pieceNameRule: ValidationRule = {
 };
 
 /** Fails when a piece has no positive cut quantity. */
-export const cutQuantityRule: ValidationRule = {
+export const cutQuantityRule: ValidationRule<PiecesContext> = {
   id: "FR-VAL-06",
   code: "LABELS_NO_CUT_INFO",
   appliesTo: () => true,
-  run: (ctx: DraftContext): ValidationCheck => {
+  run: (ctx: PiecesContext): ValidationCheck => {
     const refs = ctx.pieces
       .filter((piece) => piece.cut.quantity < 1)
       .map((piece) => piece.id)
@@ -82,4 +81,8 @@ export const cutQuantityRule: ValidationRule = {
 };
 
 /** All grain-line and piece-information rules. */
-export const LABEL_RULES: readonly ValidationRule[] = [grainLineRule, pieceNameRule, cutQuantityRule];
+export const LABEL_RULES: readonly ValidationRule<PiecesContext>[] = [
+  grainLineRule,
+  pieceNameRule,
+  cutQuantityRule,
+];

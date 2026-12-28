@@ -488,6 +488,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** `columnProfile` in `packages/nesting/src/rasterize.ts`: 3 mm columns ([ADR-313](../decisions/313-nesting-algorithm.md)); each column keeps the y-intervals the outline covers anywhere inside it, so the profile always contains the shape ([decision 316](../decisions/316-nesting-placement.md)). See [bottom-left fill](#bottom-left-fill). **Level:** intermediate  
 **Learn:** <https://en.wikipedia.org/wiki/Rasterisation>
 
+<a id="command-history"></a>
+
+### Command history (undo and redo)
+
+**Plain words:** Every edit is a small piece of data ("move this node there") run by one function. The app keeps the drawing before and after each one, so undo is only going back to the drawing before.  
+**In Tafsila:** `applyCommand` and `execute`, `undo`, `redo` in `packages/pattern-document/src`; 200 steps are kept ([decision 548](../decisions/548-pattern-document-core.md)). **Level:** intermediate  
+**Learn:** <https://refactoring.guru/design-patterns/command>
+
 <a id="composition-root"></a>
 
 ### Composition root
@@ -1195,7 +1203,7 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 ### Handle (curve)
 
 **Plain words:** The small arm on a point of a curve. Its direction and length decide how the line leaves the point.  
-**In Tafsila:** Nodes of the planned pattern editor have one handle in and one out, stored as absolute positions ([decision 541](../decisions/541-pattern-editor.md)); see [Bezier curve](#bezier-curve). **Level:** beginner  
+**In Tafsila:** Nodes of the pattern document have one handle in and one out, stored as absolute positions ([decision 541](../decisions/541-pattern-editor.md)); see [Bezier curve](#bezier-curve). **Level:** beginner  
 **Learn:** <https://pomax.github.io/bezierinfo/>
 
 <a id="healthcheck"></a>
@@ -1710,7 +1718,7 @@ A form field that people never see but bots fill in. When it arrives filled, the
 ### Node (pattern)
 
 **Plain words:** A point of a drawn outline that you can drag. The outline runs from node to node.  
-**In Tafsila:** The planned pattern editor stores each piece as nodes with ids, so seams stay in place when a node is added ([decision 541](../decisions/541-pattern-editor.md)); not to be confused with [Node.js](#node). **Level:** beginner  
+**In Tafsila:** The [pattern document](#pattern-document) stores each piece as nodes with ids, so seams stay in place when a node is added ([decision 541](../decisions/541-pattern-editor.md)); not to be confused with [Node.js](#node). **Level:** beginner  
 **Learn:** <https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorial/Paths>
 
 <a id="notch"></a>
@@ -1824,6 +1832,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** The length after which a printed or woven motif (checks, stripes, flowers) starts again. To match the motif across seams, the tailor buys extra fabric, so each piece can slide to the same point of the print.  
 **In Tafsila:** `patternRepeatMm` in the fabric options (0 to 1000 mm, default 0). The length to buy adds one repeat per row of cut pieces ([decision 316](../decisions/316-nesting-placement.md), `fabricLengthM` in `packages/nesting/src/length.ts`). **Level:** beginner  
 **Learn:** <https://en.wikipedia.org/wiki/Pattern_(sewing)>
+
+<a id="pattern-document"></a>
+
+### Pattern document
+
+**Plain words:** The editable form of a pattern: each piece is a list of points with ids, and seams and notches point at those ids. The cut line is not stored; it is worked out from the stitch line.  
+**In Tafsila:** `patternDocumentSchema` in `packages/schemas`; turned into a [PatternResult](#pattern-result) by `@tafsila/pattern-document/adapter` ([format](../engine/pattern-document.md)). **Level:** intermediate  
+**Learn:** <https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorials/SVG_from_scratch/Paths>
 
 <a id="pattern-version"></a>
 

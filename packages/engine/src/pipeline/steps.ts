@@ -1,5 +1,4 @@
 /** The seven pipeline steps, each a pure function over a frozen context. */
-import type { ValidationCheck, ValidationReport } from "@tafsila/schemas";
 import { BLOCK_DRAFTERS } from "../blocks";
 import { finishing } from "../finishing";
 import { layout } from "../layout";
@@ -62,26 +61,4 @@ export function validateStep(registry: ModuleRegistry): Step {
       const checks = rule.runMany ? rule.runMany(ctx) : [rule.run(ctx)];
       return checks.reduce((checked, check) => withCheck(checked, check), acc);
     }, ctx);
-}
-
-/**
- * The worst status among checks.
- *
- * @param checks - All checks.
- * @returns `fail`, else `warn`, else `pass`.
- */
-function worstStatus(checks: readonly ValidationCheck[]): ValidationReport["status"] {
-  if (checks.some((c) => c.status === "fail")) return "fail";
-  return checks.some((c) => c.status === "warn") ? "warn" : "pass";
-}
-
-/**
- * The report for a list of checks: the status is the worst of them, `pass` when there are none.
- *
- * @param checks - All checks.
- * @returns The report.
- */
-export function buildReport(checks: readonly ValidationCheck[]): ValidationReport {
-  const status = worstStatus(checks);
-  return { status, checks: [...checks] };
 }

@@ -3,7 +3,12 @@
  * (FR-PAT-02, issue #131, decision 131). When no piece can, the print sheet draws its own square instead.
  */
 import type { Label, Point } from "@tafsila/schemas";
-import { SCALE_CLEARANCE_MM, SCALE_SCAN_MM, SCALE_SQUARE_SIZE_MM } from "../constants/labels";
+import {
+  SCALE_CLEARANCE_MM,
+  SCALE_MAX_SCAN_CELLS,
+  SCALE_SCAN_MM,
+  SCALE_SQUARE_SIZE_MM,
+} from "../constants/labels";
 import { bbox, signedArea, type Rect } from "../geometry";
 import { SCALE_SQUARE_TEXT } from "../i18n/pieces";
 import { type PieceDraft, type Step, withPieces } from "../pipeline/draft-context";
@@ -32,8 +37,10 @@ function areaOf(obstacles: PieceObstacles): number {
 function findSquare(piece: PieceDraft, obstacles: PieceObstacles): Point | undefined {
   const box = bbox(obstacles.outline);
   const others = (piece.labels ?? []).filter((l) => l.kind !== "scale-square").map(labelRect);
-  for (let y = box.minY + SCALE_CLEARANCE_MM; y + SCALE_SQUARE_SIZE_MM <= box.maxY; y += SCALE_SCAN_MM) {
-    for (let x = box.minX + SCALE_CLEARANCE_MM; x + SCALE_SQUARE_SIZE_MM <= box.maxX; x += SCALE_SCAN_MM) {
+  const longSideMm = Math.max(box.maxX - box.minX, box.maxY - box.minY);
+  const stepMm = Math.max(SCALE_SCAN_MM, longSideMm / SCALE_MAX_SCAN_CELLS);
+  for (let y = box.minY + SCALE_CLEARANCE_MM; y + SCALE_SQUARE_SIZE_MM <= box.maxY; y += stepMm) {
+    for (let x = box.minX + SCALE_CLEARANCE_MM; x + SCALE_SQUARE_SIZE_MM <= box.maxX; x += stepMm) {
       const rect: Rect = { minX: x, minY: y, maxX: x + SCALE_SQUARE_SIZE_MM, maxY: y + SCALE_SQUARE_SIZE_MM };
       if (
         isClear(rect, obstacles, SCALE_CLEARANCE_MM) &&
@@ -47,13 +54,13 @@ function findSquare(piece: PieceDraft, obstacles: PieceObstacles): Point | undef
 }
 
 /**
- * The scale square step: one square label on the largest piece that holds it, none when none does.
+ * Puts one square label on the largest piece that holds it, none when none does; an older square is replaced.
  *
- * @param ctx - Current context.
- * @returns The new context.
+ * @param pieces - All pieces, with their labels already placed.
+ * @returns The pieces, in the same order.
  */
-export const scaleSquareStep: Step = (ctx) => {
-  const cleaned = ctx.pieces.map((p) => ({
+export function withScaleSquare(pieces: readonly PieceDraft[]): PieceDraft[] {
+  const cleaned = pieces.map((p) => ({
     ...p,
     labels: (p.labels ?? []).filter((l) => l.kind !== "scale-square"),
   }));
@@ -71,10 +78,15 @@ export const scaleSquareStep: Step = (ctx) => {
       rotationDeg: 0,
       sizeMm: SCALE_SQUARE_SIZE_MM,
     };
-    return withPieces(
-      ctx,
-      cleaned.map((p, i) => (i === index ? { ...piece, labels: [...piece.labels, label] } : p)),
-    );
+    return cleaned.map((p, i) => (i === index ? { ...piece, labels: [...piece.labels, label] } : p));
   }
-  return withPieces(ctx, cleaned);
-};
+  return cleaned;
+}
+
+/**
+ * The scale square step: one square label on the largest piece that holds it, none when none does.
+ *
+ * @param ctx - Current context.
+ * @returns The new context.
+ */
+export const scaleSquareStep: Step = (ctx) => withPieces(ctx, withScaleSquare(ctx.pieces));

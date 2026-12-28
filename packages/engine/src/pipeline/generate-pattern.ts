@@ -2,29 +2,20 @@
 import {
   DEFAULT_SEAM_ALLOWANCE_MM,
   garmentCategorySchema,
-  type Piece,
   type PatternResult,
   type ValidationCheck,
 } from "@tafsila/schemas";
 import { ENGINE_VERSION } from "../version";
-import { bbox, samplePath } from "../geometry";
+import { buildReport } from "./build-report";
 import { checkCategory } from "./category-rules";
 import { defaultRegistry } from "./default-registry";
-import { createContext, type DraftContext, type PieceDraft } from "./draft-context";
+import { completePiece } from "./complete-piece";
+import { createContext, type DraftContext } from "./draft-context";
 import { checkInput } from "./input-check";
 import { inputHash, rawInputHash } from "./input-hash";
 import { INPUT_ERROR_MESSAGES, isInputError } from "./input-errors";
 import type { ModuleRegistry } from "./registry";
-import {
-  blocks,
-  buildReport,
-  finishing,
-  layout,
-  modulesStep,
-  resolve,
-  sewingOrder,
-  validateStep,
-} from "./steps";
+import { blocks, finishing, layout, modulesStep, resolve, sewingOrder, validateStep } from "./steps";
 
 /** Options used when the caller gives none. */
 export const DEFAULT_ENGINE_OPTIONS = {
@@ -33,23 +24,6 @@ export const DEFAULT_ENGINE_OPTIONS = {
   fabricWidthMm: 1400,
   sizeLabel: "custom",
 } as const;
-
-/**
- * Fills the parts the finishing step has not provided yet (cut path = stitch path, no labels, bounding box).
- *
- * @param piece - A piece in progress.
- * @returns A complete piece.
- */
-export function completePiece(piece: PieceDraft): Piece {
-  const cutPath = piece.cutPath ?? piece.stitchPath;
-  const box = bbox(samplePath(cutPath));
-  return {
-    ...piece,
-    cutPath,
-    labels: piece.labels ?? [],
-    bbox: piece.bbox ?? { widthMm: box.maxX - box.minX, heightMm: box.maxY - box.minY },
-  };
-}
 
 /**
  * Turns the final context into the engine output.

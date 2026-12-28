@@ -1,7 +1,8 @@
 /** Integration tests for core validation in the pipeline registry. */
 import { describe, expect, it } from "vitest";
 import { createRegistry } from "../pipeline/registry";
-import { buildReport, validateStep } from "../pipeline/steps";
+import { buildReport } from "../pipeline/build-report";
+import { validateStep } from "../pipeline/steps";
 import { CORE_RULES } from "./core-rules";
 import { validationContext, validationPiece } from "./test-support";
 

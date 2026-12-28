@@ -7,6 +7,7 @@ export * from "./size-matrix";
 export * from "./size-chart-sql";
 export * from "./cut-plan";
 export * from "./pattern";
+export * from "./pattern-document";
 export * from "./reference-drafts";
 export * from "./reference-drafts-sizes";
 export { DRAFT_CONSTANTS } from "./reference-drafts-calc";
