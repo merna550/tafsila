@@ -205,7 +205,7 @@ Every issue and its PR carry the same milestone. Each active milestone has a one
 | M4 - Outputs                   | projector + calibration, direct-cut steps, PDF A4/A0                                                                    |
 | M5 - Fabric                    | yardage/nesting, fabric catalogue and rules, recommendations                                                            |
 | M6 - AI layer                  | photo analysis, confirmation UI, chat edits                                                                             |
-| M7 - Billing & admin           | credits, free trial, Paymob, plans, receipts, admin dashboard                                                           |
+| M7 - Billing & admin           | workshop subscriptions (plans, add-ons), free trial, Paymob, receipts, admin dashboard                                  |
 | M8 - Beta & launch readiness   | closed beta, feedback loop, privacy policy/terms, landing page, onboarding, FAQ                                         |
 | M9 - Public launch             | production release, monitoring, launch marketing                                                                        |
 | Post-launch                    | 3D assembly preview, abaya/isdal/trousers, stretch fabrics                                                              |

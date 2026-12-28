@@ -55,11 +55,11 @@ Core rule: **AI understands, the engine draws** — AI only fills/edits a valida
 _Updated when the milestone, the next step or an open decision changes. What was done is in the merged PRs, the learning log and the board: a per-PR log here conflicted in every PR (#76)._
 
 - Milestone: M6 - AI layer (18 of 26 issues closed)
-- Next: M7 billing, `/plan-wave M7` (screens #365 and Paymob test mode #366 need Merna first)
+- Next: M7 billing as workshop subscriptions (#535, ADR-535): #562, #563 and the boards #565 first; Paymob test mode #366 needs Merna
 - M2 engine built (#121–#147 merged); M2 exit #148 waits for toiles
 - M3 UI built (#236–#253 merged); M3 exit #254 waits for engine bugs #229–#232
 - M4 and M5 built; their exits (#293–#296, #322–#323) are manual checks
-- M7 brief and issues drafted (#365–#383, `docs/milestones/M7-billing-and-admin.md`, ADR-365)
+- M7 re-planned from credits to plans and add-ons (#371–#383 rescoped, #562–#567 new, `docs/milestones/M7-billing-and-admin.md`, ADR-535 over ADR-365); nothing is charged, counted or locked yet
 - M10 workshop management (#410, `docs/milestones/M10-workshop-management.md`, ADR-410, issues #424–#456): all screens built and merged except the team (#442/#451/#455, post-launch, ADR-442); exit check #456 waits for Merna's manual run on staging (`docs/test-cases/ui/m10-exit.md`, entry paths in `docs/design/workshop-canvas/entry-paths.md`)
 - Pattern editor (epic #540): stack and document format decided by the spike #541 ([ADR-541](docs/decisions/541-pattern-editor.md)); prototype on `prototype/541-pattern-editor`, never merged; the phase issues wait for Merna's approval of the list in the ADR
-- Open decisions: final product name/domain; AI provider after eval (#347); live Paymob payment (#383); workshop team: provisionally post-launch (ADR-442, Merna may pull it forward); workshop features free until the beta (ADR-456); Merna still decides after she sees the screens; **workshop brand** decided 2026-12-11: indigo/Alexandria, scoped theme first (#407), whole app later (stage 2, not yet planned)
+- Open decisions: plan prices, limits and start date (#567); final product name/domain; AI provider after eval (#347); live Paymob payment (#383); workshop team: provisionally post-launch (ADR-442, Merna may pull it forward); workshop features free until the beta (ADR-456); Merna still decides after she sees the screens; **workshop brand** decided 2026-12-11: indigo/Alexandria, scoped theme first (#407), whole app later (stage 2, not yet planned)

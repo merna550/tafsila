@@ -4,6 +4,8 @@ Approved reference designs for the M1, M3 and M4 screens. **Every UI issue that 
 
 Source of truth: Merna's design canvases on claude.ai (private; "Tafsila — M1 screens" and the M3 canvas). These files are a copy of them. When the canvas changes, the copy here is updated in the same PR as any code that depends on it.
 
+**M7 screens and the credits model:** `CreditsChip`, `Billing`, `Pricing`, `Paywall`, `BillingReturn`, `AdminDashboard`, `AdminUserDetail`, `AdminPayments` and `AdminProducts` were drawn for buying credits, which [ADR-535](../../decisions/535-workshop-subscriptions.md) replaced with subscriptions. Do not build from them: #565 draws the new boards. `Receipts`, `Receipt`, `SettingsConsent` and `AdminShared` stay valid.
+
 ## Images
 
 `images/` has a rendered picture of every screen, with the sample data filled in, in two sizes:
@@ -30,7 +32,7 @@ Each `*.dc.html` file is plain HTML with inline styles, drawn in **Arabic (RTL)*
 | `Main.dc.html`               | Sign in / sign up                    | `/sign-in`                                               | #25              | sign-in tab, filled form                                                                                                        |
 | `Verify.dc.html`             | Phone verification (OTP)             | `/verify`                                                | #26              | code half-entered, resend countdown (built, PR #116)                                                                            |
 | `Clients.dc.html`            | Clients list                         | `/clients`                                               | #30              | list with 5 clients, search                                                                                                     |
-| `ClientsEmpty.dc.html`       | Clients list, first visit            | `/clients`                                               | #30              | empty state (the "3 free patterns" chip is not built until M7)                                                                  |
+| `ClientsEmpty.dc.html`       | Clients list, first visit            | `/clients`                                               | #30              | empty state (the "3 free patterns" chip is built in #377)                                                                       |
 | `ClientProfile.dc.html`      | Client profile                       | `/clients/[id]`                                          | #30              | notes, 2 measurement sets                                                                                                       |
 | `Measurements.dc.html`       | New measurement set                  | `/clients/[id]/measurements/new`                         | #31              | base size M, one override, one warning, one error, save disabled                                                                |
 | `Guide.dc.html`              | How to measure (dialog)              | opens over the measurement form                          | #31              | bust guide                                                                                                                      |

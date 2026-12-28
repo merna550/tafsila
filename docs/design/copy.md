@@ -57,6 +57,13 @@ Every user-facing string lives in `apps/web/messages/ar.json` and `en.json`. Bot
 | centimetre                         | سم / سنتيمتر                                       | cm / centimetres                    |
 | back                               | العودة                                             | back                                |
 | free trial                         | تجربة مجانية                                       | free trial                          |
+| free pattern (one of the 3)        | باترون مجاني                                       | free pattern                        |
+| plan / subscription                | خطة / اشتراك                                       | plan / subscription                 |
+| Free / Workshop / Pro (plans)      | مجانية / الورشة / احترافية                         | Free / Workshop / Pro               |
+| add-on                             | إضافة                                              | add-on                              |
+| subscribe                          | اشتراك                                             | subscribe                           |
+| soon (a tool not built yet)        | قريبًا                                             | soon                                |
+| to be decided (a price)            | يُحدَّد لاحقًا                                     | to be decided                       |
 | resend code                        | إعادة الإرسال                                      | resend code                         |
 | seam / dart / hem                  | خياطة / دارت / ذيل                                 | seam / dart / hem                   |
 | facing / interfacing               | بطانة داخلية / حشوة لاصقة                          | facing / interfacing                |
