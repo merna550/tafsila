@@ -1,5 +1,5 @@
 "use client";
-/** The count badge on the sidebar entry "Requests"; hidden at zero. */
+/** The count badge on the sidebar entry "Orders" (where the requests banner lives); hidden at zero. */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useNewRequestCount } from "./hooks/use-requests";

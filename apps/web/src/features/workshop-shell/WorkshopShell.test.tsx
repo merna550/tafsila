@@ -56,6 +56,16 @@ describe("WorkshopShell", () => {
     current = "/clients";
   });
 
+  it("has no requests entry, shows the badge inside the Orders link only, and wraps the page without an animation on first render", () => {
+    const html = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
+    expect(html).not.toContain("Requests");
+    expect(html).not.toContain("requests=1");
+    expect(html.match(/data-testid="badge"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/orders"[^>]*>Orders<b data-testid="badge"/);
+    expect(html).toContain('data-testid="section-content"');
+    expect(html).not.toContain("animate-fade-in");
+  });
+
   it("shows the admin entry to admins only, and the language switch and account label", () => {
     const user = renderWithIntl(<WorkshopShell initial="M">x</WorkshopShell>, "en");
     expect(user).not.toContain("/admin/users");

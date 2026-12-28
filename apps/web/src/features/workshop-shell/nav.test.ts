@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { isWorkshopPath, workshopSections } from "./nav";
 
 describe("workshop nav", () => {
-  it("takes every path from the app's existing nav items, plus the requests entry that opens the drawer on the orders page", () => {
+  it("takes every path from the app's existing nav items", () => {
     const hrefs = workshopSections(false).flatMap((section) => section.items.map((item) => item.href));
     expect(hrefs).toEqual([
       "/home",
       "/orders",
-      "/orders?requests=1",
       "/clients",
       "/size-charts",
       "/stock",
