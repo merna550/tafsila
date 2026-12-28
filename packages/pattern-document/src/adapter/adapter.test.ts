@@ -36,6 +36,8 @@ const allowances = (piece: Piece): Record<string, number> =>
 
 /** Random edit lists per run; set `WILD_RUNS` higher for a long search. */
 const WILD_RUNS = Number(process.env["WILD_RUNS"] ?? 60);
+/** One second per run, never under a minute. */
+const WILD_TIMEOUT_MS = Math.max(60, WILD_RUNS) * 1000;
 
 describe("opening an engine pattern", () => {
   it("keeps where it came from and is not detached", () => {
@@ -252,18 +254,22 @@ describe("any edit", () => {
     { arbitrary: fc.constantFrom(-20_000, 20_000, 0), weight: 1 },
   );
 
-  it("still gives a pattern the exports can read, after 1 to 20 wild commands", () => {
-    const start: PatternDocument = { ...dress, pieces: [...dress.pieces.slice(0, 2), square] };
-    fc.assert(
-      fc.property(fc.array(arbCommand(start, wild), { minLength: 1, maxLength: 20 }), (commands) => {
-        const parsed = patternResultSchema.safeParse(toPatternResult(commands.reduce(applyCommand, start)));
-        // The engine's own cut lines can have a rounding gap just above the 0.01 mm of the schema (decision 548, 10).
-        const issues = parsed.error?.issues.filter((i) => i.path[2] !== "cutPath") ?? [];
-        expect(issues).toEqual([]);
-      }),
-      { numRuns: WILD_RUNS },
-    );
-  });
+  it(
+    "still gives a pattern the exports can read, after 1 to 20 wild commands",
+    () => {
+      const start: PatternDocument = { ...dress, pieces: [...dress.pieces.slice(0, 2), square] };
+      fc.assert(
+        fc.property(fc.array(arbCommand(start, wild), { minLength: 1, maxLength: 20 }), (commands) => {
+          const parsed = patternResultSchema.safeParse(toPatternResult(commands.reduce(applyCommand, start)));
+          // The engine's own cut lines can have a rounding gap just above the 0.01 mm of the schema (decision 548, 10).
+          const issues = parsed.error?.issues.filter((i) => i.path[2] !== "cutPath") ?? [];
+          expect(issues).toEqual([]);
+        }),
+        { numRuns: WILD_RUNS },
+      );
+    },
+    WILD_TIMEOUT_MS,
+  );
 
   it("keeps the outline when a node is inserted anywhere", () => {
     fc.assert(

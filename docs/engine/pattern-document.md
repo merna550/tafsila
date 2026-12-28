@@ -64,6 +64,7 @@ Every reader goes through `openPatternDocument`, which upgrades an older documen
 `toPatternResult(document)` turns nodes into segments, runs the engine's own allowance and notch steps (`finishDrawing` in `@tafsila/engine/finishing`), and returns a `PatternResult` with an empty `sewingOrder` and a hash of the document as `createdFrom`. Only checks that need no `DesignSpec` run: closed outline, self-crossing, allowance, grain, name, quantity, seam match, notches and darts. `finishPiece(document, pieceId)` does the same for one piece while a node moves. `fromPatternResult(result, { title })` is the way back.
 
 - **It never throws for a valid document.** A problem is a check with status `fail`, and an exporter must look at `validation.status`. When the engine finds no cut line, the piece carries its stitch line as cut line and `STRUCT_MISSING_SA` fails.
+- **A notch keeps its distance from the start of its edge.** When that start moves, the notch slides with it, even if it marks a dart that stays; no check reports this.
 - **Marks that no longer fit are reported:** `NOTCH_OFF_EDGE`, `DART_OFF_EDGE`, `DART_APEX_OUTSIDE`.
 - **Identical until edited** means: same pieces, edges, notches and failing checks; every coordinate within 1e-9 mm; printed SVG numbers within 0.01 mm; all for the same engine version.
 - **Allowances:** opening a pattern sets each kind to the value most of its edges use; only other edges keep a number.
