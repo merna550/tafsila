@@ -35,5 +35,10 @@ export const LABEL_CLEARANCE_MM = 3;
 export const SCALE_SQUARE_SIZE_MM = 100;
 /** Step of the scan for a place that holds the scale square, in mm. */
 export const SCALE_SCAN_MM = 10;
+/**
+ * Most scan steps along the longer side of a piece (4 m at 10 mm, longer than any generated piece); a larger hand-drawn
+ * piece gets a coarser step. Without it one 20 m piece took minutes (issue #548).
+ */
+export const SCALE_MAX_SCAN_CELLS = 400;
 /** Distance, in mm, kept between the scale square and the piece lines, labels and grain line. */
 export const SCALE_CLEARANCE_MM = 2;

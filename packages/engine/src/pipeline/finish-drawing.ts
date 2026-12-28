@@ -10,12 +10,12 @@ import type {
   Point,
   ValidationCheck,
 } from "@tafsila/schemas";
-import { GEOMETRY_EPSILON_MM } from "../constants/geometry";
+import { GEOMETRY_EPSILON_MM, OFFSET_TOLERANCE_MM } from "../constants/geometry";
 import { DraftingError } from "../errors/drafting-error";
 import { allowanceFor, completeNotches, dartProblem } from "../finishing";
 import { edgeLengthMm } from "../finishing/notches";
 import { withSeamAllowance } from "../finishing/seam-allowance";
-import { samplePath } from "../geometry";
+import { samplePath, samePoint } from "../geometry";
 import { sizeLabelText } from "../i18n/pieces";
 import { withPlacedLabels, withScaleSquare } from "../layout";
 import { formatMessage, shownMm, type ValidationMessageCode } from "../validation/messages";
@@ -106,6 +106,36 @@ function withNotchesOnEdges(piece: PieceDraft): PieceDraft {
 }
 
 /**
+ * True when a closed line has no visible gap. The offset of a wild outline can leave gaps of many millimetres; the
+ * rounding gaps of generated patterns are below 0.02 mm.
+ *
+ * @param path - The line.
+ * @returns Whether every segment starts where the one before it ends.
+ */
+function isJoined(path: Piece["cutPath"]): boolean {
+  return path.every((segment, i) =>
+    samePoint(path[(i + path.length - 1) % path.length]!.to, segment.from, OFFSET_TOLERANCE_MM),
+  );
+}
+
+/**
+ * The engine's allowance step, without its exception.
+ *
+ * @param piece - The piece.
+ * @param seamAllowance - Seam allowance settings.
+ * @returns The piece with its cut line, or undefined when the engine finds none or a broken one.
+ */
+function offsetOrUndefined(piece: PieceDraft, seamAllowance: SeamAllowanceOptions): PieceDraft | undefined {
+  try {
+    const offset = withSeamAllowance(piece, seamAllowance);
+    return offset.cutPath && isJoined(offset.cutPath) ? offset : undefined;
+  } catch (error) {
+    if (error instanceof DraftingError) return undefined;
+    throw error;
+  }
+}
+
+/**
  * Adds the cut line, the allowances and the box to one piece. The editor worker calls it while a node moves.
  *
  * @param draft - The piece without its cut line.
@@ -114,16 +144,13 @@ function withNotchesOnEdges(piece: PieceDraft): PieceDraft {
  */
 export function finishOutline(draft: PieceDraft, seamAllowance: SeamAllowanceOptions): FinishedOutline {
   const piece = withNotchesOnEdges(draft);
-  try {
-    return { piece: completePiece(withSeamAllowance(piece, seamAllowance)), cutLine: "engine" };
-  } catch (error) {
-    if (!(error instanceof DraftingError)) throw error;
-    const edges = piece.edges.map((edge) => ({
-      ...edge,
-      seamAllowanceMm: allowanceFor(piece.id, edge, seamAllowance),
-    }));
-    return { piece: completePiece({ ...piece, edges, cutPath: piece.stitchPath }), cutLine: "failed" };
-  }
+  const offset = offsetOrUndefined(piece, seamAllowance);
+  if (offset) return { piece: completePiece(offset), cutLine: "engine" };
+  const edges = piece.edges.map((edge) => ({
+    ...edge,
+    seamAllowanceMm: allowanceFor(piece.id, edge, seamAllowance),
+  }));
+  return { piece: completePiece({ ...piece, edges, cutPath: piece.stitchPath }), cutLine: "failed" };
 }
 
 /**

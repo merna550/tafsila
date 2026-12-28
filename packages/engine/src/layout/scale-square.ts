@@ -3,7 +3,12 @@
  * (FR-PAT-02, issue #131, decision 131). When no piece can, the print sheet draws its own square instead.
  */
 import type { Label, Point } from "@tafsila/schemas";
-import { SCALE_CLEARANCE_MM, SCALE_SCAN_MM, SCALE_SQUARE_SIZE_MM } from "../constants/labels";
+import {
+  SCALE_CLEARANCE_MM,
+  SCALE_MAX_SCAN_CELLS,
+  SCALE_SCAN_MM,
+  SCALE_SQUARE_SIZE_MM,
+} from "../constants/labels";
 import { bbox, signedArea, type Rect } from "../geometry";
 import { SCALE_SQUARE_TEXT } from "../i18n/pieces";
 import { type PieceDraft, type Step, withPieces } from "../pipeline/draft-context";
@@ -32,8 +37,10 @@ function areaOf(obstacles: PieceObstacles): number {
 function findSquare(piece: PieceDraft, obstacles: PieceObstacles): Point | undefined {
   const box = bbox(obstacles.outline);
   const others = (piece.labels ?? []).filter((l) => l.kind !== "scale-square").map(labelRect);
-  for (let y = box.minY + SCALE_CLEARANCE_MM; y + SCALE_SQUARE_SIZE_MM <= box.maxY; y += SCALE_SCAN_MM) {
-    for (let x = box.minX + SCALE_CLEARANCE_MM; x + SCALE_SQUARE_SIZE_MM <= box.maxX; x += SCALE_SCAN_MM) {
+  const longSideMm = Math.max(box.maxX - box.minX, box.maxY - box.minY);
+  const stepMm = Math.max(SCALE_SCAN_MM, longSideMm / SCALE_MAX_SCAN_CELLS);
+  for (let y = box.minY + SCALE_CLEARANCE_MM; y + SCALE_SQUARE_SIZE_MM <= box.maxY; y += stepMm) {
+    for (let x = box.minX + SCALE_CLEARANCE_MM; x + SCALE_SQUARE_SIZE_MM <= box.maxX; x += stepMm) {
       const rect: Rect = { minX: x, minY: y, maxX: x + SCALE_SQUARE_SIZE_MM, maxY: y + SCALE_SQUARE_SIZE_MM };
       if (
         isClear(rect, obstacles, SCALE_CLEARANCE_MM) &&
