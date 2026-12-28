@@ -596,8 +596,8 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 
 ### Credit
 
-**Plain words:** One unit a user spends to generate a pattern (3 are free in the trial).  
-**In Tafsila:** Stored as an append-only [ledger](#ledger); rules in the domain layer ([SRS section 4.14](../SRS.md)). **Level:** beginner  
+**Plain words:** One unit of the free trial: 3 per verified phone number, one per new design. Credits are not sold ([ADR-535](../decisions/535-workshop-subscriptions.md)).  
+**In Tafsila:** Stored as an append-only [ledger](#ledger); what a workshop pays for is an [entitlement](#entitlement) ([SRS section 4.14](../SRS.md)). **Level:** beginner  
 **Learn:** <https://en.wikipedia.org/wiki/Ledger>
 
 <a id="crud"></a>
@@ -894,6 +894,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **Plain words:** A version number stamped on every pattern result so an old stored pattern can be redrawn exactly as it was.  
 **In Tafsila:** `packages/engine/src/version.ts`; bump it whenever existing input would produce different geometry ([SRS NFR-08](../SRS.md)). **Level:** intermediate  
 **Learn:** <https://semver.org/>
+
+<a id="entitlement"></a>
+
+### Entitlement
+
+**Plain words:** What an account may use right now: its tools and limits, worked out from its plan, its add-ons and its free trial.  
+**In Tafsila:** One answer for the whole app, `GET /api/me/entitlements` (planned, #564); everything stays open until a start date is set ([ADR-535](../decisions/535-workshop-subscriptions.md)). **Level:** intermediate  
+**Learn:** <https://en.wikipedia.org/wiki/Software_as_a_service>
 
 <a id="environment"></a>
 

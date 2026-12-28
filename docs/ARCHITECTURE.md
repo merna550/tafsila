@@ -67,8 +67,8 @@ Details: `docs/backend/README.md` · agent notes: `packages/api/CLAUDE.md`.
 packages/api/src/
 ├─ routes/          # HTTP adapter (Hono): validate (Zod) → call use case → map result/error to HTTP
 ├─ middleware/      # auth (Supabase JWT), request-id + logging, rate limit, error mapper, i18n of errors
-├─ services/        # application use cases: AnalyzeDesign, CreatePatternVersion, ApplyChatEdit, ConsumeCredit, Checkout
-├─ domain/          # entities + business rules with no I/O: credit rules, version rules, plan limits, errors
+├─ services/        # application use cases: AnalyzeDesign, CreatePatternVersion, ApplyChatEdit, Checkout
+├─ domain/          # entities + business rules with no I/O: trial and entitlement rules, version rules, plan limits, errors
 ├─ ports/           # interfaces the services need: DesignRepository, ClientRepository, FileStorage,
 │                   #   PaymentGateway, AIProvider, JobQueue, Clock, IdGenerator
 ├─ adapters/        # implementations: supabase/, paymob/, anthropic/, gemini/, inngest/, memory/ (fakes for tests)
@@ -84,7 +84,7 @@ Rules
 - **Dependencies point inward:** routes → services → domain; services depend on `ports`, never on `adapters` (enforced by dependency-cruiser).
 - **One use case per file**, named as an action (`create-pattern-version.ts`), with input/output Zod schemas from `packages/schemas`.
 - **Errors:** domain errors (`NotFoundError`, `InsufficientCreditsError`, `ValidationError`) mapped to HTTP in one middleware; API error body is always `{ code, message_ar, message_en, details? }`.
-- **Transactions & idempotency:** credit consumption + version creation in one DB transaction; payment webhooks idempotent by `paymob_order_id`.
+- **Transactions & idempotency:** using a free pattern + version creation in one DB transaction; payment webhooks idempotent by `paymob_order_id`.
 - **Testing:** services tested with `memory/` adapters (fast, offline); adapters tested against local Supabase / sandbox; routes tested end-to-end + Postman/Newman.
 - **Swapping a vendor** = new adapter + one line in `container.ts`.
 
@@ -131,7 +131,7 @@ Input/output = `PatternResult` JSON Schema generated from `packages/schemas` (si
 ## 5. Data
 
 - Postgres (Supabase) with Row Level Security on every user-owned table; repositories in `adapters/supabase` are the only code that writes SQL/queries.
-- Immutable `pattern_versions`; credits as an append-only ledger.
+- Immutable `pattern_versions`; the free trial counted in an append-only ledger (`credit_ledger`); plans, add-ons and their tools are data ([ADR-535](decisions/535-workshop-subscriptions.md)).
 - Migrations in `supabase/migrations`, seed in `supabase/seed.sql`, generated DB types consumed by adapters only.
 
 ## 6. Cross-cutting
