@@ -1,12 +1,12 @@
-/** The new design route: composes the category step with the optional client from the URL. */
+/** The new design route: composes the start screen with the optional client and card from the URL. */
 import type { ReactElement } from "react";
-import { CategoryStepScreen, parseEditorQuery } from "@/features/design-picker";
+import { NewPatternScreen, parseEditorQuery } from "@/features/design-picker";
 
 /**
- * Renders the category step.
+ * Renders the start screen.
  *
  * @param props - Route props.
- * @param props.searchParams - Holds `clientId`.
+ * @param props.searchParams - Holds `clientId` and `mode`.
  * @returns The page.
  */
 export default async function NewDesignPage({
@@ -14,6 +14,11 @@ export default async function NewDesignPage({
 }: Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>): Promise<ReactElement> {
-  const { clientId } = parseEditorQuery(await searchParams);
-  return <CategoryStepScreen {...(clientId === undefined ? {} : { clientId })} />;
+  const { clientId, mode } = parseEditorQuery(await searchParams);
+  return (
+    <NewPatternScreen
+      {...(clientId === undefined ? {} : { clientId })}
+      {...(mode === undefined ? {} : { mode })}
+    />
+  );
 }

@@ -1206,22 +1206,57 @@
       "title": "New pattern",
       "subtitle": "Where do we start?",
       "close": "Close",
-      "photo": {
-        "title": "From a model photo",
-        "text": "A photo of the garment and its details, then the system draws the pattern to measure.",
-        "action": "Upload a photo"
-      },
-      "block": {
-        "title": "From a basic block",
-        "text": "A dress, skirt or blouse, then you change the collar, sleeves and openings.",
-        "action": "Choose a garment type"
-      },
-      "copy": {
-        "title": "Copy one of mine",
-        "text": "A copy of a pattern in your library to edit without touching the original."
-      },
       "soon": "Soon",
-      "groupTitle": "Garment type"
+      "modeGroup": "How to start",
+      "plan": {
+        "free": "Free",
+        "pro": "Pro",
+        "workshop": "Workshop"
+      },
+      "scratch": {
+        "title": "From scratch",
+        "text": "A blank sheet at the sizes you set, drawn with the editor tools.",
+        "reason": "Soon: opens with the full editor."
+      },
+      "library": {
+        "title": "From one of my designs",
+        "text": "Open a design from your library and keep working on it."
+      },
+      "file": {
+        "title": "From a photo or file",
+        "text": "A photo or a document of an existing pattern becomes a digital copy."
+      },
+      "libraryPanel": {
+        "title": "My designs library",
+        "search": "Search my designs",
+        "open": "Open",
+        "empty": "No designs yet. Start from a photo or from an engine block.",
+        "noResults": "No designs match this search.",
+        "loadMore": "Show more",
+        "loadingMore": "Loading"
+      },
+      "filePanel": {
+        "title": "Upload a photo or file",
+        "dropTitle": "Choose pattern photos",
+        "dropText": "Up to 3 photos as JPG, PNG, WebP or HEIC, 10 MB each at most.",
+        "choose": "Choose photos",
+        "formats": "Supported formats",
+        "formatPhoto": "Photo with AI",
+        "formatPdf": "PDF file",
+        "formatDxf": "DXF file",
+        "formatSvg": "SVG file",
+        "formatTrace": "Camera capture and outline tracing",
+        "afterTitle": "What happens after upload",
+        "step1": "The system analyses the photo and suggests the garment features.",
+        "step2": "You review and edit the features before drawing.",
+        "step3": "The engine draws the pattern to your measurements.",
+        "step4": "Outline tracing and sizing on the photo: soon with the editor.",
+        "note": "Files do not travel between pages, so you choose the photos in the next step."
+      },
+      "engine": {
+        "title": "Start from an engine block",
+        "text": "Pick a garment type and the engine opens a ready design to edit."
+      }
     }
   },
   "patternOptions": {

@@ -1,6 +1,7 @@
-/** Reads the editor's URL parameters (`?clientId=` and `?section=`) and builds them back. */
+/** Reads the editor's URL parameters (`?clientId=`, `?section=` and `?mode=`) and builds them back. */
 import { z } from "zod";
 import { isSectionId, type SectionId } from "./sections";
+import { parseStartMode, type StartMode } from "./start-mode";
 
 /** The parsed parameters. */
 export interface EditorQuery {
@@ -8,6 +9,8 @@ export interface EditorQuery {
   readonly clientId?: string;
   /** The open section, when the URL names a known one. */
   readonly section?: SectionId;
+  /** The open start card on /designs/new, when the URL names a live one. */
+  readonly mode?: StartMode;
 }
 
 /**
@@ -29,9 +32,11 @@ function first(value: string | string[] | undefined): string | undefined {
 export function parseEditorQuery(raw: Readonly<Record<string, string | string[] | undefined>>): EditorQuery {
   const clientId = z.uuid().safeParse(first(raw.clientId));
   const section = first(raw.section);
+  const mode = parseStartMode(first(raw.mode));
   return {
     ...(clientId.success ? { clientId: clientId.data } : {}),
     ...(isSectionId(section) ? { section } : {}),
+    ...(mode === undefined ? {} : { mode }),
   };
 }
 
