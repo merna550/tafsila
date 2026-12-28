@@ -1,5 +1,7 @@
 # ADR-365 · 2026-11-02 · M7 scope: credits in the database, Paymob behind a port, test mode until Merna approves live
 
+> **Replaced in part by [ADR-535](535-workshop-subscriptions.md)** (workshop subscriptions): point 1 now covers the free trial only; the packs and plan credits of point 2, the one-product rule of point 5 and point 6 no longer apply.
+
 **Context:** M7 (Billing & admin) adds credits, the free trial, Paymob, plans, receipts and the admin dashboard (SRS §12). The brief is `docs/milestones/M7-billing-and-admin.md`, issues #365-#383. Already fixed: the products and prices (FR-BILL-03), Paymob behind a `PaymentGateway` port (ADR-012), atomic credit + version writes in one `withUser` transaction (ADR-035 5), the trial eligibility flag (ADR-26a 7), admin functions in `private` with `assert_admin` and audit rows (ADR-32a), free tiers and no payment method without Merna (ADR-022), production only at M8 (ADR-026), no credits before M7 (ADR-236 5, ADR-335 4). These points were not written down; all are cheap to change before the beta, except going live with Paymob, which is asked in #383.
 
 **Decision:**

@@ -1,5 +1,7 @@
 # ADR-370 · 2026-11-03 · credits read model and the free trial
 
+> **Replaced in part by [ADR-535](535-workshop-subscriptions.md)**: points 4 and 6. Points 1 to 3 stay.
+
 **Context:** Issue #370 adds `GET /api/me/credits`, `GET /api/billing/products` and the 3-credit trial under [ADR-365](365-m7-scope.md) items 2-4 and 6 and [ADR-367](367-billing-schema.md).
 **Decision:**
 
