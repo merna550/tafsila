@@ -222,3 +222,7 @@ The catalogue and rules editor in the admin area (issue #320, FR-REC-03, FR-ADM-
 ## Chat panel (issue #344)
 
 `features/chat-edit/` ([decision 344](../decisions/344-chat-panel.md)) is the "Assistant" tab of the pattern page's side panel (`ChatPanel`, shown by `PatternSidePanel`). Hooks: `useChatHistory` (key `["chat", designId]`), `useSendChatMessage`, `useApplyChatEdit` (refreshes chat, versions and design queries); `useChatPanel` composes them with `useSendAction` and `useApplyAction`. The pure parts live in `model/`: `chat-view` (messages to bubbles and cards in the UI language), `compose-rules` (what may be sent and why the box is off), `apply-state` (idle, applying, applied, stale). After an apply, `ChatPanel` calls `onApplied(version)`; the pattern page's `useChatApplied` moves the editor and page stores to that version, as a restore does. The tab needs a saved version (`baseVersion.id`).
+
+## Motion
+
+The workshop shell fades the content in (`animate-fade-in`, 200 ms, opacity only) when the visitor switches sidebar section; the first load and detail pages inside a section do not animate, and reduced motion removes it (#534).
