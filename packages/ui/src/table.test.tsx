@@ -86,6 +86,7 @@ describe("Table semantics", () => {
 
   it("draws no list in scroll mode and a card per row in cards mode, without hidden columns", () => {
     expect(render()).not.toContain("<ul");
+    expect(render()).not.toContain("@container");
     const html = render({ narrow: "cards" });
     expect(html.match(/<li/g)).toHaveLength(2);
     expect(html).toContain("@xl:hidden");

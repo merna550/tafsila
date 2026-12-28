@@ -20,8 +20,8 @@ export type {
 
 /** Classes of the box around the table, per look. */
 const BOX_CLASSES: Record<TableLook, string> = {
-  card: "overflow-x-auto rounded-lg bg-surface shadow-card",
-  plain: "overflow-x-auto",
+  card: "relative overflow-x-auto rounded-lg bg-surface shadow-card",
+  plain: "relative overflow-x-auto",
   print: "",
   hidden: "sr-only",
 };
@@ -44,7 +44,7 @@ export function Table<Row>(props: Readonly<TableProps<Row>>): ReactElement {
     .filter((row) => selection?.isDisabled?.(row) !== true)
     .map(getRowKey);
   return (
-    <div data-density={density} className={cx("@container w-full", className)}>
+    <div data-density={density} className={cx("w-full", cards && "@container", className)}>
       <div className={cx(BOX_CLASSES[look], cards && look !== "hidden" && "hidden @xl:block")}>
         <table className="w-full border-collapse text-base text-text">
           <caption className={captionVisible ? "px-4 py-3 text-start text-base font-semibold" : "sr-only"}>
