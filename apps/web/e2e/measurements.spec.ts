@@ -184,6 +184,7 @@ test.describe("measurement form", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await shot(page, "form", locale);
+    await page.getByRole("tab", { name: m.mode.custom }).click();
     await page.getByRole("button", { name: `${m.field.guide} ${m.labels.bust}`, exact: true }).click();
     await expect(page.getByRole("dialog")).toContainText(m.guide.bust.steps[0] ?? "");
     await shot(page, "guide", locale);
