@@ -22,6 +22,8 @@ export interface MeasurementFieldProps {
   readonly onReset: () => void;
   /** Opens the guide for this field. */
   readonly onGuide: () => void;
+  /** Called when the box gets focus (moves the mannequin's highlight). */
+  readonly onFocusField?: () => void;
 }
 
 /** Border and background of the box for each state. */
@@ -50,7 +52,7 @@ function boxState(error: string | undefined, warning: string | undefined): keyof
  * @returns The field block.
  */
 export function MeasurementField(props: Readonly<MeasurementFieldProps>): ReactElement {
-  const { field, inputProps, error, warning, changed, baseValue, onReset, onGuide } = props;
+  const { field, inputProps, error, warning, changed, baseValue, onReset, onGuide, onFocusField } = props;
   const t = useTranslations("measurements");
   const id = useId();
   const messageId = `${id}-message`;
@@ -82,6 +84,7 @@ export function MeasurementField(props: Readonly<MeasurementFieldProps>): ReactE
           inputMode="decimal"
           autoComplete="off"
           aria-invalid={Boolean(error)}
+          onFocus={onFocusField}
           aria-describedby={message ? messageId : undefined}
           className={`min-h-11 w-full min-w-0 rounded-md border bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus ${STATE_CLASSES[state]}`}
           {...inputProps}

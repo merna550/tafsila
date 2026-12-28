@@ -196,9 +196,9 @@
     },
     "sizes": {
       "label": "Base size",
-      "hint": "Change any measurement that differs for the client; the rest stay from {size}.",
+      "hint": "Choose “Custom measurements” to change any measurement that differs for the client; the rest stay from {size}.",
       "pick": "Pick a size to fill the measurements, then adjust what you need.",
-      "chart": "Size chart: {name}"
+      "openChart": "Open the size chart in a new window"
     },
     "groups": {
       "upperBody": "Upper body",

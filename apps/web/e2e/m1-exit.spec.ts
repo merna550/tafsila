@@ -56,13 +56,13 @@ test.describe("M1 exit check", () => {
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
     const profileUrl = page.url();
 
-    // Save measurements from size M with two overrides.
+    // Save measurements from size M, then adjust two boxes in the custom tab.
     await page.getByRole("link", { name: t.clients.sets.new }).click();
     await page.getByLabel(m.setLabel.label).fill("M1");
     await page.getByRole("radio", { name: "M" }).click();
+    await page.getByRole("tab", { name: m.mode.custom }).click();
     await page.locator('input[name="fields.waist"]').fill("76");
     await page.locator('input[name="fields.hip"]').fill("106");
-    await expect(page.getByText(m.field.adjusted)).toHaveCount(2);
     await page.getByRole("button", { name: m.save.submit }).click();
     await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
     await expect(page.getByText(m.save.saved, { exact: true })).toBeVisible();

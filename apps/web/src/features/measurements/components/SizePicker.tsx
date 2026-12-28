@@ -2,6 +2,7 @@
 import { Chip } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { Link } from "@/shared/i18n";
 
 /** Props for {@link SizePicker}. */
 interface SizePickerProps {
@@ -11,8 +12,6 @@ interface SizePickerProps {
   readonly value: string;
   /** Called with the picked size. */
   readonly onPick: (size: string) => void;
-  /** Name of the chart (shows when the values are demo values). */
-  readonly chartName: string;
 }
 
 /**
@@ -21,7 +20,7 @@ interface SizePickerProps {
  * @param props - Sizes, the picked one and the handler.
  * @returns The picker.
  */
-export function SizePicker({ sizes, value, onPick, chartName }: Readonly<SizePickerProps>): ReactElement {
+export function SizePicker({ sizes, value, onPick }: Readonly<SizePickerProps>): ReactElement {
   const t = useTranslations("measurements.sizes");
   return (
     <div className="flex flex-col gap-2">
@@ -44,7 +43,14 @@ export function SizePicker({ sizes, value, onPick, chartName }: Readonly<SizePic
         ))}
       </div>
       <p className="text-sm text-muted">{value ? t("hint", { size: value }) : t("pick")}</p>
-      <p className="text-xs text-muted">{t("chart", { name: chartName })}</p>
+      <Link
+        href="/size-charts"
+        target="_blank"
+        rel="noopener"
+        className="self-start text-sm font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-focus"
+      >
+        {t("openChart")}
+      </Link>
     </div>
   );
 }

@@ -13,8 +13,6 @@ interface StartModeTabsProps {
   readonly form: UseFormReturn<MeasurementFormValues>;
   /** Size labels of the chart, in order. */
   readonly sizes: readonly string[];
-  /** Name of the chart. */
-  readonly chartName: string;
   /** Current start mode. */
   readonly mode: StartMode;
   /** Switches the start mode. */
@@ -43,7 +41,7 @@ function validateLabel(value: string): true | string {
  * @returns The card.
  */
 export function StartModeTabs(props: Readonly<StartModeTabsProps>): ReactElement {
-  const { form, sizes, chartName, mode, onModeChange, onPickSize, dir } = props;
+  const { form, sizes, mode, onModeChange, onPickSize, dir } = props;
   const t = useTranslations("measurements");
   const errors = useTranslations("measurements.errors");
   const labelKey = form.formState.errors.label?.message;
@@ -75,14 +73,7 @@ export function StartModeTabs(props: Readonly<StartModeTabsProps>): ReactElement
           {
             value: "size",
             label: t("mode.size"),
-            content: (
-              <SizePicker
-                sizes={sizes}
-                value={form.watch("sizeLabel")}
-                onPick={onPickSize}
-                chartName={chartName}
-              />
-            ),
+            content: <SizePicker sizes={sizes} value={form.watch("sizeLabel")} onPick={onPickSize} />,
           },
           {
             value: "custom",

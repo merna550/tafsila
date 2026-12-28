@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-28 | #536 | A form should show only the boxes that matter for the chosen mode: a ready size hides the custom groups, and the saved values live in the form state, so switching tabs loses nothing. Links that leave a half-filled form open in a new tab, which needs no draft code. Developer copy never reaches the screen. | [../../frontend/README.md](../frontend/README.md) |
 | 2026-12-28 | #534 | The workshop content fades in only after the visitor switches section: the wrapper is keyed by the first path segment and the class is set from derived state, so the first load shows no animation and the reduced-motion rule needs no extra code. | [Frontend README](../frontend/README.md) |
 | 2026-12-28 | 528 | A rule that lives in one list (the locked fields) is easy to extend: adding the two stock link ids was a two-line change, because the guard reads the list. The database function re-checks the same ids under the order lock, because the API check and the write are not one step. | [docs/decisions/528-lock-stock-links.md](../decisions/528-lock-stock-links.md) |
 | 2026-12-27 | #523 | A manual workflow regenerates the Storybook snapshots on Linux and commits only the snapshot folder, so no Docker is needed locally; a push made with `GITHUB_TOKEN` does not start PR checks, so a real follow-up commit re-runs CI. | [Storybook](tech/storybook.md) |
