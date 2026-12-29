@@ -21,7 +21,8 @@ export interface NewPatternDocument extends StorableDocument {
 
 /**
  * Stores and reads pattern documents. Another workshop's document or version behaves as if it did not exist. Methods that
- * store content throw PATTERN_DOCUMENT_STORAGE_FULL above `MAX_STORED_BYTES` (the memory fake has no such limit).
+ * store content throw PATTERN_DOCUMENT_STORAGE_FULL when the workshop stores too much (a trigger of the
+ * database decides; the memory fake has no such limit).
  */
 export interface PatternDocumentRepository {
   /**

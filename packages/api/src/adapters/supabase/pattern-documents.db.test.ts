@@ -4,6 +4,7 @@ import { generatePattern } from "@tafsila/engine";
 import { fromPatternResult, toPatternResult } from "@tafsila/pattern-document/adapter";
 import type { PatternDocument } from "@tafsila/schemas";
 import { seedDress, sizeM, squareDocument } from "@tafsila/test-fixtures";
+import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { prepareDocument } from "../../domain/pattern-document";
 import { authFor } from "../../test-support/memory-app";
@@ -34,6 +35,8 @@ const at = (minutes: number): Date => new Date(start.getTime() + minutes * 60_00
  * @returns The document.
  */
 const titled = (title: string): PatternDocument => ({ ...squareDocument, title });
+/** A document of 1.4 MB takes at least a third of that compressed, so the 100 MB are full before. */
+const MOST_FILLERS = 250;
 const created: string[] = [];
 
 /**
@@ -60,6 +63,27 @@ async function make(document: PatternDocument = squareDocument, sourceVersionId:
  */
 function save(id: string, document: PatternDocument, baseRevision: number, minutes = 0) {
   return repo.replace(trial, id, { ...prepareDocument(document), baseRevision, now: at(minutes) });
+}
+
+/**
+ * Fills the storage of the trial user with text that does not compress, made inside the database.
+ *
+ * @returns Ids of the documents to remove again.
+ */
+async function fillStorage(): Promise<string[]> {
+  const ids: string[] = [];
+  const filler = sql`
+    insert into public.pattern_documents (title, origin_kind, document)
+    select 'Filler', 'blank', jsonb_build_object('origin', '{"kind": "blank"}'::jsonb, 'filler', string_agg(md5(random()::text), ''))
+    from generate_series(1, 45000)
+    returning id`;
+  while (ids.length < MOST_FILLERS) {
+    const rows = await withUser(trial, (tx) => tx.execute<{ id: string }>(filler)).catch(() => []);
+    if (rows.length === 0) return ids;
+    ids.push(rows[0]!.id);
+    created.push(rows[0]!.id);
+  }
+  throw new Error("the storage never filled up");
 }
 
 afterAll(async () => {
@@ -99,20 +123,32 @@ describe("pattern documents on local Supabase", () => {
     expect(prepareDocument(version?.document).title).toBe("Seed square");
   });
 
-  it("refuses more content when the workshop stores too much, and changes nothing", async () => {
-    const { id } = await make(titled("A"));
-    const full = createPatternDocumentRepository(withUser, { maxStoredBytes: 100 });
+  it("lets a full workshop only make documents smaller, without a snapshot", async () => {
+    const big = titled("A".repeat(60));
+    const { id } = await make(big);
+    const fillers = await fillStorage();
     const code = { code: "PATTERN_DOCUMENT_STORAGE_FULL" };
-    const next = { ...prepareDocument(titled("B")), baseRevision: 1, now: at(1) };
-    await expect(full.create(trial, { ...next, sourceVersionId: null })).rejects.toMatchObject(code);
-    await expect(full.replace(trial, id, next)).rejects.toMatchObject(code);
-    // The first state is already a version, so keeping it adds a manual one.
-    await expect(full.keepVersion(trial, id, { baseRevision: 1, now: at(1) })).rejects.toMatchObject(code);
-    expect(await repo.get(trial, id)).toMatchObject({ title: "A", revision: 1, lastVersionNo: 1 });
-    // A save that changes nothing still answers, so a repeated one never fails for space.
-    const same = { ...prepareDocument(titled("A")), baseRevision: 1, now: at(1) };
-    expect(await full.replace(trial, id, same)).toMatchObject({ revision: 1 });
-  });
+    const larger = { ...prepareDocument(titled("B".repeat(61))), baseRevision: 1, now: at(20) };
+    await expect(
+      repo.create(trial, { ...prepareDocument(big), sourceVersionId: null, now: start }),
+    ).rejects.toMatchObject(code);
+    await expect(repo.replace(trial, id, larger)).rejects.toMatchObject(code);
+    await expect(repo.keepVersion(trial, id, { baseRevision: 1, now: at(20) })).rejects.toMatchObject(code);
+    expect(await repo.get(trial, id)).toMatchObject({ revision: 1, lastVersionNo: 1 });
+    // 2 saves: the state between them is 20 minutes newer than the last version, and there is no room to keep it.
+    expect(await save(id, titled("small"), 1, 20)).toMatchObject({ revision: 2, lastVersionNo: 1 });
+    expect(await save(id, titled("tiny"), 2, 40)).toMatchObject({ revision: 3, lastVersionNo: 1 });
+    const [first] = (await repo.listVersions(trial, id)) ?? [];
+    const back = {
+      ...prepareDocument(titled("t")),
+      baseRevision: 3,
+      now: at(41),
+      restoredVersionId: first!.id,
+    };
+    await expect(repo.replace(trial, id, back)).rejects.toMatchObject(code);
+    for (const filler of fillers) await repo.remove(trial, filler);
+    expect(await repo.replace(trial, id, back)).toMatchObject({ revision: 4, lastVersionNo: 2 });
+  }, 60_000);
 
   it("lets one of two saves on the same revision through", async () => {
     const { id } = await make();

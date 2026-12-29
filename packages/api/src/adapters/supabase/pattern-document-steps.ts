@@ -4,7 +4,6 @@
  */
 import type { PatternDocument, PatternDocumentVersion } from "@tafsila/schemas";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { AppError } from "../../domain/errors";
 import { versionsToPrune } from "../../domain/pattern-document";
 import { patternDocuments, patternDocumentVersions } from "./pattern-documents-schema";
 import type { Tx } from "./with-user";
@@ -34,31 +33,8 @@ export function toVersion<T extends Dated<PatternDocumentVersion>>(
   return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
-/**
- * Refuses more content when a workshop already stores too much, so one account cannot fill the shared database. It reads
- * the compressed sizes only, never the documents.
- *
- * @param tx - Transaction of the caller.
- * @param ownerId - Workshop that will own the content.
- * @param maxBytes - The limit.
- * @throws {AppError} PATTERN_DOCUMENT_STORAGE_FULL.
- */
-export async function assertRoom(tx: Tx, ownerId: string, maxBytes: number): Promise<void> {
-  const size = sql<number>`coalesce(sum(pg_column_size(document)), 0)::float8`;
-  const own = eq(patternDocuments.ownerId, ownerId);
-  const [documents] = await tx.select({ bytes: size }).from(patternDocuments).where(own);
-  const ids = tx.select({ id: patternDocuments.id }).from(patternDocuments).where(own);
-  const [versions] = await tx
-    .select({ bytes: size })
-    .from(patternDocumentVersions)
-    .where(inArray(patternDocumentVersions.documentId, ids));
-  if ((documents?.bytes ?? 0) + (versions?.bytes ?? 0) > maxBytes)
-    throw new AppError("PATTERN_DOCUMENT_STORAGE_FULL");
-}
-
 /** What the rules read from a locked document. */
 export interface LockedState {
-  readonly ownerId: string;
   readonly revision: number;
   readonly lastVersionNo: number;
   readonly updatedAt: Date;
@@ -85,7 +61,6 @@ export async function lockState(
 ): Promise<LockedState | undefined> {
   const [row] = await tx
     .select({
-      ownerId: patternDocuments.ownerId,
       revision: patternDocuments.revision,
       lastVersionNo: patternDocuments.lastVersionNo,
       updatedAt: patternDocuments.updatedAt,
@@ -153,7 +128,7 @@ export async function addVersion(
  * @param id - Document id.
  * @param restoredId - The version being restored.
  */
-export async function pruneVersions(tx: Tx, id: string, restoredId: string | undefined): Promise<void> {
+async function pruneVersions(tx: Tx, id: string, restoredId: string | undefined): Promise<void> {
   const autos = await tx
     .select({ id: patternDocumentVersions.id })
     .from(patternDocumentVersions)
@@ -165,4 +140,41 @@ export async function pruneVersions(tx: Tx, id: string, restoredId: string | und
   );
   if (old.length > 0)
     await tx.delete(patternDocumentVersions).where(inArray(patternDocumentVersions.id, old));
+}
+
+/**
+ * Reads the constraint a write broke. The guards of the migration raise their refusals under constraint names too.
+ *
+ * @param error - What the driver threw.
+ * @returns Its name, if there is one.
+ */
+export function brokenConstraint(error: unknown): string | undefined {
+  const name = (error as { cause?: { constraint_name?: unknown } }).cause?.constraint_name;
+  return typeof name === "string" ? name : undefined;
+}
+
+/** The guard that refuses more content for a workshop that stores too much. */
+export const STORAGE_CONSTRAINT = "pattern_documents_storage";
+
+/**
+ * Keeps the state a save replaces. A full workshop has no room for it, and then the save goes on without it: otherwise
+ * nobody could make a drawing smaller. A restore must keep the state, so it fails.
+ *
+ * @param tx - Transaction that holds the lock.
+ * @param id - Document id.
+ * @param call - Time, and the version a restore brings back.
+ */
+export async function snapshot(
+  tx: Tx,
+  id: string,
+  { now, restoredVersionId }: { readonly now: Date; readonly restoredVersionId?: string },
+): Promise<void> {
+  try {
+    // A nested transaction is a savepoint, so a refusal does not end the save.
+    await tx.transaction((step) => addVersion(step, id, "auto", now));
+  } catch (error) {
+    if (restoredVersionId !== undefined || brokenConstraint(error) !== STORAGE_CONSTRAINT) throw error;
+    return;
+  }
+  await pruneVersions(tx, id, restoredVersionId);
 }

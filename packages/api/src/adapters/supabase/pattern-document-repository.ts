@@ -11,20 +11,16 @@ import type {
 } from "@tafsila/schemas";
 import { and, count, desc, eq, ilike, ne } from "drizzle-orm";
 import { AppError, NotFoundError } from "../../domain/errors";
-import {
-  decideKeep,
-  decideReplace,
-  MAX_STORED_BYTES,
-  type DocumentReplacement,
-} from "../../domain/pattern-document";
+import { decideKeep, decideReplace, type DocumentReplacement } from "../../domain/pattern-document";
 import type { PatternDocumentRepository } from "../../ports/pattern-document-repository";
 import { escapeLike } from "./escape-like";
 import { patternDocuments, patternDocumentVersions } from "./pattern-documents-schema";
 import {
   addVersion,
-  assertRoom,
+  brokenConstraint,
   lockState,
-  pruneVersions,
+  snapshot,
+  STORAGE_CONSTRAINT,
   toVersion,
   versionColumns,
   type Dated,
@@ -32,10 +28,8 @@ import {
 import { safeDbError } from "./safe-db-error";
 import type { Tx, WithUser } from "./with-user";
 
-/** What a DB test may change: a smaller limit, and a step that fails to prove the rollback. */
+/** What a DB test may change: a step that fails, to prove the rollback. */
 export interface PatternDocumentRepositoryOptions {
-  /** Most bytes of one workshop. */
-  readonly maxStoredBytes?: number;
   /** Called after the current state is kept and before the working copy is replaced. */
   readonly afterSnapshot?: () => void;
 }
@@ -75,9 +69,9 @@ async function mapped<T>(what: string, run: () => Promise<T>): Promise<T> {
     return await run();
   } catch (error) {
     if (error instanceof AppError) throw error;
-    const constraint = (error as { cause?: { constraint_name?: unknown } }).cause?.constraint_name;
-    if (typeof constraint === "string" && constraint.endsWith("_document_size"))
-      throw new AppError("PATTERN_DOCUMENT_TOO_LARGE");
+    const constraint = brokenConstraint(error);
+    if (constraint === STORAGE_CONSTRAINT) throw new AppError("PATTERN_DOCUMENT_STORAGE_FULL");
+    if (constraint?.endsWith("_document_size")) throw new AppError("PATTERN_DOCUMENT_TOO_LARGE");
     if (constraint === "pattern_documents_source_version_fk") throw new NotFoundError("version");
     throw safeDbError(`pattern document ${what} failed`, error);
   }
@@ -89,7 +83,7 @@ async function mapped<T>(what: string, run: () => Promise<T>): Promise<T> {
  * @param tx - Transaction of the user (RLS applies).
  * @param id - Document id.
  * @param next - The new working copy.
- * @param options - Limit, and what a test changes.
+ * @param options - What a DB test changes.
  * @returns Where the document is now, or undefined when it is not visible.
  */
 async function replaceIn(
@@ -107,10 +101,8 @@ async function replaceIn(
       lastVersionNo: stored.lastVersionNo,
       updatedAt: stored.updatedAt.toISOString(),
     };
-  await assertRoom(tx, stored.ownerId, options.maxStoredBytes ?? MAX_STORED_BYTES);
   if (decision === "snapshot-and-replace") {
-    await addVersion(tx, id, "auto", next.now);
-    await pruneVersions(tx, id, next.restoredVersionId);
+    await snapshot(tx, id, next);
     options.afterSnapshot?.();
   }
   const [row] = await tx
@@ -160,14 +152,12 @@ async function listIn(
  * @param tx - Transaction of the user (RLS applies).
  * @param id - Document id.
  * @param call - Revision the page saw, and the time.
- * @param maxBytes - Most bytes of one workshop.
  * @returns The version, or undefined when the document is not visible.
  */
 async function keepIn(
   tx: Tx,
   id: string,
   { baseRevision, now }: { readonly baseRevision: number; readonly now: Date },
-  maxBytes: number,
 ): Promise<PatternDocumentVersion | undefined> {
   const stored = await lockState(tx, id);
   if (!stored) return undefined;
@@ -180,7 +170,6 @@ async function keepIn(
     const { id: newestId, versionNo, kind, createdAt } = newest;
     return toVersion({ id: newestId, versionNo, kind, createdAt });
   }
-  await assertRoom(tx, stored.ownerId, maxBytes);
   return addVersion(tx, id, "manual", now);
 }
 
@@ -188,12 +177,10 @@ async function keepIn(
  * The version half of the repository.
  *
  * @param withUser - Transaction runner that applies the user's RLS.
- * @param maxBytes - Most bytes of one workshop.
  * @returns The version methods.
  */
 function versionQueries(
   withUser: WithUser,
-  maxBytes: number,
 ): Pick<PatternDocumentRepository, "listVersions" | "getVersion" | "keepVersion" | "removeVersion"> {
   return {
     listVersions: (ctx, id) =>
@@ -215,7 +202,7 @@ function versionQueries(
         return row ? toVersion(row) : undefined;
       }),
     keepVersion: (ctx, id, call) =>
-      mapped("version insert", () => withUser(ctx, (tx) => keepIn(tx, id, call, maxBytes))),
+      mapped("version insert", () => withUser(ctx, (tx) => keepIn(tx, id, call))),
     removeVersion: (ctx, id, versionId) =>
       withUser(ctx, async (tx) => {
         const deleted = await tx
@@ -244,12 +231,10 @@ export function createPatternDocumentRepository(
   withUser: WithUser,
   options: PatternDocumentRepositoryOptions = {},
 ): PatternDocumentRepository {
-  const { maxStoredBytes = MAX_STORED_BYTES } = options;
   return {
     create: (ctx, { document, title, category, sourceVersionId, now }) =>
       mapped("insert", () =>
         withUser(ctx, async (tx) => {
-          await assertRoom(tx, ctx.userId, maxStoredBytes);
           const [row] = await tx
             .insert(patternDocuments)
             .values({
@@ -293,6 +278,6 @@ export function createPatternDocumentRepository(
           .returning({ id: patternDocuments.id });
         return deleted.length > 0;
       }),
-    ...versionQueries(withUser, maxStoredBytes),
+    ...versionQueries(withUser),
   };
 }
