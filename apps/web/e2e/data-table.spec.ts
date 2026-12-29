@@ -176,7 +176,7 @@ test("payments: page 2 and back, cards at 390 px", async ({ page }, testInfo) =>
   await expect(page.getByText(range(1, 20))).toBeVisible();
   await page.getByRole("button", { name: t.dataTable.pagination.page.replace("{page}", "2") }).click();
   await expect(page.getByText(range(21, 24))).toBeVisible();
-  await expect(page.getByRole("cell", { name: /Payer 24/ })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /Payer 24/ })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("table")).toHaveCount(0);
