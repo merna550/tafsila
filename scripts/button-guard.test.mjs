@@ -2,8 +2,9 @@
 // the shared components and class-less buttons pass, and an allow-listed file is exempt.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
+import { acquireFixtureLock } from "./lib/fixture-lock.mjs";
 import { BUTTON_ALLOWLIST } from "../eslint-rules/button-allowlist.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -35,7 +36,16 @@ async function guardMessages(code, filePath = WEB_FILE) {
  */
 const component = (jsx) => `export const X = (): null => {\n  void (${jsx});\n  return null;\n};\n`;
 
-afterAll(() => rmSync(`${ROOT}${FIXTURE_DIR}`, { recursive: true, force: true }));
+const LOCK_WAIT_MS = 16 * 60_000;
+let releaseLock = () => {};
+beforeAll(async () => {
+  releaseLock = await acquireFixtureLock(ROOT);
+}, LOCK_WAIT_MS);
+
+afterAll(() => {
+  rmSync(`${ROOT}${FIXTURE_DIR}`, { recursive: true, force: true });
+  releaseLock();
+});
 
 describe("button guard", () => {
   it(

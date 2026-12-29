@@ -3,8 +3,9 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
+import { acquireFixtureLock } from "./lib/fixture-lock.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const WEB = "apps/web/src";
@@ -75,7 +76,17 @@ async function lintFixture(path, code) {
   return result.messages;
 }
 
-afterAll(cleanFixtures);
+const LOCK_WAIT_MS = 16 * 60_000;
+let releaseLock = () => {};
+beforeAll(async () => {
+  releaseLock = await acquireFixtureLock(ROOT);
+  cleanFixtures();
+}, LOCK_WAIT_MS);
+
+afterAll(() => {
+  cleanFixtures();
+  releaseLock();
+});
 
 describe("dependency-cruiser frontend layer rules", () => {
   const cases = [
