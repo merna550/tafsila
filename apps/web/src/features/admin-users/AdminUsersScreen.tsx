@@ -41,9 +41,9 @@ export function AdminUsersScreen(): ReactElement {
         <AdminUsersTable
           rows={rows}
           filtered={filtered}
-          hasMore={list.hasMore}
-          isLoadingMore={list.isLoadingMore}
-          onLoadMore={list.loadMore}
+          page={list.page}
+          total={list.total}
+          onPageChange={list.setPage}
           onClear={() => {
             setText("");
             setFilter("all");

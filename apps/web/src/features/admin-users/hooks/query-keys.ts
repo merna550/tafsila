@@ -6,19 +6,19 @@ import type { VerifiedFilter } from "../model/verified-filter";
 const ALL = ["admin", "users"] as const;
 
 /**
- * Key of one list.
+ * Key of one numbered page of the list.
  *
  * @param q - Search text.
  * @param filter - Verified filter.
- * @param limit - Page size.
+ * @param page - 1-based page.
  * @returns The query key.
  */
 function list(
   q: string,
   filter: VerifiedFilter,
-  limit: number,
-): readonly ["admin", "users", { q: string; filter: VerifiedFilter; limit: number }] {
-  return ["admin", "users", { q, filter, limit }] as const;
+  page: number,
+): readonly ["admin", "users", { q: string; filter: VerifiedFilter; page: number }] {
+  return ["admin", "users", { q, filter, page }] as const;
 }
 
 /**

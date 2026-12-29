@@ -16,6 +16,8 @@ export function useAdminUserColumns(): readonly TableColumn<AdminUserRowView>[] 
     {
       id: "name",
       header: t("columns.name"),
+      rowHeader: true,
+      card: "title",
       cell: (row) => (
         <div className="flex flex-col">
           <Link href={`/admin/users/${row.id}`} className="font-semibold text-primary underline">

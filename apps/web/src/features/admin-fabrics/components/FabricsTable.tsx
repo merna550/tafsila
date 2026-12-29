@@ -1,9 +1,10 @@
 /** The fabric list: names, the four property meters, the review status and the edit and delete actions. */
 import type { AdminFabric } from "@tafsila/schemas";
-import { ActionMenu, Badge, Table, type TableColumn } from "@tafsila/ui";
+import { ActionMenu, Badge, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { LevelDots, SHOWN_PROPERTIES, fabricAltName, fabricName, type TextLocale } from "@/features/fabric";
+import { DensitySwitch, useTableDensity } from "@/shared/data-table";
 import { Link, useDirection } from "@/shared/i18n";
 
 /** Props of {@link FabricsTable}. */
@@ -46,16 +47,58 @@ function NameCell({ fabric, locale }: Readonly<NameCellProps>): ReactElement {
   );
 }
 
+/** Props of {@link ActionsCell}. */
+interface ActionsCellProps extends Pick<FabricsTableProps, "locale" | "onDelete"> {
+  /** The fabric. */
+  readonly fabric: AdminFabric;
+}
+
 /**
- * Renders the table.
+ * The last cell: the edit link and the menu with delete.
  *
- * @param props - Fabrics, language and the delete handler.
- * @returns The table.
+ * @param props - The fabric, the language and the delete handler.
+ * @returns The cell.
  */
-export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTableProps>): ReactElement {
+function ActionsCell({ fabric: f, locale, onDelete }: Readonly<ActionsCellProps>): ReactElement {
+  const t = useTranslations("admin.fabrics");
+  const dir = useDirection();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Link
+        href={`/admin/fabrics/${f.id}`}
+        className="flex min-h-11 items-center font-semibold text-primary underline"
+      >
+        {t("edit")}
+      </Link>
+      <ActionMenu
+        dir={dir}
+        label={t("moreFor", { name: fabricName(f, locale) })}
+        items={[
+          {
+            key: "delete",
+            label: t("deleteAction"),
+            ariaLabel: t("deleteNamed", { name: fabricName(f, locale) }),
+            onSelect: () => onDelete(f),
+            tone: "danger",
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/**
+ * Describes the fabric columns with translated headers.
+ *
+ * @param props - Language and the delete handler.
+ * @returns The columns, in display order.
+ */
+function useFabricColumns({
+  locale,
+  onDelete,
+}: Pick<FabricsTableProps, "locale" | "onDelete">): TableColumn<AdminFabric>[] {
   const t = useTranslations("admin.fabrics");
   const labels = useTranslations("fabric.recommend.properties");
-  const dir = useDirection();
   const properties = SHOWN_PROPERTIES.map((name): TableColumn<AdminFabric> => ({
     id: name,
     header: labels(name),
@@ -66,12 +109,20 @@ export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTabl
       </>
     ),
   }));
-  const columns: TableColumn<AdminFabric>[] = [
-    { id: "name", header: t("columns.fabric"), cell: (f) => <NameCell fabric={f} locale={locale} /> },
+  return [
+    {
+      id: "name",
+      header: t("columns.fabric"),
+      rowHeader: true,
+      card: "title",
+      sortValue: (f) => fabricName(f, locale),
+      cell: (f) => <NameCell fabric={f} locale={locale} />,
+    },
     ...properties,
     {
       id: "status",
       header: t("columns.status"),
+      card: "badge",
       cell: (f) => (
         <Badge tone={f.isDraft ? "warning" : "success"}>
           {t(f.isDraft ? "status.draft" : "status.reviewed")}
@@ -81,30 +132,37 @@ export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTabl
     {
       id: "actions",
       header: <span className="sr-only">{t("columns.actions")}</span>,
-      cell: (f) => (
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/admin/fabrics/${f.id}`}
-            className="flex min-h-11 items-center font-semibold text-primary underline"
-          >
-            {t("edit")}
-          </Link>
-          <ActionMenu
-            dir={dir}
-            label={t("moreFor", { name: fabricName(f, locale) })}
-            items={[
-              {
-                key: "delete",
-                label: t("deleteAction"),
-                ariaLabel: t("deleteNamed", { name: fabricName(f, locale) }),
-                onSelect: () => onDelete(f),
-                tone: "danger",
-              },
-            ]}
-          />
-        </div>
-      ),
+      card: "actions",
+      cell: (f) => <ActionsCell fabric={f} locale={locale} onDelete={onDelete} />,
     },
   ];
-  return <Table caption={t("caption")} columns={columns} rows={fabrics} getRowKey={(f) => f.id} />;
+}
+
+/**
+ * Renders the density switch and the table, sortable by name.
+ *
+ * @param props - Fabrics, language and the delete handler.
+ * @returns The table.
+ */
+export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTableProps>): ReactElement {
+  const t = useTranslations("admin.fabrics");
+  const columns = useFabricColumns({ locale, onDelete });
+  const { sort, sortedRows } = useTableSort(columns, fabrics, locale);
+  const [density] = useTableDensity();
+  return (
+    <>
+      <div className="flex justify-end">
+        <DensitySwitch />
+      </div>
+      <Table
+        caption={t("caption")}
+        columns={columns}
+        rows={sortedRows}
+        getRowKey={(f) => f.id}
+        narrow="cards"
+        density={density}
+        sort={sort}
+      />
+    </>
+  );
 }
