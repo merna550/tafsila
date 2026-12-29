@@ -1605,6 +1605,11 @@
       "label": "Building the file: {done} of {total} pages",
       "starting": "Building the file…"
     },
+    "confirm": {
+      "text": "The drawing has {count, plural, one {# problem} other {# problems}}. Check before you cut:",
+      "back": "Back to editing",
+      "anyway": "Export anyway"
+    },
     "done": {
       "pdf": "The file is ready. {pages} pages, 10 mm overlap, with the page map and the test square.",
       "a0": "The file is ready. {pages, plural, one {# sheet} other {# sheets}} of A0, with the test square.",
@@ -1613,7 +1618,8 @@
     "errors": {
       "build": "The file could not be built. Try again.",
       "font": "The font could not be loaded. Check your connection and try again.",
-      "invalid": "This design with these measurements cannot be drawn as a pattern, so it cannot be exported."
+      "invalid": "This design with these measurements cannot be drawn as a pattern, so it cannot be exported.",
+      "broken": "The cut line is broken in: {pieces}. Fix the line in the editor, then export again."
     }
   },
   "directCut": {

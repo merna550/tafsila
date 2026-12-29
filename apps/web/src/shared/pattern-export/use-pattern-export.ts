@@ -6,13 +6,13 @@ import { downloadBytes } from "./download";
 import {
   createExportClient,
   type ExportClient,
-  type ExportJob,
   type ExportWorker,
   type ExportWorkerFactory,
 } from "./export-client";
 import { exportErrorToApiError } from "./export-error";
 import { exportReducer, IDLE_EXPORT_STATE, type ExportFile, type ExportState } from "./export-state";
 import { exportFileName } from "./file-name";
+import { DOCUMENT_PROBLEMS_CODE, type ExportJob } from "./protocol";
 
 /** What the hook returns. */
 export interface PatternExport {
@@ -62,6 +62,10 @@ export function usePatternExport(
       .run(job, (progress) => dispatch({ type: "progress", progress }))
       .then((outcome) => {
         if ("stale" in outcome) return;
+        if (!outcome.ok && outcome.error.code === DOCUMENT_PROBLEMS_CODE) {
+          dispatch({ type: "confirm", problems: outcome.error.details ?? [] });
+          return;
+        }
         if (!outcome.ok) {
           dispatch({ type: "fail", error: exportErrorToApiError(outcome.error) });
           return;

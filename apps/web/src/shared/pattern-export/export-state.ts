@@ -1,6 +1,6 @@
-/** The export dialog's state machine as a pure reducer: idle, running, done, error (issue #289). */
+/** The export dialog's state machine as a pure reducer: idle, running, confirm, done, error (issue #289). */
 import type { ApiError } from "../api";
-import type { ExportKind, ExportProgress } from "./protocol";
+import type { ExportKind, ExportProgress, ExportWorkerError } from "./protocol";
 
 /** The finished file kept for "Download again". */
 export interface ExportFile {
@@ -14,10 +14,14 @@ export interface ExportFile {
   readonly pageCount: number | null;
 }
 
+/** Problems of an edited drawing that the person can accept (issue #550). */
+type ExportProblems = NonNullable<ExportWorkerError["details"]>;
+
 /** Where an export is. */
 export type ExportState =
   | { readonly status: "idle" }
   | { readonly status: "running"; readonly kind: ExportKind; readonly progress: ExportProgress | null }
+  | { readonly status: "confirm"; readonly kind: ExportKind; readonly problems: ExportProblems }
   | { readonly status: "done"; readonly kind: ExportKind; readonly file: ExportFile }
   | { readonly status: "error"; readonly kind: ExportKind; readonly error: ApiError };
 
@@ -25,6 +29,7 @@ export type ExportState =
 export type ExportAction =
   | { readonly type: "start"; readonly kind: ExportKind }
   | { readonly type: "progress"; readonly progress: ExportProgress }
+  | { readonly type: "confirm"; readonly problems: ExportProblems }
   | { readonly type: "done"; readonly file: ExportFile }
   | { readonly type: "fail"; readonly error: ApiError }
   | { readonly type: "reset" };
@@ -46,6 +51,8 @@ export function exportReducer(state: ExportState, action: ExportAction): ExportS
   switch (action.type) {
     case "progress":
       return { ...state, progress: action.progress };
+    case "confirm":
+      return { status: "confirm", kind: state.kind, problems: action.problems };
     case "done":
       return { status: "done", kind: state.kind, file: action.file };
     case "fail":
