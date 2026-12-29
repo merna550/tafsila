@@ -14,6 +14,8 @@ interface EditorStatusBarProps {
   readonly pieceId: string | undefined;
   /** How many checks did not pass. */
   readonly problems: number;
+  /** Whether the version was saved by an older engine, so it may open a little different. */
+  readonly isEngineOld: boolean;
   /** Whether there are edits nobody saved. */
   readonly isUnsaved: boolean;
   /** Opens the report. */
@@ -30,6 +32,7 @@ export function EditorStatusBar({
   doc,
   pieceId,
   problems,
+  isEngineOld,
   isUnsaved,
   onOpenProblems,
 }: Readonly<EditorStatusBarProps>): ReactElement {
@@ -50,6 +53,7 @@ export function EditorStatusBar({
       <span data-testid="editor-selected">
         {piece ? t("status.selected", { name: piece.name[locale] }) : t("status.none")}
       </span>
+      {isEngineOld ? <span className="text-warning">{t("status.engineOld")}</span> : null}
       <span className="ms-auto">{t("status.pieces", { count: doc.pieces.length })}</span>
       <Button
         variant="text"

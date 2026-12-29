@@ -48,11 +48,15 @@ test("drags a node, undoes, redoes and exports the edited pattern", async ({ pag
   const nodes = await editNodesOf(page, PIECE);
   await expect(page.getByTestId("editor-unsaved")).toHaveCount(0);
 
+  // The plan measures a drag on a processor four times slower than this one; the target is 33 ms.
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await startFrameClock(page);
   await dragNode(page, nodes.nth(2), { x: 40, y: 30 });
   // Recorded, not checked: a shared machine is too uneven for a limit that means something.
   testInfo.annotations.push({ type: "p95 frame of a drag (ms)", description: String(await slowFrame(page)) });
 
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await expect.poll(() => cutLine(page, PIECE)).not.toBe(before);
   const edited = await cutLine(page, PIECE);
   await expect(page.getByTestId("editor-edited")).toBeVisible();
@@ -93,6 +97,13 @@ test("edits a node with the keyboard and types its place", async ({ page }, test
   await expect.poll(() => cutLine(page, PIECE)).not.toBe(start);
   await page.keyboard.press("Control+z");
   await expect(x).toHaveValue((from + 1).toFixed(1));
+  const count = await nodes.count();
+  await nodes.nth(3).focus();
+  await page.keyboard.press("Delete");
+  await expect(nodes).toHaveCount(count - 1);
+  await page.keyboard.press("Control+z");
+  await expect(nodes).toHaveCount(count);
+  await nodes.nth(1).focus();
   await x.fill(locale === "ar" ? "٣٠٫٥" : "30.5");
   await x.press("Enter");
   await expect(x).toHaveValue("30.5");

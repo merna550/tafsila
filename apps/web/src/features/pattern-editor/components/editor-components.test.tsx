@@ -163,12 +163,14 @@ describe("EditorStatusBar", () => {
         doc={squareDocument}
         pieceId={undefined}
         problems={2}
+        isEngineOld
         isUnsaved
         onOpenProblems={noop}
       />,
     );
     expect(html).toContain("2 problems");
     expect(html).toContain(en.notSaved);
+    expect(html).toContain(en.status.engineOld);
     expect(html).toContain(en.status.none);
   });
 });

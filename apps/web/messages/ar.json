@@ -3494,6 +3494,7 @@
       "unit": "الوحدة: سم",
       "selected": "القطعة المحددة: {name}",
       "none": "لا توجد قطعة محددة",
+      "engineOld": "نسخة محرك أقدم: قد يختلف الرسم قليلًا",
       "pieces": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
       "problems": "{count, plural, zero {لا مشاكل} one {مشكلة واحدة} two {مشكلتان} few {# مشاكل} many {# مشكلة} other {# مشكلة}}"
     },

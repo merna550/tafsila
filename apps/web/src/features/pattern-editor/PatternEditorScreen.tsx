@@ -39,7 +39,7 @@ export function PatternEditorScreen({
   const locale = useLocale() as AppLocale;
   const look = useEditorTheme();
   const run = useEditorWorker();
-  const { version, title, isPending, error, retry } = useOpenVersion(designId, versionId, run);
+  const { detail, title, isPending, error, retry } = useOpenVersion(designId, versionId, run);
   useDrawingWorker(run);
   return (
     <div
@@ -59,9 +59,9 @@ export function PatternEditorScreen({
           <ApiErrorView route={routeError(error, "load", locale)} onRetry={retry} />
         </div>
       ) : null}
-      {!isPending && !error && version && title !== undefined ? (
+      {!isPending && !error && detail && title !== undefined ? (
         <OpenEditor
-          version={version}
+          detail={detail}
           title={title}
           backHref={`/designs/${designId}/versions/${versionId}`}
           look={look}
@@ -74,7 +74,7 @@ export function PatternEditorScreen({
 /** Props of {@link OpenEditor}. */
 interface OpenEditorProps {
   /** The saved version. */
-  readonly version: PatternVersionDetail["version"];
+  readonly detail: PatternVersionDetail;
   /** The design title. */
   readonly title: string;
   /** Where leaving goes. */
@@ -89,7 +89,8 @@ interface OpenEditorProps {
  * @param props - The version, the title and the look.
  * @returns The workspace, or nothing before the document is open.
  */
-function OpenEditor({ version, title, backHref, look }: Readonly<OpenEditorProps>): ReactElement | null {
+function OpenEditor({ detail, title, backHref, look }: Readonly<OpenEditorProps>): ReactElement | null {
+  const { version, engineChanged } = detail;
   const doc = useEditorStore((state) => state.history?.present);
   const set = useMeasurementSet(version.measurementSetId ?? undefined);
   const client = useClient(set.data?.clientId ?? null);
@@ -100,5 +101,14 @@ function OpenEditor({ version, title, backHref, look }: Readonly<OpenEditorProps
   );
   const variables = useMemo(() => variableRows(version.measurements), [version]);
   if (!doc) return null;
-  return <EditorWorkspace doc={doc} source={source} variables={variables} backHref={backHref} look={look} />;
+  return (
+    <EditorWorkspace
+      doc={doc}
+      source={source}
+      isEngineOld={engineChanged}
+      variables={variables}
+      backHref={backHref}
+      look={look}
+    />
+  );
 }

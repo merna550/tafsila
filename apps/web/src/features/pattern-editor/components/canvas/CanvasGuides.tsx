@@ -1,5 +1,5 @@
-/** The grid under the drawing and the two rulers beside it (issue #550). */
-import type { ReactElement } from "react";
+/** The grid under the drawing and the two rulers beside it (issue #550). Both only follow the view, so a drag skips them. */
+import { memo, type ReactElement } from "react";
 import type { PxSize, Viewport } from "@/shared/viewport";
 import { gridPaths, rulerMarks, type Axis } from "../../model/rulers";
 
@@ -38,7 +38,7 @@ function axesOf({ viewport, size }: GuideProps): { readonly x: Axis; readonly y:
  * @param props - The view and the size.
  * @returns Two paths.
  */
-export function GridLines(props: Readonly<GuideProps>): ReactElement {
+export const GridLines = memo(function GridLines(props: Readonly<GuideProps>): ReactElement {
   const { x, y } = axesOf(props);
   const { minor, major } = gridPaths(x, y);
   return (
@@ -47,7 +47,7 @@ export function GridLines(props: Readonly<GuideProps>): ReactElement {
       <path d={major} className="stroke-draw-grid-major" />
     </g>
   );
-}
+});
 
 /**
  * One ruler: a strip with marks and centimetre numbers.
@@ -97,7 +97,7 @@ function Ruler({ axis, isVertical }: Readonly<{ axis: Axis; isVertical: boolean 
  * @param props - The view and the size of the canvas.
  * @returns The rulers.
  */
-export function Rulers(props: Readonly<GuideProps>): ReactElement {
+export const Rulers = memo(function Rulers(props: Readonly<GuideProps>): ReactElement {
   const { x, y } = axesOf(props);
   return (
     <>
@@ -106,4 +106,4 @@ export function Rulers(props: Readonly<GuideProps>): ReactElement {
       <span aria-hidden="true" className="absolute start-0 top-0 size-5 bg-surface" />
     </>
   );
-}
+});

@@ -11,8 +11,8 @@ import { useEditorStore } from "./use-editor-store";
 
 /** What the screen needs to know about the opening. */
 export interface OpenVersion {
-  /** The saved version, once loaded. */
-  readonly version: PatternVersionDetail["version"] | undefined;
+  /** The saved version, once loaded, and whether an older engine saved it. */
+  readonly detail: PatternVersionDetail | undefined;
   /** The design title, once loaded. */
   readonly title: string | undefined;
   /** True until the drawing is on screen or an error is. */
@@ -51,7 +51,7 @@ export function useOpenVersion(designId: string, versionId: string, run: EditorC
   }, [version, title, versionId, run, attempt]);
   const error = query.error ?? design.error ?? failure;
   return {
-    version,
+    detail: query.data,
     title,
     isPending: openedId !== versionId && !error,
     error: openedId === versionId ? null : error,

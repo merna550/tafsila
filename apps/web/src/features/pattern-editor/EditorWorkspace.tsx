@@ -29,6 +29,8 @@ interface EditorWorkspaceProps {
   readonly doc: PatternDocument;
   /** The version it was opened from: what an export prints. */
   readonly source: ExportSource;
+  /** Whether the version was saved by an older engine. */
+  readonly isEngineOld: boolean;
   /** The measurements of the version. */
   readonly variables: readonly VariableRow[];
   /** Where leaving goes. */
@@ -154,6 +156,7 @@ export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactEle
         doc={doc}
         pieceId={pieceId}
         problems={problems}
+        isEngineOld={props.isEngineOld}
         isUnsaved={isUnsaved}
         onOpenProblems={workspace.actions.openProblems}
       />
