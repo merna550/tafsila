@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
+import { patternDocuments, patternDocumentVersions } from "./pattern-documents-schema";
 import {
   adminAudit,
   chatMessages,
@@ -143,6 +144,15 @@ describe("Drizzle schema mirror", () => {
   it("has the same columns as the generated Supabase types (payments)", () => {
     expect(drizzleColumns(payments).sort((a, b) => a.localeCompare(b))).toEqual(
       generatedColumns("payments").sort((a, b) => a.localeCompare(b)),
+    );
+  });
+
+  it.each([
+    ["pattern_documents", patternDocuments],
+    ["pattern_document_versions", patternDocumentVersions],
+  ])("has the same columns as the generated Supabase types (%s)", (name, table) => {
+    expect(drizzleColumns(table).sort((a, b) => a.localeCompare(b))).toEqual(
+      generatedColumns(name).sort((a, b) => a.localeCompare(b)),
     );
   });
 });

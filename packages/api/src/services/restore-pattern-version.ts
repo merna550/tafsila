@@ -1,5 +1,6 @@
 /** Use case: restore a version. History is append-only, so an older version comes back as a new version n+1. */
 import { NotFoundError } from "../domain/errors";
+import { storedInputs } from "../domain/run-pattern";
 import type { AuthContext } from "../ports/token-verifier";
 import { appendPatternVersion, type AppendDeps, type AppendOutcome } from "./pattern-version-shared";
 
@@ -25,12 +26,6 @@ export async function restorePatternVersion(
     deps,
     ctx,
     { designId: version.designId, measurementSetId: version.measurementSetId },
-    {
-      spec: version.spec,
-      measurements: version.measurements,
-      sizeLabel: version.sizeLabel ?? "unknown",
-      easeProfile: version.easeProfile,
-      options: version.options,
-    },
+    storedInputs(version),
   );
 }

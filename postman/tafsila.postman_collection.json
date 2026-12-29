@@ -3318,6 +3318,464 @@
           "response": []
         },
         {
+          "name": "25e1 Make a pattern document from the version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));",
+                  "pm.test(\"has lastVersionNo\", () => pm.expect(pm.response.json()).to.have.property(\"lastVersionNo\"));",
+                  "pm.environment.set(\"engineDocumentId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionId\": \"{{versionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e2 Make a pattern document from a drawing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));",
+                  "pm.environment.set(\"documentId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Postman square\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e3 Read the document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));",
+                  "pm.test(\"has sourceVersionId\", () => pm.expect(pm.response.json()).to.have.property(\"sourceVersionId\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e4 Save the document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));",
+                  "pm.test(\"has lastVersionNo\", () => pm.expect(pm.response.json()).to.have.property(\"lastVersionNo\"));",
+                  "pm.test(\"has updatedAt\", () => pm.expect(pm.response.json()).to.have.property(\"updatedAt\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Postman square 2\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  },\n  \"baseRevision\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e5 Send the same save again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Postman square 2\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  },\n  \"baseRevision\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e7 Keep a version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"has id\", () => pm.expect(pm.response.json()).to.have.property(\"id\"));",
+                  "pm.test(\"has versionNo\", () => pm.expect(pm.response.json()).to.have.property(\"versionNo\"));",
+                  "pm.test(\"has kind\", () => pm.expect(pm.response.json()).to.have.property(\"kind\"));",
+                  "pm.environment.set(\"keptVersionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseRevision\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e8 List the versions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.environment.set(\"startVersionId\", pm.response.json().items[1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25e9 Read the first version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has kind\", () => pm.expect(pm.response.json()).to.have.property(\"kind\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions",
+                "{{startVersionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25f1 Restore the first version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has revision\", () => pm.expect(pm.response.json()).to.have.property(\"revision\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseRevision\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions",
+                "{{startVersionId}}",
+                "restore"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25f3 Delete the kept version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions/{{keptVersionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions",
+                "{{keptVersionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25f4 List the documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has items\", () => pm.expect(pm.response.json()).to.have.property(\"items\"));",
+                  "pm.test(\"has total\", () => pm.expect(pm.response.json()).to.have.property(\"total\"));",
+                  "pm.test(\"has limit\", () => pm.expect(pm.response.json()).to.have.property(\"limit\"));",
+                  "pm.test(\"has offset\", () => pm.expect(pm.response.json()).to.have.property(\"offset\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents?q=postman&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "postman"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "26 Recommend fabrics for the version",
           "event": [
             {
@@ -3494,6 +3952,68 @@
                 "api",
                 "designs",
                 "{{designId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "30a The document of a deleted design stays",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has document\", () => pm.expect(pm.response.json()).to.have.property(\"document\"));",
+                  "pm.test(\"has sourceVersionId\", () => pm.expect(pm.response.json()).to.have.property(\"sourceVersionId\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{engineDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{engineDocumentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "30b Delete that document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{engineDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{engineDocumentId}}"
               ]
             }
           },
@@ -4425,6 +4945,84 @@
           "response": []
         },
         {
+          "name": "ERR 25e6 Save on an old revision",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"has code\", () => pm.expect(pm.response.json()).to.have.property(\"code\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Other tab\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  },\n  \"baseRevision\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR 25f2 Delete the first version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"has code\", () => pm.expect(pm.response.json()).to.have.property(\"code\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "{{documentId}}",
+                "versions",
+                "{{startVersionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR 50 Delete the standard chart is refused",
           "event": [
             {
@@ -5246,6 +5844,37 @@
                 "orders",
                 "00000000-0000-4000-8000-00000000dead",
                 "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR GET /api/pattern-documents/{id} of another workshop returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents/00000000-0000-4000-8000-0000000000f0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents",
+                "00000000-0000-4000-8000-0000000000f0"
               ]
             }
           },
@@ -6206,6 +6835,185 @@
           "response": []
         },
         {
+          "name": "ERR POST /api/pattern-documents with a newer format returns 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code is PATTERN_DOCUMENT_TOO_NEW\", () => pm.expect(pm.response.json().code).to.eql(\"PATTERN_DOCUMENT_TOO_NEW\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 2,\n    \"unit\": \"mm\",\n    \"title\": \"Postman error\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR POST /api/pattern-documents with a repeated node id returns 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is PATTERN_DOCUMENT_INVALID\", () => pm.expect(pm.response.json().code).to.eql(\"PATTERN_DOCUMENT_INVALID\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Postman error\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"blank\"\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR POST /api/pattern-documents with an engine document returns 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is PATTERN_DOCUMENT_ORIGIN_LOCKED\", () => pm.expect(pm.response.json().code).to.eql(\"PATTERN_DOCUMENT_ORIGIN_LOCKED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": {\n    \"format\": \"tafsila.pattern-document\",\n    \"schemaVersion\": 1,\n    \"unit\": \"mm\",\n    \"title\": \"Postman error\",\n    \"sizeLabel\": \"M\",\n    \"origin\": {\n      \"kind\": \"engine\",\n      \"engineVersion\": \"0.0.1\",\n      \"createdFrom\": \"x\",\n      \"detached\": true\n    },\n    \"settings\": {\n      \"seamAllowanceMm\": {\n        \"side\": 15,\n        \"neckline\": 10,\n        \"armhole\": 10,\n        \"hem\": 30,\n        \"other\": 15\n      }\n    },\n    \"variables\": [],\n    \"layers\": [\n      {\n        \"id\": \"pieces\",\n        \"name\": \"Pieces\",\n        \"visible\": true,\n        \"locked\": false,\n        \"kind\": \"pieces\"\n      }\n    ],\n    \"references\": [],\n    \"pieces\": [\n      {\n        \"id\": \"square\",\n        \"layerId\": \"pieces\",\n        \"name\": {\n          \"ar\": \"مربع\",\n          \"en\": \"Square\"\n        },\n        \"cut\": {\n          \"quantity\": 1,\n          \"onFold\": false,\n          \"mirror\": false,\n          \"fabric\": \"main\"\n        },\n        \"placement\": {\n          \"x\": 0,\n          \"y\": 0,\n          \"rotationDeg\": 0\n        },\n        \"nodes\": [\n          {\n            \"id\": \"a\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"b\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 0\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"c\",\n            \"at\": {\n              \"x\": 200,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          },\n          {\n            \"id\": \"d\",\n            \"at\": {\n              \"x\": 0,\n              \"y\": 300\n            },\n            \"type\": \"corner\"\n          }\n        ],\n        \"edges\": [\n          {\n            \"id\": \"top\",\n            \"fromNode\": \"a\",\n            \"toNode\": \"b\",\n            \"kind\": \"other\"\n          },\n          {\n            \"id\": \"right\",\n            \"fromNode\": \"b\",\n            \"toNode\": \"c\",\n            \"kind\": \"side\"\n          },\n          {\n            \"id\": \"hem\",\n            \"fromNode\": \"c\",\n            \"toNode\": \"d\",\n            \"kind\": \"hem\"\n          },\n          {\n            \"id\": \"left\",\n            \"fromNode\": \"d\",\n            \"toNode\": \"a\",\n            \"kind\": \"side\"\n          }\n        ],\n        \"notches\": [],\n        \"grainLine\": [\n          {\n            \"x\": 60,\n            \"y\": 60\n          },\n          {\n            \"x\": 60,\n            \"y\": 240\n          }\n        ],\n        \"darts\": [],\n        \"marks\": [],\n        \"labels\": [],\n        \"bodyLines\": []\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ERR POST /api/pattern-documents without a token returns 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code is UNAUTHENTICATED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionId\": \"00000000-0000-4000-8000-0000000000f0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pattern-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pattern-documents"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "ERR POST /api/phone/code with a landline returns 400",
           "event": [
             {
@@ -6844,7 +7652,7 @@
       "content": "",
       "type": "text/plain"
     },
-    "_postman_id": "2cd4410c04b1f50be3ece79590922af26a69f2fa4000dec10dd31462799310af"
+    "_postman_id": "0796e3d097712472ac50846f2f4c656809977b5b3d8c7752de1af2a4c04944f8"
   },
   "auth": {
     "type": "bearer",
