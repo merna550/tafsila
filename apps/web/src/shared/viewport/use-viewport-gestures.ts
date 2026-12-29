@@ -191,7 +191,7 @@ function usePointerHandlers(
   return useMemo(() => {
     const tracker = createPointerTracker({
       apply,
-      tap: (target, at) => latest.current.onTap(target, at),
+      tap: (...tap) => latest.current.onTap(...tap),
       claim: (press) => {
         const session = latest.current.options.claim?.(press) ?? null;
         // The view must stay where it is under a drag, so a resize no longer fits it again.

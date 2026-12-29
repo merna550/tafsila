@@ -10,7 +10,8 @@ vi.mock("@/shared/i18n", () => ({
 }));
 
 const designs = vi.hoisted(() => ({ items: [] as unknown[] }));
-vi.mock("@/entities/design", () => ({
+vi.mock("@/entities/design", async () => ({
+  EditorLink: (await import("@/entities/design/EditorLink")).EditorLink,
   useDesigns: () => ({
     designs: designs.items,
     total: designs.items.length,
@@ -52,9 +53,10 @@ describe("FilePanel", () => {
 
 describe("DesignLibraryPanel", () => {
   it("opens each design on the pattern page", () => {
-    designs.items = [{ id: "d1", title: "Blue dress", category: "dress" }];
+    designs.items = [{ id: "d1", title: "Blue dress", category: "dress", currentVersionId: "v1" }];
     const html = renderWithIntl(<DesignLibraryPanel />, "en");
     expect(html).toContain('href="/designs/d1"');
+    expect(html).toContain('href="/designs/d1/versions/v1/edit"');
     expect(html).toContain("Blue dress");
   });
 

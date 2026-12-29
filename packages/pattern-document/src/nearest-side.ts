@@ -87,3 +87,24 @@ export function nearestSide(piece: DocumentPiece, at: Point): SidePlace {
   const [{ mm, ...place }] = places.toSorted((a, b) => a.mm - b.mm) as [(typeof places)[number]];
   return { ...place, distanceMm: mm };
 }
+
+/** Steps used to measure a curved side: within 0.01 mm on the longest armhole. */
+const LENGTH_STEPS = 64;
+
+/**
+ * Length of a side, exact enough to read while a node moves; exports use the engine's own length.
+ *
+ * @param side - The side.
+ * @returns The length in mm.
+ */
+export function sideLengthMm(side: Segment): number {
+  if (side.kind === "line") return distance(side.from, side.to);
+  let total = 0;
+  let last = side.from;
+  for (let i = 1; i <= LENGTH_STEPS; i += 1) {
+    const next = pointOn(side, i / LENGTH_STEPS);
+    total += distance(last, next);
+    last = next;
+  }
+  return total;
+}

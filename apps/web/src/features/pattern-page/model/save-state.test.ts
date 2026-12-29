@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSave, saveStateOf, type SaveStateInput } from "./save-state";
+import { canSave, editorTarget, saveStateOf, type SaveStateInput } from "./save-state";
 
 const input = { spec: {}, measurements: {} };
 const base = { id: "v1", versionNo: 2, inputHash: "fnv1a64:aaaa" };
@@ -82,5 +82,15 @@ describe("saveStateOf", () => {
     ] as const) {
       expect(canSave({ kind })).toBe(false);
     }
+  });
+});
+
+describe("editorTarget", () => {
+  const base = { id: "v1", versionNo: 1, inputHash: "h" };
+
+  it("opens the saved version only while the page shows it", () => {
+    expect(editorTarget("d1", { kind: "saved" }, base)).toEqual({ designId: "d1", versionId: "v1" });
+    expect(editorTarget("d1", { kind: "unsaved" }, base)).toBeNull();
+    expect(editorTarget("d1", { kind: "saved" }, null)).toBeNull();
   });
 });

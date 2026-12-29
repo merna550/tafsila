@@ -19,6 +19,8 @@ export interface DesignRow {
   readonly updated: string;
   /** Number of saved versions. */
   readonly versionCount: number;
+  /** The newest version, or null for a design without one. */
+  readonly currentVersionId: string | null;
   /** Validation state of the newest version. */
   readonly status: DesignRowStatus;
 }
@@ -38,6 +40,7 @@ export function toDesignRow(item: DesignListItem, now: Date, locale: DateLocale)
     category: item.category,
     clientName: item.summary.clientName,
     updated: formatRelativeTime(new Date(item.updatedAt), now, locale),
+    currentVersionId: item.currentVersionId,
     versionCount: item.summary.versionCount,
     status: item.summary.currentStatus ?? "none",
   };

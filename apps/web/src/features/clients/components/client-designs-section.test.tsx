@@ -15,6 +15,7 @@ const DESIGN: DesignRow = {
   category: "dress",
   clientName: "سلمى",
   updated: "أمس",
+  currentVersionId: "v1",
   versionCount: 1,
   status: "pass",
 };

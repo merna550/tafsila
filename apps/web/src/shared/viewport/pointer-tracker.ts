@@ -5,8 +5,8 @@ import { panBy, pinch, type TouchPair } from "./viewport";
 /** Movement in pixels below which a press and release still counts as a tap. */
 export const TAP_SLOP_PX = 6;
 
-/** Called when a press ends without moving: the element it started on and where, in container pixels. */
-export type TapHandler = (target: EventTarget | null, at: PxPoint) => void;
+/** Called when a press ends without moving: the element it started on, where, in container pixels, and what pressed. */
+export type TapHandler = (target: EventTarget | null, at: PxPoint, pointerType: string) => void;
 
 /** One pointer event, reduced to what the rules read. */
 export interface PointerSample {
@@ -114,7 +114,7 @@ export function createPointerTracker(actions: TrackerActions): PointerTracker {
       return;
     }
     current.session?.cancel();
-    if (!current.pans) actions.tap(current.target, current.at);
+    if (!current.pans) actions.tap(current.target, current.at, current.pointerType);
   }
 
   return {

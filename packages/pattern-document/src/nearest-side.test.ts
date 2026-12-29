@@ -3,7 +3,9 @@ import { squareDocument } from "@tafsila/test-fixtures";
 import type { DocumentPiece } from "@tafsila/schemas";
 import { describe, expect, it } from "vitest";
 import { insertNode } from "./node-edits";
-import { nearestSide } from "./nearest-side";
+import { nearestSide, sideLengthMm } from "./nearest-side";
+import { nodesToPath } from "./outline";
+import { pathLength } from "@tafsila/engine/geometry";
 
 const piece: DocumentPiece = {
   ...squareDocument.pieces[0]!,
@@ -30,5 +32,12 @@ describe("nearestSide", () => {
     expect(place.t).toBeCloseTo(0.5, 3);
     const node = insertNode(piece, { ...place, newId: "new" }).nodes.find((n) => n.id === "new")!;
     expect(node.at.x).toBeCloseTo(245, 1);
+  });
+});
+
+describe("sideLengthMm", () => {
+  it("measures lines and curves like the engine", () => {
+    for (const side of nodesToPath(piece.nodes))
+      expect(sideLengthMm(side)).toBeCloseTo(pathLength([side]), 1);
   });
 });

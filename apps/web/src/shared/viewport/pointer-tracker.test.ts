@@ -36,7 +36,7 @@ describe("createPointerTracker", () => {
     expect(tap).not.toHaveBeenCalled();
     tracker.down(press(10, 10));
     tracker.up(1, false);
-    expect(tap).toHaveBeenCalledWith(null, { x: 10, y: 10 });
+    expect(tap).toHaveBeenCalledWith(null, { x: 10, y: 10 }, "mouse");
   });
 
   it("gives a claimed press its moves after the slop, then its end", () => {

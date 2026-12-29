@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { useViewerState } from "@/features/pattern-viewer";
 import { DataState } from "@/shared/data-state";
+import { editorTarget } from "./model/save-state";
 import { PatternPageHeader } from "./components/PatternPageHeader";
 import { PatternSidePanel, type PanelTab } from "./components/PatternSidePanel";
 import { SetNotFoundNotice } from "./components/SetNotFoundNotice";
@@ -44,6 +45,7 @@ export function PatternPageScreen({ designId, request }: Readonly<PatternPageScr
         title={page.design.data?.design.title ?? t("fallbackTitle")}
         editHref={editorPath(designId, request.clientId)}
         historyHref={`/designs/${designId}/versions`}
+        openInEditor={editorTarget(designId, saveState, page.baseVersion)}
         state={saveState}
         versionNo={page.baseVersion?.versionNo}
         onSave={page.save}
