@@ -15,18 +15,24 @@ export type CheckboxProps = ComponentPropsWithoutRef<typeof RadixCheckbox.Root>;
  * @example
  * <Checkbox id="terms" checked={accepted} onCheckedChange={setAccepted} />
  */
-export function Checkbox({ className, ...rest }: Readonly<CheckboxProps>): ReactElement {
+export function Checkbox({ className, checked, ...rest }: Readonly<CheckboxProps>): ReactElement {
   return (
     <RadixCheckbox.Root
       className={cx(
         CONTROL_BASE,
         "size-6 rounded-sm aria-checked:border-primary aria-checked:bg-primary",
+        checked === "indeterminate" && "border-primary bg-primary",
         className,
       )}
+      checked={checked}
       {...rest}
     >
       <RadixCheckbox.Indicator className="flex items-center justify-center text-on-primary">
-        <CheckIcon className="size-4" />
+        {checked === "indeterminate" ? (
+          <span aria-hidden="true" className="h-0.5 w-3 rounded-full bg-on-primary" />
+        ) : (
+          <CheckIcon className="size-4" />
+        )}
       </RadixCheckbox.Indicator>
     </RadixCheckbox.Root>
   );

@@ -22,6 +22,10 @@ describe("Skeleton", () => {
     expect(html.match(/h-28/g)).toHaveLength(3);
   });
 
+  it("draws the table skeleton as one box", () => {
+    expect(renderToStaticMarkup(<Skeleton variant="table" />)).toContain("shadow-card");
+  });
+
   it("shimmers instead of pulsing", () => {
     const html = renderToStaticMarkup(<Skeleton variant="table" />);
     expect(html).toContain("skeleton-shimmer");

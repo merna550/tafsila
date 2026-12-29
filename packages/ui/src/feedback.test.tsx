@@ -62,7 +62,7 @@ describe("Skeleton and Spinner", () => {
   it("hides skeletons from screen readers and renders table rows", () => {
     const html = renderToStaticMarkup(<Skeleton variant="table" rows={3} />);
     expect(html).toContain('aria-hidden="true"');
-    expect(html.match(/h-11/g)).toHaveLength(3);
+    expect(html.match(/h-16/g)).toHaveLength(3);
   });
 
   it("announces the spinner with its label", () => {
