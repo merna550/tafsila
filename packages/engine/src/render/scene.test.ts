@@ -68,6 +68,20 @@ describe("buildScenePiece", () => {
     expect(lone.areaMm2).toBeLessThan(lone.bboxMm.widthMm * lone.bboxMm.heightMm);
     expect(Object.keys(lone.edgeMiddles)).toEqual(piece.edges.map((edge) => edge.id));
   });
+
+  it("draws an edge that a hand edit shrank to one point, without its notch", () => {
+    const at = { x: 10, y: 20 };
+    const edge = { ...piece.edges[0]!, id: "empty", fromSegment: 0, toSegment: 0 };
+    const [first, ...rest] = piece.stitchPath;
+    const shrunk = buildScenePiece({
+      ...piece,
+      stitchPath: [{ kind: "line", from: at, to: at }, { ...first!, from: at }, ...rest],
+      edges: [edge],
+      notches: [{ id: "n", edgeId: "empty", atMm: 0 }],
+    });
+    expect(shrunk.edgeMiddles["empty"]).toEqual(at);
+    expect(shrunk.notches).toMatchObject([{ d: "", at }]);
+  });
 });
 
 describe("resolveRef", () => {

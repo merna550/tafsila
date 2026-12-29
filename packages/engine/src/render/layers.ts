@@ -11,6 +11,7 @@ import {
   sub,
   tangentAtLength,
   translate,
+  withoutEmptySides,
 } from "../geometry";
 import { escapeXml, fmt, fmtPoint, pathData } from "./format";
 import { printDashMm, printWidthMm } from "./line-style";
@@ -120,7 +121,9 @@ function notchTicks(piece: Piece, notch: Piece["notches"][number]): [Point, Poin
   if (!edge) {
     throw new DraftingError("RENDER_EDGE_NOT_FOUND", `Notch ${notch.id} names unknown edge ${notch.edgeId}`);
   }
-  const edgePath = piece.stitchPath.slice(edge.fromSegment, edge.toSegment + 1);
+  const edgePath = withoutEmptySides(piece.stitchPath.slice(edge.fromSegment, edge.toSegment + 1));
+  // An edge that a hand edit shrank to one point has no direction to draw a tick across.
+  if (edgePath.length === 0) return [];
   const marks = notch.marks ?? 1;
   return Array.from({ length: marks }, (_, i) => {
     const along = notch.atMm + (i - (marks - 1) / 2) * NOTCH_MARK_GAP_MM;

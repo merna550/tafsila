@@ -1,6 +1,14 @@
 /** Builds the viewer's scene from a pattern: the same layout and path data as `renderSvg`, but as data (issue #243). */
-import type { Piece, PatternResult, Point } from "@tafsila/schemas";
-import { pathLength, pointAtLength, pt, samplePath, signedArea, translate } from "../geometry";
+import type { Piece, PatternResult, Point, Segment } from "@tafsila/schemas";
+import {
+  pathLength,
+  pointAtLength,
+  pt,
+  samplePath,
+  signedArea,
+  translate,
+  withoutEmptySides,
+} from "../geometry";
 import { edgeLengthMm, edgeSegments } from "../pieces/measure";
 import { fmtPoint, pathData } from "./format";
 import { DEFAULT_LABEL_SIZE_MM, dartData, grainData, notchData, onSheet } from "./layers";
@@ -32,6 +40,18 @@ function snapPointsOf(pl: PiecePlacement, notches: readonly { id: string; at: Po
 }
 
 /**
+ * A place along an edge. In a drawing edited by hand an edge can have shrunk to one point.
+ *
+ * @param segments - The edge; at least one side.
+ * @param lengthOf - Gives the distance from the start of the edge, from its whole length, in mm.
+ * @returns The point.
+ */
+function pointAlong(segments: readonly Segment[], lengthOf: (totalMm: number) => number): Point {
+  const sides = withoutEmptySides(segments);
+  return sides.length > 0 ? pointAtLength(sides, lengthOf(pathLength(sides))) : segments[0]!.from;
+}
+
+/**
  * One notch with its drawn ticks and its point on the stitch line.
  *
  * @param pl - Where the notch's piece sits.
@@ -44,7 +64,10 @@ function sceneNotch(pl: PiecePlacement, notch: Piece["notches"][number]): SceneP
     id: notch.id,
     edgeId: notch.edgeId,
     d: notchData(pl, notch),
-    at: onSheet(pointAtLength(edge, notch.atMm), pl),
+    at: onSheet(
+      pointAlong(edge, () => notch.atMm),
+      pl,
+    ),
   };
 }
 
@@ -128,10 +151,9 @@ function bodyLineGuides(piece: Piece, box: PiecePlacement): LoneScenePiece["body
  * @returns The same data as in a scene, with the body lines, the area and the middle of each edge.
  */
 export function buildScenePiece(piece: Piece): LoneScenePiece {
-  const middles = piece.edges.map((edge) => {
-    const segments = edgeSegments(piece, edge.id);
-    return [edge.id, pointAtLength(segments, pathLength(segments) / 2)] as const;
-  });
+  const middles = piece.edges.map(
+    (edge) => [edge.id, pointAlong(edgeSegments(piece, edge.id), (total) => total / 2)] as const,
+  );
   const placement = ownPlacement(piece);
   return {
     ...scenePiece(placement),
