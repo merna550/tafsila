@@ -11,8 +11,9 @@ import {
   MAX_SUBDIVISION_DEPTH,
 } from "../constants/geometry";
 import { DraftingError } from "../errors/drafting-error";
-import { type Point, add, distance, lerp, norm, normalize, pt, samePoint, scale, sub } from "./point";
+import { type Point, add, distance, norm, normalize, pt, samePoint, scale, sub } from "./point";
 import { type CubicSegment, assertSegment, cubicSeg } from "./segment";
+import { subdivideCubic } from "./subdivide";
 
 /** Default number of samples when turning a curve into a polyline (enough for sub-millimetre accuracy). */
 export const DEFAULT_CURVE_SAMPLES = 64;
@@ -85,12 +86,7 @@ export function tangentOnCubic(curve: CubicSegment, t: number): Point {
  * @returns The part before t and the part after t.
  */
 export function splitCubic(curve: CubicSegment, t: number): [CubicSegment, CubicSegment] {
-  const ab = lerp(curve.from, curve.c1, t);
-  const bc = lerp(curve.c1, curve.c2, t);
-  const cd = lerp(curve.c2, curve.to, t);
-  const abc = lerp(ab, bc, t);
-  const bcd = lerp(bc, cd, t);
-  const mid = lerp(abc, bcd, t);
+  const { ab, abc, mid, bcd, cd } = subdivideCubic(curve, t);
   return [cubicSeg(curve.from, ab, abc, mid), cubicSeg(mid, bcd, cd, curve.to)];
 }
 

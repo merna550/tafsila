@@ -44,6 +44,18 @@ export const VALIDATION_MESSAGES = {
     ar: "علامة المطابقة المقترنة غير موجودة: {first} إلى {second}",
     en: "Paired notch reference is missing: {first} to {second}",
   },
+  NOTCH_OFF_EDGE: {
+    ar: "العلامة {ref} لم تعد على الحافة؛ طول الحافة الآن {mm} مم",
+    en: "Notch {ref} is no longer on its edge, which is now {mm} mm long",
+  },
+  DART_OFF_EDGE: {
+    ar: "البنسة {ref} لم تعد على خط الحافة",
+    en: "Dart {ref} is no longer on its edge",
+  },
+  DART_APEX_OUTSIDE: {
+    ar: "رأس البنسة {ref} خارج القطعة",
+    en: "The apex of dart {ref} is outside the piece",
+  },
   DART_LEGS_OK: { ar: "ضلعا البنسة متساويان: {ref}", en: "Dart legs match: {ref}" },
   DART_LEGS_MISMATCH: {
     ar: "فرق ضلعي البنسة {ref} هو {mm} مم",

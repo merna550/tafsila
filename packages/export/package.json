@@ -19,6 +19,7 @@
     "pdf-lib": "1.17.1"
   },
   "devDependencies": {
+    "@tafsila/pattern-document": "workspace:*",
     "@tafsila/test-fixtures": "workspace:*",
     "@vitest/coverage-v8": "4.1.11",
     "esbuild": "0.28.2",

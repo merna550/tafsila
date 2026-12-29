@@ -28,7 +28,7 @@ In scope:
 - Outputs: on-screen viewer, **projector mode** (1:1 calibrated), **direct-to-fabric mode** (numbered measured steps), PDF export (A4 tiled, A0).
 - Fabric yardage calculation (nesting on chosen fabric width) and fabric-type recommendations.
 - Chat-based design edits with version history.
-- Free trial (3 patterns), pay-per-pattern, monthly subscriptions (Paymob).
+- Free trial (3 patterns, each for any client) and workshop subscriptions: Free, Workshop and Pro plans plus add-ons, paid through Paymob ([ADR-535](decisions/535-workshop-subscriptions.md)).
 - Arabic (RTL, Egyptian dialect) and English UI.
 - Workshop management for the workshop owner (§4.17, milestone M10): orders, payment records, reports, WhatsApp messages, size charts, profile, requests, approvals, fit corrections, pricing, stock and team. Workshop money is recorded, never processed.
 
@@ -287,7 +287,7 @@ The engine runs these checks on every generation and returns a report (`pass | w
 | FR-CHAT-03 | Before applying, show a summary of changes; user confirms → new pattern version | M |
 | FR-CHAT-04 | Unsupported requests → AI explains politely what is not supported and suggests the closest supported option | M |
 | FR-CHAT-05 | Version history: list, compare two versions (overlay), restore (list, read-only view and restore built in #252; compare overlay built in #345) | M |
-| FR-CHAT-06 | Chat message quota per pattern (default 10 on pay-per-pattern; plan-defined on subscriptions) | M |
+| FR-CHAT-06 | Chat message quota per design, defined by the workshop's plan (limit key `chat_per_design`); 10 until Merna sets the limits | M |
 
 ### 4.13 3D Assembly Preview (3D)
 
@@ -304,21 +304,21 @@ The engine runs these checks on every generation and returns a report (`pass | w
 ### 4.14 Billing & Plans (BILL)
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-BILL-01 | Credit ledger: each new pattern (new design) consumes 1 credit; regenerations of the same design with new measurements do **not** consume credits | M |
-| FR-BILL-02 | Free trial grants 3 credits after phone verification. _Done in #370: `private.grant_trial` runs in the same transaction as the phone verification (`trialGranted` in the verify response); a user verified earlier gets it on the first `GET /api/me/credits`. Once per phone number_ | M |
-| FR-BILL-03 | Products: single pattern (49 EGP), 5-pack (199 EGP, 90-day expiry), Hobby monthly (149 EGP, 8 credits), Pro monthly (349 EGP, 30 credits, unlimited client profiles). Prices stored in DB, not code | M |
+| FR-BILL-01 | A new design uses one of the free patterns when its first version is saved; every later version of the same design, for any client and any measurements, is free. A plan or add-on that covers the design is used first. The credit ledger is only the counter of this trial ([ADR-535](decisions/535-workshop-subscriptions.md)). _Not enforced: #375, from the start date Merna sets_ | M |
+| FR-BILL-02 | Free trial: 3 patterns after phone verification, each usable for any client, editable in the editor, never expiring; deleting a design does not give one back. Free-hand drawing is free and never uses one; paper conversion is not part of the trial. _Grant done in #370: `private.grant_trial` runs in the same transaction as the phone verification (`trialGranted` in the verify response); a user verified earlier gets it on the first `GET /api/me/credits` (moves to `GET /api/me/entitlements` in #564). Once per phone number_ | M |
+| FR-BILL-03 | A workshop subscribes to a plan (Free, Workshop, Pro) and can add single tools or extra AI quota on top of any plan. The tools and limits of each plan are data ([ADR-535](decisions/535-workshop-subscriptions.md) section 1). A tool the workshop lacks shows a disabled button with its name and a subscribe action, never hidden; a tool that is not built yet shows "soon" and cannot be bought. **Prices and limits are not decided**; they are stored in the DB, not code, and nothing is sold or limited before Merna sets them | M |
 | FR-BILL-04 | Paymob integration: cards, mobile wallets, cash at a kiosk (Aman/Masary reference; Fawry only if Paymob confirms it); server-side payment intention; webhook with HMAC verification; idempotent processing | M |
-| FR-BILL-05 | Subscription renewal reminders and manual renewal (auto-renew if Paymob tokenisation is available) | M |
+| FR-BILL-05 | Renewal reminders and manual renewal, 30 days per plan or add-on; an upgrade starts at once and converts unused days, a downgrade starts at the period end; nothing saved is lost when a plan ends (auto-renew later, if Paymob tokenisation is available) | M |
 | FR-BILL-06 | Invoices/receipts page | S |
-| FR-BILL-07 | Coupons / referral credits | S |
+| FR-BILL-07 | Coupons / referral rewards | S |
 
 ### 4.15 Admin (ADM)
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-ADM-01 | Dashboard: signups, trials, conversions, revenue, AI cost per pattern, failed validations | M |
-| FR-ADM-02 | Manage size charts, fabric catalogue, recommendation rules, prices. Size chart editing and a read-only users list with stats: API built in #32 (Part A), screens built in #32 (Part B: `/admin/users`, `/admin/sizes`, CSV import and export); the default chart holds the Egyptian S-XXL values from #158. Fabric catalogue and recommendation rules: screens built in #320 | M |
+| FR-ADM-01 | Dashboard: signups, trials (free patterns used, clients per free pattern), workshops per plan and add-on, trial to paid, revenue, AI cost per pattern, failed validations | M |
+| FR-ADM-02 | Manage size charts, fabric catalogue, recommendation rules, prices, plan limits and the tools of each plan. Size chart editing and a read-only users list with stats: API built in #32 (Part A), screens built in #32 (Part B: `/admin/users`, `/admin/sizes`, CSV import and export); the default chart holds the Egyptian S-XXL values from #158. Fabric catalogue and recommendation rules: screens built in #320 | M |
 | FR-ADM-03 | View user designs (with consent flag) and unsupported-feature log. _API built in #369: `profiles.share_designs` consent; admins see only the current spec and photos of consenting owners, never measurements, clients or notes; unsupported features come without user or design ids; each list call writes an `admin_audit` row_ | M |
-| FR-ADM-04 | Grant credits / refund | M |
+| FR-ADM-04 | Grant a plan, an add-on or free patterns until a date (audited); mark refunds | M |
 
 ### 4.16 Feedback loop (FBK)
 | ID | Requirement | Pri |
@@ -364,12 +364,12 @@ Milestone `M10 - Workshop management` ([brief](milestones/M10-workshop-managemen
 
 ### 4.18 Pattern editor (EDIT)
 
-One editor for a blank sheet, a pattern of ours, an electronic file or a photo of a paper pattern (epic #540). _Status: planned; stack and format chosen in [ADR-541](decisions/541-pattern-editor.md) (spike #541), nothing built on `main`._ Phases are those of the ADR; plan limits follow #535.
+One editor for a blank sheet, a pattern of ours, an electronic file or a photo of a paper pattern (epic #540). _Status: planned; stack and format chosen in [ADR-541](decisions/541-pattern-editor.md) (spike #541), nothing built on `main`._ Phases are those of the ADR; which tool a document needs follows its origin ([ADR-535](decisions/535-workshop-subscriptions.md) section 1).
 
 | ID | Requirement | Pri | Phase |
 |---|---|---|---|
-| FR-EDIT-01 | A pattern can be edited as a versioned document separate from its `DesignSpec`: pieces, nodes, curves, seams, notches, grain line, layers. Stored in mm, shown in cm ([format](engine/pattern-document.md)) | S | P1a |
-| FR-EDIT-02 | A pattern made by the engine opens as a document that exports identically until it is edited; the first geometry edit cuts the link to the design and the user is told | S | P1a, P1c |
+| FR-EDIT-01 | A pattern can be edited as a versioned document separate from its `DesignSpec`: pieces, nodes, curves, seams, notches, grain line, layers. Stored in mm, shown in cm ([format](engine/pattern-document.md)). Built in `packages/pattern-document` (#548); saving is P1b | S | P1a |
+| FR-EDIT-02 | A pattern made by the engine opens as a document that exports identically until it is edited (coordinates within 1e-9 mm, [ADR-548](decisions/548-pattern-document-core.md)); the first geometry edit cuts the link to the design and the user is told | S | P1a, P1c |
 | FR-EDIT-03 | Points and curve handles are moved by mouse, finger, pen or keyboard (1 mm steps); the cut line follows within 50 ms; every edit can be undone and redone | S | P1c |
 | FR-EDIT-04 | Edited documents are saved automatically and keep versions | S | P1b |
 | FR-EDIT-05 | An edited pattern uses the existing exports: A4, A0, SVG, projector and direct cut, at true size | S | P1c |
@@ -390,8 +390,8 @@ One editor for a blank sheet, a pattern of ours, an electronic file or a photo o
 
 1. **New pattern**: Upload photos → (AI analysis job) → Confirm features → Choose size/client measurements + ease → Generate → Validation report → Viewer → Fabric calc & recommendation → Use (Projector / Direct-cut / PDF) → Feedback.
 2. **Edit**: Open pattern → Chat request → Review change summary → Confirm → New version.
-3. **Reuse for another client**: Open design → pick another client profile → regenerate (no credit).
-4. **Trial → paid**: Sign up → verify phone → 3 credits → credits exhausted → paywall → Paymob → credits/subscription active.
+3. **Reuse for another client**: Open design → pick another client profile → regenerate (free: the design is already open for any client).
+4. **Trial → paid**: Sign up → verify phone → 3 free patterns, each for any client → a 4th design → "free patterns used up" → choose a plan or add-on → Paymob → active → the unsaved design is saved. Only from the start date Merna sets.
 
 ---
 
@@ -479,7 +479,7 @@ interface PatternResult {
   sewingOrder: SewingStep[];
   validation: ValidationReport;
   notions?: Notion[];                     // bought notions { id, kind: 'elastic' | 'zip' | 'button', name, lengthMm, widthMm, quantity }: waist elastic (#140), the zip and the buttons (#143)
-  meta: { category: GarmentCategory; sizeLabel: string; createdFrom: string /* hash of inputs */ };
+  meta: { category: GarmentCategory | 'other' /* a hand-drawn garment, #548 */; sizeLabel: string; createdFrom: string /* hash of inputs */ };
 }
 interface Piece {
   id: string;                             // 'front-bodice'
@@ -516,9 +516,9 @@ interface ValidationReport { status: 'pass' | 'warn' | 'fail'; checks: Array<{ i
 | `designs` | id, owner_id, category (`dress`/`skirt`/`blouse`), title (1-120 chars), photo_paths (text[]), analysis (jsonb DesignAnalysisResult), current_version_id, created_at, updated_at (set by the API; unique id + owner_id) |
 | `pattern_versions` | id, design_id, owner_id (same owner as the design, composite FK), version_no (unique per design), spec (jsonb), measurement_set_id? (null if the set is deleted), measurements (jsonb snapshot), size_label?, ease_profile, options (jsonb), engine_version, validation_status (`pass`/`warn` only, a `fail` is never stored), input_hash (indexed, not unique), created_by (`user`/`chat`), created_at. Append-only: users can select and insert, never update or delete ([ADR-236](decisions/236-m3-scope.md)) |
 | `exports` | id, pattern_version_id, kind (`pdf_a4`/`pdf_a0`/`svg`), status, file_path, expires_at. Not created in M4 (FR-EXP-05 deferred, [ADR-281](decisions/281-m4-scope.md)) |
-| `products` | code (pk: `single`/`pack5`/`hobby`/`pro`), kind, price_piastres, credits, credit_days?, period_days?, max_clients? (null = unlimited), chat_per_design, active, name_ar, name_en. Readable by all; written only by admin functions ([decision 367](decisions/367-billing-schema.md)) |
-| `credit_ledger` | id, user_id, delta (grants > 0, debits < 0), reason (`trial`/`purchase`/`subscription`/`pattern`/`admin`/`refund`), ref_id?, expires_at? (grants), lot_id? (debits: the grant drawn from), created_at. Balance is computed, never stored; owner and admin read, writes only through `private.grant_credits` / `consume_credit` |
-| `subscriptions` | id, user_id, product_code, status (`active`/`expired`/`cancelled`), current_period_end, created_at; one active row per user. Owner and admin read |
+| `products` | code (pk: `single`/`pack5`/`hobby`/`pro`), kind, price_piastres, credits, credit_days?, period_days?, max_clients? (null = unlimited), chat_per_design, active, name_ar, name_en. Readable by all; written only by admin functions ([decision 367](decisions/367-billing-schema.md)). _Changes in #563: kinds `plan`/`tool_addon`/`quota_addon`, optional price and credits; new tables `tools`, `product_tools`, `product_limits`_ |
+| `credit_ledger` | id, user_id, delta (grants > 0, debits < 0), reason (`trial`/`purchase`/`subscription`/`pattern`/`admin`/`refund`), ref_id?, expires_at? (grants), lot_id? (debits: the grant drawn from), created_at. Balance is computed, never stored; owner and admin read, writes only through `private.grant_credits` / `consume_credit`. Counts the free trial only (ADR-535) |
+| `subscriptions` | id, user_id, product_code, status (`active`/`expired`/`cancelled`), current_period_end, created_at; one active row per user. Owner and admin read. _Changes in #563: one active plan plus any add-ons, per workshop_ |
 | `payments` | id, user_id, product_code, amount_piastres, currency (`EGP`), status (`pending`/`paid`/`failed`/`refunded`), method (`card`/`wallet`/`kiosk`/`fake`), paymob_order_id?, paymob_transaction_id? (both unique), raw? (parsed event), created_at, paid_at?. Owner and admin read; status changes only through `private.record_payment` |
 | `chat_messages` | id, seq, design_id, owner_id (same owner as the design, composite FK), role (`user`/`assistant`), content, base_version_id? (the version the proposal was made on), proposed_patch (jsonb), changes (jsonb, bilingual summary lines; the closest supported changes for an unsupported answer), outcome (`proposal`/`unsupported`/`none`), applied_version_id?, created_at. Owner only: users select and insert and set `applied_version_id`; admins read nothing ([decision 343](decisions/343-chat-edits-api.md)) |
 | `fabric_explanations` | id, pattern_version_id, owner_id (same owner as the version, composite FK), locale (`ar`/`en`), catalogue_hash (unique with the version and locale: one text per version, language and recommendation), text (1 to 1000 characters), created_at. Owner-only through RLS, no admin read ([decision 346](decisions/346-fabric-explanation.md)) |
@@ -527,10 +527,6 @@ interface ValidationReport { status: 'pass' | 'warn' | 'fail'; checks: Array<{ i
 | `fabric_rules` | id (text slug), condition (jsonb: list of path/op/values tests), required_properties (jsonb: property, min, max, `strength` prefer/must), priority 1 to 5, reason (jsonb ar/en), is_draft, created_at, updated_at, updated_by. Same access as `fabrics` |
 | `size_charts` | id, name, sizes (jsonb), is_default, owner_id? (null = system chart; set = a user's private chart), updated_by, updated_at |
 | `admin_audit` | id, who, action, target, before (jsonb), after (jsonb), at (append-only, admin only) |
-| `products` | id, code, kind (`single`/`pack`/`subscription`), price_egp, credits, period_days, active |
-| `subscriptions` | id, user_id, product_id, status, current_period_end, paymob_token? |
-| `credit_ledger` | id, user_id, delta, reason (`trial`/`purchase`/`subscription`/`pattern`/`admin`/`refund`), ref_id, created_at |
-| `payments` | id, user_id, product_id, amount_egp, status, paymob_order_id, raw (jsonb), created_at |
 | `ai_usage` | id, user_id, design_id?, kind (`analyze`/`chat`/`explain`), provider, model, input_tokens, output_tokens, cost_usd (an estimate), latency_ms, created_at. Owner and admin read; written only by the API role through `private.record_ai_usage` ([decision 339](decisions/339-design-photos.md)) |
 | `feedback` | id, pattern_version_id, fit_rating, problem_areas (text[]), photo_path?, comment |
 | `unsupported_features` | id, design_id, owner_id (same owner as the design, composite FK), feature_text (1-500 chars), created_at. Owner and admin read; written only by the API role |
@@ -552,7 +548,7 @@ Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`;
 | POST, GET | `/api/designs` | Create a design from `{ category, title? }` (no title: category word in the profile language + Cairo date, no upload URLs until M6); list with `q` (title search), `clientId`, `limit`, `offset`, newest `updated_at` first, each item with `summary { versionCount, currentStatus, clientName }`; returns `{ items, total, limit, offset }` |
 | POST, GET | `/api/designs/:id/photos` | POST `{ photos: [{ slot, contentType, sizeBytes }] }` (1 to 3, slots `front`/`back`/`side` once each, `front` required unless stored; JPEG/PNG/WebP, 10 MB each) returns `{ uploads: [{ slot, path, signedUrl, token }] }` and records the paths (a photo in an occupied slot replaces it); errors `PHOTO_FRONT_REQUIRED`, `PHOTO_TOO_LARGE`, `PHOTO_TYPE_NOT_ALLOWED`, `PHOTO_LIMIT_REACHED`. GET returns `{ photos: [{ slot, path, url }] }` with 5-minute signed read URLs, only for photos that were uploaded |
 | DELETE | `/api/designs/:id/photos/:slot` | Remove one photo (404 `PHOTO_NOT_FOUND` for an empty slot; `front` goes last). Deleting the design or the account removes all its photos. Bucket `design-photos` is private; objects live at `<userId>/<designId>/<slot>.<ext>` |
-| POST | `/api/designs/:id/analyze` | `{ categoryHint? }` (dress, skirt or blouse; any other hint is 422 `CATEGORY_NOT_SUPPORTED`, "coming soon") enqueues the job `design.analyze` and returns 202 `{ status: "pending", startedAt }`; the design must be the caller's (404) with a front photo (422 `PHOTO_FRONT_REQUIRED`); 409 `ANALYSIS_IN_PROGRESS` while a pending analysis is younger than 5 minutes; 429 `AI_DAILY_LIMIT` after `AI_ANALYZE_DAILY_LIMIT` (default 10) analyses in a UTC day; 429 `RATE_LIMITED` above `AI_RATE_LIMIT_PER_MINUTE` (default 5) per user. Consumes no credit (M7) |
+| POST | `/api/designs/:id/analyze` | `{ categoryHint? }` (dress, skirt or blouse; any other hint is 422 `CATEGORY_NOT_SUPPORTED`, "coming soon") enqueues the job `design.analyze` and returns 202 `{ status: "pending", startedAt }`; the design must be the caller's (404) with a front photo (422 `PHOTO_FRONT_REQUIRED`); 409 `ANALYSIS_IN_PROGRESS` while a pending analysis is younger than 5 minutes; 429 `AI_DAILY_LIMIT` after `AI_ANALYZE_DAILY_LIMIT` (default 10) analyses in a UTC day; 429 `RATE_LIMITED` above `AI_RATE_LIMIT_PER_MINUTE` (default 5) per user. Never uses a free pattern (ADR-535) |
 | GET | `/api/designs/:id/analysis` | `{ status: none \| pending \| done \| failed, startedAt?, finishedAt?, result?, errorCode? }`; `result` is the `DesignAnalysisResult`; `errorCode` is `AI_OUTPUT_INVALID` or `AI_ANALYSIS_FAILED`, never provider text |
 | POST, GET, PUT | `/api/inngest` | Inngest job runner (signature checked by the SDK); only mounted when `JOB_QUEUE=inngest` |
 | GET, PATCH, DELETE | `/api/designs/:id` | Read the design and its current version's stored inputs (`{ design, currentVersion }`; the version list and the regenerated pattern come from the version routes (#245)); rename (`{ title }`); delete (its versions go with it) |
@@ -572,10 +568,11 @@ Security: Row Level Security on every user-owned table (`owner_id = auth.uid()`;
 | GET, PATCH, DELETE | `/api/clients/:id` | Read, change name/notes, delete (its measurement sets go with it) |
 | POST, GET | `/api/measurements` | Save a measurement set (errors block with 422 `MEASUREMENTS_INVALID`, warnings are returned); list with `clientId`, `limit`, `offset` |
 | GET, PUT, DELETE | `/api/measurements/:id` | Read (fresh warnings), replace label/size label/measurements, delete |
-| POST | `/api/billing/checkout` | Create Paymob payment intention for a product |
-| POST | `/api/billing/webhook` | Paymob callback (HMAC verified, idempotent) |
-| GET | `/api/me/credits` | Balance, grants with expiry (earliest first), active plan with `renewSoon` (or null) and limits `{ maxClients (null = unlimited), chatPerDesign }`; grants the free trial first when a verified user never got it (#370). 401 without a token |
-| GET | `/api/billing/products` | Active products, cheapest first (prices in piastres, credits, validity, limits, Arabic and English names); signed-in users only (#370) |
+| POST | `/api/billing/checkout` | Create a Paymob payment intention for a plan or an add-on (#371) |
+| POST | `/api/billing/webhook` | Paymob callback (HMAC verified, idempotent); activates or renews the plan or add-on (#376) |
+| GET | `/api/me/credits` | Balance, grants with expiry (earliest first), active plan with `renewSoon` (or null) and limits `{ maxClients (null = unlimited), chatPerDesign }`; grants the free trial first when a verified user never got it (#370). 401 without a token. _Removed in #564_ |
+| GET | `/api/me/entitlements` (planned, #564) | Plan, tools with access and state, limits, usage and free patterns left; everything built is open while `ENTITLEMENTS_FROM` is empty ([ADR-535](decisions/535-workshop-subscriptions.md) section 4) |
+| GET | `/api/billing/products` | Active products, cheapest first (prices in piastres, credits, validity, limits, Arabic and English names); signed-in users only (#370). _Changes in #564: tools, limits and a price that may be empty; no credits_ |
 | GET | `/api/admin/stats` | Admin only: users, verified phones, sign-ups today and in 7 days, clients (ADR-32a) |
 | GET | `/api/admin/users` | Admin only: users newest first with `q` (name, e-mail, phone), `verified`, `limit`, `offset`; a client count, never measurements or notes |
 | GET | `/api/admin/users/:id` | Admin only: one user, read-only |
@@ -659,7 +656,7 @@ Milestone titles match the GitHub milestones exactly. Durations live on the mile
 | M4 - Outputs | Projector + calibration, direct-cut steps, PDF A4/A0 | Toile sewn from projector and from PDF fits |
 | M5 - Fabric | Yardage/nesting, fabric catalogue and rules, recommendations | Yardage within ±10 cm of a manual layout on 5 garments |
 | M6 - AI layer | Photo analysis, confirmation UI, chat edits | ≥ 80% feature accuracy (micro, measured by `pnpm ai:eval`, rules in decision 338) on the 50-photo eval set |
-| M7 - Billing & admin | Credits, free trial, Paymob, plans, receipts, admin dashboard | Paid flow works in Paymob sandbox and one live test payment |
+| M7 - Billing & admin | Workshop subscriptions (plans and add-ons), free trial, Paymob, receipts, admin dashboard | Trial-to-subscription flow works in Paymob sandbox and one live test payment |
 | M8 - Beta & launch readiness | Production project + "Deploy to production" workflow (ADR-026), domain, production OTP channel (SMS vs WhatsApp), closed beta (20–30 sewists), feedback loop (FR-FBK), privacy policy/terms, landing page, onboarding, FAQ | Satisfaction ≥ 80%; no open fit-failure bugs; legal pages live |
 | M9 - Public launch | Production release, monitoring, launch marketing | Public sign-ups open; on-call checklist done |
 | Post-launch | 3D assembly preview (FR-3D-01…04), abaya/isdal/trousers, stretch fabrics | — |
@@ -677,9 +674,10 @@ Milestone titles match the GitHub milestones exactly. Durations live on the mile
 | 4 | Default Egyptian size chart source and values | Open — founder to compile |
 | 5 | Paymob fees, merchant onboarding requirements, recurring payments support | Partly decided: test mode on staging, manual renewal, no card tokens in M7 ([ADR-365](decisions/365-m7-scope.md)); live onboarding and fees open on #383 |
 | 6 | Base avatar mesh source and licence for 3D (avoid restricted-licence body models) | Open |
-| 7 | Credit rule for heavy chat edits that change garment category | Decided: a design's category cannot change, so another garment is always a new design and costs one credit; chat edits are free ([ADR-365](decisions/365-m7-scope.md)) |
+| 7 | Trial rule for heavy chat edits that change garment category | Decided: a design's category cannot change, so another garment is always a new design and uses another free pattern or needs a plan; chat edits of an open design are free ([ADR-365](decisions/365-m7-scope.md), [ADR-535](decisions/535-workshop-subscriptions.md)) |
 | 8 | Production OTP channel: SMS (Twilio/Vonage/MessageBird) or WhatsApp | Deferred to M8; compare per-message prices then (ADR-024) |
 | 9 | Standard size range | Decided: S–XXL (ADR-024) |
+| 10 | Prices of the plans and add-ons, their limits, and the start date | Open: Merna decides (`needs:decision` on #567); nothing is charged or limited before |
 
 ---
 

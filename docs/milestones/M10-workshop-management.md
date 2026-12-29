@@ -140,7 +140,7 @@ Private buckets: `order-photos`, `request-photos`, `portfolio` (and fitting phot
 
 ## Dependencies
 
-- Built: theme and shell (#407, #408), clients screens (#409), orders API and screens (#417, #418, ADR-417). Product parts used: clients and measurements (M1), designs and the save-version path (M3, ADR-245), fabric calculation (M5), billing plan limits (M7, ADR-365 point 6).
+- Built: theme and shell (#407, #408), clients screens (#409), orders API and screens (#417, #418, ADR-417). Product parts used: clients and measurements (M1), designs and the save-version path (M3, ADR-245), fabric calculation (M5), plan limits (M7, [ADR-535](../decisions/535-workshop-subscriptions.md); none is enforced yet).
 - Inside M10 every issue lists "Depends on #N". Critical paths:
   - #424 access helper → #427 order details → #430 payments ledger → #438 payments read API → #449 reports API → #454 reports screen → #455 team screens → #456 exit;
   - #427 → #436 order photos → #441 request link → #450 requests review;
@@ -155,7 +155,7 @@ Private buckets: `order-photos`, `request-photos`, `portfolio` (and fitting phot
 **Open, needs Merna:**
 
 - **#442:** should a workshop be shared by several accounts with roles before launch? (costly to undo once members hold data)
-- **#456:** which workshop features need a paid plan, and which plan? (a price decision)
+- **#456:** which workshop features need a paid plan: answered by the tool table of [ADR-535](../decisions/535-workshop-subscriptions.md) (#535); prices, limits and the start date are still open (#567)
 
 ## Merna's tasks
 

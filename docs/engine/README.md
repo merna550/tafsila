@@ -321,3 +321,5 @@ Cross-checks:
 Fabric catalogue and recommendation rules (a separate pure package): [fabric-kb](fabric-kb.md).
 
 Fabric nesting (piece preparation, then placement; a separate pure package): [nesting](nesting.md).
+
+Pieces edited or drawn by hand (a separate pure package): [pattern document](pattern-document.md). The engine finishes them through `@tafsila/engine/finishing`: `finishOutline` (cut line of one piece) and `finishDrawing` (a whole pattern without a `DesignSpec`). A rule that reads only the pieces is a `ValidationRule<PiecesContext>` and runs there too. Three checks exist only for hand-edited pieces: `NOTCH_OFF_EDGE` (FR-VAL-04), `DART_OFF_EDGE` and `DART_APEX_OUTSIDE` (FR-VAL-07); in a generated pattern the finishing step throws for the same dart problems, because they are drafting bugs.

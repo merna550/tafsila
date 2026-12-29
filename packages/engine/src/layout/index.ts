@@ -3,8 +3,8 @@ import type { Step } from "../pipeline/draft-context";
 import { placeLabelsStep } from "./place-labels";
 import { scaleSquareStep } from "./scale-square";
 
-export { placeBlock, placeLabelsStep } from "./place-labels";
-export { SCALE_SQUARE_LABEL_ID, scaleSquareStep } from "./scale-square";
+export { placeBlock, placeLabelsStep, withPlacedLabels } from "./place-labels";
+export { SCALE_SQUARE_LABEL_ID, scaleSquareStep, withScaleSquare } from "./scale-square";
 
 /**
  * Step 5: places the labels of every piece, then the scale square.

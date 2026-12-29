@@ -1,6 +1,6 @@
 /** Engine output contract: PatternResult, Piece, Path and friends (SRS §6.3). All lengths are in millimetres. */
 import { z } from "zod";
-import { garmentCategorySchema } from "./design-spec";
+import { patternCategorySchema } from "./design-spec";
 import { edgeKindSchema } from "./engine-options";
 
 /** Largest gap, in mm, tolerated between the end of one segment and the start of the next. */
@@ -345,7 +345,7 @@ export const patternResultSchema = z.object({
   /** Notions cut by length, such as waist elastic; absent when the pattern needs none (#140). */
   notions: z.array(notionSchema).optional(),
   meta: z.object({
-    category: garmentCategorySchema,
+    category: patternCategorySchema,
     sizeLabel: z.string().min(1),
     createdFrom: z.string().min(1),
   }),

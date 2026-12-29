@@ -95217,7 +95217,8 @@
                               "enum": [
                                 "dress",
                                 "skirt",
-                                "blouse"
+                                "blouse",
+                                "other"
                               ]
                             },
                             "sizeLabel": {

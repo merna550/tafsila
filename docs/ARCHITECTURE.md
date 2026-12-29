@@ -10,17 +10,18 @@
         └──────────── packages/engine (functional core, plugin modules) ◄───┘   (same engine in browser and server)
 ```
 
-| Part                 | Architecture                                          | Why                                                                                                                                                  |
-| -------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`           | Feature-sliced frontend                               | Each feature is self-contained; shared UI in one design system                                                                                       |
-| `packages/api`       | Hexagonal (ports & adapters) / clean architecture     | Business rules independent of Supabase, Paymob, AI vendor; easy to test and swap                                                                     |
-| `packages/engine`    | Functional core + plugin pipeline                     | Deterministic, testable geometry; new garment features added as modules without touching others                                                      |
-| `packages/export`    | Pure data in, data out (print tiles, later PDF)       | The PDF code only draws what the tile maths returns; no UI or API code in it (`docs/export/`)                                                        |
-| `packages/fabric-kb` | Pure data + rules (catalogue, recommendation)         | `DesignSpec` in, 3 to 5 fabrics with reasons out; depends on `@tafsila/schemas` only (`docs/engine/fabric-kb.md`)                                    |
-| `packages/nesting`   | Pure geometry (fabric piece preparation, placement)   | `PatternResult` + fabric options in, shapes per fabric out; deterministic (`docs/engine/nesting.md`)                                                 |
-| `packages/ai`        | Provider-neutral AI calls on the Vercel AI SDK        | `analyzeDesign` and `proposeEdit` only; provider from config, `fake` for tests; server-only, imported by `packages/api` alone (`docs/backend/ai.md`) |
-| `services/sim` (v2)  | Small hexagonal service                               | Same rules as the API, in Python                                                                                                                     |
-| Data                 | Postgres + RLS, repository pattern, migrations in git | Security at the DB level; reproducible environments                                                                                                  |
+| Part                        | Architecture                                          | Why                                                                                                                                                  |
+| --------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                  | Feature-sliced frontend                               | Each feature is self-contained; shared UI in one design system                                                                                       |
+| `packages/api`              | Hexagonal (ports & adapters) / clean architecture     | Business rules independent of Supabase, Paymob, AI vendor; easy to test and swap                                                                     |
+| `packages/engine`           | Functional core + plugin pipeline                     | Deterministic, testable geometry; new garment features added as modules without touching others                                                      |
+| `packages/export`           | Pure data in, data out (print tiles, later PDF)       | The PDF code only draws what the tile maths returns; no UI or API code in it (`docs/export/`)                                                        |
+| `packages/fabric-kb`        | Pure data + rules (catalogue, recommendation)         | `DesignSpec` in, 3 to 5 fabrics with reasons out; depends on `@tafsila/schemas` only (`docs/engine/fabric-kb.md`)                                    |
+| `packages/nesting`          | Pure geometry (fabric piece preparation, placement)   | `PatternResult` + fabric options in, shapes per fabric out; deterministic (`docs/engine/nesting.md`)                                                 |
+| `packages/pattern-document` | Plain data + pure commands                            | The page entry loads no engine code; only `./adapter` does (`docs/engine/pattern-document.md`)                                                       |
+| `packages/ai`               | Provider-neutral AI calls on the Vercel AI SDK        | `analyzeDesign` and `proposeEdit` only; provider from config, `fake` for tests; server-only, imported by `packages/api` alone (`docs/backend/ai.md`) |
+| `services/sim` (v2)         | Small hexagonal service                               | Same rules as the API, in Python                                                                                                                     |
+| Data                        | Postgres + RLS, repository pattern, migrations in git | Security at the DB level; reproducible environments                                                                                                  |
 
 ---
 
@@ -55,7 +56,7 @@ Rules
 - **Server state:** TanStack Query over a **typed API client** generated from the API (Hono RPC types / OpenAPI). No `fetch` inside components.
 - **Local UI state:** component state; Zustand only for the pattern editor session (selected piece, zoom, layers).
 - **Engine in the browser:** instant regeneration on the main thread; heavy work (fabric nesting, PDF tiling) in a **Web Worker**. The preview and the export each have their own worker (`shared/pattern-preview`, `shared/pattern-export`, [ADR-289](decisions/289-export-worker.md)); `pdf-lib` is loaded only by the export worker. Fabric nesting has a third worker (`shared/fabric-nesting`, [decision 318](decisions/318-fabric-calculator.md)); `@tafsila/nesting` is loaded only there.
-- **Pattern editor (planned, [ADR-541](decisions/541-pattern-editor.md)):** `packages/pattern-document` will hold the [document](engine/pattern-document.md), its commands and the adapter to `PatternResult`; a fourth worker (`shared/pattern-editor`) will do offsets, lengths and export. The page draws SVG and never loads the engine.
+- **Pattern editor ([ADR-541](decisions/541-pattern-editor.md); the screen is planned):** `packages/pattern-document` holds the [document](engine/pattern-document.md), its commands and history, and in a separate entry the adapter to `PatternResult`; a fourth worker (`shared/pattern-editor`) will do offsets, lengths and export. The page draws SVG and never loads the engine.
 - **Design system:** `packages/ui` (shadcn/ui based, RTL-first, tokens for colour/spacing); features never restyle primitives ad hoc.
 
 ## 2. Backend — `packages/api` (hexagonal / clean)
@@ -66,8 +67,8 @@ Details: `docs/backend/README.md` · agent notes: `packages/api/CLAUDE.md`.
 packages/api/src/
 ├─ routes/          # HTTP adapter (Hono): validate (Zod) → call use case → map result/error to HTTP
 ├─ middleware/      # auth (Supabase JWT), request-id + logging, rate limit, error mapper, i18n of errors
-├─ services/        # application use cases: AnalyzeDesign, CreatePatternVersion, ApplyChatEdit, ConsumeCredit, Checkout
-├─ domain/          # entities + business rules with no I/O: credit rules, version rules, plan limits, errors
+├─ services/        # application use cases: AnalyzeDesign, CreatePatternVersion, ApplyChatEdit, Checkout
+├─ domain/          # entities + business rules with no I/O: trial and entitlement rules, version rules, plan limits, errors
 ├─ ports/           # interfaces the services need: DesignRepository, ClientRepository, FileStorage,
 │                   #   PaymentGateway, AIProvider, JobQueue, Clock, IdGenerator
 ├─ adapters/        # implementations: supabase/, paymob/, anthropic/, gemini/, inngest/, memory/ (fakes for tests)
@@ -83,7 +84,7 @@ Rules
 - **Dependencies point inward:** routes → services → domain; services depend on `ports`, never on `adapters` (enforced by dependency-cruiser).
 - **One use case per file**, named as an action (`create-pattern-version.ts`), with input/output Zod schemas from `packages/schemas`.
 - **Errors:** domain errors (`NotFoundError`, `InsufficientCreditsError`, `ValidationError`) mapped to HTTP in one middleware; API error body is always `{ code, message_ar, message_en, details? }`.
-- **Transactions & idempotency:** credit consumption + version creation in one DB transaction; payment webhooks idempotent by `paymob_order_id`.
+- **Transactions & idempotency:** using a free pattern + version creation in one DB transaction; payment webhooks idempotent by `paymob_order_id`.
 - **Testing:** services tested with `memory/` adapters (fast, offline); adapters tested against local Supabase / sandbox; routes tested end-to-end + Postman/Newman.
 - **Swapping a vendor** = new adapter + one line in `container.ts`.
 
@@ -130,7 +131,7 @@ Input/output = `PatternResult` JSON Schema generated from `packages/schemas` (si
 ## 5. Data
 
 - Postgres (Supabase) with Row Level Security on every user-owned table; repositories in `adapters/supabase` are the only code that writes SQL/queries.
-- Immutable `pattern_versions`; credits as an append-only ledger.
+- Immutable `pattern_versions`; the free trial counted in an append-only ledger (`credit_ledger`); plans, add-ons and their tools are data ([ADR-535](decisions/535-workshop-subscriptions.md)).
 - Migrations in `supabase/migrations`, seed in `supabase/seed.sql`, generated DB types consumed by adapters only.
 
 ## 6. Cross-cutting

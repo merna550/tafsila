@@ -54,6 +54,41 @@ module.exports = {
       },
     },
     {
+      name: "pattern-document-is-pure",
+      severity: "error",
+      comment:
+        "The pattern document is plain data and pure functions over the schemas and the engine: no app, API, UI or framework code (ADR-541).",
+      from: { path: "^packages/pattern-document" },
+      to: {
+        path: [
+          "^apps/",
+          "^packages/(api|ui|ai|config|export|nesting|fabric-kb)",
+          "node_modules/(@supabase|next|react|hono)",
+        ],
+      },
+    },
+    {
+      name: "pattern-document-entry-has-no-engine",
+      severity: "error",
+      comment:
+        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ it may import only the curve split of the engine, `@tafsila/engine/subdivide`, and never the adapter (decision 548).",
+      from: { path: "^packages/pattern-document/src/(?!adapter/)", pathNot: "\\.test\\.ts$" },
+      to: {
+        path: [
+          "^packages/engine/src/(?!geometry/subdivide\\.ts$)",
+          "^packages/pattern-document/src/adapter/",
+        ],
+      },
+    },
+    {
+      name: "pattern-document-adapter-only-in-worker",
+      severity: "error",
+      comment:
+        "The web app imports @tafsila/pattern-document/adapter only in worker files, because it loads the engine (ADR-541); the main entry is free to import.",
+      from: { path: "^apps/web/src", pathNot: "\\.worker\\.ts$" },
+      to: { path: "^packages/pattern-document/src/adapter/" },
+    },
+    {
       name: "export-is-pure",
       severity: "error",
       comment:

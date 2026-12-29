@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./geometry": "./src/geometry/index.ts",
+    "./subdivide": "./src/geometry/subdivide.ts",
+    "./finishing": "./src/finishing/public.ts",
     "./measurements": "./src/measurements/index.ts",
     "./spec-rules": "./src/spec-rules/index.ts",
     "./viewer": "./src/render/scene-queries.ts",

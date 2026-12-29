@@ -1,0 +1,8 @@
+/**
+ * Public entry of `@tafsila/pattern-document`: opening, editing and undoing (FR-EDIT-01). Safe for a page and the API,
+ * because it loads no drafting code; the way to and from the engine is `@tafsila/pattern-document/adapter`.
+ */
+export * from "./commands";
+export * from "./history";
+export * from "./migrate";
+export * from "./outline";

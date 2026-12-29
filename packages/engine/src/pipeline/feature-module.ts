@@ -2,18 +2,24 @@
 import type { DesignSpec, ValidationCheck } from "@tafsila/schemas";
 import type { DraftContext } from "./draft-context";
 
-/** One validation rule (FR-VAL-xx): runs on the finished context and reports checks. */
-export interface ValidationRule {
+/** The part of a context that a rule about finished pieces reads; a hand-drawn pattern has no design to add. */
+export type PiecesContext = Pick<DraftContext, "pieces">;
+
+/**
+ * One validation rule (FR-VAL-xx): runs on the finished context and reports checks. A rule that needs only the pieces
+ * is a `ValidationRule<PiecesContext>` and also runs on a pattern document.
+ */
+export interface ValidationRule<Context extends PiecesContext = DraftContext> {
   /** The check id this rule reports. */
   readonly id: ValidationCheck["id"];
   /** Stable failure code, used to keep report order deterministic before the rule runs. */
   readonly code: string;
   /** Whether the rule matters for this context. */
-  appliesTo(ctx: DraftContext): boolean;
+  appliesTo(ctx: Context): boolean;
   /** Runs the rule; never throws for bad geometry, reports `fail` instead. */
-  run(ctx: DraftContext): ValidationCheck;
+  run(ctx: Context): ValidationCheck;
   /** Optional multi-row runner for rules that report once per seam, line, notch or dart. */
-  runMany?(ctx: DraftContext): readonly ValidationCheck[];
+  runMany?(ctx: Context): readonly ValidationCheck[];
 }
 
 /** A garment feature (neckline, sleeve, closure...). Pure: returns a new context and never edits another module's work. */
