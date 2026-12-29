@@ -134,7 +134,7 @@ describe("MonthlyCollectedChart", () => {
     expect(html).toContain('role="img"');
     expect(html).toContain("December: EGP 6,000");
     expect(html).toContain('class="sr-only"');
-    expect(html.match(/<tr>/g)).toHaveLength(7);
+    expect(html.match(/<tr[ >]/g)).toHaveLength(7);
     expect(html).toContain("bg-primary-soft");
   });
 

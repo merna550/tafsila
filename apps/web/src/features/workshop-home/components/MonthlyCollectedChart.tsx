@@ -1,7 +1,7 @@
 "use client";
 /** "Collected per month": six bars (this month in the brand colour, the others soft), a value label on each bar, a text alternative and a visually hidden table. */
 import type { WorkshopHome } from "@tafsila/schemas";
-import { Card } from "@tafsila/ui";
+import { Card, Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -19,24 +19,12 @@ function ChartTable({ bars }: Readonly<{ bars: readonly ChartBar[] }>): ReactEle
   const t = useTranslations("workshopHome.chart");
   const locale = useLocale() as DateLocale;
   const money = useMoney();
+  const columns: readonly TableColumn<ChartBar>[] = [
+    { id: "month", header: t("month"), rowHeader: true, cell: (bar) => monthName(bar.month, locale) },
+    { id: "collected", header: t("collected"), cell: (bar) => money(bar.piastres) },
+  ];
   return (
-    <table className="sr-only">
-      <caption>{t("title")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("month")}</th>
-          <th scope="col">{t("collected")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {bars.map((bar) => (
-          <tr key={bar.month}>
-            <th scope="row">{monthName(bar.month, locale)}</th>
-            <td>{money(bar.piastres)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <Table look="hidden" caption={t("title")} columns={columns} rows={bars} getRowKey={(bar) => bar.month} />
   );
 }
 

@@ -6,8 +6,9 @@ import sonarjs from "eslint-plugin-sonarjs";
 import importPlugin from "eslint-plugin-import-x";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
-import { FETCH_MESSAGE, buttonRules, textRules, tokenRules } from "./eslint-rules/frontend.mjs";
+import { FETCH_MESSAGE, buttonRules, tableRules, textRules, tokenRules } from "./eslint-rules/frontend.mjs";
 import { BUTTON_ALLOWLIST } from "./eslint-rules/button-allowlist.mjs";
+import { TABLE_ALLOWLIST } from "./eslint-rules/table-allowlist.mjs";
 
 export default tseslint.config(
   {
@@ -115,17 +116,26 @@ export default tseslint.config(
     },
   },
   {
-    // One button system (#519): no hand-styled <button className> in the web app (packages/ui is where buttons live).
+    // One button system (#519): no hand-styled <button className> and no <table> (#560) in the web app (packages/ui is where buttons live).
     files: ["apps/web/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}", "**/*.stories.{ts,tsx}"],
-    rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules, ...buttonRules] },
+    rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules, ...buttonRules, ...tableRules] },
   },
   // The few files that may keep a raw button; each has a one-line reason in the allow-list (ESLint rejects an empty `files`).
   ...(BUTTON_ALLOWLIST.length > 0
     ? [
         {
           files: BUTTON_ALLOWLIST.map((entry) => entry.file),
-          rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules] },
+          rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules, ...tableRules] },
+        },
+      ]
+    : []),
+  // Files that may keep a hand-written table; each has a one-line reason in the allow-list (ESLint rejects an empty `files`).
+  ...(TABLE_ALLOWLIST.length > 0
+    ? [
+        {
+          files: TABLE_ALLOWLIST.map((entry) => entry.file),
+          rules: { "no-restricted-syntax": ["error", ...tokenRules, ...textRules, ...buttonRules] },
         },
       ]
     : []),

@@ -20,7 +20,10 @@ vi.mock("@/shared/i18n", () => ({
  * @returns The HTML.
  */
 function sheet(report: ReportData, number: string | null = "2026/001"): string {
-  return renderWithIntl(<ReportSheet report={report} number={number} issuedOn={number ? "2026-11-14" : null} />, "en");
+  return renderWithIntl(
+    <ReportSheet report={report} number={number} issuedOn={number ? "2026-11-14" : null} />,
+    "en",
+  );
 }
 
 describe("ReportSheet", () => {
@@ -45,7 +48,11 @@ describe("ReportSheet", () => {
   });
 
   it("leaves a table out when its part is switched off (the API sends null)", () => {
-    const html = sheet({ ...statementReport, orders: null, include: { ...statementReport.include, orders: false } });
+    const html = sheet({
+      ...statementReport,
+      orders: null,
+      include: { ...statementReport.include, orders: false },
+    });
     expect(html).not.toContain('data-testid="report-orders"');
     expect(html).toContain('data-testid="report-payments"');
   });
@@ -58,8 +65,8 @@ describe("ReportSheet", () => {
 
   it("keeps a 60-row statement whole, with one heading row per table", () => {
     const html = sheet(buildStatement(60));
-    expect(html.match(/<tr class="border-b border-line">/g)).toHaveLength(120);
-    expect(html.match(/<thead>/g)).toHaveLength(2);
+    expect(html.match(/<tr[ >]/g)).toHaveLength(122);
+    expect(html.match(/<thead[ >]/g)).toHaveLength(2);
   });
 
   it("draws the measurement card in centimetres, with the client's notes", () => {
@@ -83,7 +90,10 @@ describe("ReportSheet", () => {
   });
 
   it("draws in Arabic with the Arabic title", () => {
-    const html = renderWithIntl(<ReportSheet report={statementReport} number="2026/001" issuedOn="2026-11-14" />, "ar");
+    const html = renderWithIntl(
+      <ReportSheet report={statementReport} number="2026/001" issuedOn="2026-11-14" />,
+      "ar",
+    );
     expect(html).toContain("كشف حساب عميلة");
     expect(html).toContain("صدر من تفصيلة");
   });
@@ -140,7 +150,13 @@ describe("ReportForm", () => {
 describe("ReportActions", () => {
   it("disables all three buttons for an invalid form, and the sending ones while issuing", () => {
     const off = renderWithIntl(
-      <ReportActions ready={false} issuing={false} onPreview={vi.fn()} onWhatsApp={vi.fn()} onPrint={vi.fn()} />,
+      <ReportActions
+        ready={false}
+        issuing={false}
+        onPreview={vi.fn()}
+        onWhatsApp={vi.fn()}
+        onPrint={vi.fn()}
+      />,
       "en",
     );
     expect(off.match(/disabled=""/g)).toHaveLength(3);

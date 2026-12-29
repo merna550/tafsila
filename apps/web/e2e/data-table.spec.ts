@@ -268,3 +268,19 @@ test("size grid: scrolls inside its box at 390 px with the measurement column in
   });
   await expect(rowHeader).toBeInViewport();
 });
+
+/** Issue #560: the home chart keeps its screen-reader table (month as row header) and the page does not scroll sideways at 390 px. */
+test("workshop home: chart table is still read by assistive technology at 390 px", async ({
+  page,
+}, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(90_000);
+  await signUpAndConfirm(page, t, prefix, newEmail());
+  await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${prefix}/home`);
+  const table = page.getByRole("table", { name: t.workshopHome.chart.title });
+  await expect(table).toBeAttached();
+  await expect(table.getByRole("rowheader")).toHaveCount(6);
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+});
