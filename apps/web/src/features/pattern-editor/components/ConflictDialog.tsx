@@ -4,7 +4,7 @@ import { Button, Dialog } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import type { DocumentStorage } from "../hooks/use-document-storage";
+import type { DocumentStorage } from "../model/document-storage";
 
 /** Props of {@link ConflictDialog}. */
 interface ConflictDialogProps extends Pick<DocumentStorage, "isBusy" | "openOther" | "keepMine"> {

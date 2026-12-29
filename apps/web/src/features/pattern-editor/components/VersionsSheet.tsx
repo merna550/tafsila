@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { ApiErrorView, routeError } from "@/shared/error-display";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import type { DocumentStorage } from "../hooks/use-document-storage";
+import type { DocumentStorage } from "../model/document-storage";
 import { toVersionRows, type VersionRow } from "../model/version-rows";
 
 /** Props of {@link VersionItem}. */

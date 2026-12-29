@@ -4,7 +4,7 @@ import { useCallback, useRef, useState, type RefObject } from "react";
 import type { ViewerTarget } from "@/features/pattern-viewer";
 import { useRouter } from "@/shared/i18n";
 import type { CanvasHandle, EditorTheme } from "../model/types";
-import type { DocumentStorage } from "./use-document-storage";
+import type { DocumentStorage } from "../model/document-storage";
 import type { MenuActions } from "./use-editor-menus";
 import { useEditorStore } from "./use-editor-store";
 import { useNodeActions } from "./use-node-actions";

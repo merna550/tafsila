@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
 import { documentExportSource, ExportDialog, type ExportSource } from "@/features/pattern-export";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import type { DocumentStorage } from "./hooks/use-document-storage";
+import type { DocumentStorage } from "./model/document-storage";
 import { useCanEdit } from "./hooks/use-can-edit";
 import { useEditorKeys } from "./hooks/use-editor-keys";
 import { useFirstEditNotice } from "./hooks/use-first-edit-notice";

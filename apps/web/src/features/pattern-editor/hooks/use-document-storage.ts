@@ -1,9 +1,7 @@
 "use client";
 /** Hook that connects the open drawing with its stored document: autosave, versions and conflicts (issue #575, ADR-549). */
-import type { ApiError } from "@/shared/api";
-import type { PatternDocumentVersion } from "@tafsila/schemas";
 import { useToast } from "@tafsila/ui";
-import { useMutation, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
@@ -18,38 +16,10 @@ import {
 } from "@/entities/pattern-document";
 import { useApiErrorHandler } from "@/shared/error-display";
 import type { EditorClient } from "@/shared/pattern-editor";
-import { saveStatusOf, type SaveStatus } from "../model/save-status";
-import type { VersionRow } from "../model/version-rows";
+import type { DocumentStorage, VersionActions } from "../model/document-storage";
+import { saveStatusOf } from "../model/save-status";
 import { useEditorStore } from "./use-editor-store";
 import { drawDocument } from "./use-open-document";
-
-/** What can be done with the versions. */
-interface VersionActions {
-  /** Keeps the drawing as it is now. */
-  readonly keepVersion: () => void;
-  /** Brings a version back; the server keeps the drawing before it. */
-  readonly restoreVersion: (version: VersionRow) => void;
-  /** Deletes a version. */
-  readonly deleteVersion: (version: VersionRow) => void;
-}
-
-/** What the screen can do with the stored document. */
-export interface DocumentStorage extends VersionActions {
-  /** What to say about saving. */
-  readonly status: SaveStatus;
-  /** Why the server refused the drawing, while the status is `failed`. */
-  readonly error: ApiError | null;
-  /** Sends unsaved edits now; true when the server has everything. */
-  readonly save: () => Promise<boolean>;
-  /** The kept versions, newest first. */
-  readonly versions: UseQueryResult<PatternDocumentVersion[]>;
-  /** True while a version is kept, restored or deleted, or a conflict is settled. */
-  readonly isBusy: boolean;
-  /** Settles a conflict: goes on with the drawing the server has. */
-  readonly openOther: () => void;
-  /** Settles a conflict: goes on with this drawing; the other one is kept as a version. */
-  readonly keepMine: () => void;
-}
 
 /**
  * Sends every change of the drawing to the autosave. A drawing that was just opened or restored is no change.
