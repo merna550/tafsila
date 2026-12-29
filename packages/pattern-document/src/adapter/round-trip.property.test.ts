@@ -71,18 +71,16 @@ function expectSamePattern(back: PatternResult, source: PatternResult): void {
 }
 
 describe("the first layout on the canvas", () => {
-  it("puts no piece on top of another", () => {
-    for (const [name, spec] of DESIGNS) {
-      for (const { measurements } of SIZES) {
-        const doc = fromPatternResult(generatePattern(spec, measurements), { title: name });
-        const boxes = doc.pieces.map((piece) => {
-          const { cell, bboxMm } = buildScenePiece(finishPiece(doc, piece.id)!.piece);
-          const { x, y } = pieceToCanvas(piece.placement, cell);
-          return { minX: x, minY: y, maxX: x + bboxMm.widthMm, maxY: y + bboxMm.heightMm };
-        });
-        const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => bboxOverlap(a, b)));
-        expect(overlaps, name).toEqual([]);
-      }
+  it.each(DESIGNS)("puts no piece of %s on top of another", (name, spec) => {
+    for (const { measurements } of SIZES) {
+      const doc = fromPatternResult(generatePattern(spec, measurements), { title: name });
+      const boxes = doc.pieces.map((piece) => {
+        const { cell, bboxMm } = buildScenePiece(finishPiece(doc, piece.id)!.piece);
+        const { x, y } = pieceToCanvas(piece.placement, cell);
+        return { minX: x, minY: y, maxX: x + bboxMm.widthMm, maxY: y + bboxMm.heightMm };
+      });
+      const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => bboxOverlap(a, b)));
+      expect(overlaps).toEqual([]);
     }
   });
 });
