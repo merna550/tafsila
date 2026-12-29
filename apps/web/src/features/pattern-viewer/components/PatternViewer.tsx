@@ -2,8 +2,8 @@
 /** The pattern viewer: a controlled canvas with zoom, pan, fit, selection and highlight (issue #243, FR-PAT-04). */
 import { forwardRef, useImperativeHandle, useMemo, type KeyboardEvent, type ReactElement } from "react";
 import { useTranslations } from "next-intl";
+import { useViewportGestures } from "@/shared/viewport";
 import { useTapRouter } from "./use-tap-router";
-import { useViewportGestures } from "./use-viewport-gestures";
 import { MEASURE_OFF, MEASURE_ON, allSnapPoints } from "../model/measure";
 import { targetBox } from "../model/scene-selectors";
 import type { PatternViewerHandle, PatternViewerProps } from "../model/types";
