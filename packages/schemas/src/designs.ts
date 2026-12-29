@@ -5,10 +5,15 @@ import { easeProfileSchema, measurementsSchema } from "./measurements";
 import { pageOf, pageQuerySchema } from "./pagination";
 
 /** Longest design title and search text accepted (matches the database check). */
-const MAX_TITLE_LENGTH = 120;
+export const MAX_TITLE_LENGTH = 120;
 
 /** A design title: trimmed, 1 to 120 characters. */
-const titleSchema = z.string().trim().min(1).max(MAX_TITLE_LENGTH).meta({ example: "فستان 2026-10-19" });
+export const titleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_TITLE_LENGTH)
+  .meta({ example: "فستان 2026-10-19" });
 
 /** Example ids and times shared by the response examples. */
 const EXAMPLE_DESIGN_ID = "00000000-0000-4000-8000-0000000000d1";

@@ -160,6 +160,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 **In Tafsila:** Supabase Auth with phone [OTP](#otp); permissions via [RLS](#rls) (planned, M1). **Card:** [Supabase](tech/supabase.md) · **Level:** beginner  
 **Learn:** <https://supabase.com/docs/guides/auth>
 
+<a id="autosave"></a>
+
+### Autosave
+
+**Plain words:** The page saves by itself shortly after an edit, so there is no save button to forget.  
+**In Tafsila:** `useAutosave` in `apps/web/src/entities/pattern-document`: 2 seconds after the last edit, one request at a time, and the same document again after a lost answer. **Level:** beginner  
+**Learn:** <https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event>
+
 <a id="bdi"></a>
 
 ### Bidi isolation (`<bdi dir="ltr">`)
@@ -1772,6 +1780,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** Two drawings printed on top of each other in the same place, one with a solid line and one dashed, so you see exactly what moved.  
 **In Tafsila:** The compare screen draws two saved versions of a pattern as an overlay and lists the changed choices, measurements and ease beside it (#345). **Level:** beginner  
 **Learn:** <https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorial/Basic_Transformations>
+
+<a id="optimistic-lock"></a>
+
+### Optimistic lock
+
+**Plain words:** Nobody locks the record while it is edited. Each save says which state it was based on, and is refused when the record changed in between.  
+**In Tafsila:** `revision` and `baseRevision` of a [pattern document](#pattern-document): a second tab gets `PATTERN_DOCUMENT_CONFLICT` and overwrites nothing ([ADR-549](../decisions/549-pattern-document-storage.md)). **Level:** intermediate  
+**Learn:** <https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests>
 
 <a id="orm"></a>
 

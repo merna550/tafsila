@@ -621,5 +621,435 @@
     "auth": true,
     "status": 404,
     "code": "REPORT_NOT_FOUND"
+  },
+  {
+    "name": "ERR GET /api/pattern-documents/{id} of another workshop returns 404",
+    "method": "GET",
+    "path": "/api/pattern-documents/00000000-0000-4000-8000-0000000000f0",
+    "auth": true,
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  {
+    "name": "ERR POST /api/pattern-documents without a token returns 401",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "auth": false,
+    "body": {
+      "versionId": "00000000-0000-4000-8000-0000000000f0"
+    },
+    "status": 401,
+    "code": "UNAUTHENTICATED"
+  },
+  {
+    "name": "ERR POST /api/pattern-documents with a repeated node id returns 422",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "auth": true,
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Postman error",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "a",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      }
+    },
+    "status": 422,
+    "code": "PATTERN_DOCUMENT_INVALID"
+  },
+  {
+    "name": "ERR POST /api/pattern-documents with an engine document returns 422",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "auth": true,
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Postman error",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "engine",
+          "engineVersion": "0.0.1",
+          "createdFrom": "x",
+          "detached": true
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      }
+    },
+    "status": 422,
+    "code": "PATTERN_DOCUMENT_ORIGIN_LOCKED"
+  },
+  {
+    "name": "ERR POST /api/pattern-documents with a newer format returns 409",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "auth": true,
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 2,
+        "unit": "mm",
+        "title": "Postman error",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      }
+    },
+    "status": 409,
+    "code": "PATTERN_DOCUMENT_TOO_NEW"
   }
 ]

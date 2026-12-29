@@ -2,7 +2,7 @@
 import { applySpecPatch } from "@tafsila/engine/spec-rules";
 import type { SavePatternVersionResult, SpecPatch, StoredChatMessage } from "@tafsila/schemas";
 import { AppError, NotFoundError } from "../domain/errors";
-import { regeneratePattern } from "../domain/run-pattern";
+import { regeneratePattern, storedInputs } from "../domain/run-pattern";
 import type { ChatRepository } from "../ports/chat-repository";
 import type { DesignRepository } from "../ports/design-repository";
 import type { AuthContext } from "../ports/token-verifier";
@@ -50,13 +50,7 @@ export async function applyChatEdit(
     deps,
     ctx,
     { designId, measurementSetId: base.measurementSetId, createdBy: "chat" },
-    {
-      spec: patched.spec,
-      measurements: base.measurements,
-      sizeLabel: base.sizeLabel ?? "unknown",
-      easeProfile: base.easeProfile,
-      options: base.options,
-    },
+    { ...storedInputs(base), spec: patched.spec },
   );
   await deps.chat.markApplied(ctx, messageId, result.version.id);
   return result;
@@ -78,13 +72,7 @@ async function alreadyApplied(
 ): Promise<SavePatternVersionResult> {
   const version = await deps.versions.get(ctx, versionId);
   if (!version) throw new NotFoundError("version");
-  const run = regeneratePattern(deps.clock, {
-    spec: version.spec,
-    measurements: version.measurements,
-    sizeLabel: version.sizeLabel ?? "unknown",
-    easeProfile: version.easeProfile,
-    options: version.options,
-  });
+  const run = regeneratePattern(deps.clock, storedInputs(version));
   return { version, report: run.result.validation, reused: true };
 }
 

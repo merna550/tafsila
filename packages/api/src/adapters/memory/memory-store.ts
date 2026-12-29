@@ -14,6 +14,8 @@ import type {
   FabricCalc,
   FabricExplanation,
   MeasurementSet,
+  PatternDocumentDetail,
+  PatternDocumentVersionDetail,
   PatternVersion,
   Order,
   OrderEvent,
@@ -113,6 +115,19 @@ export interface VersionRow extends PatternVersion {
   readonly ownerId: string;
 }
 
+/** A pattern document row plus its owner; the repository changes it in place. */
+export type PatternDocumentRow = {
+  -readonly [K in keyof PatternDocumentDetail]: PatternDocumentDetail[K];
+} & {
+  readonly ownerId: string;
+};
+
+/** A version of a pattern document plus its document and owner (rows are never changed). */
+export interface PatternDocumentVersionRow extends PatternDocumentVersionDetail {
+  readonly documentId: string;
+  readonly ownerId: string;
+}
+
 /** A chat message row plus its owner. */
 export interface ChatRow extends ChatRowFields {
   readonly ownerId: string;
@@ -209,6 +224,10 @@ export interface MemoryStore {
   designs: DesignRow[];
   /** Pattern version rows in insertion order (written by the pattern version routes). */
   versions: VersionRow[];
+  /** Pattern documents in insertion order. */
+  patternDocuments: PatternDocumentRow[];
+  /** Versions of the pattern documents in insertion order. */
+  patternDocumentVersions: PatternDocumentVersionRow[];
   /** Chat messages in insertion order. */
   chats: ChatRow[];
   /** Size charts: system ones (no owner; the first is the default) and workshop ones. */
@@ -304,6 +323,8 @@ export function createMemoryStore(): MemoryStore {
     sets: [],
     designs: [],
     versions: [],
+    patternDocuments: [],
+    patternDocumentVersions: [],
     chats: [],
     sizeCharts: [],
     fabrics: DRAFT_CATALOGUE.map((f) => ({ ...f, isDraft: DRAFT, updatedAt: SEEDED_AT, updatedBy: null })),

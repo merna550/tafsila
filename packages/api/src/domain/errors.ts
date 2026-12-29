@@ -394,6 +394,47 @@ export const ERROR_CATALOGUE = {
     messageAr: "تعذر فهم طلب التعديل الآن، حاولي مرة أخرى",
     messageEn: "The edit request could not be processed right now, try again",
   },
+  PATTERN_DOCUMENT_INVALID: {
+    status: 422,
+    messageAr: "ملف الباترون فيه بيانات غير صحيحة ولا يمكن حفظه",
+    messageEn: "The pattern document breaks a rule of its format, see details.fields",
+  },
+  PATTERN_DOCUMENT_TOO_NEW: {
+    status: 409,
+    messageAr: "الباترون محفوظ بنسخة أحدث من التطبيق، حدّثي الصفحة وحاولي مرة أخرى",
+    messageEn: "The pattern was saved by a newer version of the app, reload the page",
+  },
+  PATTERN_DOCUMENT_CONFLICT: {
+    status: 409,
+    messageAr: "الباترون اتغيّر من صفحة أو جهاز آخر، ولم يتم حفظ هذه النسخة فوقه",
+    messageEn: "The pattern was changed in another page or device, so this save was refused",
+  },
+  PATTERN_DOCUMENT_ORIGIN_LOCKED: {
+    status: 422,
+    messageAr: "مصدر الباترون لا يمكن تغييره",
+    messageEn:
+      "The origin of a pattern cannot change; an engine pattern is made from a saved version (versionId) or copied from another document (copyOf)",
+  },
+  PATTERN_DOCUMENT_TOO_LARGE: {
+    status: 413,
+    messageAr: "الباترون كبير جدًا ولا يمكن حفظه، الحد الأقصى 1 ميجابايت",
+    messageEn: "The pattern document is too large, the limit is 1 MB",
+  },
+  PATTERN_DOCUMENT_VERSION_LIMIT: {
+    status: 409,
+    messageAr: "الحد الأقصى 50 نسخة محفوظة لكل باترون، احذفي نسخة قبل حفظ غيرها",
+    messageEn: "A pattern holds at most 50 kept versions, delete one before keeping another",
+  },
+  PATTERN_DOCUMENT_STORAGE_FULL: {
+    status: 409,
+    messageAr: "مساحة حفظ الباترونات امتلأت، احذفي باترونات أو نسخًا قديمة ثم حاولي مرة أخرى",
+    messageEn: "The storage for patterns is full, delete old patterns or versions and try again",
+  },
+  PATTERN_DOCUMENT_START_LOCKED: {
+    status: 409,
+    messageAr: "النسخة الأولى من الباترون لا يمكن حذفها",
+    messageEn: "The first version of a pattern cannot be deleted",
+  },
   PAYMENT_GATEWAY_UNAVAILABLE: {
     status: 502,
     messageAr: "تعذر الاتصال ببوابة الدفع الآن، حاولي مرة أخرى بعد قليل",

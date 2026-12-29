@@ -962,6 +962,632 @@
     "has": ["version", "report", "reused"]
   },
   {
+    "name": "25e1 Make a pattern document from the version",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "body": {
+      "versionId": "{{versionId}}"
+    },
+    "status": 201,
+    "has": ["document", "revision", "lastVersionNo"],
+    "capture": {
+      "engineDocumentId": "id"
+    }
+  },
+  {
+    "name": "25e2 Make a pattern document from a drawing",
+    "method": "POST",
+    "path": "/api/pattern-documents",
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Postman square",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "has": ["document", "revision"],
+    "capture": {
+      "documentId": "id"
+    }
+  },
+  {
+    "name": "25e3 Read the document",
+    "method": "GET",
+    "path": "/api/pattern-documents/{{documentId}}",
+    "status": 200,
+    "has": ["document", "revision", "sourceVersionId"]
+  },
+  {
+    "name": "25e4 Save the document",
+    "method": "PUT",
+    "path": "/api/pattern-documents/{{documentId}}",
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Postman square 2",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      },
+      "baseRevision": 1
+    },
+    "status": 200,
+    "has": ["revision", "lastVersionNo", "updatedAt"]
+  },
+  {
+    "name": "25e5 Send the same save again",
+    "method": "PUT",
+    "path": "/api/pattern-documents/{{documentId}}",
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Postman square 2",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      },
+      "baseRevision": 1
+    },
+    "status": 200,
+    "has": ["revision"]
+  },
+  {
+    "name": "ERR 25e6 Save on an old revision",
+    "method": "PUT",
+    "path": "/api/pattern-documents/{{documentId}}",
+    "body": {
+      "document": {
+        "format": "tafsila.pattern-document",
+        "schemaVersion": 1,
+        "unit": "mm",
+        "title": "Other tab",
+        "sizeLabel": "M",
+        "origin": {
+          "kind": "blank"
+        },
+        "settings": {
+          "seamAllowanceMm": {
+            "side": 15,
+            "neckline": 10,
+            "armhole": 10,
+            "hem": 30,
+            "other": 15
+          }
+        },
+        "variables": [],
+        "layers": [
+          {
+            "id": "pieces",
+            "name": "Pieces",
+            "visible": true,
+            "locked": false,
+            "kind": "pieces"
+          }
+        ],
+        "references": [],
+        "pieces": [
+          {
+            "id": "square",
+            "layerId": "pieces",
+            "name": {
+              "ar": "مربع",
+              "en": "Square"
+            },
+            "cut": {
+              "quantity": 1,
+              "onFold": false,
+              "mirror": false,
+              "fabric": "main"
+            },
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "at": {
+                  "x": 0,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "b",
+                "at": {
+                  "x": 200,
+                  "y": 0
+                },
+                "type": "corner"
+              },
+              {
+                "id": "c",
+                "at": {
+                  "x": 200,
+                  "y": 300
+                },
+                "type": "corner"
+              },
+              {
+                "id": "d",
+                "at": {
+                  "x": 0,
+                  "y": 300
+                },
+                "type": "corner"
+              }
+            ],
+            "edges": [
+              {
+                "id": "top",
+                "fromNode": "a",
+                "toNode": "b",
+                "kind": "other"
+              },
+              {
+                "id": "right",
+                "fromNode": "b",
+                "toNode": "c",
+                "kind": "side"
+              },
+              {
+                "id": "hem",
+                "fromNode": "c",
+                "toNode": "d",
+                "kind": "hem"
+              },
+              {
+                "id": "left",
+                "fromNode": "d",
+                "toNode": "a",
+                "kind": "side"
+              }
+            ],
+            "notches": [],
+            "grainLine": [
+              {
+                "x": 60,
+                "y": 60
+              },
+              {
+                "x": 60,
+                "y": 240
+              }
+            ],
+            "darts": [],
+            "marks": [],
+            "labels": [],
+            "bodyLines": []
+          }
+        ]
+      },
+      "baseRevision": 1
+    },
+    "status": 409,
+    "has": ["code"]
+  },
+  {
+    "name": "25e7 Keep a version",
+    "method": "POST",
+    "path": "/api/pattern-documents/{{documentId}}/versions",
+    "body": {
+      "baseRevision": 2
+    },
+    "status": 201,
+    "has": ["id", "versionNo", "kind"],
+    "capture": {
+      "keptVersionId": "id"
+    }
+  },
+  {
+    "name": "25e8 List the versions",
+    "method": "GET",
+    "path": "/api/pattern-documents/{{documentId}}/versions",
+    "status": 200,
+    "has": ["items"],
+    "capture": {
+      "startVersionId": "items[1].id"
+    }
+  },
+  {
+    "name": "25e9 Read the first version",
+    "method": "GET",
+    "path": "/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}",
+    "status": 200,
+    "has": ["document", "kind"]
+  },
+  {
+    "name": "25f1 Restore the first version",
+    "method": "POST",
+    "path": "/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}/restore",
+    "body": {
+      "baseRevision": 2
+    },
+    "status": 200,
+    "has": ["document", "revision"]
+  },
+  {
+    "name": "ERR 25f2 Delete the first version",
+    "method": "DELETE",
+    "path": "/api/pattern-documents/{{documentId}}/versions/{{startVersionId}}",
+    "status": 409,
+    "has": ["code"]
+  },
+  {
+    "name": "25f3 Delete the kept version",
+    "method": "DELETE",
+    "path": "/api/pattern-documents/{{documentId}}/versions/{{keptVersionId}}",
+    "status": 204
+  },
+  {
+    "name": "25f4 List the documents",
+    "method": "GET",
+    "path": "/api/pattern-documents?q=postman&limit=5",
+    "status": 200,
+    "has": ["items", "total", "limit", "offset"]
+  },
+  {
     "name": "26 Recommend fabrics for the version",
     "method": "GET",
     "path": "/api/fabrics/recommend?versionId={{versionId}}",
@@ -1015,6 +1641,19 @@
     "name": "30 Delete the design",
     "method": "DELETE",
     "path": "/api/designs/{{designId}}",
+    "status": 204
+  },
+  {
+    "name": "30a The document of a deleted design stays",
+    "method": "GET",
+    "path": "/api/pattern-documents/{{engineDocumentId}}",
+    "status": 200,
+    "has": ["document", "sourceVersionId"]
+  },
+  {
+    "name": "30b Delete that document",
+    "method": "DELETE",
+    "path": "/api/pattern-documents/{{engineDocumentId}}",
     "status": 204
   },
   {
