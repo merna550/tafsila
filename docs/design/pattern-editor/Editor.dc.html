@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>محرر الباترون — صورة مرجعية ومعايرة وقياس</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.ctl{position:absolute;opacity:0;pointer-events:none}
+.ed{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#1C1F33}
+.tb{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#C9CBE0;transition:background-color 150ms,transform 150ms cubic-bezier(.2,.8,.2,1);position:relative}
+.tb:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb .tip{position:absolute;right:56px;top:50%;transform:translateY(-50%);background:#0F1224;color:#fff;font-size:13px;padding:5px 9px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 150ms}
+.tb:hover .tip{opacity:1}
+#mCal:checked ~ .ed .tcal,#mMeas:checked ~ .ed .tmeas,#mDraw:checked ~ .ed .tdraw{background:#4338CA;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.45)}
+.g-cal,.g-meas,.g-draw,.p-cal,.p-meas,.p-draw,.h-cal,.h-meas,.h-draw{display:none}
+#mCal:checked ~ .ed .g-cal,#mCal:checked ~ .ed .p-cal,#mCal:checked ~ .ed .h-cal{display:block}
+#mMeas:checked ~ .ed .g-meas,#mMeas:checked ~ .ed .p-meas,#mMeas:checked ~ .ed .h-meas{display:block}
+#mDraw:checked ~ .ed .g-draw,#mDraw:checked ~ .ed .p-draw,#mDraw:checked ~ .ed .h-draw{display:block}
+#mCal:checked ~ .ed .s1 i,#mCal:checked ~ .ed .s2 i,#mMeas:checked ~ .ed .s1 i,#mMeas:checked ~ .ed .s2 i,#mMeas:checked ~ .ed .s3 i,#mDraw:checked ~ .ed .s1 i,#mDraw:checked ~ .ed .s2 i,#mDraw:checked ~ .ed .s3 i,#mDraw:checked ~ .ed .s4 i{background:#4338CA;color:#fff;border-color:#4338CA}
+#mCal:checked ~ .ed .s2 i,#mMeas:checked ~ .ed .s3 i,#mDraw:checked ~ .ed .s4 i{box-shadow:0 0 0 4px rgba(67,56,202,.22)}
+#mCal:checked ~ .ed .s2,#mMeas:checked ~ .ed .s3,#mDraw:checked ~ .ed .s4{color:#1C1F33}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#5E5C69}
+.step i{width:26px;height:26px;border-radius:13px;border:1.5px solid #CFCAC0;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;background:#fff;transition:all 200ms}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform 150ms cubic-bezier(.2,.8,.2,1),background-color 150ms}
+.btn:active{transform:scale(.97)}
+.b1{background:#4338CA;color:#fff;box-shadow:0 1px 2px rgba(67,56,202,.3),0 4px 12px rgba(67,56,202,.22)}
+.b2{background:#EEF0FF;color:#312E81}
+.b3{background:transparent;color:#4338CA}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#F7F5F1;transition:background-color 150ms}
+.row:hover{background:#EEF0FF}
+.mrk{width:12px;height:12px;border-radius:6px;display:inline-block}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes dim{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+@keyframes ping{0%{r:6;opacity:.9}100%{r:16;opacity:0}}
+.walk{animation:dash 1.4s linear infinite}
+.dm{transform-box:fill-box;transform-origin:center;animation:dim 600ms cubic-bezier(.2,.8,.2,1) both}
+.dm2{animation-delay:150ms}.dm3{animation-delay:300ms}.dm4{animation-delay:450ms}
+.png{animation:ping 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.walk,.dm,.png,.tb{animation:none;transition:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width:100%;min-height:980px;box-sizing:border-box;background:#EDEAE4;position:relative">
+<input class="ctl" type="radio" name="mode" id="mCal">
+<input class="ctl" type="radio" name="mode" id="mMeas" checked>
+<input class="ctl" type="radio" name="mode" id="mDraw">
+
+<div class="ed" style="display:flex;flex-direction:column;min-height:980px">
+  <!-- الشريط العلوي -->
+  <header style="height:60px;background:#fff;box-shadow:0 1px 0 #E6E2DA;display:flex;align-items:center;gap:16px;padding:0 18px;flex:0 0 auto">
+    <a href="#" style="display:inline-flex;align-items:center;gap:8px;color:#4338CA;font-weight:600;text-decoration:none;font-size:15px;min-height:44px">→ تصاميمي</a>
+    <strong style="font-family:Alexandria,sans-serif;font-size:17px">صدرية أمامية — جلسة مرنا</strong>
+    <span class="pill" style="background:#E7F6EC;color:#14653A">● محفوظ تلقائيًا</span>
+    <span style="flex:1"></span>
+    <button class="btn b3" aria-label="تراجع">↶ تراجع</button>
+    <button class="btn b3" aria-label="إعادة">↷ إعادة</button>
+    <button class="btn b2">＋ إدراج ▾</button>
+    <button class="btn b2">النسخ (٣)</button>
+    <button class="btn b1">تصدير PDF ▾</button>
+  </header>
+
+  <div style="display:flex;flex:1 1 auto;min-height:0">
+    <!-- يمين: الأدوات -->
+    <aside aria-label="الأدوات" style="width:68px;background:#1C1F33;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0">
+      <label class="tb" for="mCal"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="tip">معايرة الصورة  C</span></label>
+      <label class="tb" for="mMeas"><svg viewBox="0 0 24 24"><path d="M4 8v8M20 8v8M4 12h16M7 10l-3 2 3 2M17 10l3 2-3 2"/></svg><span class="tip">أداة القياس  M</span></label>
+      <label class="tb" for="mDraw"><svg viewBox="0 0 24 24"><path d="M12 3 5 20l7-4 7 4z"/></svg><span class="tip">رسم وتعديل النقاط  P</span></label>
+      <span style="width:28px;height:1px;background:rgba(255,255,255,.15);margin:6px 0"></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-6 8-9s5-6 8-7"/></svg><span class="tip">منحنى  B</span></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 7l8 5-8 5M20 7l-8 5 8 5"/></svg><span class="tip">مرآة  F</span></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="8.5" y="8.5" width="7" height="7" rx="1" stroke-dasharray="2 2"/></svg><span class="tip">هامش الخياطة  S</span></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><path d="M12 4v6M8 10h8l-4 8z"/></svg><span class="tip">علامة قص  N</span></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><path d="M6 12h12M15 8l4 4-4 4"/></svg><span class="tip">اتجاه القماش  G</span></span>
+      <span style="flex:1"></span>
+      <span class="tb"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-7 7"/></svg><span class="tip">إضافة صورة  I</span></span>
+    </aside>
+
+    <!-- المنتصف: اللوحة -->
+    <main style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:18px;padding:12px 20px;flex-wrap:wrap">
+        <span class="step s1"><i>١</i>ارفعي الصورة</span><span style="color:#CFCAC0">←</span>
+        <span class="step s2"><i>٢</i>عايري المقياس</span><span style="color:#CFCAC0">←</span>
+        <span class="step s3"><i>٣</i>قيسي</span><span style="color:#CFCAC0">←</span>
+        <span class="step s4"><i>٤</i>ارسمي وعدّلي</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;padding:0 20px 10px;flex-wrap:wrap">
+        <span class="pill" style="background:#EEF0FF;color:#312E81">⌖ التقاط ✓</span>
+        <span class="pill" style="background:#EEF0FF;color:#312E81">▦ شبكة ١ سم ✓</span>
+        <span class="pill" style="background:#EEF0FF;color:#312E81">⟂ توجيه ✓</span>
+        <span class="pill" style="background:#fff;color:#5E5C69;box-shadow:0 1px 4px rgba(28,31,51,.12)">الوحدة: سم ▾</span>
+        <span style="flex:1"></span>
+        <span class="pill" style="background:#fff;color:#5E5C69;box-shadow:0 1px 4px rgba(28,31,51,.12)">أمام ▾ القطعة الحالية</span>
+      </div>
+      <div style="position:relative;flex:1 1 auto;margin:0 20px;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(28,31,51,.06),0 8px 24px rgba(28,31,51,.08);background:#CDBFA8;display:flex;align-items:center">
+        <svg viewBox="0 0 760 700" style="width:100%;height:100%;display:block;min-height:600px" role="img" aria-label="صورة باترون ورقي بجانب ورقة A4 مع قياسات">
+          <defs>
+            <linearGradient id="tbl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CDB9"/><stop offset="1" stop-color="#C4B59D"/></linearGradient>
+            <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9D7AE"/><stop offset="1" stop-color="#DCC590"/></linearGradient>
+            <filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="2" dy="5" stdDeviation="5" flood-color="#3a2f1f" flood-opacity=".32"/></filter>
+            <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M19 0H0V19" fill="none" stroke="#fff" stroke-opacity=".13"/></pattern>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M1 1 7 4 1 7" fill="none" stroke="#4338CA" stroke-width="1.4"/></marker>
+          </defs>
+          <!-- الصورة (طبقة مرجعية) -->
+          <rect width="760" height="700" fill="url(#tbl)"/>
+          <rect width="760" height="700" fill="url(#grid)"/>
+          <g filter="url(#sh)" transform="rotate(-1.2 140 200)">
+            <rect x="40" y="60" width="200" height="283" fill="#FBFAF7"/>
+            <text x="140" y="205" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="15" fill="#B8B3A8">A4 · ٢١٠×٢٩٧ مم</text>
+          </g>
+          <g filter="url(#sh)">
+            <path d="M 330 150 C 330 125 345 112 370 108 L 505 138 C 530 190 515 250 500 300 L 520 570 L 330 580 Z" fill="url(#kraft)"/>
+          </g>
+          <path d="M 330 150 C 330 125 345 112 370 108 L 505 138 C 530 190 515 250 500 300 L 520 570 L 330 580 Z" fill="none" stroke="#7A6A48" stroke-width="1.2"/>
+          <path d="M 395 520 V 400" stroke="#7A6A48" stroke-width="1.4"/><path d="M 389 412 395 398 401 412" fill="none" stroke="#7A6A48" stroke-width="1.4"/>
+          <text x="430" y="470" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="16" fill="#7A6A48" font-weight="600">أمام ×٢</text>
+
+          <!-- وضع المعايرة -->
+          <g class="g-cal">
+            <rect x="38" y="58" width="204" height="287" fill="none" stroke="#4338CA" stroke-width="2" stroke-dasharray="8 6" class="walk" transform="rotate(-1.2 140 200)"/>
+            <line x1="32" y1="64" x2="32" y2="345" stroke="#4338CA" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <circle cx="40" cy="60" r="7" fill="#fff" stroke="#4338CA" stroke-width="3"/><circle cx="40" cy="60" r="6" fill="none" stroke="#4338CA" class="png"/>
+            <circle cx="39" cy="342" r="7" fill="#fff" stroke="#4338CA" stroke-width="3"/><circle cx="39" cy="342" r="6" fill="none" stroke="#4338CA" class="png"/>
+            <g transform="translate(60,196)"><rect x="-52" y="-16" width="104" height="32" rx="10" fill="#1C1F33"/><text x="0" y="6" text-anchor="middle" font-family="Alexandria" font-size="15" fill="#F6C945" font-weight="700">٢٩٫٧ سم</text></g>
+            <path d="M 262 330 L 262 60" stroke="none"/>
+          </g>
+
+          <!-- وضع القياس -->
+          <g class="g-meas">
+            <g class="dm"><line x1="300" y1="108" x2="300" y2="580" stroke="#4338CA" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+              <g transform="translate(300,344)"><rect x="-70" y="-14" width="0" height="0"/></g>
+              <g transform="translate(272,344) rotate(-90)"><rect x="-58" y="-15" width="116" height="30" rx="9" fill="#4338CA"/><text x="0" y="6" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="14" fill="#fff" font-weight="600">الطول ٤٩٫٦ سم</text></g></g>
+            <g class="dm dm2"><line x1="330" y1="300" x2="500" y2="300" stroke="#E11D74" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)" style="stroke:#E11D74"/>
+              <g transform="translate(415,276)"><rect x="-62" y="-14" width="124" height="28" rx="9" fill="#E11D74"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="14" fill="#fff" font-weight="600">عرض الصدر ١٧٫٩ سم</text></g></g>
+            <g class="dm dm3"><line x1="370" y1="98" x2="505" y2="128" stroke="#0E8F6B" stroke-width="2" style="stroke:#0E8F6B"/>
+              <circle cx="370" cy="108" r="5" fill="#0E8F6B"/><circle cx="505" cy="138" r="5" fill="#0E8F6B"/>
+              <g transform="translate(468,86)"><rect x="-64" y="-14" width="128" height="28" rx="9" fill="#0E8F6B"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="14" fill="#fff" font-weight="600">طول الكتف ١٤٫٥ سم</text></g></g>
+            <g class="dm dm4"><path d="M 505 138 C 530 190 515 250 500 300" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round" style="stroke:#D97706"/>
+              <circle cx="505" cy="138" r="5" fill="#D97706"/><circle cx="523" cy="200" r="4.5" fill="#fff" stroke="#D97706" stroke-width="2"/><circle cx="500" cy="300" r="5" fill="#D97706"/>
+              <g transform="translate(616,214)"><rect x="-78" y="-26" width="156" height="52" rx="10" fill="#D97706"/><text x="0" y="-3" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="14" fill="#fff" font-weight="600">فتحة الإبط (منحنى)</text><text x="0" y="16" text-anchor="middle" font-family="Alexandria" font-size="15" fill="#fff" font-weight="700">١٧٫٣ سم</text></g></g>
+            <g><circle cx="440" cy="300" r="0"/></g>
+          </g>
+
+          <!-- وضع الرسم -->
+          <g class="g-draw">
+            <path d="M 322 142 C 322 116 340 102 368 98 L 512 130 C 540 190 524 252 508 300 L 530 580 L 322 592 Z" fill="none" stroke="#4338CA" stroke-width="1.6" stroke-dasharray="6 5" class="walk"/>
+            <path d="M 330 150 C 330 125 345 112 370 108 L 505 138 C 530 190 515 250 500 300 L 520 570 L 330 580 Z" fill="rgba(67,56,202,.08)" stroke="#4338CA" stroke-width="2.2"/>
+            <g stroke="#4338CA" stroke-width="1.2"><line x1="505" y1="138" x2="528" y2="170"/><line x1="500" y1="300" x2="512" y2="262"/></g>
+            <circle cx="528" cy="170" r="4.5" fill="#fff" stroke="#4338CA" stroke-width="2"/><circle cx="512" cy="262" r="4.5" fill="#fff" stroke="#4338CA" stroke-width="2"/>
+            <g fill="#fff" stroke="#4338CA" stroke-width="2"><rect x="325" y="145" width="9" height="9"/><rect x="365" y="103" width="9" height="9"/><rect x="496" y="296" width="9" height="9"/><rect x="515" y="565" width="9" height="9"/><rect x="325" y="575" width="9" height="9"/></g>
+            <rect x="500" y="133" width="11" height="11" fill="#4338CA" stroke="#fff" stroke-width="2"/><circle cx="505" cy="138" r="14" fill="none" stroke="#4338CA" class="png"/>
+            <g transform="translate(590,98)"><rect x="-66" y="-14" width="132" height="28" rx="9" fill="#1C1F33"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="13" fill="#fff">نقطة الكتف · ١٤٫٥ سم</text></g>
+            <g transform="translate(222,596)"><rect x="-70" y="-14" width="140" height="28" rx="9" fill="#EEF0FF"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="13" fill="#312E81" font-weight="600">هامش الخياطة ١ سم</text></g>
+          </g>
+        </svg>
+
+        <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:20px;background:rgba(255,255,255,.88);background-image:repeating-linear-gradient(to left,#8A8794 0 1px,transparent 1px 19px);background-size:19px 8px;background-repeat:repeat-x;background-position:right bottom;border-bottom:1px solid #D9D4CA"></div>
+        <div aria-hidden="true" style="position:absolute;top:0;bottom:0;right:0;width:20px;background:rgba(255,255,255,.88);background-image:repeating-linear-gradient(to bottom,#8A8794 0 1px,transparent 1px 19px);background-size:8px 19px;background-repeat:repeat-y;background-position:left top;border-left:1px solid #D9D4CA"></div>
+        <div style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 6px 18px rgba(28,31,51,.18)">
+          <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;background:#4338CA;color:#fff;font-weight:600;font-size:14px">أمام</span>
+          <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:#5E5C69">خلف</span>
+          <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:#5E5C69">كم</span>
+          <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;font-weight:600;font-size:14px;color:#4338CA">＋ قطعة</span>
+        </div>
+        <span class="pill" style="position:absolute;right:30px;bottom:14px;background:#fff;color:#1C1F33;box-shadow:0 2px 8px rgba(28,31,51,.12)">س ٢٦٫٥ · ص ١٤٫٥ سم</span>
+        <!-- تلميح عائم -->
+        <div style="position:absolute;right:34px;top:34px;display:flex;flex-direction:column;gap:8px;max-width:300px">
+          <div class="h-cal" style="background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(28,31,51,.14);font-size:15px;line-height:1.7"><strong>اسحبي النقطتين</strong> على طرفي ورقة A4 (أو أي مسافة تعرفينها) واكتبي طولها. بعدها كل قياس بيطلع بالسنتيمتر.</div>
+          <div class="h-meas" style="background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(28,31,51,.14);font-size:15px;line-height:1.7"><strong>اضغطي نقطتين</strong> لقياس مستقيم، أو تابعي الضغط على طول المنحنى لقياس طوله. سمّي القياس وتحفظ مع المستند.</div>
+          <div class="h-draw" style="background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(28,31,51,.14);font-size:15px;line-height:1.7"><strong>اسحبي أي نقطة</strong> أو ذراع المنحنى. الصورة تبقى خلفية مقفولة، والهامش المنقّط يتبع الخط.</div>
+        </div>
+
+        <!-- شريط الحالة -->
+        <div style="position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill" style="background:#E7F6EC;color:#14653A">✓ معايَر · دقة ±١٫٥٪</span>
+          <span class="pill" style="background:#fff;color:#1C1F33;box-shadow:0 2px 8px rgba(28,31,51,.12)">١٠٠٪ · −  +</span>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </main>
+
+    <!-- يسار: اللوحة الجانبية -->
+    <aside aria-label="اللوحة" style="width:330px;flex:0 0 330px;background:#fff;box-shadow:-1px 0 0 #E6E2DA;padding:18px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+      <div class="p-cal">
+        <h2 style="margin:0 0 10px;font-family:Alexandria,sans-serif;font-size:19px">معايرة الصورة</h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px">المسافة الحقيقية بين النقطتين
+            <span style="display:flex;align-items:center;justify-content:space-between;min-height:48px;border:1px solid #4338CA;box-shadow:0 0 0 3px rgba(67,56,202,.16);border-radius:12px;padding:0 14px"><b style="font-size:18px">٢٩٫٧</b><span style="color:#5E5C69">سم</span></span></label>
+          <div class="row"><span>ورقة A4 (جاهزة)</span><span class="pill" style="background:#EEF0FF;color:#312E81">استخدم</span></div>
+          <div class="row"><span>مسطرة ٣٠ سم</span><span class="pill" style="background:#EEF0FF;color:#312E81">استخدم</span></div>
+          <div class="row"><span>تصحيح الزاوية (٤ زوايا)</span><span class="pill" style="background:#F7F5F1;color:#5E5C69">اختياري</span></div>
+          <p style="margin:0;font-size:14px;color:#5E5C69;line-height:1.7">صوّري من فوق مباشرة والباترون مسطّح لأعلى دقة. لو الصورة مائلة بنحذّرك.</p>
+          <button class="btn b1">تثبيت المقياس</button>
+        </div>
+      </div>
+
+      <div class="p-meas">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-family:Alexandria,sans-serif;font-size:19px">القياسات (٤)</h2><button class="btn b2" style="min-height:36px;padding:0 12px;font-size:14px">+ قياس</button></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span style="display:flex;align-items:center;gap:8px"><i class="mrk" style="background:#4338CA"></i>الطول</span><b>٤٩٫٦ سم</b></div>
+          <div class="row"><span style="display:flex;align-items:center;gap:8px"><i class="mrk" style="background:#E11D74"></i>عرض الصدر</span><b>١٧٫٩ سم</b></div>
+          <div class="row"><span style="display:flex;align-items:center;gap:8px"><i class="mrk" style="background:#0E8F6B"></i>طول الكتف</span><b>١٤٫٥ سم</b></div>
+          <div class="row"><span style="display:flex;align-items:center;gap:8px"><i class="mrk" style="background:#D97706"></i>فتحة الإبط (منحنى)</span><b>١٧٫٣ سم</b></div>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+          <button class="btn b1">اعتماد كمقاسات لمرنا زياد</button>
+          <button class="btn b2">تصدير القياسات</button>
+        </div>
+      </div>
+
+      <div class="p-draw">
+        <h2 style="margin:0 0 10px;font-family:Alexandria,sans-serif;font-size:19px">النقطة المحددة</h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px">س<span style="min-height:44px;border:1px solid #D9D4CA;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px"><b>٢٦٫٥</b><span style="color:#5E5C69;font-size:13px">سم</span></span></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px">ص<span style="min-height:44px;border:1px solid #D9D4CA;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px"><b>١٤٫٥</b><span style="color:#5E5C69;font-size:13px">سم</span></span></label>
+          </div>
+          <div class="row"><span>نوع النقطة</span><span class="pill" style="background:#EEF0FF;color:#312E81">منحنى ناعم</span></div>
+          <div class="row"><span>هامش الخياطة</span><b>١ سم</b></div>
+          <div class="row"><span>علامة قص هنا</span><span class="pill" style="background:#F7F5F1;color:#5E5C69">إضافة</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:4px;border-top:1px solid #E6E2DA;padding-top:14px">
+        <h3 style="margin:0 0 10px;font-size:16px">الطبقات</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span>🖼 الصورة المرجعية <span style="color:#5E5C69;font-size:13px">(مقفولة)</span></span><span class="pill" style="background:#F7F5F1;color:#5E5C69">شفافية ١٠٠٪</span></div>
+          <div class="row"><span>◻ قطعة: أمام</span><span class="pill" style="background:#E7F6EC;color:#14653A">ظاهرة</span></div>
+          <div class="row"><span>📏 القياسات</span><span class="pill" style="background:#E7F6EC;color:#14653A">ظاهرة</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

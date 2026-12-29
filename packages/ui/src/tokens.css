@@ -50,6 +50,16 @@
   --color-order-delivered-ink: #2b6229;
   --color-late-soft: #fde8e6;
   --color-late-ink: #a3271b;
+  --color-draw-canvas: #fbfaf8;
+  --color-draw-grid-minor: #eef0f7;
+  --color-draw-grid-major: #dadfee;
+  --color-draw-cut: #1c1f33;
+  --color-draw-stitch: #1c1f33;
+  --color-draw-construction: #6b76a8;
+  --color-draw-dart: #b0145c;
+  --color-draw-snap-point: #e11d74;
+  --color-draw-snap-middle: #0e8f6b;
+  --color-draw-snap-align: #d97706;
   --font-sans: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --font-latin: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --text-*: initial;
@@ -133,6 +143,89 @@
   font-family: var(--font-alexandria, "Alexandria"), var(--font-sans);
 }
 /* END GENERATED WORKSHOP */
+
+/*
+ * Pattern editor themes (#550): apply only inside data-editor-theme="dark" or "light", also on <body> for its menus and dialogs.
+ * Generated from the "editor" group of tokens.json.
+ */
+/* BEGIN GENERATED EDITOR */
+[data-editor-theme="dark"] {
+  --color-background: #1f2127;
+  --color-surface: #2a2d34;
+  --color-surface-hover: #33363e;
+  --color-line: #3e424c;
+  --color-border: #8b91a0;
+  --color-text: #ecedf2;
+  --color-muted: #a3a9b7;
+  --color-primary: #979cff;
+  --color-primary-hover: #b4b8ff;
+  --color-on-primary: #12142b;
+  --color-primary-soft: #34375a;
+  --color-accent: #ff8a5b;
+  --color-on-accent: #12142b;
+  --color-accent-soft: #4a3128;
+  --color-saffron: #7a4a1e;
+  --color-success: #7fd69b;
+  --color-warning: #f0be6a;
+  --color-danger: #ff9a8f;
+  --color-focus: #979cff;
+  --color-info: #979cff;
+  --color-success-soft: #24402f;
+  --color-warning-soft: #46381e;
+  --color-danger-soft: #4c2b2a;
+  --color-draw-canvas: #383b43;
+  --color-draw-grid-minor: #40444d;
+  --color-draw-grid-major: #4a4e58;
+  --color-draw-cut: #f4f2ec;
+  --color-draw-stitch: #f4f2ec;
+  --color-draw-construction: #a3abdf;
+  --color-draw-dart: #ff6ba5;
+  --color-draw-snap-point: #ff5c9c;
+  --color-draw-snap-middle: #4cc9a0;
+  --color-draw-snap-align: #f5a142;
+  color-scheme: dark;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+[data-editor-theme="light"] {
+  --color-background: #e6e3dd;
+  --color-surface: #f7f6f3;
+  --color-surface-hover: #edebe6;
+  --color-line: #d9d5cc;
+  --color-border: #7e7c8a;
+  --color-text: #1c1f33;
+  --color-muted: #5e5c69;
+  --color-primary: #4338ca;
+  --color-primary-hover: #312e81;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e4e3fb;
+  --color-accent: #e4572e;
+  --color-on-accent: #12142b;
+  --color-accent-soft: #ffede6;
+  --color-saffron: #ff8a5b;
+  --color-success: #2b6229;
+  --color-warning: #7a4a00;
+  --color-danger: #a3271b;
+  --color-focus: #4338ca;
+  --color-info: #4338ca;
+  --color-success-soft: #e4f1e2;
+  --color-warning-soft: #fff2d6;
+  --color-danger-soft: #fde8e6;
+  --color-draw-canvas: #fbfaf8;
+  --color-draw-grid-minor: #eef0f7;
+  --color-draw-grid-major: #dadfee;
+  --color-draw-cut: #1c1f33;
+  --color-draw-stitch: #1c1f33;
+  --color-draw-construction: #6b76a8;
+  --color-draw-dart: #b0145c;
+  --color-draw-snap-point: #e11d74;
+  --color-draw-snap-middle: #0e8f6b;
+  --color-draw-snap-align: #d97706;
+  color-scheme: light;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+/* END GENERATED EDITOR */
 
 /* Utilities for the token groups Tailwind has no theme namespace for. */
 @utility z-popover {
