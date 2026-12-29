@@ -248,3 +248,23 @@ test("admin lists: users, fabrics and rules are cards at 390 px, fabrics sort by
     expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   }
 });
+
+/** Issue #560: a measurement grid stays a table at 390 px; it scrolls inside its box and the measurement column stays in view. */
+test("size grid: scrolls inside its box at 390 px with the measurement column in view", async ({
+  page,
+}, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(90_000);
+  await signInAsAdmin(page, t, prefix);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${prefix}/admin/sizes`);
+  const rowHeader = page.getByRole("rowheader", { name: t.measurements.labels.waist, exact: true });
+  await rowHeader.scrollIntoViewIfNeeded();
+  await expect(rowHeader).toBeVisible();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+  await rowHeader.evaluate((th) => {
+    const box = th.closest("table")?.parentElement;
+    if (box) box.scrollLeft = (getComputedStyle(box).direction === "rtl" ? -1 : 1) * 10_000;
+  });
+  await expect(rowHeader).toBeInViewport();
+});

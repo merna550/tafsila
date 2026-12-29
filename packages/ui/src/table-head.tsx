@@ -113,7 +113,7 @@ export function TableHead<Row>({
               className={cx(
                 "whitespace-nowrap border-b border-line px-4 py-2 text-sm font-semibold text-muted",
                 alignClass(column),
-                column.sticky && "sticky start-0 bg-background",
+                column.sticky && "sticky start-0 z-10 bg-background",
               )}
             >
               {sort && column.sortValue ? <SortHeader column={column} sort={sort} /> : column.header}
