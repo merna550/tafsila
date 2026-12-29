@@ -1,6 +1,6 @@
 /** Runs the pattern engine for the version routes: builds the engine options from the stored inputs, times the run and refuses `fail` reports (decision 236, item 4). */
 import { ENGINE_VERSION, generatePattern } from "@tafsila/engine";
-import type { DesignSpec, EaseProfile, Measurements, PatternResult } from "@tafsila/schemas";
+import type { DesignSpec, EaseProfile, Measurements, PatternResult, PatternVersion } from "@tafsila/schemas";
 import type { Clock } from "../ports/clock";
 import { PatternInvalidError } from "./errors";
 
@@ -12,6 +12,22 @@ export interface PatternInputs {
   readonly easeProfile: EaseProfile;
   /** Seam allowance, fabric width and the client label snapshot. */
   readonly options: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * The engine inputs stored on a version.
+ *
+ * @param version - The stored version.
+ * @returns Its spec, measurements snapshot, labels and options.
+ */
+export function storedInputs(version: PatternVersion): PatternInputs {
+  return {
+    spec: version.spec,
+    measurements: version.measurements,
+    sizeLabel: version.sizeLabel ?? "unknown",
+    easeProfile: version.easeProfile,
+    options: version.options,
+  };
 }
 
 /** The outcome of one engine run. */
