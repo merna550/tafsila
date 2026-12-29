@@ -259,6 +259,7 @@ test("size grid: scrolls inside its box at 390 px with the measurement column in
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${prefix}/admin/sizes`);
   const rowHeader = page.getByRole("rowheader", { name: t.measurements.labels.waist, exact: true });
+  await rowHeader.scrollIntoViewIfNeeded();
   await expect(rowHeader).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await rowHeader.evaluate((th) => {
