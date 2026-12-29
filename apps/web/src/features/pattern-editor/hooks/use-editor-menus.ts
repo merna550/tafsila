@@ -9,9 +9,13 @@ import type { NodeActions } from "./use-node-actions";
 
 /** What the entries call outside the store. */
 export interface MenuActions extends NodeActions {
+  /** Saves now. */
+  readonly save: () => void;
+  /** Opens the versions of the drawing. */
+  readonly openVersions: () => void;
   /** Opens the export dialog. */
   readonly openExport: () => void;
-  /** Goes back to the version, after asking when there are unsaved edits. */
+  /** Saves and goes back to the version; asks when saving failed. */
   readonly leave: () => void;
   /** Zooms in one step. */
   readonly zoomIn: () => void;
@@ -111,7 +115,6 @@ function useViewItems(t: Translate, actions: MenuActions, theme: EditorTheme): M
  */
 export function useEditorMenus(actions: MenuActions, theme: EditorTheme): readonly EditorMenu[] {
   const t = useTranslations("patternEditor.menu");
-  const soon = useTranslations("patternEditor")("soon", { name: t("save") });
   const editItems = useEditItems(t, actions);
   const viewItems = useViewItems(t, actions, theme);
   /**
@@ -124,7 +127,8 @@ export function useEditorMenus(actions: MenuActions, theme: EditorTheme): readon
     {
       key: "file",
       items: [
-        { key: "save", label: soon, disabled: true, onSelect: nothing },
+        { key: "save", label: t("save"), shortcut: "Ctrl+S", onSelect: actions.save },
+        { key: "versions", label: t("versions"), onSelect: actions.openVersions },
         { key: "export", label: t("export"), onSelect: actions.openExport },
         { key: "leave", label: t("leave"), onSelect: actions.leave, startsGroup: true },
       ],

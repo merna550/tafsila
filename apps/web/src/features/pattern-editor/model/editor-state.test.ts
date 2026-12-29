@@ -1,13 +1,11 @@
-import { createHistory, execute, undo } from "@tafsila/pattern-document";
 import type { PatternDocument } from "@tafsila/schemas";
 import { squareDocument } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
 import {
   hasSameLines,
-  isDirty,
+  isDrawnByOtherEngine,
   isEditedByHand,
   keepSelection,
-  moveCommand,
   newNodeId,
   nudgeCommand,
 } from "./editor-state";
@@ -27,20 +25,18 @@ describe("keepSelection", () => {
 });
 
 describe("unsaved and edited", () => {
-  it("is dirty after an edit and clean again after its undo", () => {
-    const start = createHistory(squareDocument);
-    const edited = execute(start, moveCommand({ pieceId, nodeId: "top-right" }, "node", { x: 220, y: 0 }));
-    expect(isDirty(null, null)).toBe(false);
-    expect(isDirty(start, squareDocument)).toBe(false);
-    expect(isDirty(edited, squareDocument)).toBe(true);
-    expect(isDirty(undo(edited), squareDocument)).toBe(false);
-  });
-
   it("knows a drawing that left its design", () => {
     const origin = { kind: "engine", engineVersion: "1", createdFrom: "x", detached: false } as const;
     const doc: PatternDocument = { ...squareDocument, origin };
     expect(isEditedByHand(doc)).toBe(false);
     expect(isEditedByHand({ ...doc, origin: { ...origin, detached: true } })).toBe(true);
+  });
+
+  it("knows a drawing made by another engine than its version", () => {
+    const origin = { kind: "engine", engineVersion: "2", createdFrom: "x", detached: false } as const;
+    expect(isDrawnByOtherEngine({ ...squareDocument, origin }, "2")).toBe(false);
+    expect(isDrawnByOtherEngine({ ...squareDocument, origin }, "1")).toBe(true);
+    expect(isDrawnByOtherEngine(squareDocument, "1")).toBe(false);
   });
 });
 

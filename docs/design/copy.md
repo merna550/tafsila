@@ -83,6 +83,8 @@ Every user-facing string lives in `apps/web/messages/ar.json` and `en.json`. Bot
 | node / corner / smooth             | نقطة / زاوية / ملساء                               | node / corner / smooth              |
 | snap / grid                        | التقاط / شبكة                                      | snap / grid                         |
 | edited by hand                     | معدّل يدويًا                                       | edited by hand                      |
+| versions of the drawing (editor)   | نسخ الرسم                                          | versions of the drawing             |
+| kept by you / automatic (version)  | محفوظة يدويًا / تلقائية                            | kept by you / automatic             |
 | coming later (tool not built yet)  | قريبًا                                             | Soon                                |
 
 ### PDF (A4 print file, `packages/export/src/pdf/strings.ts`)

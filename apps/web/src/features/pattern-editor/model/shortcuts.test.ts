@@ -25,6 +25,12 @@ describe("shortcutOf", () => {
     }
   });
 
+  it("saves with Ctrl+S or Cmd+S on any layout", () => {
+    expect(shortcutOf(press("KeyS", { key: "س", ctrlKey: true }))).toEqual({ type: "save" });
+    expect(shortcutOf(press("KeyS", { metaKey: true }))).toEqual({ type: "save" });
+    expect(shortcutOf(press("KeyS", { ctrlKey: true, shiftKey: true }))).toBeNull();
+  });
+
   it("moves 1 mm with an arrow and 10 mm with Shift", () => {
     expect(shortcutOf(press("ArrowRight"))).toEqual({ type: "nudge", dx: 1, dy: 0 });
     expect(shortcutOf(press("ArrowUp", { shiftKey: true }))).toEqual({ type: "nudge", dx: 0, dy: -10 });

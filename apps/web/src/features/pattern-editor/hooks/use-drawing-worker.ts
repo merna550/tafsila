@@ -1,6 +1,6 @@
 "use client";
 /** Hook that keeps the cut lines and the report in step with the document: the worker draws what changed. */
-import type { DocumentPiece } from "@tafsila/schemas";
+import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
 import { useEffect } from "react";
 import { clientApiError } from "@/shared/api";
 import { useApiErrorHandler } from "@/shared/error-display";
@@ -18,11 +18,11 @@ import { useEditorStore, type EditorState } from "./use-editor-store";
  */
 function pieceFollower(run: EditorClient["run"]): (state: EditorState) => void {
   let asked = new Map<string, DocumentPiece>();
-  let openedVersion: string | null = null;
-  return ({ history, opened, draft, versionId, setDrawing }) => {
+  let askedFor: PatternDocument | null = null;
+  return ({ history, opened, draft, setDrawing }) => {
     if (!history || !opened) return;
-    if (versionId !== openedVersion) {
-      openedVersion = versionId;
+    if (opened !== askedFor) {
+      askedFor = opened;
       asked = new Map(opened.pieces.map((piece) => [piece.id, piece]));
     }
     for (const piece of shownPieces(history.present, draft)) {

@@ -1,12 +1,12 @@
 /** Public entry of the pattern document entity: opening, autosaving and versions of an edited pattern (FR-EDIT-04). */
-export { type AutosaveState } from "./autosave";
-export { useAutosave, type AutosaveResult, type AutosaveTarget } from "./hooks/use-autosave";
+export { isDocumentConflict, type AutosaveState } from "./autosave";
+export { useAutosave } from "./hooks/use-autosave";
 export {
-  useCreatePatternDocument,
+  fetchPatternDocument,
+  useDeletePatternDocumentVersion,
   useKeepPatternDocumentVersion,
-  usePatternDocument,
   usePatternDocumentVersions,
   useRestorePatternDocumentVersion,
+  useVersionDocument,
   type OpenedPatternDocument,
-  type RestoreInput,
 } from "./hooks/use-pattern-documents";

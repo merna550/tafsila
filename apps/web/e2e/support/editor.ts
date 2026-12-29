@@ -1,5 +1,6 @@
 /** Helpers of the pattern editor e2e (issue #550): the API answers of one saved dress, and the places of nodes on screen. */
 import { expect, type Locator, type Page } from "@playwright/test";
+import { answerDocuments, createDocumentStore, type DocumentStore } from "./document-store";
 import { rectanglePattern, seedDress, sizeM } from "@tafsila/test-fixtures";
 
 /** Ids the dev page of the editor asks for. */
@@ -37,6 +38,15 @@ const DESIGN = {
   updatedAt: NOW,
 };
 
+/**
+ * The stored drawing of the saved dress.
+ *
+ * @returns An empty store: the editor makes the drawing.
+ */
+export function createEditorStore(): DocumentStore {
+  return createDocumentStore(VERSION_ID, EDITOR_TITLE);
+}
+
 /** A place on screen. */
 export interface ScreenPoint {
   /** Across. */
@@ -50,11 +60,17 @@ export interface ScreenPoint {
  *
  * @param page - The page.
  * @param locale - Language of the route.
+ * @param store - The stored drawing; tests that look at it or share it between two pages pass their own.
  * @returns The canvas.
  */
-export async function openEditor(page: Page, locale: string): Promise<Locator> {
+export async function openEditor(
+  page: Page,
+  locale: string,
+  store: DocumentStore = createEditorStore(),
+): Promise<Locator> {
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.startsWith("/api/pattern-documents")) return answerDocuments(store, route);
     if (path.includes("/versions/"))
       return route.fulfill({ json: { version: VERSION, pattern: rectanglePattern, engineChanged: false } });
     if (path.includes("/designs/"))
@@ -118,4 +134,28 @@ export async function dragNode(page: Page, node: Locator, by: ScreenPoint): Prom
   await page.mouse.down();
   await page.mouse.move(x + by.x, y + by.y, { steps: 30 });
   await page.mouse.up();
+}
+
+/**
+ * Waits for a status of saving.
+ *
+ * @param page - The page.
+ * @param status - The status.
+ */
+export async function expectStatus(page: Page, status: string): Promise<void> {
+  await expect(page.getByTestId("editor-save-status")).toHaveAttribute("data-status", status, {
+    timeout: 15_000,
+  });
+}
+
+/**
+ * Moves the first node of a piece 10 mm with the keyboard.
+ *
+ * @param page - The page.
+ * @param pieceId - The piece.
+ */
+export async function nudgeNode(page: Page, pieceId: string): Promise<void> {
+  const nodes = await editNodesOf(page, pieceId);
+  await nodes.nth(2).focus();
+  await page.keyboard.press("Shift+ArrowUp");
 }

@@ -1,11 +1,11 @@
 "use client";
-/** Hooks that open and create stored pattern documents and work with their versions (FR-EDIT-04, ADR-549). */
+/** Calls and hooks that open stored pattern documents and work with their versions (FR-EDIT-04, ADR-549). */
 import { openPatternDocument } from "@tafsila/pattern-document";
 import {
   patternDocumentDetailSchema,
+  patternDocumentPageSchema,
   patternDocumentVersionListSchema,
   patternDocumentVersionSchema,
-  type CreatePatternDocumentInput,
   type PatternDocument,
   type PatternDocumentDetail,
   type PatternDocumentVersion,
@@ -17,8 +17,12 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
+import { z } from "zod";
 import { apiRequest } from "@/shared/api";
 import { patternDocumentKeys } from "../pattern-document-keys";
+
+/** Fail at once without a network instead of waiting for it: the page is locked while one of these runs. */
+const NETWORK_MODE = "always";
 
 /** A stored document, checked and brought to this app's format. */
 export type OpenedPatternDocument = Omit<PatternDocumentDetail, "document"> & {
@@ -38,39 +42,50 @@ export function openDetail(detail: PatternDocumentDetail): OpenedPatternDocument
 }
 
 /**
- * Opens a document for editing. It is read once and never refreshed behind the user's back: from then on the page holds
- * the newest state and autosave sends it. Every visit reads it again.
+ * Reads a stored document as it is now.
  *
  * @param id - Document id.
- * @returns The query.
+ * @returns The document.
+ * @throws {ApiError} When it cannot be read.
  */
-export function usePatternDocument(id: string): UseQueryResult<OpenedPatternDocument> {
-  return useQuery({
-    queryKey: patternDocumentKeys.detail(id),
-    queryFn: async ({ signal }) =>
-      openDetail(
-        await apiRequest(`/pattern-documents/${id}`, { schema: patternDocumentDetailSchema, signal }),
-      ),
-    staleTime: Infinity,
-    gcTime: 0,
-  });
+export async function fetchPatternDocument(id: string): Promise<OpenedPatternDocument> {
+  return openDetail(await apiRequest(`/pattern-documents/${id}`, { schema: patternDocumentDetailSchema }));
 }
 
 /**
- * Creates a document from a saved pattern version, from a drawing, or as a copy.
+ * Finds the drawing made from a pattern version, or makes it. Looking first means that a call whose answer was lost can
+ * be made again without a second drawing.
  *
- * @returns The mutation.
+ * @param versionId - Pattern version id.
+ * @returns The drawing that was changed last.
+ * @throws {ApiError} When it can be neither read nor made.
  */
-export function useCreatePatternDocument(): UseMutationResult<
-  PatternDocumentDetail,
-  Error,
-  CreatePatternDocumentInput
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body: CreatePatternDocumentInput) =>
-      apiRequest("/pattern-documents", { method: "POST", body, schema: patternDocumentDetailSchema }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: patternDocumentKeys.lists }),
+export async function openVersionDocument(versionId: string): Promise<OpenedPatternDocument> {
+  const { items } = await apiRequest("/pattern-documents", {
+    query: { sourceVersionId: versionId, limit: 1 },
+    schema: patternDocumentPageSchema,
+  });
+  if (items[0]) return fetchPatternDocument(items[0].id);
+  const body = { versionId };
+  return openDetail(
+    await apiRequest("/pattern-documents", { method: "POST", body, schema: patternDocumentDetailSchema }),
+  );
+}
+
+/**
+ * Opens the drawing of a pattern version for editing. It is read once and never refreshed behind the user's back: from
+ * then on the page holds the newest state and autosave sends it. Every visit reads it again. The request is not cancelled
+ * with the page, because a cancelled one could still make the drawing.
+ *
+ * @param versionId - Pattern version id.
+ * @returns The query.
+ */
+export function useVersionDocument(versionId: string): UseQueryResult<OpenedPatternDocument> {
+  return useQuery({
+    queryKey: patternDocumentKeys.ofVersion(versionId),
+    queryFn: () => openVersionDocument(versionId),
+    staleTime: Infinity,
+    gcTime: 0,
   });
 }
 
@@ -101,6 +116,7 @@ export function useKeepPatternDocumentVersion(
 ): UseMutationResult<PatternDocumentVersion, Error, number> {
   const queryClient = useQueryClient();
   return useMutation({
+    networkMode: NETWORK_MODE,
     mutationFn: (baseRevision: number) =>
       apiRequest(`/pattern-documents/${id}/versions`, {
         method: "POST",
@@ -131,6 +147,7 @@ export function useRestorePatternDocumentVersion(
 ): UseMutationResult<OpenedPatternDocument, Error, RestoreInput> {
   const queryClient = useQueryClient();
   return useMutation({
+    networkMode: NETWORK_MODE,
     mutationFn: async ({ versionId, baseRevision }: RestoreInput) =>
       openDetail(
         await apiRequest(`/pattern-documents/${id}/versions/${versionId}/restore`, {
@@ -144,5 +161,24 @@ export function useRestorePatternDocumentVersion(
         queryClient.invalidateQueries({ queryKey: patternDocumentKeys.lists }),
         queryClient.invalidateQueries({ queryKey: patternDocumentKeys.versions(id) }),
       ]),
+  });
+}
+
+/**
+ * Deletes one version. The server never deletes the first one.
+ *
+ * @param id - Document id.
+ * @returns The mutation; its variable is the version id.
+ */
+export function useDeletePatternDocumentVersion(id: string): UseMutationResult<undefined, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: NETWORK_MODE,
+    mutationFn: (versionId: string) =>
+      apiRequest(`/pattern-documents/${id}/versions/${versionId}`, {
+        method: "DELETE",
+        schema: z.undefined(),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: patternDocumentKeys.versions(id) }),
   });
 }

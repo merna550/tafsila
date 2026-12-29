@@ -8,7 +8,7 @@
    - `STRUCT_OPEN_PATH`, `STRUCT_SELF_INTERSECTION` and `STRUCT_MISSING_SA` refuse the export and name the piece.
    - Any other failure is listed, and a second press exports anyway.
    - A generated pattern keeps the old rule: any failure refuses. This refines [ADR-548](548-pattern-document-core.md), which left the choice to the exporter.
-2. **Nothing is saved yet.** The storage of [#549](549-pattern-document-storage.md) was built at the same time and is not connected to the screen. The status bar says "Not saved", a notice says to export first, Save is a disabled button marked "Soon", and leaving by the back button, the File menu, closing or reloading asks first.
+2. _(Replaced by [decision 575](575-editor-saving.md): the drawing is saved.)_ **Nothing is saved yet.** The storage of [#549](549-pattern-document-storage.md) was built at the same time and is not connected to the screen. The status bar says "Not saved", a notice says to export first, Save is a disabled button marked "Soon", and leaving by the back button, the File menu, closing or reloading asks first.
 3. **An edited export says so.** After the first geometry edit "(معدّل)" or "(edited)" is added to the title, and so to the cover, the footer and the file name.
 4. **First geometry edit:** one message, then a badge "Edited by hand". Undoing back to the start removes the badge. Moving a whole piece is not a geometry edit.
 5. **Shortcuts read the physical key** (`event.code`), because V and A type other letters on an Arabic keyboard. Undo is Ctrl or Cmd+Z; redo is Ctrl or Cmd+Shift+Z, or Ctrl+Y. Arrows move the selection 1 mm, with Shift 10 mm.

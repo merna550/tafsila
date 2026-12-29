@@ -26,9 +26,9 @@ export interface EditorDraft {
 
 /** The data of the store. */
 interface EditorData {
-  /** The version the document was opened from, or null before it is open. */
-  readonly versionId: string | null;
-  /** The document as it was opened. */
+  /** Id of the stored document, or null before it is open. */
+  readonly documentId: string | null;
+  /** The document as it was opened; another one after a restore. */
   readonly opened: PatternDocument | null;
   /** The document with its undo and redo steps. */
   readonly history: EditorHistory | null;
@@ -52,8 +52,8 @@ interface EditorData {
 
 /** The store. */
 export interface EditorState extends EditorData {
-  /** Starts with a document. */
-  readonly open: (versionId: string, answer: EditorAnswers["open"]) => void;
+  /** Starts with a document, or goes on with another state of it. The tool, the grid and snapping stay as they are. */
+  readonly open: (documentId: string, doc: PatternDocument, answer: EditorAnswers["open"]) => void;
   /** Forgets everything, when the screen closes. */
   readonly reset: () => void;
   /** Applies one edit and records it. */
@@ -82,7 +82,7 @@ export interface EditorState extends EditorData {
 
 /** The store before a document is open. */
 const EMPTY: EditorData = {
-  versionId: null,
+  documentId: null,
   opened: null,
   history: null,
   drawings: {},
@@ -114,14 +114,16 @@ function stepHistory(
 /** The store hook. */
 export const useEditorStore = create<EditorState>((set) => ({
   ...EMPTY,
-  open: (versionId, { doc, pieces, report, scene }) =>
+  open: (documentId, doc, { pieces, report, scene }) =>
     set({
-      ...EMPTY,
-      versionId,
+      documentId,
       opened: doc,
       history: createHistory(doc),
       drawings: Object.fromEntries(pieces.map((piece) => [piece.id, piece])),
       check: { report, scene },
+      selection: null,
+      hidden: new Set(),
+      draft: null,
     }),
   reset: () => set(EMPTY),
   run: (command) => set((state) => stepHistory(state, (history) => execute(history, command))),
