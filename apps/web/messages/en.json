@@ -3,6 +3,20 @@
     "appName": "Tafsila",
     "switchLanguage": "العربية"
   },
+  "dataTable": {
+    "density": {
+      "label": "Row height",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "pagination": {
+      "navigation": "Pages",
+      "range": "Showing {from}-{to} of {total}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}"
+    }
+  },
   "metadata": {
     "title": "تفصيلة | Tafsila",
     "description": "Turn a photo of any garment into a ready-to-cut sewing pattern in your size"
@@ -417,8 +431,6 @@
       "title": "No results",
       "description": "No client is named “{q}”."
     },
-    "loadMore": "Show more",
-    "loadingMore": "Loading",
     "profile": {
       "breadcrumb": "Breadcrumb",
       "since": "Client since {date}",
@@ -572,7 +584,6 @@
     "table": {
       "caption": "Clients",
       "client": "Client",
-      "phone": "Phone",
       "lastOrder": "Last order",
       "orders": "Orders",
       "lastMeasured": "Last measured",

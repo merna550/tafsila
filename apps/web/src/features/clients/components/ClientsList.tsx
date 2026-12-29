@@ -1,7 +1,9 @@
-/** The loaded clients as a table with a "show more" button, or the empty state of a search or of a filter. */
-import { Button, EmptyState } from "@tafsila/ui";
+/** The loaded clients as a table with a pager, or the empty state of a search or of a filter. */
+import { Button, EmptyState, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { usePaginationLabels } from "@/shared/data-table";
+import { CLIENTS_PAGE_SIZE } from "../model/page-size";
 import type { ClientRowView } from "../model/client-view";
 import type { ClientsChip } from "../model/client-filter";
 import { ClientsTable } from "./ClientsTable";
@@ -14,12 +16,12 @@ interface ClientsListProps {
   readonly query: string;
   /** The chosen filter chip; each has its own empty state. */
   readonly filter: ClientsChip;
-  /** True when more pages exist. */
-  readonly hasMore: boolean;
-  /** True while the next page loads. */
-  readonly isLoadingMore: boolean;
-  /** Loads the next page. */
-  readonly onLoadMore: () => void;
+  /** Current 1-based page. */
+  readonly page: number;
+  /** Clients over all pages. */
+  readonly total: number;
+  /** Called with the page to show. */
+  readonly onPageChange: (page: number) => void;
   /** Clears the search and the filter. */
   readonly onClearSearch: () => void;
 }
@@ -31,8 +33,9 @@ interface ClientsListProps {
  * @returns The list.
  */
 export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
-  const { rows, query, filter, hasMore, isLoadingMore, onLoadMore, onClearSearch } = props;
+  const { rows, query, filter, page, total, onPageChange, onClearSearch } = props;
   const t = useTranslations("clients");
+  const labels = usePaginationLabels();
   if (rows.length === 0) {
     const byFilter = query === "" && filter !== "all";
     return (
@@ -50,13 +53,17 @@ export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
     );
   }
   return (
-    <div className="flex flex-col items-center gap-6">
-      <ClientsTable rows={rows} />
-      {hasMore ? (
-        <Button variant="secondary" onClick={onLoadMore} disabled={isLoadingMore}>
-          {isLoadingMore ? t("loadingMore") : t("loadMore")}
-        </Button>
-      ) : null}
-    </div>
+    <ClientsTable
+      rows={rows}
+      footer={
+        <TablePagination
+          page={page}
+          pageSize={CLIENTS_PAGE_SIZE}
+          total={total}
+          onPageChange={onPageChange}
+          labels={labels}
+        />
+      }
+    />
   );
 }

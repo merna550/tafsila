@@ -48,9 +48,9 @@ describe("ClientsList", () => {
         rows={rows}
         query=""
         filter="all"
-        hasMore={false}
-        isLoadingMore={false}
-        onLoadMore={noop}
+        page={1}
+        total={3}
+        onPageChange={noop}
         onClearSearch={noop}
       />,
       locale,
@@ -80,20 +80,38 @@ describe("ClientsList", () => {
     expect(html).toContain("—");
   });
 
-  it("offers more only when more pages exist", () => {
-    const html = renderWithIntl(
-      <ClientsList
-        rows={ROWS}
-        query=""
-        filter="all"
-        hasMore
-        isLoadingMore={false}
-        onLoadMore={noop}
-        onClearSearch={noop}
-      />,
-      "en",
-    );
-    expect(html).toContain("Show more");
+  it("shows the pager only when more than one page exists", () => {
+    const page = (total: number): string =>
+      renderWithIntl(
+        <ClientsList
+          rows={ROWS}
+          query=""
+          filter="all"
+          page={2}
+          total={total}
+          onPageChange={noop}
+          onClearSearch={noop}
+        />,
+        "en",
+      );
+    expect(page(24)).toContain("Showing 21-24 of 24");
+    expect(page(24)).toContain('aria-current="page"');
+    expect(page(3)).not.toContain("Showing");
+  });
+
+  it("puts the phone and the area under the name and has no phone column", () => {
+    const html = render(ROWS, "en");
+    expect(html).toContain("010 0812 4471");
+    expect(html).toContain(" · ");
+    expect(html).not.toContain(">Phone<");
+    expect(html).toContain("table-compact:@xl:hidden");
+  });
+
+  it("renders a card list for narrow containers next to the table", () => {
+    const html = render(ROWS, "en");
+    expect(html).toContain("@container");
+    expect(html).toContain("hidden @xl:block");
+    expect(html).toContain("@xl:hidden");
   });
 
   it("shows no results with a clear-search action for a search without matches", () => {
@@ -102,9 +120,9 @@ describe("ClientsList", () => {
         rows={[]}
         query="زينب"
         filter="all"
-        hasMore={false}
-        isLoadingMore={false}
-        onLoadMore={noop}
+        page={1}
+        total={3}
+        onPageChange={noop}
         onClearSearch={noop}
       />,
     );
@@ -121,9 +139,9 @@ describe("ClientsList empty states of the filters", () => {
         rows={[]}
         query=""
         filter={filter}
-        hasMore={false}
-        isLoadingMore={false}
-        onLoadMore={noop}
+        page={1}
+        total={3}
+        onPageChange={noop}
         onClearSearch={noop}
       />,
       "en",

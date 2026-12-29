@@ -1,8 +1,9 @@
-/** The clients as a table with phone, last order, orders count, last measured and balance (cards under 640 px). */
-import { Table, type TableColumn } from "@tafsila/ui";
+/** The clients as the shared table: name with phone and area, last order, orders count, last measured and balance (cards on a narrow container). */
+import { Avatar, Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
-import { STAGE_STYLES, useMoney } from "@/entities/order";
+import type { ReactElement, ReactNode } from "react";
+import { STAGE_STYLES } from "@/entities/order";
+import { useTableDensity } from "@/shared/data-table";
 import { Link } from "@/shared/i18n";
 import type { ClientRowView } from "../model/client-view";
 import { BalancePill, LastMeasuredText } from "./ClientCells";
@@ -11,29 +12,37 @@ import { BalancePill, LastMeasuredText } from "./ClientCells";
 interface ClientsTableProps {
   /** Rows to show. */
   readonly rows: readonly ClientRowView[];
+  /** Pager under the table. */
+  readonly footer: ReactNode;
 }
 
 /**
- * Avatar, name (a link to her profile) and area.
+ * Avatar, name (a link to her profile) and the phone and area under it (hidden in compact rows on a wide table).
  *
  * @param props - The row.
  * @returns The cell.
  */
 function NameCell({ row }: Readonly<{ row: ClientRowView }>): ReactElement {
+  const subLine = [row.phone, row.area].filter((part) => part !== null && part !== "");
   return (
     <Link
       href={`/clients/${row.id}`}
       className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-focus"
     >
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-base font-semibold text-primary"
-      >
-        {row.initial}
-      </span>
+      <Avatar
+        alt=""
+        initials={row.initial}
+        className="size-10 bg-primary-soft text-primary table-compact:size-8"
+      />
       <span className="flex min-w-0 flex-col">
         <strong className="truncate text-base font-semibold text-text">{row.name}</strong>
-        {row.area ? <span className="truncate text-sm text-muted">{row.area}</span> : null}
+        {subLine.length > 0 ? (
+          <span className="truncate text-sm font-normal text-muted table-compact:@xl:hidden">
+            {row.phone ? <bdi dir="ltr">{row.phone}</bdi> : null}
+            {row.phone && row.area ? " · " : null}
+            {row.area}
+          </span>
+        ) : null}
       </span>
     </Link>
   );
@@ -61,18 +70,19 @@ function LastOrderCell({ row }: Readonly<{ row: ClientRowView }>): ReactElement 
 }
 
 /**
- * Builds the table columns.
+ * Builds the table columns: the client with her phone and area, last order, orders, last measured and the balance.
  *
  * @returns The columns.
  */
 function useColumns(): TableColumn<ClientRowView>[] {
   const t = useTranslations("clients.table");
   return [
-    { id: "client", header: t("client"), cell: (row) => <NameCell row={row} /> },
     {
-      id: "phone",
-      header: t("phone"),
-      cell: (row) => (row.phone ? <bdi dir="ltr">{row.phone}</bdi> : <span className="text-muted">—</span>),
+      id: "client",
+      header: t("client"),
+      rowHeader: true,
+      card: "title",
+      cell: (row) => <NameCell row={row} />,
     },
     { id: "lastOrder", header: t("lastOrder"), cell: (row) => <LastOrderCell row={row} /> },
     { id: "orders", header: t("orders"), cell: (row) => row.ordersCount },
@@ -84,64 +94,31 @@ function useColumns(): TableColumn<ClientRowView>[] {
     {
       id: "remaining",
       header: t("remaining"),
+      card: "badge",
       cell: (row) => <BalancePill balance={row.balancePiastres} overdue={row.overdue} />,
     },
   ];
 }
 
 /**
- * One client as a card, for narrow screens.
+ * The clients as the shared table; each row becomes a card on a narrow container.
  *
- * @param props - The row.
- * @returns A list item.
+ * @param props - The rows and the pager.
+ * @returns The table.
  */
-function ClientCard({ row }: Readonly<{ row: ClientRowView }>): ReactElement {
-  const t = useTranslations("clients.table");
-  const money = useMoney();
-  return (
-    <li className="flex flex-col gap-2 p-4">
-      <NameCell row={row} />
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-muted">{t("phone")}</dt>
-        <dd>{row.phone ? <bdi dir="ltr">{row.phone}</bdi> : "—"}</dd>
-        <dt className="text-muted">{t("lastOrder")}</dt>
-        <dd>
-          <LastOrderCell row={row} />
-        </dd>
-        <dt className="text-muted">{t("orders")}</dt>
-        <dd>{row.ordersCount}</dd>
-        <dt className="text-muted">{t("lastMeasured")}</dt>
-        <dd>
-          <LastMeasuredText measured={row.lastMeasured} />
-        </dd>
-        <dt className="text-muted">{t("remaining")}</dt>
-        <dd>
-          <BalancePill balance={row.balancePiastres} overdue={row.overdue} format={money} />
-        </dd>
-      </dl>
-    </li>
-  );
-}
-
-/**
- * Renders the table on wide screens and a list of cards on narrow ones.
- *
- * @param props - The rows.
- * @returns The list.
- */
-export function ClientsTable({ rows }: Readonly<ClientsTableProps>): ReactElement {
+export function ClientsTable({ rows, footer }: Readonly<ClientsTableProps>): ReactElement {
   const t = useTranslations("clients.table");
   const columns = useColumns();
+  const [density] = useTableDensity();
   return (
-    <>
-      <div className="hidden w-full sm:block">
-        <Table columns={columns} rows={rows} getRowKey={(row) => row.id} caption={t("caption")} />
-      </div>
-      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-transparent shadow-card bg-surface sm:hidden">
-        {rows.map((row) => (
-          <ClientCard key={row.id} row={row} />
-        ))}
-      </ul>
-    </>
+    <Table
+      columns={columns}
+      rows={rows}
+      getRowKey={(row) => row.id}
+      caption={t("caption")}
+      narrow="cards"
+      density={density}
+      footer={footer}
+    />
   );
 }
