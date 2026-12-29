@@ -86,8 +86,10 @@ function EditorBody({
   actions,
   canvas,
   variablesRef,
+  isUnsaved,
 }: Readonly<
-  Pick<EditorWorkspaceProps, "doc" | "variables"> & Pick<Workspace, "actions" | "canvas" | "variablesRef">
+  Pick<EditorWorkspaceProps, "doc" | "variables"> &
+    Pick<Workspace, "actions" | "canvas" | "variablesRef" | "isUnsaved">
 >): ReactElement {
   const canEdit = useCanEdit();
   const onKey = useEditorKeys(canEdit, actions);
@@ -107,8 +109,9 @@ function EditorBody({
         onToggleHidden={toggleHidden}
         onReveal={(pieceId) => canvas.current?.fitPieces([pieceId])}
       />
-      <main className="flex min-w-0 flex-1">
+      <main className="relative flex min-w-0 flex-1">
         <EditorCanvas ref={canvas} doc={doc} canEdit={canEdit} onKey={onKey} />
+        <UnsavedNotice isUnsaved={isUnsaved} />
       </main>
       <PropertiesPanel doc={doc} selection={selection} drawing={drawing} run={run} />
     </div>
@@ -143,8 +146,10 @@ export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactEle
         actions={workspace.actions}
         theme={props.look[0]}
       />
-      <EditorNotices isUnsaved={isUnsaved} />
-      <EditorBody doc={doc} variables={variables} {...workspace} />
+      <p className="bg-primary-soft px-4 py-2 text-sm text-text lg:hidden" data-testid="editor-view-only">
+        {t("viewOnly")}
+      </p>
+      <EditorBody doc={doc} variables={variables} isUnsaved={isUnsaved} {...workspace} />
       <EditorStatusBar
         doc={doc}
         pieceId={pieceId}
@@ -161,26 +166,24 @@ export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactEle
 }
 
 /**
- * The two lines over the canvas: edits are not saved yet, and editing needs a wider screen.
+ * Says that edits are not saved yet. It floats over the canvas, so the drawing does not jump at the first edit.
  *
  * @param props - Component props.
  * @param props.isUnsaved - Whether there are edits nobody saved.
- * @returns The lines that apply.
+ * @returns A status region with the line, when it applies.
  */
-function EditorNotices({ isUnsaved }: Readonly<{ isUnsaved: boolean }>): ReactElement {
+function UnsavedNotice({ isUnsaved }: Readonly<{ isUnsaved: boolean }>): ReactElement {
   const t = useTranslations("patternEditor");
   return (
-    <>
-      <p className="bg-primary-soft px-4 py-2 text-sm text-text lg:hidden" data-testid="editor-view-only">
-        {t("viewOnly")}
-      </p>
-      <div role="status">
-        {isUnsaved ? (
-          <p className="bg-warning-soft px-4 py-1.5 text-sm text-text" data-testid="editor-banner">
-            {t("banner")}
-          </p>
-        ) : null}
-      </div>
-    </>
+    <div role="status" className="pointer-events-none absolute inset-x-8 top-7 flex justify-center">
+      {isUnsaved ? (
+        <p
+          className="rounded-md bg-warning-soft px-4 py-1.5 text-sm text-text shadow-popover"
+          data-testid="editor-banner"
+        >
+          {t("banner")}
+        </p>
+      ) : null}
+    </div>
   );
 }

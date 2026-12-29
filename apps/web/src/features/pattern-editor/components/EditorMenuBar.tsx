@@ -79,16 +79,17 @@ function EndActions({
   const dir = DIRECTION[useLocale() as AppLocale];
   return (
     <>
-      <SegmentedControl
-        label={t("theme.label")}
-        value={theme}
-        onChange={onTheme}
-        options={[
-          { value: "dark", label: t("theme.dark") },
-          { value: "light", label: t("theme.light") },
-        ]}
-        className="hidden shrink-0 xl:inline-flex"
-      />
+      <div className="hidden shrink-0 xl:block">
+        <SegmentedControl
+          label={t("theme.label")}
+          value={theme}
+          onChange={onTheme}
+          options={[
+            { value: "dark", label: t("theme.dark") },
+            { value: "light", label: t("theme.light") },
+          ]}
+        />
+      </div>
       <div className="hidden shrink-0 items-center gap-1 lg:flex">
         <HistoryButtons {...history} />
         <Tooltip content={t("saveSoon")} dir={dir}>
@@ -152,7 +153,7 @@ export function EditorMenuBar({
           {title}
         </h1>
         {isEdited ? (
-          <Badge tone="warning" data-testid="editor-edited">
+          <Badge tone="warning" className="shrink-0 whitespace-nowrap" data-testid="editor-edited">
             {t("editedByHand")}
           </Badge>
         ) : null}

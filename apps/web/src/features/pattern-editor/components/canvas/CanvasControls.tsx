@@ -59,8 +59,8 @@ export function CursorReadout({
   if (!at) return null;
   const { x, y } = toCanvas(viewport, at);
   return (
-    <span aria-hidden="true" dir="auto" className={`${PILL_CLASSES} pointer-events-none end-3 px-3 py-1`}>
-      {t("cursor", { x: cmText(x), y: cmText(y) })}
+    <span aria-hidden="true" className={`${PILL_CLASSES} pointer-events-none end-3 px-3 py-1`}>
+      <bdi>{t("cursor", { x: cmText(x), y: cmText(y) })}</bdi>
     </span>
   );
 }
