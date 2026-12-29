@@ -81,6 +81,17 @@ function segmentTAtLength(seg: Segment, lengthMm: number): number {
 }
 
 /**
+ * The sides of a path that have a length. In a drawing edited by hand a node can lie on top of its neighbour; the side
+ * between them has no direction and no middle, and the measuring functions refuse it.
+ *
+ * @param path - The path.
+ * @returns The path without its empty sides; it still runs from the same start to the same end.
+ */
+export function withoutEmptySides(path: ReadonlyPath): Segment[] {
+  return path.filter((seg) => segmentLength(seg) >= GEOMETRY_EPSILON_MM);
+}
+
+/**
  * Finds the segment and parameter at a length along the path.
  *
  * @param path - The path.

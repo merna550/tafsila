@@ -3,7 +3,15 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { applyBlock, buildBlock, buildWorkshopBlock, resolve, run, toRem } from "./gen-tokens.mjs";
+import {
+  applyBlock,
+  buildBlock,
+  buildEditorBlock,
+  buildWorkshopBlock,
+  resolve,
+  run,
+  toRem,
+} from "./gen-tokens.mjs";
 
 const REAL = new URL("..", import.meta.url).pathname;
 const json = JSON.parse(readFileSync(join(REAL, "docs/design-system/tokens.json"), "utf8"));
@@ -82,6 +90,22 @@ describe("workshop theme (issue #407)", () => {
 
   it("paints the scope itself so the page body does not show through", () => {
     expect(scoped).toContain("background-color: var(--color-background);");
+  });
+});
+
+describe("pattern editor themes (issue #550)", () => {
+  const editor = buildEditorBlock(json);
+
+  it("writes the brand roles and the drawing colours of both themes, scoped", () => {
+    expect(editor).toContain('[data-editor-theme="dark"] {\n  --color-background: #1f2127;');
+    expect(editor).toContain('[data-editor-theme="light"] {');
+    expect(editor.match(/--color-draw-cut:/g)).toHaveLength(2);
+    expect(editor.match(/--color-success-soft:/g)).toHaveLength(2);
+    expect(editor).toContain("color-scheme: dark;");
+  });
+
+  it("gives the drawing colours a base value, so Tailwind has their classes", () => {
+    expect(buildBlock(json)).toContain("--color-draw-cut: #1c1f33;");
   });
 });
 

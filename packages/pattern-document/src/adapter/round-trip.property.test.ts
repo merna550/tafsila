@@ -2,7 +2,7 @@
  * The round trip (FR-EDIT-02): an engine pattern opened as a document, stored as JSON and turned back is the same
  * pattern. Runs every design fixture in four bodies; `PATTERN_DOCUMENT_ALL_SIZES=1` runs the whole size matrix.
  */
-import { generatePattern, renderSvg } from "@tafsila/engine";
+import { bboxOverlap, buildScenePiece, generatePattern, renderSvg } from "@tafsila/engine";
 import {
   designSpecSchema,
   type PatternResult,
@@ -13,7 +13,8 @@ import {
 import * as fixtures from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { openPatternDocument } from "../migrate";
-import { fromPatternResult, toPatternResult } from ".";
+import { pieceToCanvas } from "../placement";
+import { finishPiece, fromPatternResult, toPatternResult } from ".";
 
 /** Largest difference of one coordinate, mm: the engine leaves rounding gaps between segments, a node has none. */
 const COORDINATE_TOLERANCE_MM = 1e-9;
@@ -68,6 +69,21 @@ function expectSamePattern(back: PatternResult, source: PatternResult): void {
     largestGap((ours.match(NUMBER) ?? []).map(Number), (theirs.match(NUMBER) ?? []).map(Number)),
   ).toBeLessThanOrEqual(PRINTED_TOLERANCE_MM);
 }
+
+describe("the first layout on the canvas", () => {
+  it.each(DESIGNS)("puts no piece of %s on top of another", (name, spec) => {
+    for (const { measurements } of SIZES) {
+      const doc = fromPatternResult(generatePattern(spec, measurements), { title: name });
+      const boxes = doc.pieces.map((piece) => {
+        const { cell, bboxMm } = buildScenePiece(finishPiece(doc, piece.id)!.piece);
+        const { x, y } = pieceToCanvas(piece.placement, cell);
+        return { minX: x, minY: y, maxX: x + bboxMm.widthMm, maxY: y + bboxMm.heightMm };
+      });
+      const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => bboxOverlap(a, b)));
+      expect(overlaps).toEqual([]);
+    }
+  });
+});
 
 describe("engine pattern to document and back", () => {
   it("covers the design fixtures and the chosen sizes", () => {

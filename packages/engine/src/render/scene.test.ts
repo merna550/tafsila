@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { edgeLengthMm } from "../pieces/measure";
 import { generatePattern } from "../pipeline/generate-pattern";
-import { buildPatternScene } from "./scene";
+import { buildPatternScene, buildScenePiece } from "./scene";
 import { measureBetween, resolveRef } from "./scene-queries";
 
 const designs = [seedDress, onePieceDress, dartedBlouse, vNeckBlouse, aLineMidiSkirt];
@@ -47,6 +47,40 @@ describe("buildPatternScene", () => {
 
   it("is plain data that survives JSON", () => {
     expect(JSON.parse(JSON.stringify(scene))).toEqual(scene);
+  });
+});
+
+describe("buildScenePiece", () => {
+  const piece = result.pieces.find((p) => p.bodyLines.some((line) => line.kind !== "edge"))!;
+  const lone = buildScenePiece(piece);
+
+  it("keeps the piece in its own coordinates", () => {
+    expect(lone.offset).toEqual({ x: 0, y: 0 });
+    const xs = piece.cutPath.map((segment) => segment.from.x);
+    expect(lone.cell.x).toBeLessThanOrEqual(Math.min(...xs));
+    expect(lone.bboxMm).toEqual(scene.pieces.find((p) => p.id === piece.id)!.bboxMm);
+  });
+
+  it("adds body lines, the area and the middle of each edge", () => {
+    const drawn = piece.bodyLines.filter((line) => line.kind !== "edge");
+    expect(lone.bodyLines.map((line) => line.id)).toEqual(drawn.map((line) => line.id));
+    expect(lone.areaMm2).toBeGreaterThan(0);
+    expect(lone.areaMm2).toBeLessThan(lone.bboxMm.widthMm * lone.bboxMm.heightMm);
+    expect(Object.keys(lone.edgeMiddles)).toEqual(piece.edges.map((edge) => edge.id));
+  });
+
+  it("draws an edge that a hand edit shrank to one point, without its notch", () => {
+    const at = { x: 10, y: 20 };
+    const edge = { ...piece.edges[0]!, id: "empty", fromSegment: 0, toSegment: 0 };
+    const [first, ...rest] = piece.stitchPath;
+    const shrunk = buildScenePiece({
+      ...piece,
+      stitchPath: [{ kind: "line", from: at, to: at }, { ...first!, from: at }, ...rest],
+      edges: [edge],
+      notches: [{ id: "n", edgeId: "empty", atMm: 0 }],
+    });
+    expect(shrunk.edgeMiddles["empty"]).toEqual(at);
+    expect(shrunk.notches).toMatchObject([{ d: "", at }]);
   });
 });
 

@@ -66,6 +66,7 @@ export function ExportDialog({ open, onOpenChange, source, dir }: Readonly<Expor
         kind={kind}
         onKindChange={setKind}
         onStart={() => start({ ...source, kind })}
+        onStartAnyway={() => "document" in source && start({ ...source, kind, acceptProblems: true })}
         onCancel={reset}
         onClose={() => change(false)}
         onDownloadAgain={downloadAgain}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المحرر — مساحة عمل احترافية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.ctl{position:absolute;opacity:0;pointer-events:none}
+.ws{--bg:#1F2127;--panel:#2A2D34;--panel2:#33363E;--line:#3E424C;--txt:#ECEDF2;--muted:#9BA1B0;--canvas:#383B43;--gridm:#40444D;--gridM:#4A4E58;--cut:#F4F2EC;--pf:rgba(255,255,255,.07);--sel:rgba(124,131,255,.20);--accent:#7C83FF;--accent2:#4338CA;--ruler:#2A2D34;
+font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:var(--txt);background:var(--bg);min-height:980px;display:flex;flex-direction:column;font-size:14px}
+#tLight:checked ~ .ws{--bg:#E6E3DD;--panel:#F7F6F3;--panel2:#EDEBE6;--line:#D9D5CC;--txt:#1C1F33;--muted:#6B6A76;--canvas:#FBFAF8;--gridm:#EEF0F7;--gridM:#DADFEE;--cut:#1C1F33;--pf:rgba(67,56,202,.04);--sel:rgba(67,56,202,.10);--accent:#4338CA;--accent2:#4338CA;--ruler:#F1EFEA}
+.menu{height:36px;display:flex;align-items:center;gap:4px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.menu span.m{padding:6px 11px;border-radius:7px;color:var(--txt);font-size:14px;cursor:pointer}.menu span.m:hover{background:var(--panel2)}
+.tbar{height:50px;display:flex;align-items:center;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ti{position:relative;width:38px;height:38px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:background-color 120ms,color 120ms}
+.ti svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ti:hover{background:var(--panel2);color:var(--txt)}
+.ti.on{background:var(--accent2);color:#fff;box-shadow:0 2px 8px rgba(67,56,202,.5)}
+.ti.dis{opacity:.4}
+.ti .tt{position:absolute;top:44px;right:50%;transform:translateX(50%);background:#0E1015;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms;z-index:5}
+.ti:hover .tt{opacity:1}
+.sp{width:1px;height:24px;background:var(--line);margin:0 8px}
+.main{flex:1;display:flex;min-height:0}
+.side{width:232px;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column}
+.props{width:306px;background:var(--panel);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs span{flex:1;text-align:center;padding:11px 0;color:var(--muted);font-weight:600;cursor:pointer}
+.tabs span.on{color:var(--txt);box-shadow:inset 0 -2px 0 var(--accent)}
+.node{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;margin:2px 8px;cursor:pointer}
+.node:hover{background:var(--panel2)}.node.on{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}
+.node svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.6}
+.sec{border-bottom:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.sec h4{margin:0;font-size:13px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.f{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.f label{color:var(--muted);font-size:13px}
+.inp{min-width:92px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-weight:600}
+.inp i{font-style:normal;color:var(--muted);font-size:12px;font-weight:500}
+.sel{display:flex;gap:6px}
+.sel span{flex:1;text-align:center;padding:7px 0;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;cursor:pointer}
+.sel span.on{border-color:var(--accent);background:var(--sel);font-weight:600}
+.canvaswrap{flex:1;position:relative;background:var(--canvas);overflow:hidden}
+.status{height:30px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 14px;color:var(--muted);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.btn{height:30px;padding:0 14px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.bp{background:var(--accent2);color:#fff}.bg{background:var(--panel2);color:var(--txt)}
+.th{width:46px;height:24px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);position:relative;cursor:pointer;display:inline-block}
+.th::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:8px;background:var(--accent);transition:inset 200ms}
+#tLight:checked ~ .ws .th::after{inset-inline-start:25px}
+@keyframes pulse{0%{r:6;opacity:.9}100%{r:15;opacity:0}}
+.png{animation:pulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.png{animation:none}.ti{transition:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width:100%;min-height:980px;position:relative">
+<input class="ctl" type="radio" name="th" id="tDark" checked><input class="ctl" type="radio" name="th" id="tLight">
+<div class="ws">
+  <div class="menu"><strong style="font-family:Alexandria,sans-serif;font-size:15px;padding:0 10px">تفصيلة</strong><span class="m">ملف</span><span class="m">تعديل</span><span class="m">عرض</span><span class="m">باترون</span><span class="m">قياسات</span><span class="m">مساعدة</span><span style="flex:1"></span>
+    <span style="color:var(--muted);font-size:13px">صدرية — جلسة مرنا</span><span class="chip" style="background:rgba(30,160,90,.16);color:#58D68D;margin-inline-start:10px">● محفوظ</span><span style="flex:1"></span>
+    <label for="tDark" style="display:contents"><span class="m" style="color:var(--muted)">☾ داكن</span></label><label for="tLight" style="display:contents"><span class="m" style="color:var(--muted)">☀ فاتح</span></label>
+    <button class="btn bg">↶</button><button class="btn bg">↷</button><button class="btn bg">النسخ (٣)</button><button class="btn bp">تصدير ▾</button></div>
+  <div class="tbar"><span class="ti on" title="تحديد القطعة  V"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 3l12 8-5 1.5L9.5 18z"/></svg><span class="tt">تحديد القطعة  V</span></span><span class="ti" title="تعديل النقاط  A"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 18 10 6l6 12"/><rect x="2.5" y="16.5" width="3" height="3" fill="currentColor"/><rect x="8.5" y="4.5" width="3" height="3" fill="currentColor"/><rect x="14.5" y="16.5" width="3" height="3" fill="currentColor"/></svg><span class="tt">تعديل النقاط  A</span></span><span class="ti" title="تحريك"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span class="tt">تحريك</span></span><span class="ti" title="تدوير"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><span class="tt">تدوير</span></span><i class="sp"></i><span class="ti" title="مضلع"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 17 7 5l10 3 3 9z"/></svg><span class="tt">مضلع</span></span><span class="ti" title="مستطيل"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span class="tt">مستطيل</span></span><span class="ti" title="دائرة"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="7"/></svg><span class="tt">دائرة</span></span><span class="ti" title="منحنى  B"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 17c4 0 5-10 9-10s5 6 8 6"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/></svg><span class="tt">منحنى  B</span></span><span class="ti" title="خط داخلي  L"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 18 20 6"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><circle cx="20" cy="6" r="1.5" fill="currentColor"/></svg><span class="tt">خط داخلي  L</span></span><i class="sp"></i><span class="ti" title="بنسة"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 6h14M8 6l4 12 4-12"/></svg><span class="tt">بنسة</span></span><span class="ti" title="هامش الخياطة  S"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2"/></svg><span class="tt">هامش الخياطة  S</span></span><span class="ti" title="علامة قص  N"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v7M7 11h10l-5 8z"/></svg><span class="tt">علامة قص  N</span></span><span class="ti" title="اتجاه القماش  G"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><span class="tt">اتجاه القماش  G</span></span><span class="ti" title="مرآة  F"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v18M4 7l6 5-6 5zM20 7l-6 5 6 5z"/></svg><span class="tt">مرآة  F</span></span><span class="ti" title="نص"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6h12M12 6v13M9 19h6"/></svg><span class="tt">نص</span></span><i class="sp"></i><span class="ti" title="قياس  M"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6M20 9v6M4 12h16M7 10l-3 2 3 2M17 10l3 2-3 2"/></svg><span class="tt">قياس  M</span></span><span style="flex:1"></span>
+    <span class="chip" style="background:var(--panel2);color:var(--muted)">⌖ التقاط</span><span class="chip" style="background:var(--panel2);color:var(--muted);margin-inline-start:6px">▦ شبكة ١ سم</span>
+    <i class="sp"></i><span class="chip" style="background:var(--accent2);color:#fff">٢D</span><span class="chip" style="background:var(--panel2);color:var(--muted);opacity:.7;margin-inline-start:4px">٣D · قريبًا</span></div>
+  <div class="main">
+    <!-- يمين: متصفح القطع -->
+    <aside class="side">
+      <div class="tabs"><span class="on">القطع</span><span>الطبقات</span><span>الصور</span></div>
+      <div style="padding:10px 0;flex:1">
+        <div class="node on"><svg viewBox="0 0 24 24"><path d="M6 4h12l2 5-3 2v9H7v-9L4 9z"/></svg><span style="flex:1;font-weight:600">أمام</span><span style="color:var(--muted);font-size:12px">×١ · طي</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="node"><svg viewBox="0 0 24 24"><path d="M6 4h12l2 5-3 2v9H7v-9L4 9z"/></svg><span style="flex:1">خلف</span><span style="color:var(--muted);font-size:12px">×١ · طي</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="node"><svg viewBox="0 0 24 24"><path d="M4 18c0-9 5-14 8-14s8 5 8 14z"/></svg><span style="flex:1">كم</span><span style="color:var(--muted);font-size:12px">×٢</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="node" style="color:var(--accent)"><span style="flex:1">＋ قطعة جديدة</span></div>
+        <div style="height:1px;background:var(--line);margin:12px 8px"></div>
+        <div style="padding:0 14px;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:6px">المتغيّرات (من مقاسات مرنا)</div>
+        <div class="node"><span style="flex:1">محيط الصدر</span><b>٩٢</b></div>
+        <div class="node"><span style="flex:1">محيط الخصر</span><b>٧٤</b></div>
+        <div class="node"><span style="flex:1">طول الكتف</span><b>١٤٫٢</b></div>
+      </div>
+    </aside>
+
+    <!-- المنتصف: نافذة ٢D -->
+    <div class="canvaswrap">
+      <svg viewBox="0 0 700 640" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;min-height:760px;background:var(--canvas)" role="img" aria-label="نافذة رسم الباترون">
+        <defs>
+          <pattern id="gm" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--gridm)" stroke-width="1"/></pattern>
+          <pattern id="gM" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#gm)"/><path d="M60 0H0V60" fill="none" stroke="var(--gridM)" stroke-width="1"/></pattern>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1.5 8 4.5 1 7.5z" fill="var(--cut)"/></marker>
+        </defs>
+        <rect width="700" height="640" fill="var(--canvas)"/><rect x="20" y="20" width="680" height="620" fill="url(#gM)"/>
+        <rect width="700" height="20" fill="var(--ruler)"/><rect width="20" height="640" fill="var(--ruler)"/>
+        <g stroke="var(--muted)" stroke-width="1" opacity=".7"><path d="M20 15V20M32 15V20M44 15V20M56 11V20M68 15V20M80 15V20M92 15V20M104 15V20M116 11V20M128 15V20M140 15V20M152 15V20M164 15V20M176 11V20M188 15V20M200 15V20M212 15V20M224 15V20M236 11V20M248 15V20M260 15V20M272 15V20M284 15V20M296 11V20M308 15V20M320 15V20M332 15V20M344 15V20M356 11V20M368 15V20M380 15V20M392 15V20M404 15V20M416 11V20M428 15V20M440 15V20M452 15V20M464 15V20M476 11V20M488 15V20M500 15V20M512 15V20M524 15V20M536 11V20M548 15V20M560 15V20M572 15V20M584 15V20M596 11V20M608 15V20M620 15V20M632 15V20M644 15V20M656 11V20M668 15V20M680 15V20M692 15V20"/><path d="M15 80H20M15 140H20M11 200H20M15 260H20M15 320H20M11 380H20M15 440H20M15 500H20M11 560H20M15 620H20"/></g>
+
+        <!-- أمام (محددة) -->
+        <g transform="translate(60,70) scale(.95)">
+          <path d="M10 108 C46 106 104 78 114 20 L270 58 C292 108 272 168 254 238 L236 360 L246 470 C190 484 90 484 10 470 Z" fill="var(--sel)" stroke="var(--cut)" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path d="M10 122 C44 120 96 92 104 34 L260 72 C280 120 262 180 244 250 L226 360 L236 456 C170 470 90 470 10 456 Z" fill="none" stroke="var(--cut)" stroke-width="1.1" stroke-dasharray="6 4" opacity=".85" vector-effect="non-scaling-stroke"/>
+          <path d="M10 108V470" stroke="var(--cut)" stroke-width="1.8"/>
+          <path d="M120 210 L136 130 L152 210" fill="rgba(255,90,150,.10)" stroke="#FF6BA5" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M60 430V280" stroke="var(--cut)" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <g stroke="var(--cut)" stroke-width="1.8"><path d="M258 178l11 -6"/><path d="M236 360l11 0M236 365l11 0"/></g>
+          <path d="M8 280H260M8 360H238" stroke="var(--accent)" stroke-width="1" stroke-dasharray="14 4 2 4" opacity=".7"/>
+          <g fill="var(--canvas)" stroke="var(--cut)" stroke-width="1.5"><rect x="109" y="15" width="10" height="10"/><rect x="265" y="53" width="10" height="10"/><rect x="231" y="355" width="10" height="10"/><rect x="5" y="103" width="10" height="10"/><rect x="241" y="465" width="10" height="10"/><rect x="5" y="465" width="10" height="10"/></g>
+          <g><line x1="262" y1="132" x2="246" y2="176" stroke="var(--accent)"/><line x1="262" y1="132" x2="280" y2="88" stroke="var(--accent)"/><circle cx="246" cy="176" r="3.6" fill="var(--canvas)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="280" cy="88" r="3.6" fill="var(--canvas)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="262" cy="132" r="6" fill="var(--accent)" stroke="var(--canvas)" stroke-width="2"/><circle cx="262" cy="132" r="6" fill="none" stroke="var(--accent)" class="png"/></g>
+          <text x="130" y="408" text-anchor="middle" font-family="Alexandria" font-size="17" font-weight="700" fill="var(--cut)">أمام × ١</text>
+          <g transform="translate(180,24) rotate(14)"><rect x="-38" y="-10" width="76" height="20" rx="6" fill="var(--panel)" stroke="var(--accent)"/><text x="0" y="4.5" text-anchor="middle" font-family="Alexandria" font-size="11.5" font-weight="600" fill="var(--accent)">١٤٫٢ سم</text></g>
+        </g>
+
+        <!-- خلف -->
+        <g transform="translate(372,86) scale(.62)">
+          <path d="M10 70 C40 66 84 52 96 20 L270 58 C292 108 272 168 254 238 L236 360 L246 470 C190 484 90 484 10 470 Z" fill="var(--pf)" stroke="var(--cut)" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path d="M10 84 C38 80 74 68 86 36 L260 72 C280 120 262 180 244 250 L226 360 L236 456 C170 470 90 470 10 456 Z" fill="none" stroke="var(--cut)" stroke-width="1" stroke-dasharray="6 4" opacity=".7" vector-effect="non-scaling-stroke"/>
+          <path d="M10 70V470" stroke="var(--cut)" stroke-width="1.6"/>
+          <path d="M60 430V280" stroke="var(--cut)" stroke-width="1.2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <text x="130" y="420" text-anchor="middle" font-family="Alexandria" font-size="22" font-weight="700" fill="var(--cut)" opacity=".85">خلف × ١</text>
+        </g>
+        <!-- كم -->
+        <g transform="translate(396,440) scale(.5)">
+          <path d="M20 190 C40 80 120 20 200 20 C280 20 360 80 380 190 L340 340 L60 340 Z" fill="var(--pf)" stroke="var(--cut)" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path d="M44 196 C62 98 128 44 200 44 C272 44 338 98 356 196 L322 322 L78 322 Z" fill="none" stroke="var(--cut)" stroke-width="1" stroke-dasharray="6 4" opacity=".7" vector-effect="non-scaling-stroke"/>
+          <path d="M200 300V120" stroke="var(--cut)" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <text x="200" y="278" text-anchor="middle" font-family="Alexandria" font-size="26" font-weight="700" fill="var(--cut)" opacity=".85">كم × ٢</text>
+        </g>
+        <!-- مؤشر الالتقاط -->
+        <g><rect x="196" y="318" width="14" height="14" fill="none" stroke="#FF4D94" stroke-width="1.6"/><circle cx="203" cy="325" r="7" fill="none" stroke="#FF4D94" class="png"/>
+        <g transform="translate(262,300)"><rect x="-66" y="-12" width="132" height="24" rx="7" fill="#0E1015"/><text x="0" y="4.5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="11.5" fill="#fff">تقاطع · ٢٠٫٠ ، ٢٢٫٥ سم</text></g></g>
+        <!-- شريط سياقي عائم للقطعة المحددة -->
+        <g transform="translate(170,36)"><rect x="-96" y="-15" width="192" height="30" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="12" fill="var(--muted)">تدوير · قلب · تكرار · هامش</text></g>
+      </svg>
+      <span class="chip" style="position:absolute;left:14px;bottom:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line)">١٠٠٪ ➖ ➕ ⤢</span>
+      <span class="chip" style="position:absolute;right:30px;bottom:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line)">س ٢٠٫٠ · ص ٢٢٫٥ سم</span>
+    </div>
+
+    <!-- يسار: خصائص -->
+    <aside class="props">
+      <div class="tabs"><span class="on">الخصائص</span><span>القماش</span><span>التدرّج</span></div>
+      <div class="sec"><h4>القطعة <span>أمام</span></h4>
+        <div class="f"><label>الاسم</label><div class="inp">أمام <i>✎</i></div></div>
+        <div class="f"><label>العدد</label><div class="inp">١ <i>×</i></div></div>
+        <div class="f"><label>الأبعاد</label><div class="inp">٢٦ × ٤٤ <i>سم</i></div></div>
+        <div class="f"><label>المساحة</label><div class="inp">١٠٢٠ <i>سم²</i></div></div>
+        <div class="f"><label>على الطي</label><div class="sel" style="width:120px"><span class="on">نعم</span><span>لا</span></div></div></div>
+      <div class="sec"><h4>الخط المحدد <span>منحنى · فتحة الإبط</span></h4>
+        <div class="f"><label>الطول</label><div class="inp">٢٣٫٤ <i>سم</i></div></div>
+        <div class="f"><label>نوع النقطة</label><div class="sel" style="width:160px"><span>زاوية</span><span class="on">ملساء</span></div></div>
+        <div class="f"><label>س / ص</label><div class="inp" style="min-width:150px">٢٦٫٥ / ١٤٫٥ <i>سم</i></div></div></div>
+      <div class="sec"><h4>هامش الخياطة</h4>
+        <div class="f"><label>القيمة</label><div class="inp">١ <i>سم</i></div></div>
+        <div class="f"><label>الزوايا</label><div class="sel" style="width:170px"><span class="on">مشطوفة</span><span>حادة</span></div></div>
+        <div class="f"><label>الحاشية</label><div class="inp">٢ <i>سم</i></div></div></div>
+      <div class="sec" style="border:0"><h4>علامات</h4>
+        <div class="f"><label>عدد العلامات</label><div class="inp">٢ <i>＋</i></div></div>
+        <div class="f"><label>بنسة الصدر</label><div class="inp">٣ <i>سم</i></div></div></div>
+    </aside>
+  </div>
+  <div class="status"><span>✓ محفوظ تلقائيًا</span><span>الوحدة: سم</span><span>القطعة المحددة: أمام</span><span style="flex:1"></span><span>٣ قطع · ٥ علامات</span><span>الإصدار ٣</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

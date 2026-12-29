@@ -107,3 +107,20 @@ export function saveStateOf(input: SaveStateInput): SaveState {
 export function canSave(state: SaveState): boolean {
   return state.kind === "unsaved" || state.kind === "outdated";
 }
+
+/**
+ * What the editor link opens: the saved version, and only while the page shows exactly that one, because the editor
+ * would not know about unsaved choices.
+ *
+ * @param designId - The design.
+ * @param state - The save state.
+ * @param base - The version the page started from or last saved.
+ * @returns The ids, or null when there is nothing to open.
+ */
+export function editorTarget(
+  designId: string,
+  state: SaveState,
+  base: BaseVersion | null,
+): { readonly designId: string; readonly versionId: string } | null {
+  return state.kind === "saved" && base ? { designId, versionId: base.id } : null;
+}

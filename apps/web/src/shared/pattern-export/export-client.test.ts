@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { createExportClient, type ExportJob, type ExportWorker } from "./export-client";
-import type { ExportMessage, ExportRequest } from "./protocol";
+import { createExportClient, type ExportWorker } from "./export-client";
+import type { ExportJob, ExportMessage, ExportRequest } from "./protocol";
 
 /** A fake worker the test answers by hand. */
 interface FakeWorker extends ExportWorker {

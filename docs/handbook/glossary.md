@@ -2849,7 +2849,7 @@ A form field that people never see but bots fill in. When it arrives filled, the
 ### Zustand
 
 **Plain words:** A small library for sharing state between React components.  
-**In Tafsila:** Planned only for the pattern editor session (selected piece, zoom, layers). **Card:** [Zustand](tech/zustand.md) · **Level:** intermediate  
+**In Tafsila:** `use-editor-store.ts` of the pattern editor: the document with its undo steps, what is chosen and the drag in progress. **Card:** [Zustand](tech/zustand.md) · **Level:** intermediate  
 **Learn:** <https://zustand.docs.pmnd.rs/>
 
 <a id="toile-print-sheet"></a>

@@ -84,8 +84,12 @@ module.exports = {
       name: "pattern-document-adapter-only-in-worker",
       severity: "error",
       comment:
-        "The web app imports @tafsila/pattern-document/adapter only in worker files, because it loads the engine (ADR-541); the main entry is free to import.",
-      from: { path: "^apps/web/src", pathNot: "\\.worker\\.ts$" },
+        "The web app imports @tafsila/pattern-document/adapter only in worker files and the two handlers they run, because it loads the engine (ADR-541); the main entry is free to import.",
+      from: {
+        path: "^apps/web/src",
+        pathNot:
+          "(\\.worker|/shared/pattern-editor/editor-handler|/shared/pattern-export/export-handler)(\\.test)?\\.ts$",
+      },
       to: { path: "^packages/pattern-document/src/adapter/" },
     },
     {

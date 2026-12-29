@@ -27,6 +27,8 @@ Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tai
 
 The default theme is teal. Workshop pages sit inside an element with `data-brand="workshop"` and get the indigo theme ([ADR-407](../decisions/407-workshop-brand.md)); you write the same classes (`bg-primary`, `text-muted`) and never a colour. Do not add a second component for the workshop: if one needs to look different, the difference belongs in a token. Order stage and payment state colours are `order-*` / `late-*` tokens.
 
+The pattern editor sets `data-editor-theme="dark"` or `"light"` inside `data-brand="workshop"`. The same classes work there; the lines of a drawing use the `draw-*` tokens (`stroke-draw-cut`, `bg-draw-canvas`), which exist only for the editor.
+
 The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`features/workshop-shell`); a new workshop section is one entry in `nav.ts` and one path in `WORKSHOP_PATHS`, with its pages under `app/[locale]/(workshop)/`.
 
 ## Which component for what
@@ -37,6 +39,7 @@ The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`
 | A link that looks like a button          | `ButtonLink` (`primary`, `secondary`, `text`)       | `asChild` around the router `Link`; never copy the button classes by hand                                                                              |
 | A filter or kind toggle                  | `Chip` (`selected` = `aria-pressed`)                | standalone pill; a grouped control is `SegmentedControl`                                                                                               |
 | A row's secondary actions                | `ActionMenu` (Radix dropdown menu)                  | one `Button` `text` for the main action, the rest in the menu; each entry keeps its full accessible name (`ariaLabel`); destructive = `tone: "danger"` |
+| A menu of a menu bar                     | `MenuButton`                                        | a text button that opens a list; an entry can show a shortcut, a check mark or a line above it; used by the pattern editor                             |
 | Photo tile controls                      | `PhotoRemoveButton`, `AddTile`                      | the round "x" on a photo and the dashed "add" tile; a caller sets only the size                                                                        |
 | An icon-only action                      | `IconButton`                                        | needs an accessible label from messages                                                                                                                |
 | Navigation                               | `Link`                                              | never a `Button` that calls `router.push`                                                                                                              |

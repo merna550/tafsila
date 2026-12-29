@@ -1,5 +1,5 @@
 "use client";
-/** Zoom and pan of the viewer from Pointer Events (mouse, touch and pen), the wheel and the keyboard (issue #243). */
+/** Zoom and pan from Pointer Events (mouse, touch and pen), the wheel and the keyboard (issues #243, #550). */
 import {
   useCallback,
   useEffect,
@@ -10,20 +10,16 @@ import {
   type PointerEvent,
   type RefObject,
 } from "react";
+import { PAN_STEP_PX, ZOOM_STEP, fitViewport, focusViewport, panBy, zoomAt } from "./viewport";
 import {
-  PAN_STEP_PX,
-  ZOOM_STEP,
-  fitViewport,
-  focusViewport,
-  panBy,
-  pinch,
-  zoomAt,
-  type TouchPair,
-} from "../model/viewport";
-import type { MmBox, PxPoint, PxSize, Viewport } from "../model/types";
+  createPointerTracker,
+  type PointerSample,
+  type TapHandler,
+  type TrackerActions,
+} from "./pointer-tracker";
+import type { MmBox, PxPoint, PxSize, Viewport } from "./types";
+import { useSpaceHeld } from "./use-space-held";
 
-/** Movement in pixels below which a press and release still counts as a tap. */
-const TAP_SLOP_PX = 6;
 /** Wheel zoom speed: zoom grows by `exp(-deltaY * this)` per event, in pixel mode. */
 const WHEEL_ZOOM_PER_PX = 0.002;
 /** Wheel `deltaMode` for lines, which a mouse sends instead of pixels: one line is about 20 px. */
@@ -63,15 +59,19 @@ export interface ViewportGestures {
   readonly zoomToBox: (box: MmBox) => void;
 }
 
-/** Called when a press ends without moving: the element it started on and where, in container pixels. */
-export type TapHandler = (target: EventTarget | null, at: PxPoint) => void;
-
-/** A press in progress with one finger or the mouse. */
-interface Press {
-  readonly start: PxPoint;
-  readonly target: EventTarget | null;
-  moved: boolean;
+/** What a screen can change about the gestures. */
+export interface GestureOptions {
+  /**
+   * `any` (default): a drag with one finger or the main button moves the view. `aux`: only the middle button, Space or
+   * two fingers do, so the main button is free for the drawing.
+   */
+  readonly panWith?: "any" | "aux";
+  /** Offered each press that does not pan; a returned session gets the drag instead of the view. */
+  readonly claim?: TrackerActions["claim"];
 }
+
+/** The box shown at first and by "fit"; it starts at 0, 0 unless it says otherwise. */
+type FitContent = Pick<MmBox, "widthMm" | "heightMm"> & Partial<MmBox>;
 
 /**
  * Container-relative position of a pointer or mouse event.
@@ -169,83 +169,81 @@ function useWheelZoom(
   }, [ref, apply]);
 }
 
+/** `PointerEvent.button` of the middle mouse button. */
+const MIDDLE_BUTTON = 1;
+
 /**
- * Pointer handlers: one pointer drags, two pinch, a press that never moved is a tap.
+ * The pointer part of the handlers, around one tracker that lives as long as the component.
  *
  * @param apply - Applies a change to the viewport.
  * @param onTap - Called with the element a tap started on.
+ * @param options - Who may pan and who may claim a press.
  * @returns The pointer handlers.
  */
 function usePointerHandlers(
-  apply: (change: (vp: Viewport) => Viewport) => void,
+  apply: TrackerActions["apply"],
   onTap: TapHandler,
+  options: GestureOptions,
 ): Pick<GestureHandlers, "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"> {
-  const pointers = useRef(new Map<number, PxPoint>());
-  const press = useRef<Press | null>(null);
-
-  const onPointerDown = useCallback((e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    const at = local(e.currentTarget, e);
-    e.currentTarget.setPointerCapture(e.pointerId);
-    pointers.current.set(e.pointerId, at);
-    if (pointers.current.size === 1) press.current = { start: at, target: e.target, moved: false };
-    else if (press.current) press.current.moved = true;
-  }, []);
-
-  const onPointerMove = useCallback(
-    (e: PointerEvent<HTMLElement>) => {
-      const before = pointers.current.get(e.pointerId);
-      if (!before) return;
-      const at = local(e.currentTarget, e);
-      const ids = [...pointers.current.keys()].slice(0, 2);
-      if (ids.length === 2 && ids.includes(e.pointerId)) {
-        const prev = ids.map((id) => pointers.current.get(id)!) as unknown as TouchPair;
-        const next = ids.map((id) =>
-          id === e.pointerId ? at : pointers.current.get(id)!,
-        ) as unknown as TouchPair;
-        pointers.current.set(e.pointerId, at);
-        apply((vp) => pinch(vp, prev, next));
-        return;
-      }
-      pointers.current.set(e.pointerId, at);
-      const current = press.current;
-      if (current && Math.hypot(at.x - current.start.x, at.y - current.start.y) > TAP_SLOP_PX)
-        current.moved = true;
-      if (pointers.current.size === 1) apply((vp) => panBy(vp, at.x - before.x, at.y - before.y));
-    },
-    [apply],
-  );
-
-  const end = useCallback(
-    (e: PointerEvent<HTMLElement>, allowTap: boolean) => {
-      if (!pointers.current.delete(e.pointerId)) return;
-      const current = press.current;
-      if (pointers.current.size === 0) {
-        press.current = null;
-        if (allowTap && current && !current.moved) onTap(current.target, current.start);
-      } else if (current) current.moved = true;
-    },
-    [onTap],
-  );
-
-  return {
-    onPointerDown,
-    onPointerMove,
-    onPointerUp: useCallback((e) => end(e, true), [end]),
-    onPointerCancel: useCallback((e) => end(e, false), [end]),
-  };
+  const latest = useRef({ onTap, options });
+  latest.current = { onTap, options };
+  const spaceHeld = useSpaceHeld(options.panWith === "aux");
+  return useMemo(() => {
+    const tracker = createPointerTracker({
+      apply,
+      tap: (...tap) => latest.current.onTap(...tap),
+      claim: (press) => {
+        const session = latest.current.options.claim?.(press) ?? null;
+        // The view must stay where it is under a drag, so a resize no longer fits it again.
+        if (session) apply((vp) => vp);
+        return session;
+      },
+      pansAlways: () => latest.current.options.panWith !== "aux",
+    });
+    /**
+     * Reads an event.
+     *
+     * @param e - The event.
+     * @returns The sample.
+     */
+    const sample = (e: PointerEvent<HTMLElement>): PointerSample => ({
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      at: local(e.currentTarget, e),
+    });
+    return {
+      onPointerDown: (e) => {
+        const isAux = latest.current.options.panWith === "aux";
+        const isMiddle = isAux && e.button === MIDDLE_BUTTON;
+        if (e.pointerType === "mouse" && e.button !== 0 && !isMiddle) return;
+        // Stops the automatic scrolling some browsers start with the middle button.
+        if (isMiddle) e.preventDefault();
+        const accepted = tracker.down({
+          ...sample(e),
+          target: e.target,
+          pans: isMiddle || spaceHeld.current,
+        });
+        if (accepted) e.currentTarget.setPointerCapture(e.pointerId);
+      },
+      onPointerMove: (e) => tracker.move(sample(e)),
+      onPointerUp: (e) => tracker.up(e.pointerId, false),
+      onPointerCancel: (e) => tracker.up(e.pointerId, true),
+    };
+  }, [apply, spaceHeld]);
 }
 
 /**
  * Owns the viewport. It fits the sheet on the first layout and on every resize until the user moves it.
  *
- * @param sheet - Sheet size in mm, to fit.
+ * @param sheet - What to fit, in mm.
  * @param onTap - Called with the element a press started on when it ends without moving.
+ * @param options - Who may pan and who may claim a press; the default is the viewer's.
  * @returns The viewport, the handlers to spread on the container and the actions.
  */
 export function useViewportGestures(
-  sheet: { readonly widthMm: number; readonly heightMm: number },
+  sheet: FitContent,
   onTap: TapHandler,
+  options: GestureOptions = {},
 ): ViewportGestures {
   const containerRef = useRef<HTMLDivElement>(null);
   const size = useContainerSize(containerRef);
@@ -263,7 +261,7 @@ export function useViewportGestures(
     setViewport(change);
   }, []);
   useWheelZoom(containerRef, apply);
-  const pointerHandlers = usePointerHandlers(apply, onTap);
+  const pointerHandlers = usePointerHandlers(apply, onTap, options);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {

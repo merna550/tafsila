@@ -2,6 +2,14 @@
 
 Pure data in, data out: takes a `PatternResult`, returns plain JSON that the PDF code only draws. No UI, API or framework code (dependency-cruiser rule `export-is-pure`). PDF helpers (units, fonts, Arabic labels, test reader) are in `src/pdf/` ([ADR-282](../decisions/282-pdf-library.md)); the A4 PDF is [ADR-288](../decisions/288-pdf-builder.md). Decisions: [283](../decisions/283-print-tiles.md), [281](../decisions/281-m4-scope.md).
 
+## Line style
+
+Weights and dashes come from `LINE_STYLES` in `@tafsila/engine/viewer`, one table for the screen, SVG and PDF ([decision 550](../decisions/550-editor-screen.md)); print uses 0.15 mm for each screen unit.
+
+## Edited drawings
+
+An export of a pattern edited by hand starts from the document, not from the stored inputs: `{ document, acceptProblems? }` in place of `{ input }` in the worker's request (`apps/web/src/shared/pattern-export`). A broken cut line answers `DOCUMENT_BROKEN` and stops; other failing checks answer `DOCUMENT_HAS_PROBLEMS` until `acceptProblems` is set.
+
 ## Print tiles
 
 ```ts

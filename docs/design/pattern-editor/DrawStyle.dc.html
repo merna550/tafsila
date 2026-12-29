@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أسلوب الرسم في المحرر</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(28,31,51,.05),0 6px 20px rgba(28,31,51,.05)}
+.lg{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #F0EDE6}
+.lg:last-child{border:0}
+.lg svg{width:96px;height:26px;overflow:visible}
+.lg b{display:block;font-size:15px}.lg span.d{font-size:13px;color:#5E5C69}
+.ns{vector-effect:non-scaling-stroke}
+@keyframes ping{0%{r:7;opacity:.9}100%{r:18;opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.png{animation:ping 1.6s ease-out infinite}
+.mv{animation:dash 1.2s linear infinite}
+@media (prefers-reduced-motion: reduce){.png,.mv{animation:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width:100%;min-height:1180px;box-sizing:border-box;background:#EDEAE4;color:#1C1F33;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;padding:28px 32px;display:flex;flex-direction:column;gap:18px">
+  <header style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+    <h1 style="margin:0;font-family:Alexandria,sans-serif;font-size:28px">أسلوب الرسم في المحرر</h1>
+    <span style="font-size:15px;color:#5E5C69">كل الخطوط والنقاط بقيم ثابتة (tokens) تُستعمل في المحرر وفي ملفات PDF وSVG</span>
+  </header>
+
+  <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">
+    <!-- لوحة الرسم -->
+    <div style="flex:1 1 640px;min-width:0;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(28,31,51,.06),0 8px 24px rgba(28,31,51,.08);background:#fff">
+      <svg viewBox="0 0 700 720" style="width:100%;display:block" role="img" aria-label="قطعة باترون أمامية مرسومة بأسلوب المحرر">
+        <defs>
+          <pattern id="gm" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#E9ECF5" stroke-width="1"/></pattern>
+          <pattern id="gM" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#gm)"/><path d="M60 0H0V60" fill="none" stroke="#D5DAEA" stroke-width="1"/></pattern>
+          <marker id="ar" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1.5 8.5 5 1 8.5z" fill="#1C1F33"/></marker>
+          <marker id="dm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 4 4 0 8 4" fill="none" stroke="#4338CA" stroke-width="1.2" transform="rotate(90 4 4)"/></marker>
+        </defs>
+        <rect width="700" height="720" fill="#fff"/><rect x="22" y="22" width="678" height="698" fill="url(#gM)"/>
+        <!-- مساطر -->
+        <rect x="0" y="0" width="700" height="22" fill="#F7F5F1"/><rect x="0" y="0" width="22" height="720" fill="#F7F5F1"/>
+        <g stroke="#8A8794" stroke-width="1"><path d="M22 18V22M34 18V22M46 18V22M58 14V22M70 18V22M82 18V22M94 18V22M106 18V22M118 14V22M130 18V22M142 18V22M154 18V22M166 18V22M178 14V22M190 18V22M202 18V22M214 18V22M226 18V22M238 14V22M250 18V22M262 18V22M274 18V22M286 18V22M298 14V22M310 18V22M322 18V22M334 18V22M346 18V22M358 14V22M370 18V22M382 18V22M394 18V22M406 18V22M418 14V22M430 18V22M442 18V22M454 18V22M466 18V22M478 14V22M490 18V22M502 18V22M514 18V22M526 18V22M538 14V22M550 18V22M562 18V22M574 18V22M586 18V22M598 14V22M610 18V22M622 18V22M634 18V22M646 18V22M658 14V22M670 18V22M682 18V22M694 18V22"/></g>
+        <g font-family="IBM Plex Sans Arabic" font-size="10" fill="#5E5C69"><text x="62" y="11">٥</text><text x="122" y="11">١٠</text><text x="182" y="11">١٥</text><text x="242" y="11">٢٠</text><text x="302" y="11">٢٥</text><text x="362" y="11">٣٠</text></g>
+        <g stroke="#8A8794" stroke-width="1"><path d="M18 82H22M14 142H22M14 202H22M14 262H22M14 322H22M14 382H22M14 442H22M14 502H22M14 562H22M14 622H22M14 682H22"/></g>
+
+        <!-- خطوط الإنشاء -->
+        <g fill="none" stroke="#8C97C8" stroke-width="1" class="ns" vector-effect="non-scaling-stroke">
+          <path d="M120 360H460" stroke-dasharray="14 4 2 4"/><path d="M120 500H460" stroke-dasharray="14 4 2 4"/>
+          <path d="M270 90V640" stroke-dasharray="14 4 2 4"/>
+          <path d="M270 130L440 182" />
+          <circle cx="270" cy="360" r="3" stroke="#8C97C8"/>
+        </g>
+        <g font-family="IBM Plex Sans Arabic" font-size="11" fill="#6B76A8"><text x="468" y="364">خط الصدر</text><text x="468" y="504">خط الخصر</text></g>
+
+        <!-- خط القص: الإطار الخارجي (مع هامش الخياطة) -->
+        <path d="M152 214 C190 212 250 184 260 124 L428 164 C452 214 432 276 412 350 L392 500 L404 646 C320 660 220 660 152 646 Z" fill="rgba(67,56,202,.045)" stroke="#1C1F33" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <!-- خط الخياطة المنقّط -->
+        <path d="M152 228 C186 226 238 198 246 138 L416 178 C438 226 420 286 400 360 L380 500 L392 632 C320 646 220 646 152 632 Z" fill="none" stroke="#1C1F33" stroke-width="1.2" stroke-dasharray="7 4" vector-effect="non-scaling-stroke"/>
+        <!-- الطي -->
+        <g stroke="#1C1F33" stroke-width="1.4" fill="none"><path d="M152 214V646" stroke-width="1.8"/></g>
+        <g transform="translate(130,430) rotate(-90)" font-family="IBM Plex Sans Arabic" font-size="12" fill="#1C1F33" font-weight="600"><text text-anchor="middle">على الطي</text></g>
+        <path d="M140 300 L152 288 M140 300 L152 312 M140 300H152 M140 560 L152 548 M140 560 L152 572" stroke="#1C1F33" stroke-width="1.4" fill="none" transform="translate(-22,0)" opacity="0"/>
+        <!-- بنسة الصدر -->
+        <g stroke="#B0145C" stroke-width="1.6" fill="rgba(176,20,92,.07)" vector-effect="non-scaling-stroke"><path d="M262 500 L282 372 L302 500" stroke-linejoin="round"/></g>
+        <circle cx="282" cy="372" r="3.2" fill="none" stroke="#B0145C" stroke-width="1.4"/>
+        <text x="282" y="526" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="11" fill="#B0145C" font-weight="600">بنسة ٣ سم</text>
+        <!-- اتجاه القماش -->
+        <path d="M208 566V410" stroke="#1C1F33" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)" vector-effect="non-scaling-stroke"/>
+        <text transform="translate(196,490) rotate(-90)" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="11" fill="#1C1F33">اتجاه القماش</text>
+        <!-- علامات القص -->
+        <g stroke="#1C1F33" stroke-width="1.8" stroke-linecap="butt"><path d="M418 262l11 -6"/><path d="M392 500 l12 0"/><path d="M392 505 l12 0" /><path d="M260 124 l-4 -10"/></g>
+        <g font-family="IBM Plex Sans Arabic" font-size="11" fill="#5E5C69"><text x="446" y="238">علامة مفردة</text><text x="414" y="540">علامة مزدوجة</text></g>
+        <!-- عنوان القطعة -->
+        <g text-anchor="middle" font-family="Alexandria" fill="#1C1F33"><text x="300" y="590" font-size="20" font-weight="700">أمام × ١</text><text x="300" y="612" font-size="13" font-family="IBM Plex Sans Arabic" fill="#5E5C69">مقاس M · على الطي</text></g>
+        <!-- أبعاد -->
+        <g stroke="#4338CA" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke"><path d="M260 104L428 144" marker-start="url(#dm)" marker-end="url(#dm)"/><path d="M260 112V96M428 156V136" /></g>
+        <g transform="translate(344,112) rotate(13)"><rect x="-42" y="-11" width="84" height="22" rx="6" fill="#fff" stroke="#4338CA" stroke-width="1"/><text x="0" y="5" text-anchor="middle" font-family="Alexandria" font-size="12" fill="#4338CA" font-weight="600">١٤٫٢ سم</text></g>
+        
+        <!-- نقطة ملساء محددة مع مقابض -->
+        <g>
+          <path d="M392 306L438 218" stroke="#4338CA" stroke-width="1" />
+          <path d="M438 218 L420 262" stroke="none"/>
+          <line x1="418" y1="258" x2="404" y2="304" stroke="#4338CA" stroke-width="1"/>
+          <line x1="418" y1="258" x2="438" y2="212" stroke="#4338CA" stroke-width="1"/>
+          <circle cx="404" cy="304" r="4" fill="#fff" stroke="#4338CA" stroke-width="1.6"/>
+          <circle cx="438" cy="212" r="4" fill="#fff" stroke="#4338CA" stroke-width="1.6"/>
+          <circle cx="418" cy="258" r="6" fill="#4338CA" stroke="#fff" stroke-width="2"/>
+        </g>
+        <!-- نقاط زاوية -->
+        <g fill="#fff" stroke="#1C1F33" stroke-width="1.5"><rect x="255" y="119" width="10" height="10"/><rect x="423" y="159" width="10" height="10"/><rect x="387" y="495" width="10" height="10"/><rect x="147" y="209" width="10" height="10"/><rect x="399" y="641" width="10" height="10"/><rect x="147" y="641" width="10" height="10"/></g>
+
+        <!-- مؤشر الالتقاط -->
+        <g>
+          <path d="M270 360 m-8 0h16 M270 352v16" stroke="#E11D74" stroke-width="1.4"/>
+          <rect x="263" y="353" width="14" height="14" fill="none" stroke="#E11D74" stroke-width="1.6"/>
+          <circle cx="270" cy="360" r="7" fill="none" stroke="#E11D74" class="png"/>
+          <g transform="translate(340,326)"><rect x="-86" y="-14" width="172" height="28" rx="8" fill="#1C1F33"/><text x="0" y="5" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="12.5" fill="#fff">تقاطع · س ٢٠٫٠  ص ٢٢٫٥ سم</text></g>
+        </g>
+        <!-- مؤشر منتصف -->
+        <g><path d="M278 140 l-6 10 12 0z" fill="none" stroke="#0E8F6B" stroke-width="1.6" transform="translate(-6,-4) translate(122,30) translate(-122,-30)" opacity="0"/></g>
+      </svg>
+    </div>
+
+    <!-- دليل الأنماط -->
+    <aside style="flex:0 1 390px;min-width:320px;display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-family:Alexandria,sans-serif;font-size:19px">أنواع الخطوط</h2>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M2 13H94" stroke="#1C1F33" stroke-width="2.4"/></svg><div><b>خط القص</b><span class="d">٢٫٤ — خط كامل، الأقوى</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M2 13H94" stroke="#1C1F33" stroke-width="1.2" stroke-dasharray="7 4"/></svg><div><b>خط الخياطة</b><span class="d">١٫٢ — منقّط ٧/٤</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M2 13H94" stroke="#8C97C8" stroke-width="1" stroke-dasharray="14 4 2 4"/></svg><div><b>خطوط الإنشاء</b><span class="d">١ — رفيعة وفاتحة (شرطة ونقطة)</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M10 13H86" stroke="#1C1F33" stroke-width="1.6"/><path d="M2 13l9-5v10zM94 13l-9-5v10z" fill="#1C1F33"/></svg><div><b>اتجاه القماش</b><span class="d">سهمان بالطرفين</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M30 20v-14M44 20v-14M44 20h0M64 20v-14" stroke="#1C1F33" stroke-width="1.8"/></svg><div><b>علامة القص</b><span class="d">٥ مم، مفردة أو مزدوجة أو ثلاثية</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M28 22 40 4 52 22" fill="rgba(176,20,92,.08)" stroke="#B0145C" stroke-width="1.6"/><circle cx="40" cy="4" r="2.6" fill="none" stroke="#B0145C"/></svg><div><b>البنسة</b><span class="d">مثلث بلون مميّز، ونقطة الثقب</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M70 3V23" stroke="#1C1F33" stroke-width="1.8"/><text x="62" y="17" text-anchor="end" font-family="IBM Plex Sans Arabic" font-size="12" fill="#1C1F33" font-weight="600">على الطي</text></svg><div><b>خط الطي</b><span class="d">خط ثابت مع كتابة</span></div></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-family:Alexandria,sans-serif;font-size:19px">النقاط والمقابض</h2>
+        <div class="lg"><svg viewBox="0 0 96 26"><rect x="40" y="8" width="10" height="10" fill="#fff" stroke="#1C1F33" stroke-width="1.5"/></svg><div><b>زاوية</b><span class="d">مربع أبيض بحد داكن</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><circle cx="45" cy="13" r="5" fill="#fff" stroke="#1C1F33" stroke-width="1.5"/></svg><div><b>نقطة ملساء</b><span class="d">دائرة، لأن الخط يمر بسلاسة</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><line x1="20" y1="20" x2="45" y2="13" stroke="#4338CA"/><line x1="45" y1="13" x2="72" y2="6" stroke="#4338CA"/><circle cx="20" cy="20" r="3.6" fill="#fff" stroke="#4338CA" stroke-width="1.5"/><circle cx="72" cy="6" r="3.6" fill="#fff" stroke="#4338CA" stroke-width="1.5"/><circle cx="45" cy="13" r="5.5" fill="#4338CA" stroke="#fff" stroke-width="2"/></svg><div><b>نقطة محددة</b><span class="d">ممتلئة بنفسجي، والمقبضان يظهران عليها فقط</span></div></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-family:Alexandria,sans-serif;font-size:19px">إشارات الالتقاط</h2>
+        <div class="lg"><svg viewBox="0 0 96 26"><rect x="38" y="6" width="14" height="14" fill="none" stroke="#E11D74" stroke-width="1.6"/></svg><div><b>نقطة / تقاطع</b><span class="d">مربع وردي مع شارة الإحداثيات</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M45 5 37 21h16z" fill="none" stroke="#0E8F6B" stroke-width="1.6"/></svg><div><b>منتصف</b><span class="d">مثلث أخضر</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><path d="M34 21h24M34 21V5M34 12h7v9" fill="none" stroke="#D97706" stroke-width="1.6"/></svg><div><b>عمودي / موازي</b><span class="d">رمز برتقالي مع خط إرشاد ممتد</span></div></div>
+        <div class="lg"><svg viewBox="0 0 96 26"><rect x="6" y="3" width="84" height="20" rx="6" fill="#fff" stroke="#4338CA"/><text x="48" y="17" text-anchor="middle" font-family="Alexandria" font-size="12" fill="#4338CA" font-weight="600">١٤٫٢ سم</text></svg><div><b>بُعد حي</b><span class="d">يظهر أثناء السحب ويلتصق بالخط</span></div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

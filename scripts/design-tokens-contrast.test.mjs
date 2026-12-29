@@ -85,6 +85,24 @@ const STATUS_PAIRS = [
   ["ink-muted", "surface-sunken"],
 ];
 
+/** The two themes of the pattern editor (issue #550). */
+const EDITOR_THEMES = Object.entries(json.editor.themes).map(([name, { tokens, primaryHover }]) => [
+  `pattern editor (${name})`,
+  {
+    tokens: [...tokens, ...json.color.tokens],
+    derived: { "primary-hover": primaryHover },
+    textBan: ["accent"],
+  },
+]);
+
+/** What is drawn on the editor's sheet and must be seen, at least 3:1 on it. */
+const DRAWN = [
+  ...["cut", "stitch", "construction", "dart", "snap-point", "snap-middle", "snap-align"].map(
+    (name) => `draw-${name}`,
+  ),
+  "primary",
+];
+
 const THEMES = [
   ["base theme", { tokens: json.color.tokens, derived: DERIVED, textBan: [] }],
   [
@@ -97,7 +115,22 @@ const THEMES = [
       textBan: ["accent"],
     },
   ],
+  ...EDITOR_THEMES,
 ];
+
+describe.each(EDITOR_THEMES)("drawing colour contrast: %s", (_name, scope) => {
+  beforeAll(() => {
+    theme = scope;
+  });
+
+  it.each(DRAWN)("%s on the sheet is at least 3:1", (name) => {
+    expect(ratio(name, "draw-canvas")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("secondary button text on its fill is at least 4.5:1", () => {
+    expect(ratio("primary-hover", "primary-soft")).toBeGreaterThanOrEqual(4.5);
+  });
+});
 
 describe.each(THEMES)("design token contrast: %s", (_name, scope) => {
   beforeAll(() => {

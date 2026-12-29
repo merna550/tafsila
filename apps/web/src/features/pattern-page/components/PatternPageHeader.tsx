@@ -3,6 +3,7 @@
 import { Badge, Breadcrumb, PageHeader } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { EditorLink } from "@/entities/design";
 import { Link } from "@/shared/i18n";
 import type { SaveState } from "../model/save-state";
 import { SaveStatusBadge } from "./SaveStatusBadge";
@@ -16,6 +17,8 @@ interface PatternPageHeaderProps {
   readonly editHref: string;
   /** Where "Version history" goes. */
   readonly historyHref: string;
+  /** The design and its saved version when the page shows exactly that one; else there is nothing to open by hand. */
+  readonly openInEditor: { readonly designId: string; readonly versionId: string } | null;
   /** The save state. */
   readonly state: SaveState;
   /** The version the page started from or last saved. */
@@ -34,6 +37,7 @@ export function PatternPageHeader({
   title,
   editHref,
   historyHref,
+  openInEditor,
   state,
   versionNo,
   onSave,
@@ -67,6 +71,7 @@ export function PatternPageHeader({
             >
               {t("versionHistory")}
             </Link>
+            {openInEditor ? <EditorLink {...openInEditor} /> : null}
             <SaveVersionBar state={state} onSave={onSave} />
           </div>
         }

@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
-import { ENGINE_VERSION } from "@tafsila/engine";
+import { ENGINE_VERSION, generatePattern } from "@tafsila/engine";
+import { applyCommand } from "@tafsila/pattern-document";
+import { fromPatternResult } from "@tafsila/pattern-document/adapter";
+import type { PatternDocument } from "@tafsila/schemas";
 import { seedDress, sizeM } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { runExport, type ExportDeps } from "./export-handler";
@@ -30,6 +33,34 @@ const META = {
  */
 function request(kind: ExportRequest["kind"], spec: unknown = seedDress): ExportRequest {
   return { id: 7, kind, input: { spec, measurements: sizeM }, meta: META };
+}
+
+const dress = fromPatternResult(generatePattern(seedDress, sizeM), { title: "Dress", versionId: "v1" });
+
+/**
+ * Exports a drawing as SVG.
+ *
+ * @param document - The drawing.
+ * @param acceptProblems - Whether its problems were accepted.
+ * @returns The answer.
+ */
+function exportDrawing(document: PatternDocument, acceptProblems?: boolean): Promise<ExportMessage> {
+  return runExport({ id: 7, kind: "svg", document, acceptProblems, meta: META }, DEPS, () => undefined);
+}
+
+/**
+ * The dress with one node of its first piece moved.
+ *
+ * @param dx - Move across, mm.
+ * @param dy - Move down, mm.
+ * @returns The drawing.
+ */
+function dressMoved(dx: number, dy: number): PatternDocument {
+  const piece = dress.pieces.find((p) => p.id === "bodice-front")!;
+  const side = piece.edges.find((edge) => edge.kind === "side")!;
+  const node = piece.nodes.find((n) => n.id === side.toNode)!;
+  const to = { x: node.at.x + dx, y: node.at.y + dy };
+  return applyCommand(dress, { type: "move-node", payload: { pieceId: piece.id, nodeId: node.id, to } });
 }
 
 /**
@@ -89,5 +120,32 @@ describe("runExport", () => {
       () => undefined,
     );
     expect(answer).toMatchObject({ ok: false, error: { code: "FONT_LOAD_FAILED" } });
+  });
+
+  it("makes the same file from an unedited drawing as from its version", async () => {
+    const [drawing, version] = await Promise.all([
+      exportDrawing(dress),
+      runExport(request("svg"), DEPS, () => undefined),
+    ]);
+    if (!("ok" in drawing) || !drawing.ok || !("ok" in version) || !version.ok)
+      throw new Error("expected files");
+    const text = new TextDecoder();
+    expect(text.decode(drawing.bytes)).toBe(text.decode(version.bytes));
+  });
+
+  it("asks before it exports a drawing whose seams no longer match, then makes the file", async () => {
+    const edited = dressMoved(0, 20);
+    const answer = await exportDrawing(edited);
+    expect(answer).toMatchObject({ ok: false, error: { code: "DOCUMENT_HAS_PROBLEMS" } });
+    expect("ok" in answer && !answer.ok && answer.error.details!.length).toBeGreaterThan(0);
+    expect(await exportDrawing(edited, true)).toMatchObject({ ok: true, kind: "svg" });
+  });
+
+  it("refuses a crossing outline and names the piece, even when its problems were accepted", async () => {
+    const answer = await exportDrawing(dressMoved(-500, -200), true);
+    expect(answer).toMatchObject({
+      ok: false,
+      error: { code: "DOCUMENT_BROKEN", details: [{ en: "Front bodice" }] },
+    });
   });
 });

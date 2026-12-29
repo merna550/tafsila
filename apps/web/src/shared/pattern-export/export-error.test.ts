@@ -18,6 +18,16 @@ describe("exportErrorToApiError", () => {
     }
   });
 
+  it("names the pieces of a drawing whose cut line is broken", () => {
+    const details = [
+      { ar: "أمام", en: "Front" },
+      { ar: "خلف", en: "Back" },
+    ];
+    const error = exportErrorToApiError({ code: "DOCUMENT_BROKEN", message: "", details });
+    expect(error.localizedMessage("en")).toContain("Front, Back");
+    expect(error.localizedMessage("ar")).toContain("أمام، خلف");
+  });
+
   it("explains a pattern that did not pass validation", () => {
     const error = exportErrorToApiError({ code: "PATTERN_INVALID", message: "fail" });
     expect(error.kind).toBe("validation");
