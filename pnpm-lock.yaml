@@ -113,6 +113,9 @@ importers:
       '@tafsila/nesting':
         specifier: workspace:*
         version: link:../../packages/nesting
+      '@tafsila/pattern-document':
+        specifier: workspace:*
+        version: link:../../packages/pattern-document
       '@tafsila/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -226,6 +229,9 @@ importers:
       '@tafsila/fabric-kb':
         specifier: workspace:*
         version: link:../fabric-kb
+      '@tafsila/pattern-document':
+        specifier: workspace:*
+        version: link:../pattern-document
       '@tafsila/schemas':
         specifier: workspace:*
         version: link:../schemas

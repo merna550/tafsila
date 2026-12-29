@@ -20,6 +20,7 @@ const JOURNEY_FOLDERS = new Set([
   "profile",
   "designs",
   "versions",
+  "pattern-documents",
   "chat",
   "fabrics",
   "size-charts",

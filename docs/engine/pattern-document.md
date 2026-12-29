@@ -1,6 +1,6 @@
 # Pattern document format (version 1)
 
-The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). No screen or table uses it yet.
+The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md), stored by [ADR-549](../decisions/549-pattern-document-storage.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). It is stored by `/api/pattern-documents` ([tutorial](../backend/tutorials/pattern-documents.md)); no screen uses it yet.
 
 ## Shape
 

@@ -379,6 +379,61 @@ export type Database = {
         };
         Update: never;
       };
+      pattern_documents: {
+        Row: {
+          id: string;
+          owner_id: string;
+          title: string;
+          category: string | null;
+          origin_kind: string;
+          source_version_id: string | null;
+          document: Json;
+          revision: number;
+          last_version_no: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id?: string;
+          title: string;
+          category?: string | null;
+          origin_kind: string;
+          source_version_id?: string | null;
+          document: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          title?: string;
+          category?: string | null;
+          document?: Json;
+          revision?: number;
+          last_version_no?: number;
+          updated_at?: string;
+        };
+      };
+      pattern_document_versions: {
+        Row: {
+          id: string;
+          document_id: string;
+          owner_id: string;
+          version_no: number;
+          kind: string;
+          document: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          owner_id?: string;
+          version_no: number;
+          kind: string;
+          document: Json;
+          created_at?: string;
+        };
+        Update: never;
+      };
       admin_audit: {
         Row: {
           id: string;

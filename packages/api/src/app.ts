@@ -32,6 +32,7 @@ import { designPhotoRoutes } from "./routes/design-photos";
 import { inngestRoutes } from "./routes/inngest";
 import { designRoutes } from "./routes/designs";
 import { patternVersionRoutes } from "./routes/pattern-versions";
+import { patternDocumentRoutes } from "./routes/pattern-documents";
 import { measurementRoutes } from "./routes/measurements";
 import { sizeChartRoutes } from "./routes/size-charts";
 import { debugRoutes } from "./routes/debug";
@@ -94,6 +95,7 @@ export function createApp(container: Container = createContainer()): OpenAPIHono
   app.route("/", designChatRoutes(container));
   app.route("/", inngestRoutes(container));
   app.route("/", patternVersionRoutes(container));
+  app.route("/", patternDocumentRoutes(container));
   app.route("/", measurementRoutes(container));
   app.route("/", sizeChartRoutes(container));
   app.route("/", phoneRoutes(container));

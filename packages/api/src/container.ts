@@ -59,6 +59,7 @@ import { createOrderRepository } from "./adapters/supabase/order-repository";
 import { createChatRepository } from "./adapters/supabase/chat-repository";
 import { createDesignRepository } from "./adapters/supabase/design-repository";
 import { createPatternVersionRepository } from "./adapters/supabase/pattern-version-repository";
+import { createPatternDocumentRepository } from "./adapters/supabase/pattern-document-repository";
 import { createGotruePhoneOtp } from "./adapters/supabase/gotrue-phone-otp";
 import {
   createPhoneVerificationRepository,
@@ -111,6 +112,7 @@ import type { FabricExplanationRepository } from "./ports/fabric-explanation-rep
 import type { FabricRepository, FabricRuleRepository } from "./ports/fabric-repository";
 import type { MeasurementSetRepository } from "./ports/measurement-set-repository";
 import type { PatternVersionRepository } from "./ports/pattern-version-repository";
+import type { PatternDocumentRepository } from "./ports/pattern-document-repository";
 import type { PhoneHasher } from "./ports/phone-hasher";
 import type { PhoneOtp } from "./ports/phone-otp";
 import type { PhoneVerificationRepository } from "./ports/phone-verification-repository";
@@ -168,6 +170,8 @@ export interface Container {
   readonly designs: DesignRepository;
   /** Append-only versions of the signed-in user's designs. */
   readonly versions: PatternVersionRepository;
+  /** Editable pattern documents of the signed-in user and their versions. */
+  readonly patternDocuments: PatternDocumentRepository;
   /** Chat edit history of the signed-in user's designs (owner only). */
   readonly chat: ChatRepository;
   /** The signed-in user's saved measurement sets. */
@@ -282,6 +286,7 @@ export function createRepositories(source: Record<string, string | undefined> = 
     orderApprovals: createOrderApprovalRepository(withApiRole, withUser),
     designs: createDesignRepository(withUser),
     versions: createPatternVersionRepository(withUser),
+    patternDocuments: createPatternDocumentRepository(withUser),
     chat: createChatRepository(withUser),
     measurementSets: createMeasurementSetRepository(withUser),
     sizeCharts: createSizeChartRepository(withUser),

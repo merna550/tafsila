@@ -29,6 +29,7 @@ import { createMemoryFitCorrectionRepository } from "../adapters/memory/fit-corr
 import { createMemoryOrderRepository } from "../adapters/memory/order-repository";
 import { createMemoryDesignRepository } from "../adapters/memory/design-repository";
 import { createMemoryPatternVersionRepository } from "../adapters/memory/pattern-version-repository";
+import { createMemoryPatternDocumentRepository } from "../adapters/memory/pattern-document-repository";
 import { createMemoryMeasurementSetRepository } from "../adapters/memory/measurement-set-repository";
 import { createMemoryFabricCalcRepository } from "../adapters/memory/fabric-calc-repository";
 import { createMemoryFabricExplanationRepository } from "../adapters/memory/fabric-explanation-repository";
@@ -71,6 +72,7 @@ const app = createApp(
     portfolio: createMemoryPortfolioRepository(store),
     designs: createMemoryDesignRepository(store),
     versions: createMemoryPatternVersionRepository(store),
+    patternDocuments: createMemoryPatternDocumentRepository(store),
     chat: createMemoryChatRepository(store),
     measurementSets: createMemoryMeasurementSetRepository(store),
     sizeCharts: createMemorySizeChartRepository(store),

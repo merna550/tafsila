@@ -1,7 +1,7 @@
 /** Use case: read one version with a pattern regenerated from its stored inputs (never written back). */
 import type { PatternVersionDetail } from "@tafsila/schemas";
 import { NotFoundError } from "../domain/errors";
-import { engineChanged, regeneratePattern } from "../domain/run-pattern";
+import { engineChanged, regeneratePattern, storedInputs } from "../domain/run-pattern";
 import type { Clock } from "../ports/clock";
 import type { PatternVersionRepository } from "../ports/pattern-version-repository";
 import type { AuthContext } from "../ports/token-verifier";
@@ -28,12 +28,6 @@ export async function getPatternVersion(
 ): Promise<PatternVersionDetail> {
   const version = await deps.versions.get(ctx, id);
   if (!version) throw new NotFoundError("version");
-  const { result } = regeneratePattern(deps.clock, {
-    spec: version.spec,
-    measurements: version.measurements,
-    sizeLabel: version.sizeLabel ?? "unknown",
-    easeProfile: version.easeProfile,
-    options: version.options,
-  });
+  const { result } = regeneratePattern(deps.clock, storedInputs(version));
   return { version, pattern: result, engineChanged: engineChanged(version.engineVersion) };
 }
