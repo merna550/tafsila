@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
 import { documentExportSource, ExportDialog, type ExportSource } from "@/features/pattern-export";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
+import type { DocumentStorage } from "./hooks/use-document-storage";
 import { useCanEdit } from "./hooks/use-can-edit";
 import { useEditorKeys } from "./hooks/use-editor-keys";
 import { useFirstEditNotice } from "./hooks/use-first-edit-notice";
@@ -16,12 +17,15 @@ import { isEditedByHand } from "./model/editor-state";
 import type { EditorTheme } from "./model/types";
 import type { VariableRow } from "./model/variables";
 import { EditorCanvas } from "./EditorCanvas";
+import { ConflictDialog } from "./components/ConflictDialog";
 import { LeaveDialog, ProblemsSheet, ShortcutsDialog } from "./components/EditorDialogs";
 import { EditorMenuBar } from "./components/EditorMenuBar";
 import { EditorStatusBar } from "./components/EditorStatusBar";
 import { EditorToolbar } from "./components/EditorToolbar";
 import { PieceBrowser } from "./components/PieceBrowser";
 import { PropertiesPanel } from "./components/PropertiesPanel";
+import { SaveNotice } from "./components/SaveStatus";
+import { VersionsSheet } from "./components/VersionsSheet";
 
 /** Props of {@link EditorWorkspace}. */
 interface EditorWorkspaceProps {
@@ -29,12 +33,14 @@ interface EditorWorkspaceProps {
   readonly doc: PatternDocument;
   /** The version it was opened from: what an export prints. */
   readonly source: ExportSource;
-  /** Whether the version was saved by an older engine. */
-  readonly isEngineOld: boolean;
+  /** Whether another engine than the one of the version drew the document. */
+  readonly isEngineOther: boolean;
   /** The measurements of the version. */
   readonly variables: readonly VariableRow[];
   /** Where leaving goes. */
   readonly backHref: string;
+  /** The stored document. */
+  readonly storage: DocumentStorage;
   /** The look, and what changes it. */
   readonly look: readonly [EditorTheme, (theme: EditorTheme) => void];
 }
@@ -42,18 +48,20 @@ interface EditorWorkspaceProps {
 /**
  * The two rows of controls, joined with the state of the editor.
  *
- * @param props - The title, the look and what the menus call.
+ * @param props - The title, the look, the stored document and what the menus call.
  * @returns The menu bar and the toolbar.
  */
 function EditorControls({
   title,
   isEdited,
   actions,
+  storage,
   theme,
 }: Readonly<{
   title: string;
   isEdited: boolean;
   actions: MenuActions;
+  storage: DocumentStorage;
   theme: EditorTheme;
 }>): ReactElement {
   const history = useHistoryControls();
@@ -66,6 +74,9 @@ function EditorControls({
         isEdited={isEdited}
         menus={menus}
         history={history}
+        saveStatus={storage.status}
+        versionCount={storage.versions.data?.length}
+        onVersions={actions.openVersions}
         onLeave={actions.leave}
         onExport={actions.openExport}
         theme={theme}
@@ -79,7 +90,7 @@ function EditorControls({
 /**
  * The canvas between its two panels, joined with the state of the editor.
  *
- * @param props - The document, the measurements and the refs.
+ * @param props - The document, how it is saved, the measurements and the refs.
  * @returns The middle of the screen.
  */
 function EditorBody({
@@ -88,10 +99,11 @@ function EditorBody({
   actions,
   canvas,
   variablesRef,
-  isUnsaved,
+  storage,
+  conflictState,
 }: Readonly<
-  Pick<EditorWorkspaceProps, "doc" | "variables"> &
-    Pick<Workspace, "actions" | "canvas" | "variablesRef" | "isUnsaved">
+  Pick<EditorWorkspaceProps, "doc" | "variables" | "storage"> &
+    Pick<Workspace, "actions" | "canvas" | "variablesRef" | "conflictState">
 >): ReactElement {
   const canEdit = useCanEdit();
   const onKey = useEditorKeys(canEdit, actions);
@@ -113,7 +125,12 @@ function EditorBody({
       />
       <main className="relative flex min-w-0 flex-1">
         <EditorCanvas ref={canvas} doc={doc} canEdit={canEdit} onKey={onKey} />
-        <UnsavedNotice isUnsaved={isUnsaved} />
+        <SaveNotice
+          status={storage.status}
+          error={storage.error}
+          onSave={actions.save}
+          onSettle={() => conflictState.onOpenChange(true)}
+        />
       </main>
       <PropertiesPanel doc={doc} selection={selection} drawing={drawing} run={run} />
     </div>
@@ -127,10 +144,10 @@ function EditorBody({
  * @returns The rows of the screen.
  */
 export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactElement {
-  const { doc, source, variables } = props;
+  const { doc, source, storage, variables } = props;
   const t = useTranslations("patternEditor");
   const dir = DIRECTION[useLocale() as AppLocale];
-  const { dialogState, isUnsaved, leave, reveal, ...workspace } = useWorkspace(props);
+  const { dialogState, leave, reveal, ...workspace } = useWorkspace(props);
   useFirstEditNotice(doc);
   const pieceId = useEditorStore((state) => state.selection?.pieceId);
   const check = useEditorStore((state) => state.check);
@@ -146,47 +163,27 @@ export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactEle
         title={t("title", { title, n: versionNo })}
         isEdited={isEditedByHand(doc)}
         actions={workspace.actions}
+        storage={storage}
         theme={props.look[0]}
       />
       <p className="bg-primary-soft px-4 py-2 text-sm text-text lg:hidden" data-testid="editor-view-only">
         {t("viewOnly")}
       </p>
-      <EditorBody doc={doc} variables={variables} isUnsaved={isUnsaved} {...workspace} />
+      <EditorBody doc={doc} variables={variables} storage={storage} {...workspace} />
       <EditorStatusBar
         doc={doc}
         pieceId={pieceId}
         problems={problems}
-        isEngineOld={props.isEngineOld}
-        isUnsaved={isUnsaved}
+        isEngineOther={props.isEngineOther}
+        saveStatus={storage.status}
         onOpenProblems={workspace.actions.openProblems}
       />
       <ExportDialog {...dialogState("export")} source={exportSource} dir={dir} />
       <ProblemsSheet {...dialogState("problems")} check={check} onReveal={reveal} />
       <ShortcutsDialog {...dialogState("shortcuts")} />
+      <VersionsSheet {...dialogState("versions")} storage={storage} />
+      <ConflictDialog {...workspace.conflictState} {...storage} />
       <LeaveDialog {...dialogState("leave")} onLeave={leave} />
     </>
-  );
-}
-
-/**
- * Says that edits are not saved yet. It floats over the canvas, so the drawing does not jump at the first edit.
- *
- * @param props - Component props.
- * @param props.isUnsaved - Whether there are edits nobody saved.
- * @returns A status region with the line, when it applies.
- */
-function UnsavedNotice({ isUnsaved }: Readonly<{ isUnsaved: boolean }>): ReactElement {
-  const t = useTranslations("patternEditor");
-  return (
-    <div role="status" className="pointer-events-none absolute inset-x-8 top-7 flex justify-center">
-      {isUnsaved ? (
-        <p
-          className="rounded-md bg-warning-soft px-4 py-1.5 text-sm text-text shadow-popover"
-          data-testid="editor-banner"
-        >
-          {t("banner")}
-        </p>
-      ) : null}
-    </div>
   );
 }

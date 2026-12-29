@@ -172,7 +172,7 @@ describe("when a save fails", () => {
     t.autosave.change("broken");
     await pass(2_000);
     await t.fail(refusal(422, "PATTERN_DOCUMENT_INVALID"));
-    expect(t.last()).toEqual({ status: "failed", code: "PATTERN_DOCUMENT_INVALID" });
+    expect(t.last()).toMatchObject({ status: "failed", error: { code: "PATTERN_DOCUMENT_INVALID" } });
     await pass(60_000);
     expect(t.sent).toEqual(["broken"]);
     t.autosave.change("still broken");
@@ -193,7 +193,7 @@ describe("when a save fails", () => {
     t.autosave.change("b");
     await pass(2_000);
     await t.fail(refusal(401, "UNAUTHENTICATED"));
-    expect(t.last()).toEqual({ status: "failed", code: "UNAUTHENTICATED" });
+    expect(t.last()).toMatchObject({ status: "failed", error: { code: "UNAUTHENTICATED" } });
     const done = t.autosave.flush();
     await t.ok();
     await t.ok();
@@ -206,7 +206,7 @@ describe("when a save fails", () => {
     t.autosave.change("a");
     await pass(2_000);
     await t.fail(new Error("bug"));
-    expect(t.last()).toEqual({ status: "failed", code: "UNKNOWN_ERROR" });
+    expect(t.last()).toMatchObject({ status: "failed", error: { code: "UNKNOWN_ERROR" } });
   });
 });
 

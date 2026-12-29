@@ -1,6 +1,6 @@
-/** The editor worker's logic without `self`: opens a version, draws one piece, checks the drawing (issue #550). */
-import { buildPatternScene, buildScenePiece, generatePattern } from "@tafsila/engine";
-import { finishPiece, fromPatternResult, toPatternResult } from "@tafsila/pattern-document/adapter";
+/** The editor worker's logic without `self`: opens a document, draws one piece, checks the drawing (issue #550). */
+import { buildPatternScene, buildScenePiece } from "@tafsila/engine";
+import { finishPiece, toPatternResult } from "@tafsila/pattern-document/adapter";
 import type { LoneScenePiece } from "@tafsila/engine/viewer";
 import type { PatternDocument } from "@tafsila/schemas";
 import { toWorkerError } from "../pattern-preview/worker-error";
@@ -30,17 +30,14 @@ function check({ doc }: EditorJobs["check"]): EditorCheck {
 }
 
 /**
- * Drafts a saved version and opens it.
+ * Draws a document that was just read from the server.
  *
- * @param job - The stored inputs, the title and the version id.
- * @returns The document, its pieces and the report of the drawing as a document.
+ * @param job - The document.
+ * @param job.doc - The document.
+ * @returns Its pieces and its report.
  */
-function open({ input, title, versionId }: EditorJobs["open"]): EditorAnswers["open"] {
-  const result = generatePattern(input.spec, input.measurements, input.options);
-  // A saved version always draws; one that no longer does has nothing to edit.
-  if (result.pieces.length === 0) throw new Error("The version draws no pieces");
-  const doc = fromPatternResult(result, { title, versionId });
-  return { doc, pieces: doc.pieces.map((piece) => scenePieceOf(doc, piece.id)), ...check({ doc }) };
+function open({ doc }: EditorJobs["open"]): EditorAnswers["open"] {
+  return { pieces: doc.pieces.map((piece) => scenePieceOf(doc, piece.id)), ...check({ doc }) };
 }
 
 /**

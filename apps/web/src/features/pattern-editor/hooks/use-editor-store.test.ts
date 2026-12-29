@@ -6,14 +6,13 @@ import { useEditorStore } from "./use-editor-store";
 
 const pieceId = "square";
 const answer = {
-  doc: squareDocument,
   pieces: [{ id: pieceId } as LoneScenePiece],
   report: { status: "pass", checks: [] },
   scene: { widthMm: 1, heightMm: 1, pieces: [] },
 } as EditorAnswers["open"];
 const store = useEditorStore.getState;
 
-beforeEach(() => store().open("v1", answer));
+beforeEach(() => store().open("d1", squareDocument, answer));
 
 describe("useEditorStore", () => {
   it("undoes an insertion and drops the node that was chosen", () => {
@@ -45,8 +44,17 @@ describe("useEditorStore", () => {
     expect(store().hidden.size).toBe(0);
   });
 
+  it("goes on with a restored state: no steps to undo, the same tool", () => {
+    store().setTool("nodes");
+    store().run({ type: "move-piece", payload: { pieceId, to: { x: 5, y: 0 } } });
+    const restored = { ...squareDocument };
+    store().open("d1", restored, answer);
+    expect(store()).toMatchObject({ tool: "nodes", history: { past: [], future: [] } });
+    expect(store().opened).toBe(restored);
+  });
+
   it("forgets everything on reset", () => {
     store().reset();
-    expect(store()).toMatchObject({ versionId: null, history: null, selection: null });
+    expect(store()).toMatchObject({ documentId: null, history: null, selection: null });
   });
 });

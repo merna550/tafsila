@@ -20,12 +20,14 @@ curl -X PUT "$API/api/pattern-documents/$ID" ... -d '{"baseRevision":1,"document
 The answer is `{ revision, lastVersionNo, updatedAt }`; send that `revision` next time. An old `baseRevision` answers 409 `PATTERN_DOCUMENT_CONFLICT`, except when the stored document already equals the sent one. A web page does not call this itself: use `useAutosave` of `@/entities/pattern-document`.
 
 ```tsx
-const opened = usePatternDocument(id); // render the editor with key={id} once it is loaded
-const autosave = useAutosave({ id, revision: opened.data.revision });
+const opened = useVersionDocument(versionId); // finds the newest drawing of a pattern version, or makes it
+const autosave = useAutosave(opened.data); // in a component with key={opened.data.id}, once it is loaded
 autosave.change(document); // after every edit
 if (await autosave.flush()) keepVersion.mutate(autosave.revision()); // before keep and restore
-autosave.adopt(restored.revision); // after a restore, then show restored.document
+autosave.adopt(restored); // after a restore, then show restored.document
 ```
+
+The editor puts this together in `useDocumentStorage` (`apps/web/src/features/pattern-editor/hooks/`). What it does at a conflict: [decision 575](../../decisions/575-editor-saving.md).
 
 ## Versions
 

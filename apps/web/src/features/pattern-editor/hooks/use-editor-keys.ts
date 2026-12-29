@@ -1,21 +1,23 @@
 "use client";
-/** Hook with the keyboard of the editor: tools and undo work everywhere, moving and deleting on the canvas. */
+/** Hook with the keyboard of the editor: tools, undo and saving work everywhere, moving and deleting on the canvas. */
 import { useCallback, useEffect, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { nudgeCommand } from "../model/editor-state";
 import { ownsKeys, shortcutOf, type ShortcutAction } from "../model/shortcuts";
 import { useEditorStore } from "./use-editor-store";
-import type { NodeActions } from "./use-node-actions";
+import type { MenuActions } from "./use-editor-menus";
 
 /**
  * Runs an action that works wherever the focus is.
  *
  * @param action - The action.
+ * @param save - Saves now.
  * @returns True when it was one of those.
  */
-function runAnywhere(action: ShortcutAction): boolean {
+function runAnywhere(action: ShortcutAction, save: () => void): boolean {
   const { undo, redo, setTool } = useEditorStore.getState();
   if (action.type === "undo") undo();
   else if (action.type === "redo") redo();
+  else if (action.type === "save") save();
   else if (action.type === "tool") setTool(action.tool);
   else return false;
   return true;
@@ -59,12 +61,12 @@ function runOnCanvas(action: ShortcutAction, removeNode: () => void): boolean {
  * Listens for the shortcuts.
  *
  * @param canEdit - False while the screen only shows.
- * @param actions - The shared edits.
+ * @param actions - The shared edits and saving.
  * @returns The key handler of the canvas; it returns true when it used the key.
  */
 export function useEditorKeys(
   canEdit: boolean,
-  { removeNode }: NodeActions,
+  { removeNode, save }: Pick<MenuActions, "removeNode" | "save">,
 ): (e: ReactKeyboardEvent<HTMLElement>) => boolean {
   useEffect(() => {
     if (!canEdit) return;
@@ -75,11 +77,11 @@ export function useEditorKeys(
      */
     const press = (e: KeyboardEvent): void => {
       const action = e.defaultPrevented || ownsKeys(e.target) ? null : shortcutOf(e);
-      if (action && runAnywhere(action)) e.preventDefault();
+      if (action && runAnywhere(action, save)) e.preventDefault();
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
-  }, [canEdit]);
+  }, [canEdit, save]);
   return useCallback(
     (e) => {
       const action = canEdit ? shortcutOf(e.nativeEvent) : null;

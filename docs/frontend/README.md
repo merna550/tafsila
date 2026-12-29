@@ -151,9 +151,10 @@ A refused save (422 `PATTERN_INVALID`) keeps `ApiError.report` and shows it in t
 - **Two speeds.** The store (`use-editor-store.ts`) holds the [document](../engine/pattern-document.md) with its undo steps and, during a drag, a `draft` of one piece. The stitch line is drawn from the nodes and follows at once; the finished piece (cut line, lengths, area) comes from the worker in `shared/pattern-editor/` a moment later. One drag is one command. The page never loads the engine.
 - **Layers.** `EditorCanvas`, `EditorWorkspace` and `PatternEditorScreen` at the feature root read the store; everything in `components/` takes props.
 - **Canvas.** `dir="ltr"`, zoom and pan from `shared/viewport/` (shared with the viewer). Pieces are drawn in mm, each in its own group; nodes, handles, lengths and snap signs are a layer in screen pixels above them. With the node tool each node is a button for the keyboard; the pointer works by distance.
+- **Saving** (issue #575, [decision 575](../decisions/575-editor-saving.md)). `useOpenDocument` loads the stored drawing (`useVersionDocument` finds or makes it) and the worker draws it. `useDocumentStorage` sends every change of the store to `useAutosave` and holds the actions on versions and conflicts; its `status` feeds the badge, the status bar and the line over the canvas. Opening another state (`store.open`) is not an edit and is not sent.
 - **Look.** `data-editor-theme` on the frame, see [design system](design-system.md).
 - **Links to it** are `EditorLink` in `entities/design`.
-- **Tests** use `/dev/workshop/pattern-editor` with answered API calls (`e2e/support/editor.ts`); `pattern-editor-touch.spec.ts` runs in the `tablet` project. `SHOT_DIR=<folder>` also takes screenshots.
+- **Tests** use `/dev/workshop/pattern-editor` with answered API calls (`e2e/support/editor.ts`, with a small stored document in `document-store.ts` that two pages can share); `pattern-editor-touch.spec.ts` runs in the `tablet` project. `SHOT_DIR=<folder>` also takes screenshots.
 
 ## Export
 

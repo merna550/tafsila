@@ -3335,9 +3335,59 @@
     "soon": "{name} · Soon",
     "withKey": "{name} ({key})",
     "editedByHand": "Edited by hand",
-    "notSaved": "Not saved",
-    "save": "Save",
-    "saveSoon": "Saving in the editor is coming soon. Export the file before you leave.",
+    "save": {
+      "saved": "Saved",
+      "savedAuto": "Saved automatically",
+      "saving": "Saving…",
+      "retrying": "Not saved, trying again",
+      "failed": "Not saved",
+      "conflict": "Changed elsewhere",
+      "retryingText": "We could not save just now. We will try again by ourselves, so keep this page open.",
+      "conflictText": "This pattern was changed in another page or device, so saving stopped here.",
+      "again": "Try now",
+      "settle": "Choose a drawing"
+    },
+    "versions": {
+      "button": "Versions",
+      "buttonCount": "Versions ({count})",
+      "title": "Versions of the drawing",
+      "text": "We keep versions by ourselves while you work, the newest 20 of them. Restoring a version does not erase your drawing: we keep it as a version first.",
+      "close": "Close",
+      "keep": "Keep a version now",
+      "version": "Version {n}",
+      "kinds": {
+        "start": "First state",
+        "auto": "Automatic",
+        "manual": "Kept by you"
+      },
+      "when": "{day} · {time}",
+      "restore": "Restore",
+      "restoreOne": "Restore version {n}",
+      "delete": "Delete",
+      "deleteOne": "Delete version {n}",
+      "kept": "Version {n} is kept",
+      "restored": "The drawing is back at version {n}",
+      "restoredText": "Your drawing before that is in the list of versions.",
+      "deleted": "Version {n} is deleted",
+      "otherKept": "You go on with your drawing; the other one is kept as version {n}",
+      "notSaved": "Your last edits are not saved yet, so nothing was changed. Try again.",
+      "deleteDialog": {
+        "title": "Delete version {n}?",
+        "text": "This cannot be undone. The open drawing does not change.",
+        "confirm": "Delete the version",
+        "cancel": "Cancel",
+        "close": "Close"
+      }
+    },
+    "conflict": {
+      "title": "The pattern was changed elsewhere",
+      "text": "Another drawing of this pattern was saved in another page or device. Choose the drawing to go on with.",
+      "keepMine": "Go on with mine",
+      "keepMineText": "Go on with mine: your drawing is saved here, and the other one stays in the list of versions.",
+      "openOther": "Open the other drawing",
+      "openOtherText": "Open the other drawing: your unsaved edits in this page are lost.",
+      "close": "Close"
+    },
     "export": "Export",
     "undo": "Undo",
     "redo": "Redo",
@@ -3346,7 +3396,6 @@
       "dark": "Dark",
       "light": "Light"
     },
-    "banner": "Your edits are not saved yet. Export the pattern before you leave so you do not lose them.",
     "firstEdit": {
       "title": "The pattern is now edited by hand",
       "text": "Changing measurements or options in the design will not reach this drawing."
@@ -3354,8 +3403,8 @@
     "nodeKept": "This node cannot be deleted: an edge of the piece starts or ends at it.",
     "viewOnly": "Here you can only view and export. To edit, open the editor on a tablet or a computer.",
     "leave": {
-      "title": "Leave without saving?",
-      "text": "Edits you did not export will be lost.",
+      "title": "Leave before saving?",
+      "text": "We could not save your last edits. They are lost if you leave now.",
       "stay": "Stay in the editor",
       "go": "Leave without saving",
       "close": "Close"
@@ -3370,6 +3419,7 @@
       "help": "Help",
       "export": "Export…",
       "save": "Save",
+      "versions": "Versions of the drawing",
       "leave": "Back to the version",
       "undo": "Undo",
       "redo": "Redo",
@@ -3502,7 +3552,7 @@
       "unit": "Unit: cm",
       "selected": "Selected piece: {name}",
       "none": "No piece selected",
-      "engineOld": "Older engine version: the drawing may differ slightly",
+      "engineOther": "Drawn by another engine version: it may differ slightly from the version",
       "pieces": "{count, plural, one {# piece} other {# pieces}}",
       "problems": "{count, plural, =0 {No problems} one {# problem} other {# problems}}"
     },

@@ -2,7 +2,7 @@
  * Autosave controller of the pattern editor (FR-EDIT-04, ADR-549), without React so it can be tested with fake timers.
  * It sends one request at a time, ends on the newest document, and says `saved` only when the server has everything.
  */
-import { ApiError } from "@/shared/api";
+import { ApiError, clientApiError } from "@/shared/api";
 
 /** Wait after the last edit, in milliseconds. */
 export const AUTOSAVE_DELAY_MS = 2_000;
@@ -22,6 +22,16 @@ const FIRST_SERVER_ERROR_STATUS = 500;
 /** The server refused the save because another page or device changed the document. */
 const CONFLICT_CODE = "PATTERN_DOCUMENT_CONFLICT";
 
+/**
+ * Whether the server refused a call because another page or device changed the document.
+ *
+ * @param error - What the call rejected with.
+ * @returns True for a conflict.
+ */
+export function isDocumentConflict(error: unknown): boolean {
+  return error instanceof ApiError && error.code === CONFLICT_CODE;
+}
+
 /** What the save status shows. */
 export type AutosaveState =
   /** The server has the newest document. */
@@ -35,7 +45,7 @@ export type AutosaveState =
   /** Another page changed the document. Nothing is sent until `reset`. */
   | { readonly status: "conflict" }
   /** The server refused the document. The next edit or `flush` tries again. */
-  | { readonly status: "failed"; readonly code: string };
+  | { readonly status: "failed"; readonly error: ApiError };
 
 /** What {@link createAutosave} needs. */
 export interface AutosaveOptions<T> {
@@ -63,7 +73,7 @@ export interface Autosave<T> {
 type Failure =
   | { readonly kind: "conflict" }
   | { readonly kind: "retry"; readonly code: string; readonly afterMs?: number }
-  | { readonly kind: "refused"; readonly code: string; readonly sendSameFirst: boolean };
+  | { readonly kind: "refused"; readonly error: ApiError; readonly sendSameFirst: boolean };
 
 /**
  * Reads what a failed save means.
@@ -72,9 +82,10 @@ type Failure =
  * @returns The reaction.
  */
 function failureOf(error: unknown): Failure {
-  if (!(error instanceof ApiError)) return { kind: "refused", code: "UNKNOWN_ERROR", sendSameFirst: false };
+  if (!(error instanceof ApiError))
+    return { kind: "refused", error: clientApiError("unknown"), sendSameFirst: false };
   const { code, kind, status, retryAfterSeconds } = error;
-  if (code === CONFLICT_CODE) return { kind: "conflict" };
+  if (isDocumentConflict(error)) return { kind: "conflict" };
   const mayBeStored = status < FIRST_CLIENT_ERROR_STATUS || status >= FIRST_SERVER_ERROR_STATUS;
   if (mayBeStored || status === RATE_LIMITED_STATUS)
     return {
@@ -83,7 +94,7 @@ function failureOf(error: unknown): Failure {
       ...(retryAfterSeconds !== undefined && { afterMs: retryAfterSeconds * MS_PER_SECOND }),
     };
   // A session that ended says nothing about an earlier try of the same document, so that one still goes first.
-  return { kind: "refused", code, sendSameFirst: kind === "unauthenticated" || kind === "forbidden" };
+  return { kind: "refused", error, sendSameFirst: kind === "unauthenticated" || kind === "forbidden" };
 }
 
 /** Keeps the unsaved work of one document and sends it. */
@@ -244,7 +255,7 @@ class AutosaveController<T> implements Autosave<T> {
       this.unanswered = undefined;
       this.waiting ??= { document, since: this.now() };
     }
-    this.show({ status: "failed", code: failure.code });
+    this.show({ status: "failed", error: failure.error });
     // The newer document may be the one that corrects what was refused.
     if (newer && !failure.sendSameFirst) this.schedule();
   }
