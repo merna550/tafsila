@@ -69,6 +69,15 @@ describe("prepareDocument", () => {
     expect(Object.keys(error.details?.fields ?? {})).toHaveLength(20);
   });
 
+  it("refuses floods of items before checking each of them", () => {
+    const [piece] = squareDocument.pieces;
+    const deep = JSON.parse(`${"[".repeat(100_000)}${"]".repeat(100_000)}`) as unknown;
+    for (const pieces of [Array(490_000).fill(0), [{ ...piece, nodes: Array(300_000).fill({}) }], deep]) {
+      const error = refusal(() => prepareDocument({ ...squareDocument, pieces }));
+      expect(error.details?.fields).toEqual({ document: "TOO_MANY_ITEMS" });
+    }
+  });
+
   it("tells a newer format apart", () => {
     expect(refusal(() => prepareDocument({ ...squareDocument, schemaVersion: 2 })).code).toBe(
       "PATTERN_DOCUMENT_TOO_NEW",

@@ -68,7 +68,12 @@ afterAll(async () => {
 
 describe("pattern documents on local Supabase", () => {
   it("gives an engine document back equal, with an identical export", async () => {
-    const result = generatePattern(seedDress, sizeM, { sizeLabel: "M", easeProfile: "regular" });
+    const result = generatePattern(seedDress, sizeM, {
+      sizeLabel: "M",
+      easeProfile: "regular",
+      fabricWidthMm: 1400,
+    });
+    expect(result.pieces.length).toBeGreaterThan(3);
     const document = fromPatternResult(result, { title: "Dress", versionId: TRIAL_VERSION });
     const { id } = await make(document, TRIAL_VERSION);
     const read = await repo.get(trial, id);
@@ -92,6 +97,21 @@ describe("pattern documents on local Supabase", () => {
     expect([kept?.kind, first?.kind]).toEqual(["manual", "start"]);
     const version = await repo.getVersion(trial, id, first!.id);
     expect(prepareDocument(version?.document).title).toBe("Seed square");
+  });
+
+  it("refuses more content when the workshop stores too much, and changes nothing", async () => {
+    const { id } = await make(titled("A"));
+    const full = createPatternDocumentRepository(withUser, { maxStoredBytes: 100 });
+    const code = { code: "PATTERN_DOCUMENT_STORAGE_FULL" };
+    const next = { ...prepareDocument(titled("B")), baseRevision: 1, now: at(1) };
+    await expect(full.create(trial, { ...next, sourceVersionId: null })).rejects.toMatchObject(code);
+    await expect(full.replace(trial, id, next)).rejects.toMatchObject(code);
+    // The first state is already a version, so keeping it adds a manual one.
+    await expect(full.keepVersion(trial, id, { baseRevision: 1, now: at(1) })).rejects.toMatchObject(code);
+    expect(await repo.get(trial, id)).toMatchObject({ title: "A", revision: 1, lastVersionNo: 1 });
+    // A save that changes nothing still answers, so a repeated one never fails for space.
+    const same = { ...prepareDocument(titled("A")), baseRevision: 1, now: at(1) };
+    expect(await full.replace(trial, id, same)).toMatchObject({ revision: 1 });
   });
 
   it("lets one of two saves on the same revision through", async () => {

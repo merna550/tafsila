@@ -24,6 +24,15 @@ const MAX_REPORTED_PROBLEMS = 20;
 /** Half of a surrogate pair without the other half. */
 const LONE_SURROGATE = /\p{Surrogate}/u;
 
+/**
+ * Most list items (pieces, nodes, edges, ...) of one document, far above the 2,000-node stress case. The schema reports a
+ * problem for every wrong item, so 1 MB of zeros would otherwise cost half a gigabyte of memory.
+ */
+export const MAX_DOCUMENT_ITEMS = 20_000;
+
+/** Most bytes the documents and versions of one workshop take in the database, compressed: a fifth of the free plan. */
+export const MAX_STORED_BYTES = 100_000_000;
+
 /** The origin of a document. */
 type Origin = PatternDocument["origin"];
 
@@ -85,6 +94,26 @@ function unstorableText(value: unknown, path: string): string | undefined {
 }
 
 /**
+ * Counts the list items of raw JSON up to a limit. It walks with a list and not with recursion, because hostile JSON can
+ * be nested deeper than the call stack.
+ *
+ * @param raw - Parsed JSON.
+ * @returns True when there are more than {@link MAX_DOCUMENT_ITEMS}.
+ */
+function hasTooManyItems(raw: unknown): boolean {
+  const open: unknown[] = [raw];
+  let items = 0;
+  while (open.length > 0) {
+    const value = open.pop();
+    if (typeof value !== "object" || value === null) continue;
+    if (Array.isArray(value)) items += value.length;
+    if (items > MAX_DOCUMENT_ITEMS) return true;
+    for (const child of Object.values(value)) open.push(child);
+  }
+  return false;
+}
+
+/**
  * Checks everything about a document that does not depend on what is stored.
  *
  * @param raw - Parsed JSON of any format version.
@@ -92,6 +121,7 @@ function unstorableText(value: unknown, path: string): string | undefined {
  * @throws {AppError} PATTERN_DOCUMENT_TOO_NEW or PATTERN_DOCUMENT_INVALID.
  */
 export function prepareDocument(raw: unknown): StorableDocument {
+  if (hasTooManyItems(raw)) throw invalidDocument([["document", "TOO_MANY_ITEMS"]]);
   const opened = openStored(raw);
   const title = titleSchema.safeParse(opened.title);
   if (!title.success) throw invalidDocument([["title", "TITLE_LENGTH"]]);

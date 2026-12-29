@@ -19,7 +19,10 @@ export interface NewPatternDocument extends StorableDocument {
   readonly now: Date;
 }
 
-/** Stores and reads pattern documents. Another workshop's document or version behaves as if it did not exist. */
+/**
+ * Stores and reads pattern documents. Another workshop's document or version behaves as if it did not exist. Methods that
+ * store content throw PATTERN_DOCUMENT_STORAGE_FULL above `MAX_STORED_BYTES` (the memory fake has no such limit).
+ */
 export interface PatternDocumentRepository {
   /**
    * Stores a document at revision 1 together with its `start` version.

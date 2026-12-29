@@ -5,27 +5,37 @@
 import type {
   ListPatternDocumentsQuery,
   Page,
-  PatternDocument,
   PatternDocumentListItem,
   PatternDocumentVersion,
   SavePatternDocumentResult,
 } from "@tafsila/schemas";
-import { and, count, desc, eq, ilike, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, ne } from "drizzle-orm";
 import { AppError, NotFoundError } from "../../domain/errors";
 import {
   decideKeep,
   decideReplace,
-  versionsToPrune,
+  MAX_STORED_BYTES,
   type DocumentReplacement,
 } from "../../domain/pattern-document";
 import type { PatternDocumentRepository } from "../../ports/pattern-document-repository";
 import { escapeLike } from "./escape-like";
 import { patternDocuments, patternDocumentVersions } from "./pattern-documents-schema";
+import {
+  addVersion,
+  assertRoom,
+  lockState,
+  pruneVersions,
+  toVersion,
+  versionColumns,
+  type Dated,
+} from "./pattern-document-steps";
 import { safeDbError } from "./safe-db-error";
 import type { Tx, WithUser } from "./with-user";
 
-/** Hooks that let a DB test break a step inside the transaction to prove the rollback. */
-export interface PatternDocumentRepositoryHooks {
+/** What a DB test may change: a smaller limit, and a step that fails to prove the rollback. */
+export interface PatternDocumentRepositoryOptions {
+  /** Most bytes of one workshop. */
+  readonly maxStoredBytes?: number;
   /** Called after the current state is kept and before the working copy is replaced. */
   readonly afterSnapshot?: () => void;
 }
@@ -42,17 +52,6 @@ const listColumns = {
   createdAt: patternDocuments.createdAt,
   updatedAt: patternDocuments.updatedAt,
 };
-/** Columns of a version without its content. */
-const versionColumns = {
-  id: patternDocumentVersions.id,
-  versionNo: patternDocumentVersions.versionNo,
-  kind: patternDocumentVersions.kind,
-  createdAt: patternDocumentVersions.createdAt,
-};
-
-/** A row with dates, as the driver returns it. */
-type Dated<T> = Omit<T, "createdAt" | "updatedAt"> & { [K in keyof T & ("createdAt" | "updatedAt")]: Date };
-
 /**
  * Maps a document row to the API shape.
  *
@@ -61,18 +60,6 @@ type Dated<T> = Omit<T, "createdAt" | "updatedAt"> & { [K in keyof T & ("created
  */
 function toListItem(row: Dated<PatternDocumentListItem>): PatternDocumentListItem {
   return { ...row, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
-}
-
-/**
- * Maps a version row to the API shape.
- *
- * @param row - Row, with or without its content.
- * @returns The version with an ISO time.
- */
-function toVersion<T extends Dated<PatternDocumentVersion>>(
-  row: T,
-): Omit<T, "createdAt"> & { createdAt: string } {
-  return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
 /**
@@ -97,112 +84,19 @@ async function mapped<T>(what: string, run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Locks a document and reads what the rules need. The newest version is read in a second statement, after the lock, so it
- * is never older than the locked row.
- *
- * @param tx - Transaction of the caller.
- * @param id - Document id.
- * @param sent - Document to compare with the working copy.
- * @returns The state, or undefined when the document is not visible.
- */
-async function lockState(tx: Tx, id: string, sent?: PatternDocument) {
-  const [row] = await tx
-    .select({
-      revision: patternDocuments.revision,
-      lastVersionNo: patternDocuments.lastVersionNo,
-      updatedAt: patternDocuments.updatedAt,
-      origin: sql<PatternDocument["origin"]>`${patternDocuments.document} -> 'origin'`,
-      sameAsSent: sent
-        ? sql<boolean>`${patternDocuments.document} = ${JSON.stringify(sent)}::jsonb`
-        : sql<boolean>`false`,
-    })
-    .from(patternDocuments)
-    .where(eq(patternDocuments.id, id))
-    .for("update");
-  if (!row) return undefined;
-  const [newest] = await tx
-    .select({
-      ...versionColumns,
-      sameAsStored: sql<boolean>`${patternDocumentVersions.document} = ${patternDocuments.document}`,
-    })
-    .from(patternDocumentVersions)
-    .innerJoin(patternDocuments, eq(patternDocuments.id, patternDocumentVersions.documentId))
-    .where(eq(patternDocumentVersions.documentId, id))
-    .orderBy(desc(patternDocumentVersions.versionNo))
-    .limit(1);
-  return { ...row, newest };
-}
-
-/**
- * Keeps the working copy as the next version, copied inside the database.
- *
- * @param tx - Transaction that holds the lock.
- * @param id - Document id.
- * @param kind - Why it is kept.
- * @param now - Time of the call.
- * @returns The version.
- */
-async function addVersion(
-  tx: Tx,
-  id: string,
-  kind: "auto" | "manual",
-  now: Date,
-): Promise<PatternDocumentVersion> {
-  const [bumped] = await tx
-    .update(patternDocuments)
-    .set({ lastVersionNo: sql`${patternDocuments.lastVersionNo} + 1` })
-    .where(eq(patternDocuments.id, id))
-    .returning({ ownerId: patternDocuments.ownerId, versionNo: patternDocuments.lastVersionNo });
-  if (!bumped) throw new Error("the locked document is gone");
-  const [row] = await tx
-    .insert(patternDocumentVersions)
-    .values({
-      ...bumped,
-      documentId: id,
-      kind,
-      document: sql`(select d.document from ${patternDocuments} d where d.id = ${id})`,
-      createdAt: now,
-    })
-    .returning(versionColumns);
-  if (!row) throw new Error("insert returned no row");
-  return toVersion(row);
-}
-
-/**
- * Deletes the `auto` versions above the limit.
- *
- * @param tx - Transaction that holds the lock.
- * @param id - Document id.
- * @param restoredId - The version being restored.
- */
-async function pruneVersions(tx: Tx, id: string, restoredId: string | undefined): Promise<void> {
-  const autos = await tx
-    .select({ id: patternDocumentVersions.id })
-    .from(patternDocumentVersions)
-    .where(and(eq(patternDocumentVersions.documentId, id), eq(patternDocumentVersions.kind, "auto")))
-    .orderBy(desc(patternDocumentVersions.versionNo));
-  const old = versionsToPrune(
-    autos.map((v) => v.id),
-    restoredId,
-  );
-  if (old.length > 0)
-    await tx.delete(patternDocumentVersions).where(inArray(patternDocumentVersions.id, old));
-}
-
-/**
  * Replaces the working copy inside the caller's transaction (see {@link PatternDocumentRepository.replace}).
  *
  * @param tx - Transaction of the user (RLS applies).
  * @param id - Document id.
  * @param next - The new working copy.
- * @param hooks - Test-only hooks.
+ * @param options - Limit, and what a test changes.
  * @returns Where the document is now, or undefined when it is not visible.
  */
 async function replaceIn(
   tx: Tx,
   id: string,
   next: DocumentReplacement,
-  hooks: PatternDocumentRepositoryHooks,
+  options: PatternDocumentRepositoryOptions,
 ): Promise<SavePatternDocumentResult | undefined> {
   const stored = await lockState(tx, id, next.document);
   if (!stored) return undefined;
@@ -213,10 +107,11 @@ async function replaceIn(
       lastVersionNo: stored.lastVersionNo,
       updatedAt: stored.updatedAt.toISOString(),
     };
+  await assertRoom(tx, stored.ownerId, options.maxStoredBytes ?? MAX_STORED_BYTES);
   if (decision === "snapshot-and-replace") {
     await addVersion(tx, id, "auto", next.now);
     await pruneVersions(tx, id, next.restoredVersionId);
-    hooks.afterSnapshot?.();
+    options.afterSnapshot?.();
   }
   const [row] = await tx
     .update(patternDocuments)
@@ -260,13 +155,45 @@ async function listIn(
 }
 
 /**
+ * Keeps the working copy as a `manual` version inside the caller's transaction.
+ *
+ * @param tx - Transaction of the user (RLS applies).
+ * @param id - Document id.
+ * @param call - Revision the page saw, and the time.
+ * @param maxBytes - Most bytes of one workshop.
+ * @returns The version, or undefined when the document is not visible.
+ */
+async function keepIn(
+  tx: Tx,
+  id: string,
+  { baseRevision, now }: { readonly baseRevision: number; readonly now: Date },
+  maxBytes: number,
+): Promise<PatternDocumentVersion | undefined> {
+  const stored = await lockState(tx, id);
+  if (!stored) return undefined;
+  const [manual] = await tx
+    .select({ total: count() })
+    .from(patternDocumentVersions)
+    .where(and(eq(patternDocumentVersions.documentId, id), eq(patternDocumentVersions.kind, "manual")));
+  const { newest } = stored;
+  if (decideKeep({ ...stored, manualCount: manual?.total ?? 0 }, baseRevision) === "reuse" && newest) {
+    const { id: newestId, versionNo, kind, createdAt } = newest;
+    return toVersion({ id: newestId, versionNo, kind, createdAt });
+  }
+  await assertRoom(tx, stored.ownerId, maxBytes);
+  return addVersion(tx, id, "manual", now);
+}
+
+/**
  * The version half of the repository.
  *
  * @param withUser - Transaction runner that applies the user's RLS.
+ * @param maxBytes - Most bytes of one workshop.
  * @returns The version methods.
  */
 function versionQueries(
   withUser: WithUser,
+  maxBytes: number,
 ): Pick<PatternDocumentRepository, "listVersions" | "getVersion" | "keepVersion" | "removeVersion"> {
   return {
     listVersions: (ctx, id) =>
@@ -287,28 +214,8 @@ function versionQueries(
           .where(and(eq(patternDocumentVersions.id, versionId), eq(patternDocumentVersions.documentId, id)));
         return row ? toVersion(row) : undefined;
       }),
-    keepVersion: (ctx, id, { baseRevision, now }) =>
-      mapped("version insert", () =>
-        withUser(ctx, async (tx) => {
-          const stored = await lockState(tx, id);
-          if (!stored) return undefined;
-          const [manual] = await tx
-            .select({ total: count() })
-            .from(patternDocumentVersions)
-            .where(
-              and(eq(patternDocumentVersions.documentId, id), eq(patternDocumentVersions.kind, "manual")),
-            );
-          const { newest } = stored;
-          if (decideKeep({ ...stored, manualCount: manual?.total ?? 0 }, baseRevision) === "reuse" && newest)
-            return toVersion({
-              id: newest.id,
-              versionNo: newest.versionNo,
-              kind: newest.kind,
-              createdAt: newest.createdAt,
-            });
-          return addVersion(tx, id, "manual", now);
-        }),
-      ),
+    keepVersion: (ctx, id, call) =>
+      mapped("version insert", () => withUser(ctx, (tx) => keepIn(tx, id, call, maxBytes))),
     removeVersion: (ctx, id, versionId) =>
       withUser(ctx, async (tx) => {
         const deleted = await tx
@@ -330,17 +237,19 @@ function versionQueries(
  * Creates the Drizzle pattern document repository.
  *
  * @param withUser - Transaction runner that applies the user's RLS.
- * @param hooks - Test-only hooks.
+ * @param options - What a DB test changes.
  * @returns A PatternDocumentRepository.
  */
 export function createPatternDocumentRepository(
   withUser: WithUser,
-  hooks: PatternDocumentRepositoryHooks = {},
+  options: PatternDocumentRepositoryOptions = {},
 ): PatternDocumentRepository {
+  const { maxStoredBytes = MAX_STORED_BYTES } = options;
   return {
     create: (ctx, { document, title, category, sourceVersionId, now }) =>
       mapped("insert", () =>
         withUser(ctx, async (tx) => {
+          await assertRoom(tx, ctx.userId, maxStoredBytes);
           const [row] = await tx
             .insert(patternDocuments)
             .values({
@@ -375,7 +284,7 @@ export function createPatternDocumentRepository(
           .where(eq(patternDocuments.id, id));
         return row ? { ...toListItem(row), document: row.document } : undefined;
       }),
-    replace: (ctx, id, next) => mapped("save", () => withUser(ctx, (tx) => replaceIn(tx, id, next, hooks))),
+    replace: (ctx, id, next) => mapped("save", () => withUser(ctx, (tx) => replaceIn(tx, id, next, options))),
     remove: (ctx, id) =>
       withUser(ctx, async (tx) => {
         const deleted = await tx
@@ -384,6 +293,6 @@ export function createPatternDocumentRepository(
           .returning({ id: patternDocuments.id });
         return deleted.length > 0;
       }),
-    ...versionQueries(withUser),
+    ...versionQueries(withUser, maxStoredBytes),
   };
 }

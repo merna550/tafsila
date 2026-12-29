@@ -425,6 +425,11 @@ export const ERROR_CATALOGUE = {
     messageAr: "الحد الأقصى 50 نسخة محفوظة لكل باترون، احذفي نسخة قبل حفظ غيرها",
     messageEn: "A pattern holds at most 50 kept versions, delete one before keeping another",
   },
+  PATTERN_DOCUMENT_STORAGE_FULL: {
+    status: 409,
+    messageAr: "مساحة حفظ الباترونات امتلأت، احذفي باترونات أو نسخًا قديمة ثم حاولي مرة أخرى",
+    messageEn: "The storage for patterns is full, delete old patterns or versions and try again",
+  },
   PATTERN_DOCUMENT_START_LOCKED: {
     status: 409,
     messageAr: "النسخة الأولى من الباترون لا يمكن حذفها",
