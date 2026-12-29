@@ -3,7 +3,7 @@
 import { Button, Input, Reveal, SearchIcon } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
-import { toDesignRow, useDesigns, type DesignRow } from "@/entities/design";
+import { EditorLink, toDesignRow, useDesigns, type DesignRow } from "@/entities/design";
 import { DataState } from "@/shared/data-state";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { Link, type AppLocale } from "@/shared/i18n";
@@ -20,7 +20,7 @@ function DesignCard({ row }: Readonly<{ row: DesignRow }>): ReactElement {
   const t = useTranslations("designPicker.start");
   const category = useTranslations("designPicker.category");
   return (
-    <li>
+    <li className="flex flex-col">
       <Link
         href={`/designs/${row.id}`}
         className="lift press flex items-center gap-3 rounded-lg border border-line bg-surface p-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
@@ -36,6 +36,11 @@ function DesignCard({ row }: Readonly<{ row: DesignRow }>): ReactElement {
           <span className="text-sm font-semibold text-primary">{t("libraryPanel.open")}</span>
         </span>
       </Link>
+      {row.currentVersionId === null ? null : (
+        <span className="px-3">
+          <EditorLink designId={row.id} versionId={row.currentVersionId} title={row.title} />
+        </span>
+      )}
     </li>
   );
 }

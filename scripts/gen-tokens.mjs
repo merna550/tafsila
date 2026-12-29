@@ -11,6 +11,8 @@ export const BEGIN = "/* BEGIN GENERATED */";
 export const END = "/* END GENERATED */";
 export const WORKSHOP_BEGIN = "/* BEGIN GENERATED WORKSHOP */";
 export const WORKSHOP_END = "/* END GENERATED WORKSHOP */";
+export const EDITOR_BEGIN = "/* BEGIN GENERATED EDITOR */";
+export const EDITOR_END = "/* END GENERATED EDITOR */";
 
 /** Hover shade of primary: not in tokens.json, so it lives here and the contrast test covers it. */
 export const DERIVED = { "primary-hover": "#0A5651" };
@@ -90,7 +92,20 @@ function colorLines(json) {
   )) {
     lines.push(`--color-${name}: ${resolve(list, name).toLowerCase()};`);
   }
-  return lines;
+  return [...lines, ...namedColorLines(json.editor.themes.light.tokens, /^draw-/)];
+}
+
+/**
+ * Builds colour lines for the tokens whose variable has the name of the token.
+ *
+ * @param {{name: string, value: string}[]} list - Tokens of one theme.
+ * @param {RegExp} pattern - Which tokens to write.
+ * @returns {string[]} CSS declarations.
+ */
+function namedColorLines(list, pattern) {
+  return list
+    .filter(({ name }) => pattern.test(name))
+    .map(({ name }) => `--color-${name}: ${resolve(list, name).toLowerCase()};`);
 }
 
 /**
@@ -178,6 +193,30 @@ export function buildWorkshopBlock(json) {
 }
 
 /**
+ * Builds the dark and light theme blocks of the pattern editor (markers included), issue #550.
+ *
+ * Comes after the workshop block, so it wins on an element that carries both attributes.
+ *
+ * @param {object} json - Parsed tokens.json.
+ * @returns {string} The blocks, at the top level of the stylesheet.
+ */
+export function buildEditorBlock(json) {
+  const { selector, themes } = json.editor;
+  const blocks = Object.entries(themes).flatMap(([name, { tokens, primaryHover }]) => [
+    `[${selector}="${name}"] {`,
+    ...[
+      ...brandColorLines(tokens, primaryHover),
+      ...namedColorLines(tokens, /^(draw-|(success|warning|danger)-soft$)/),
+      `color-scheme: ${name};`,
+      "background-color: var(--color-background);",
+      "color: var(--color-text);",
+    ].map((line) => `  ${line}`),
+    "}",
+  ]);
+  return [EDITOR_BEGIN, ...blocks, EDITOR_END].join("\n");
+}
+
+/**
  * Replaces the text from one marker to another, markers included, with a new block.
  *
  * @param {string} css - Current tokens.css.
@@ -195,7 +234,7 @@ function replaceBetween(css, begin, end, block) {
 }
 
 /**
- * Replaces both generated blocks (base theme and workshop theme) inside a tokens.css text.
+ * Replaces the generated blocks (base, workshop and editor themes) inside a tokens.css text.
  *
  * @param {string} css - Current tokens.css.
  * @param {object} json - Parsed tokens.json.
@@ -203,7 +242,8 @@ function replaceBetween(css, begin, end, block) {
  */
 export function applyBlock(css, json) {
   const base = replaceBetween(css, BEGIN, END, buildBlock(json));
-  return replaceBetween(base, WORKSHOP_BEGIN, WORKSHOP_END, buildWorkshopBlock(json));
+  const workshop = replaceBetween(base, WORKSHOP_BEGIN, WORKSHOP_END, buildWorkshopBlock(json));
+  return replaceBetween(workshop, EDITOR_BEGIN, EDITOR_END, buildEditorBlock(json));
 }
 
 /**

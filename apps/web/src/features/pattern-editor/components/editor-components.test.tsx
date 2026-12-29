@@ -1,0 +1,176 @@
+import type { LoneScenePiece } from "@tafsila/engine/viewer";
+import { squareDocument } from "@tafsila/test-fixtures";
+import { ToastProvider } from "@tafsila/ui";
+import type { AnchorHTMLAttributes, ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
+import type { Selection } from "../model/types";
+import { EditorMenuBar } from "./EditorMenuBar";
+import { EditorStatusBar } from "./EditorStatusBar";
+import { EditorToolbar } from "./EditorToolbar";
+import { PieceBrowser } from "./PieceBrowser";
+import { PropertiesPanel } from "./PropertiesPanel";
+
+vi.mock("@/shared/i18n", () => ({
+  DIRECTION: { ar: "rtl", en: "ltr" },
+  Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
+}));
+
+const en = MESSAGES.en.patternEditor;
+const noop = (): void => undefined;
+const drawing = {
+  bboxMm: { widthMm: 260, heightMm: 345 },
+  areaMm2: 60_000,
+  edges: [{ id: "hem", lengthMm: 200 }],
+} as unknown as LoneScenePiece;
+
+/**
+ * Renders in English inside the toast frame the page has.
+ *
+ * @param element - What to render.
+ * @returns The HTML.
+ */
+const render = (element: ReactElement): string =>
+  renderWithIntl(
+    <ToastProvider closeLabel="Close" regionLabel="Notices" dir="ltr">
+      {element}
+    </ToastProvider>,
+    "en",
+  );
+
+/**
+ * The property panel with something chosen.
+ *
+ * @param selection - What is chosen.
+ * @returns The HTML.
+ */
+const panel = (selection: Selection | null): string =>
+  render(<PropertiesPanel doc={squareDocument} selection={selection} drawing={drawing} run={noop} />);
+
+describe("EditorToolbar", () => {
+  const html = render(
+    <EditorToolbar
+      tool="nodes"
+      setTool={noop}
+      isSnapOn
+      toggleSnap={noop}
+      isGridOn={false}
+      toggleGrid={noop}
+    />,
+  );
+
+  it("presses the tool in use and names its key", () => {
+    expect(html).toMatch(
+      /aria-label="Edit nodes \(A\)"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*Edit nodes \(A\)/,
+    );
+  });
+
+  it("keeps the coming tools focusable and says that they are coming", () => {
+    expect(html).toContain('aria-label="Rotate · Soon"');
+    expect(html).not.toContain('disabled=""');
+    expect(html.match(/aria-disabled="true"/g)!.length).toBeGreaterThan(10);
+  });
+});
+
+describe("EditorMenuBar", () => {
+  const history = { canUndo: false, canRedo: true, undo: noop, redo: noop };
+  const bar = (isEdited: boolean): string =>
+    render(
+      <EditorMenuBar
+        title="Dress · version 1"
+        isEdited={isEdited}
+        menus={[]}
+        history={history}
+        onLeave={noop}
+        onExport={noop}
+        theme="dark"
+        onTheme={noop}
+      />,
+    );
+
+  it("shows the badge only after a change by hand", () => {
+    expect(bar(false)).not.toContain(en.editedByHand);
+    expect(bar(true)).toContain(en.editedByHand);
+  });
+
+  it("says that saving is coming instead of hiding it", () => {
+    expect(bar(true)).toContain('aria-label="Save · Soon"');
+  });
+});
+
+describe("PieceBrowser", () => {
+  it("lists the pieces with show and hide, and the measurements in cm", () => {
+    const html = render(
+      <PieceBrowser
+        doc={squareDocument}
+        variables={[{ field: "bust", mm: 920 }]}
+        variablesRef={{ current: null }}
+        selectedId="square"
+        hidden={new Set(["square"])}
+        onSelect={noop}
+        onToggleHidden={noop}
+        onReveal={noop}
+      />,
+    );
+    expect(html).toContain(`Show ${squareDocument.pieces[0]!.name.en}`);
+    expect(html).toContain("92.0 cm");
+  });
+});
+
+describe("PropertiesPanel", () => {
+  it("asks for a piece when nothing is chosen", () => {
+    expect(panel(null)).toContain(en.properties.empty);
+  });
+
+  it("shows the size, the length of the edge and its allowance in cm", () => {
+    const html = panel({ pieceId: "square", edgeId: "hem" });
+    expect(html).toContain("26.0 × 34.5 cm");
+    expect(html).toContain("20.0 cm");
+    expect(html).toMatch(
+      /data-testid="edge-allowance"[^>]*value="3\.0"|value="3\.0"[^>]*data-testid="edge-allowance"/,
+    );
+  });
+
+  it("gives a fold no allowance field", () => {
+    const html = panel({ pieceId: "square", edgeId: "fold" });
+    expect(html).toContain(en.properties.allowanceFold);
+    expect(html).not.toContain("edge-allowance");
+  });
+
+  it("reads the place of a node on the board, not in its piece", () => {
+    const doc = {
+      ...squareDocument,
+      pieces: [{ ...squareDocument.pieces[0]!, placement: { x: 1000, y: 0, rotationDeg: 0 } }],
+    };
+    const html = render(
+      <PropertiesPanel
+        doc={doc}
+        selection={{ pieceId: "square", nodeId: "bottom-left" }}
+        drawing={drawing}
+        run={noop}
+      />,
+    );
+    expect(html).toContain('value="100.0"');
+    expect(html).toContain('value="30.0"');
+    expect(html).toContain(en.properties.smoothOff);
+  });
+});
+
+describe("EditorStatusBar", () => {
+  it("counts the problems and says when nothing is saved", () => {
+    const html = render(
+      <EditorStatusBar
+        doc={squareDocument}
+        pieceId={undefined}
+        problems={2}
+        isEngineOld
+        isUnsaved
+        onOpenProblems={noop}
+      />,
+    );
+    expect(html).toContain("2 problems");
+    expect(html).toContain(en.notSaved);
+    expect(html).toContain(en.status.engineOld);
+    expect(html).toContain(en.status.none);
+  });
+});

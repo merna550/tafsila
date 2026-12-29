@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { squareDocument } from "@tafsila/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import type { PatternVersionDetail } from "@tafsila/schemas";
 import { clientApiError } from "@/shared/api";
@@ -7,7 +8,7 @@ import type { ExportKind, ExportState } from "@/shared/pattern-export";
 import { ExportDialogBody, type ExportDialogBodyProps } from "./components/ExportDialogBody";
 import { ExportButton } from "./components/ExportButton";
 import { EXPORT_OPTIONS } from "./model/export-options";
-import { exportSourceOf } from "./model/export-source";
+import { documentExportSource, exportSourceOf } from "./model/export-source";
 
 vi.mock("@/shared/i18n", () => ({ DIRECTION: { ar: "rtl", en: "ltr" } }));
 vi.mock("@/shared/error-display", () => ({ useApiErrorHandler: () => () => undefined }));
@@ -18,6 +19,7 @@ const BASE: ExportDialogBodyProps = {
   kind: "a4",
   onKindChange: noop,
   onStart: noop,
+  onStartAnyway: noop,
   onCancel: noop,
   onClose: noop,
   onDownloadAgain: noop,
@@ -115,6 +117,15 @@ describe("ExportDialogBody", () => {
     expect(html).not.toContain("Print at 100%");
   });
 
+  it("lists the problems of an edited drawing and offers to export anyway", () => {
+    const problems = [{ ar: "الخياطتان مختلفتان", en: "The seams differ" }];
+    const html = body({ status: "confirm", kind: "a4", problems }, "en");
+    expect(html).toContain("1 problem.");
+    expect(html).toContain("The seams differ");
+    expect(html).toContain("Export anyway");
+    expect(html).toContain("Back to editing");
+  });
+
   it("shows the error as an alert with Try again", () => {
     const html = body({ status: "error", kind: "a4", error: clientApiError("unknown") }, "en");
     expect(html).toContain('role="alert"');
@@ -157,6 +168,21 @@ describe("exportSourceOf and EXPORT_OPTIONS", () => {
       clientLabel: "Nour",
       engineVersion: "1.4.0",
       createdAt: "2026-10-01T10:00:00Z",
+    });
+  });
+
+  it("says that a drawing was edited only once it left its design", () => {
+    const source = exportSourceOf({ version: VERSION, title: "فستان", clientLabel: "" });
+    const origin = { kind: "engine", engineVersion: "1.4.0", createdFrom: "x" } as const;
+    const drawing = { ...squareDocument, origin: { ...origin, detached: false } };
+    expect(documentExportSource(source, drawing, "فستان (معدّل)")).toEqual({
+      document: drawing,
+      meta: source.meta,
+    });
+    const edited = { ...drawing, origin: { ...origin, detached: true } };
+    expect(documentExportSource(source, edited, "فستان (معدّل)").meta).toMatchObject({
+      title: "فستان (معدّل)",
+      versionNo: 3,
     });
   });
 

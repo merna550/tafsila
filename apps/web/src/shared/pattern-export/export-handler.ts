@@ -1,9 +1,19 @@
-/** The export worker's logic without `self`: drafts the version again and builds the file (issue #289, ADR-289). */
+/** The export worker's logic without `self`: drafts the version again or takes an edited drawing, and builds the file (issues #289, #550). */
 import { buildPatternScene, generatePattern, renderPrintSheet } from "@tafsila/engine";
 import { buildA0Pdf, buildA4Pdf, type PdfFonts } from "@tafsila/export";
-import type { PatternResult } from "@tafsila/schemas";
+import { toPatternResult } from "@tafsila/pattern-document/adapter";
+import type { PatternDocument, PatternResult, ValidationCheck } from "@tafsila/schemas";
 import type { PatternScene } from "@tafsila/engine/viewer";
-import type { ExportKind, ExportMessage, ExportMeta, ExportProgress, ExportRequest } from "./protocol";
+import {
+  DOCUMENT_PROBLEMS_CODE,
+  type ExportJob,
+  type ExportKind,
+  type ExportMessage,
+  type ExportMeta,
+  type ExportProgress,
+  type ExportRequest,
+  type ExportWorkerError,
+} from "./protocol";
 import { toWorkerError } from "../pattern-preview/worker-error";
 
 /** What the handler needs from outside, so tests need no network. */
@@ -98,10 +108,81 @@ function ownBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer;
 }
 
+/** Checks that mean the cut line itself is broken, so no scissors could follow it (decision 550). */
+const BROKEN_CODES: ReadonlySet<string | undefined> = new Set([
+  "STRUCT_OPEN_PATH",
+  "STRUCT_SELF_INTERSECTION",
+  "STRUCT_MISSING_SA",
+]);
+
 /**
- * Drafts the version again and builds the requested file. Never throws: every failure is an answer.
+ * Names of the pieces some checks point at.
  *
- * @param request - Kind, stored inputs and print meta with the request id.
+ * @param document - The drawing.
+ * @param checks - The checks; a ref starts with the piece id.
+ * @returns Each name once.
+ */
+function pieceNames(
+  document: PatternDocument,
+  checks: readonly ValidationCheck[],
+): ExportWorkerError["details"] {
+  const ids = new Set(checks.flatMap((check) => check.refs ?? []).map((ref) => ref.split("/")[0]));
+  return document.pieces.filter((piece) => ids.has(piece.id)).map((piece) => piece.name);
+}
+
+/**
+ * Why a drawing from the editor is not exported: its cut line is broken, or it has problems nobody accepted yet.
+ *
+ * @param result - The finished drawing.
+ * @param document - The drawing.
+ * @param isAccepted - True once the person has seen the problems.
+ * @returns The reason, or null when the file can be made.
+ */
+function documentRefusal(
+  result: PatternResult,
+  document: PatternDocument,
+  isAccepted: boolean,
+): ExportWorkerError | null {
+  const failed = result.validation.checks.filter((check) => check.status === "fail");
+  const broken = failed.filter((check) => BROKEN_CODES.has(check.code));
+  if (broken.length > 0)
+    return {
+      code: "DOCUMENT_BROKEN",
+      message: "The cut line of the drawing is broken",
+      details: pieceNames(document, broken),
+    };
+  if (failed.length === 0 || isAccepted) return null;
+  return {
+    code: DOCUMENT_PROBLEMS_CODE,
+    message: "The drawing has problems to confirm",
+    details: failed.map((check) => check.message),
+  };
+}
+
+/**
+ * The pattern of a job, or why there is none to print.
+ *
+ * @param job - A saved version or a drawing.
+ * @returns The pattern and the reason not to print it.
+ */
+function patternOf(job: ExportJob): { result: PatternResult; refusal: ExportWorkerError | null } {
+  if ("document" in job) {
+    const result = toPatternResult(job.document);
+    return { result, refusal: documentRefusal(result, job.document, job.acceptProblems === true) };
+  }
+  const { spec, measurements, options } = job.input;
+  const result = generatePattern(spec, measurements, options);
+  const isInvalid = result.validation.status === "fail";
+  return {
+    result,
+    refusal: isInvalid ? { code: "PATTERN_INVALID", message: "The pattern did not pass validation" } : null,
+  };
+}
+
+/**
+ * Drafts the version again, or takes the drawing, and builds the requested file. Never throws: every failure is an answer.
+ *
+ * @param request - Kind, stored inputs or drawing, and print meta with the request id.
  * @param deps - Font loader.
  * @param onProgress - Called with the pages done so far (PDF only).
  * @returns The final answer.
@@ -113,15 +194,8 @@ export async function runExport(
 ): Promise<ExportMessage> {
   const started = performance.now();
   try {
-    const { spec, measurements, options } = request.input;
-    const result = generatePattern(spec, measurements, options);
-    if (result.validation.status === "fail") {
-      return {
-        id: request.id,
-        ok: false,
-        error: { code: "PATTERN_INVALID", message: "The pattern did not pass validation" },
-      };
-    }
+    const { result, refusal } = patternOf(request);
+    if (refusal) return { id: request.id, ok: false, error: refusal };
     const scene = buildPatternScene(result);
     const built = await BUILDERS[request.kind]({
       result,

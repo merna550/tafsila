@@ -1,4 +1,4 @@
-/** Pure zoom and pan maths for the viewer; no DOM, so Vitest covers it (issue #243). */
+/** Pure zoom and pan maths for the viewer and the editor; no DOM, so Vitest covers it (issue #243). */
 import type { MmBox, PxPoint, PxSize, Viewport } from "./types";
 
 /** Smallest zoom, in pixels per mm: a 1.2 m sheet still shows whole on a 360 px phone (about 0.3 px/mm). */
@@ -46,11 +46,14 @@ export function fitBox(box: MmBox, size: PxSize, maxZoom: number = ZOOM_MAX): Vi
 /**
  * The view that shows the whole sheet.
  *
- * @param sheet - Sheet size in mm.
+ * @param sheet - Sheet size in mm; it starts at 0, 0 unless it says otherwise.
  * @param size - The container size in pixels.
  * @returns The viewport.
  */
-export function fitViewport(sheet: { widthMm: number; heightMm: number }, size: PxSize): Viewport {
+export function fitViewport(
+  sheet: Pick<MmBox, "widthMm" | "heightMm"> & Partial<MmBox>,
+  size: PxSize,
+): Viewport {
   return fitBox({ x: 0, y: 0, ...sheet }, size);
 }
 

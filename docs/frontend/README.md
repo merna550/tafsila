@@ -46,7 +46,7 @@ Import direction: `app → features → entities → shared → packages/*`. Ano
 | ---------------------- | ------------------------------------------------------------ |
 | Server data            | TanStack Query hooks over the typed API client               |
 | Local UI state         | React component state                                        |
-| Pattern editor session | Zustand (selected piece, zoom, layers)                       |
+| Pattern editor session | Zustand (document with undo steps, selection, tool, drag)    |
 | Pattern geometry       | `@tafsila/engine` in the browser; heavy work in a Web Worker |
 
 ### Server data with TanStack Query (first used in #30)
@@ -143,6 +143,17 @@ Save states (`model/save-state.ts`, first match wins; Save is enabled only for `
 | `unsaved`         | otherwise                                                           | on                            |
 
 A refused save (422 `PATTERN_INVALID`) keeps `ApiError.report` and shows it in the report panel, not a toast. Options live in the page store (kept while you move between the editor and the pattern page); the spec stays in the editor store.
+
+## Pattern editor
+
+`src/features/pattern-editor/` (issue #550, [decision 550](../decisions/550-editor-screen.md)) owns `/designs/[id]/versions/[versionId]/edit` in the route group `(editor)`: its own full-height frame, no workshop shell.
+
+- **Two speeds.** The store (`use-editor-store.ts`) holds the [document](../engine/pattern-document.md) with its undo steps and, during a drag, a `draft` of one piece. The stitch line is drawn from the nodes and follows at once; the finished piece (cut line, lengths, area) comes from the worker in `shared/pattern-editor/` a moment later. One drag is one command. The page never loads the engine.
+- **Layers.** `EditorCanvas`, `EditorWorkspace` and `PatternEditorScreen` at the feature root read the store; everything in `components/` takes props.
+- **Canvas.** `dir="ltr"`, zoom and pan from `shared/viewport/` (shared with the viewer). Pieces are drawn in mm, each in its own group; nodes, handles, lengths and snap signs are a layer in screen pixels above them. With the node tool each node is a button for the keyboard; the pointer works by distance.
+- **Look.** `data-editor-theme` on the frame, see [design system](design-system.md).
+- **Links to it** are `EditorLink` in `entities/design`.
+- **Tests** use `/dev/workshop/pattern-editor` with answered API calls (`e2e/support/editor.ts`); `pattern-editor-touch.spec.ts` runs in the `tablet` project. `SHOT_DIR=<folder>` also takes screenshots.
 
 ## Export
 

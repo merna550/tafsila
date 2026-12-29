@@ -79,6 +79,11 @@ Every user-facing string lives in `apps/web/messages/ar.json` and `en.json`. Bot
 | tile / overlap                     | صفحة (من الباترون المقسّم) / تداخل                 | tile / overlap                      |
 | test square                        | مربع اختباري (10 سم)                               | test square (10 cm)                 |
 | use this version / mirror          | استخدمي هذه النسخة / عكس                           | use this version / mirror           |
+| pattern editor / open in it        | المحرر / فتح في المحرر                             | the editor / open in the editor     |
+| node / corner / smooth             | نقطة / زاوية / ملساء                               | node / corner / smooth              |
+| snap / grid                        | التقاط / شبكة                                      | snap / grid                         |
+| edited by hand                     | معدّل يدويًا                                       | edited by hand                      |
+| coming later (tool not built yet)  | قريبًا                                             | Soon                                |
 
 ### PDF (A4 print file, `packages/export/src/pdf/strings.ts`)
 

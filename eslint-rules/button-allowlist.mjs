@@ -19,6 +19,10 @@ export const BUTTON_ALLOWLIST = [
     reason: "Accordion header that spans the card (heading, summary and chevron).",
   },
   {
+    file: `${FEATURES}/pattern-editor/components/PieceBrowser.tsx`,
+    reason: "A selectable row with the piece name and how many to cut side by side.",
+  },
+  {
     file: `${FEATURES}/pattern-viewer/components/ReportRow.tsx`,
     reason: "The whole check row is the button that selects its pieces.",
   },

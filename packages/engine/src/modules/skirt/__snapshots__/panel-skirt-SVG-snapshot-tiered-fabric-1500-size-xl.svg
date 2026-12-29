@@ -5,39 +5,39 @@
 <path id="grid-major" d="M 0.00 0 V 967.90 M 100.00 0 V 967.90 M 200.00 0 V 967.90 M 300.00 0 V 967.90 M 400.00 0 V 967.90 M 500.00 0 V 967.90 M 600.00 0 V 967.90 M 700.00 0 V 967.90 M 800.00 0 V 967.90 M 900.00 0 V 967.90 M 1000.00 0 V 967.90 M 0 0.00 H 1088.75 M 0 100.00 H 1088.75 M 0 200.00 H 1088.75 M 0 300.00 H 1088.75 M 0 400.00 H 1088.75 M 0 500.00 H 1088.75 M 0 600.00 H 1088.75 M 0 700.00 H 1088.75 M 0 800.00 H 1088.75 M 0 900.00 H 1088.75" fill="none" stroke="#a0a0a0" stroke-width="0.2"/>
 </g>
 <g id="layer-cut">
-<path id="piece-tier-1-panel-cut" d="M 40.00 20.00 L 407.50 20.00 L 427.50 20.00 L 427.50 35.00 L 427.50 259.10 L 427.50 274.10 L 407.50 274.10 L 40.00 274.10 L 20.00 274.10 L 20.00 259.10 L 20.00 35.00 L 20.00 20.00 L 40.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-tier-2-panel-cut" d="M 497.50 20.00 L 1048.75 20.00 L 1068.75 20.00 L 1068.75 35.00 L 1068.75 281.51 L 1068.75 296.51 L 1048.75 296.51 L 497.50 296.51 L 477.50 296.51 L 477.50 281.51 L 477.50 35.00 L 477.50 20.00 L 497.50 20.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-tier-3-panel-cut" d="M 40.00 346.51 L 866.88 346.51 L 886.88 346.51 L 886.88 361.51 L 886.88 637.90 L 886.88 667.90 L 20.00 667.90 L 20.00 637.90 L 20.00 361.51 L 20.00 346.51 L 40.00 346.51 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-waist-facing-cut" d="M 35.00 717.90 L 280.00 717.90 L 525.00 717.90 L 770.00 717.90 L 1015.00 717.90 L 1030.00 717.90 L 1030.00 732.90 L 1030.00 792.90 L 1030.00 807.90 L 1015.00 807.90 L 35.00 807.90 L 20.00 807.90 L 20.00 792.90 L 20.00 732.90 L 20.00 717.90 L 35.00 717.90 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-waist-facing-interfacing-cut" d="M 35.00 857.90 L 280.00 857.90 L 525.00 857.90 L 770.00 857.90 L 1015.00 857.90 L 1030.00 857.90 L 1030.00 872.90 L 1030.00 932.90 L 1030.00 947.90 L 1015.00 947.90 L 35.00 947.90 L 20.00 947.90 L 20.00 932.90 L 20.00 872.90 L 20.00 857.90 L 35.00 857.90 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
+<path id="piece-tier-1-panel-cut" d="M 40.00 20.00 L 407.50 20.00 L 427.50 20.00 L 427.50 35.00 L 427.50 259.10 L 427.50 274.10 L 407.50 274.10 L 40.00 274.10 L 20.00 274.10 L 20.00 259.10 L 20.00 35.00 L 20.00 20.00 L 40.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-tier-2-panel-cut" d="M 497.50 20.00 L 1048.75 20.00 L 1068.75 20.00 L 1068.75 35.00 L 1068.75 281.51 L 1068.75 296.51 L 1048.75 296.51 L 497.50 296.51 L 477.50 296.51 L 477.50 281.51 L 477.50 35.00 L 477.50 20.00 L 497.50 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-tier-3-panel-cut" d="M 40.00 346.51 L 866.88 346.51 L 886.88 346.51 L 886.88 361.51 L 886.88 637.90 L 886.88 667.90 L 20.00 667.90 L 20.00 637.90 L 20.00 361.51 L 20.00 346.51 L 40.00 346.51 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-waist-facing-cut" d="M 35.00 717.90 L 280.00 717.90 L 525.00 717.90 L 770.00 717.90 L 1015.00 717.90 L 1030.00 717.90 L 1030.00 732.90 L 1030.00 792.90 L 1030.00 807.90 L 1015.00 807.90 L 35.00 807.90 L 20.00 807.90 L 20.00 792.90 L 20.00 732.90 L 20.00 717.90 L 35.00 717.90 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-waist-facing-interfacing-cut" d="M 35.00 857.90 L 280.00 857.90 L 525.00 857.90 L 770.00 857.90 L 1015.00 857.90 L 1030.00 857.90 L 1030.00 872.90 L 1030.00 932.90 L 1030.00 947.90 L 1015.00 947.90 L 35.00 947.90 L 20.00 947.90 L 20.00 932.90 L 20.00 872.90 L 20.00 857.90 L 35.00 857.90 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
 </g>
 <g id="layer-stitch">
-<path id="piece-tier-1-panel-stitch" d="M 40.00 35.00 L 407.50 35.00 L 407.50 259.10 L 40.00 259.10 L 40.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-tier-2-panel-stitch" d="M 497.50 35.00 L 1048.75 35.00 L 1048.75 281.51 L 497.50 281.51 L 497.50 35.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-tier-3-panel-stitch" d="M 40.00 361.51 L 866.88 361.51 L 866.88 637.90 L 40.00 637.90 L 40.00 361.51 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-waist-facing-stitch" d="M 35.00 732.90 L 280.00 732.90 L 525.00 732.90 L 770.00 732.90 L 1015.00 732.90 L 1015.00 792.90 L 35.00 792.90 L 35.00 732.90 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-waist-facing-interfacing-stitch" d="M 35.00 872.90 L 280.00 872.90 L 525.00 872.90 L 770.00 872.90 L 1015.00 872.90 L 1015.00 932.90 L 35.00 932.90 L 35.00 872.90 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
+<path id="piece-tier-1-panel-stitch" d="M 40.00 35.00 L 407.50 35.00 L 407.50 259.10 L 40.00 259.10 L 40.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-tier-2-panel-stitch" d="M 497.50 35.00 L 1048.75 35.00 L 1048.75 281.51 L 497.50 281.51 L 497.50 35.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-tier-3-panel-stitch" d="M 40.00 361.51 L 866.88 361.51 L 866.88 637.90 L 40.00 637.90 L 40.00 361.51 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-waist-facing-stitch" d="M 35.00 732.90 L 280.00 732.90 L 525.00 732.90 L 770.00 732.90 L 1015.00 732.90 L 1015.00 792.90 L 35.00 792.90 L 35.00 732.90 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-waist-facing-interfacing-stitch" d="M 35.00 872.90 L 280.00 872.90 L 525.00 872.90 L 770.00 872.90 L 1015.00 872.90 L 1015.00 932.90 L 35.00 932.90 L 35.00 872.90 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
 </g>
 <g id="layer-notches">
-<path id="piece-tier-1-panel-notch-zip-stop" d="M 37.50 215.00 L 42.50 215.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-tier-1-panel-notch-zip-stop" d="M 410.00 79.10 L 405.00 79.10" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-tier-1-panel-notch-zip-stop" d="M 37.50 215.00 L 42.50 215.00" fill="none" stroke="#000000" stroke-width="0.27"/>
+<path id="piece-tier-1-panel-notch-zip-stop" d="M 410.00 79.10 L 405.00 79.10" fill="none" stroke="#000000" stroke-width="0.27"/>
 </g>
 <g id="layer-grain">
-<path id="piece-tier-1-panel-grain" d="M 131.88 79.82 L 131.88 214.28 M 129.88 208.28 L 131.88 214.28 L 133.88 208.28 M 133.88 85.82 L 131.88 79.82 L 129.88 85.82" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-tier-2-panel-grain" d="M 635.31 84.30 L 635.31 232.21 M 633.31 226.21 L 635.31 232.21 L 637.31 226.21 M 637.31 90.30 L 635.31 84.30 L 633.31 90.30" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-tier-3-panel-grain" d="M 246.72 416.79 L 246.72 582.62 M 244.72 576.62 L 246.72 582.62 L 248.72 576.62 M 248.72 422.79 L 246.72 416.79 L 244.72 422.79" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-waist-facing-grain" d="M 280.00 762.90 L 770.00 762.90 M 764.00 764.90 L 770.00 762.90 L 764.00 760.90 M 286.00 760.90 L 280.00 762.90 L 286.00 764.90" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-waist-facing-interfacing-grain" d="M 280.00 902.90 L 770.00 902.90 M 764.00 904.90 L 770.00 902.90 L 764.00 900.90 M 286.00 900.90 L 280.00 902.90 L 286.00 904.90" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-tier-1-panel-grain" d="M 131.88 79.82 L 131.88 214.28 M 129.88 208.28 L 131.88 214.28 L 133.88 208.28 M 133.88 85.82 L 131.88 79.82 L 129.88 85.82" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-tier-2-panel-grain" d="M 635.31 84.30 L 635.31 232.21 M 633.31 226.21 L 635.31 232.21 L 637.31 226.21 M 637.31 90.30 L 635.31 84.30 L 633.31 90.30" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-tier-3-panel-grain" d="M 246.72 416.79 L 246.72 582.62 M 244.72 576.62 L 246.72 582.62 L 248.72 576.62 M 248.72 422.79 L 246.72 416.79 L 244.72 422.79" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-waist-facing-grain" d="M 280.00 762.90 L 770.00 762.90 M 764.00 764.90 L 770.00 762.90 L 764.00 760.90 M 286.00 760.90 L 280.00 762.90 L 286.00 764.90" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-waist-facing-interfacing-grain" d="M 280.00 902.90 L 770.00 902.90 M 764.00 904.90 L 770.00 902.90 L 764.00 900.90 M 286.00 900.90 L 280.00 902.90 L 286.00 904.90" fill="none" stroke="#000000" stroke-width="0.24"/>
 </g>
 <g id="layer-darts">
 
 </g>
 <g id="layer-marks">
-<path id="piece-tier-1-panel-mark-gather-waist" d="M 40.00 41.00 L 407.50 41.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="1 1.5"/>
+<path id="piece-tier-1-panel-mark-gather-waist" d="M 40.00 41.00 L 407.50 41.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1 1.5"/>
 <text id="piece-tier-1-panel-mark-gather-waist-text" x="223.75" y="51.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">جمّعي إلى 245 مم</text>
-<path id="piece-tier-2-panel-mark-gather-top" d="M 497.50 41.00 L 1048.75 41.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="1 1.5"/>
+<path id="piece-tier-2-panel-mark-gather-top" d="M 497.50 41.00 L 1048.75 41.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1 1.5"/>
 <text id="piece-tier-2-panel-mark-gather-top-text" x="773.13" y="51.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">جمّعي إلى 368 مم</text>
-<path id="piece-tier-3-panel-mark-gather-top" d="M 40.00 367.51 L 866.88 367.51" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="1 1.5"/>
+<path id="piece-tier-3-panel-mark-gather-top" d="M 40.00 367.51 L 866.88 367.51" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1 1.5"/>
 <text id="piece-tier-3-panel-mark-gather-top-text" x="453.44" y="377.51" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">جمّعي إلى 551 مم</text>
 </g>
 <g id="layer-labels">
@@ -58,8 +58,8 @@
 <text id="piece-waist-facing-interfacing-label-size" x="96.25" y="917.52" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">المقاس custom - v0.16.0</text>
 </g>
 <g id="layer-scale">
-<rect id="piece-tier-3-panel-scale-square" x="42.00" y="363.51" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-tier-3-panel-scale-ticks" d="M 52.00 363.51 v 3.00 M 42.00 373.51 h 3.00 M 62.00 363.51 v 3.00 M 42.00 383.51 h 3.00 M 72.00 363.51 v 3.00 M 42.00 393.51 h 3.00 M 82.00 363.51 v 3.00 M 42.00 403.51 h 3.00 M 92.00 363.51 v 3.00 M 42.00 413.51 h 3.00 M 102.00 363.51 v 3.00 M 42.00 423.51 h 3.00 M 112.00 363.51 v 3.00 M 42.00 433.51 h 3.00 M 122.00 363.51 v 3.00 M 42.00 443.51 h 3.00 M 132.00 363.51 v 3.00 M 42.00 453.51 h 3.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<rect id="piece-tier-3-panel-scale-square" x="42.00" y="363.51" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-tier-3-panel-scale-ticks" d="M 52.00 363.51 v 3.00 M 42.00 373.51 h 3.00 M 62.00 363.51 v 3.00 M 42.00 383.51 h 3.00 M 72.00 363.51 v 3.00 M 42.00 393.51 h 3.00 M 82.00 363.51 v 3.00 M 42.00 403.51 h 3.00 M 92.00 363.51 v 3.00 M 42.00 413.51 h 3.00 M 102.00 363.51 v 3.00 M 42.00 423.51 h 3.00 M 112.00 363.51 v 3.00 M 42.00 433.51 h 3.00 M 122.00 363.51 v 3.00 M 42.00 443.51 h 3.00 M 132.00 363.51 v 3.00 M 42.00 453.51 h 3.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-tier-3-panel-scale-caption-ar" x="92.00" y="410.51" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">10 سم</text>
 <text id="piece-tier-3-panel-scale-caption-en" x="92.00" y="419.51" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="ltr" unicode-bidi="plaintext" text-anchor="middle">10 cm</text>
 </g>

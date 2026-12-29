@@ -1,4 +1,5 @@
 /** Opens an engine pattern as an editable document (FR-EDIT-02). */
+import { layoutSheet } from "@tafsila/engine/finishing";
 import {
   DEFAULT_SEAM_ALLOWANCE_MM,
   PATTERN_DOCUMENT_VERSION,
@@ -9,11 +10,10 @@ import {
   type PatternDocument,
   type PatternResult,
   type Piece,
+  type Point,
 } from "@tafsila/schemas";
 import { pathToNodes } from "../outline";
 
-/** Gap between pieces when a pattern is first laid out on the canvas, mm. */
-const PLACEMENT_GAP_MM = 60;
 /** Id of the layer the pieces open on. */
 const PIECES_LAYER_ID = "pieces";
 
@@ -87,13 +87,13 @@ function toDocumentEdge(
  * One piece with nodes instead of segments.
  *
  * @param piece - The engine piece.
- * @param x - Where it lies on the canvas, mm.
+ * @param offset - Where it lies on the canvas, mm.
  * @param settings - Allowance per kind.
  * @returns The document piece.
  */
 function toDocumentPiece(
   piece: Piece,
-  x: number,
+  offset: Point,
   settings: Readonly<Record<EdgeKind, number>>,
 ): DocumentPiece {
   const nodes = pathToNodes(piece.stitchPath);
@@ -102,7 +102,7 @@ function toDocumentPiece(
     layerId: PIECES_LAYER_ID,
     name: piece.name,
     cut: piece.cut,
-    placement: { x, y: 0, rotationDeg: 0 },
+    placement: { x: offset.x, y: offset.y, rotationDeg: 0 },
     nodes,
     edges: piece.edges.map((edge) => toDocumentEdge(edge, nodes, settings)),
     notches: piece.notches.map((notch) => ({ ...notch, from: "start" as const })),
@@ -125,12 +125,10 @@ function toDocumentPiece(
  */
 export function fromPatternResult(result: PatternResult, options: OpenOptions): PatternDocument {
   const seamAllowanceMm = allowanceSettings(result);
-  let nextX = 0;
-  const pieces = result.pieces.map((piece) => {
-    const x = nextX;
-    nextX += piece.bbox.widthMm + PLACEMENT_GAP_MM;
-    return toDocumentPiece(piece, x, seamAllowanceMm);
-  });
+  // The rows of the print sheet: a piece's own coordinates may start anywhere, so its width alone is not enough.
+  const pieces = layoutSheet(result.pieces).placements.map(({ piece, offset }) =>
+    toDocumentPiece(piece, offset, seamAllowanceMm),
+  );
   return {
     format: "tafsila.pattern-document",
     schemaVersion: PATTERN_DOCUMENT_VERSION,

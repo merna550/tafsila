@@ -1,5 +1,5 @@
 /** Talks to the export worker: latest request wins, and cancel restarts the worker because a PDF build cannot be interrupted (issue #289). */
-import type { ExportMessage, ExportOutcome, ExportProgress, ExportRequest } from "./protocol";
+import type { ExportJob, ExportMessage, ExportOutcome, ExportProgress, ExportRequest } from "./protocol";
 
 /** The part of a Web Worker the client uses; tests pass a fake one. */
 export interface ExportWorker {
@@ -15,9 +15,6 @@ export interface ExportWorker {
 
 /** Creates a worker. */
 export type ExportWorkerFactory = () => ExportWorker;
-
-/** A request without its id; the client numbers it. */
-export type ExportJob = Omit<ExportRequest, "id">;
 
 /** A running connection to the export worker. */
 export interface ExportClient {

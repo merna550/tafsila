@@ -19,12 +19,14 @@ const viewports = {
   mobile: { ...devices["Pixel 7"], launchOptions },
   // The narrowest phone the app supports (360 px): used only by the pinch and drag spec of the pattern viewer.
   mobile360: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, launchOptions },
+  // A tablet on its side: the narrowest screen that edits a pattern (1024 px).
+  tablet: { ...devices["Pixel 7"], viewport: { width: 1024, height: 768 }, launchOptions },
 } as const;
 
-/** The spec that runs only in the 360 px project (it needs real touch input). */
-const TOUCH_SPEC = /viewer-touch/;
-/** Both viewer specs: the touch one has its own project, the mouse and keyboard one runs on desktop only. */
-const VIEWER_SPECS = /pattern-viewer/;
+/** The specs that need real touch input: the viewer runs at 360 px, the editor on a tablet. */
+const TOUCH_SPECS = /(viewer|editor)-touch/;
+/** Specs of the canvases: the touch ones have their own projects, the mouse and keyboard ones run on desktop only. */
+const CANVAS_SPECS = /pattern-(viewer|editor)/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -39,31 +41,37 @@ export default defineConfig({
       name: "ar-desktop",
       use: { ...viewports.desktop, locale: "ar-EG" },
       metadata: { locale: "ar" },
-      testIgnore: TOUCH_SPEC,
+      testIgnore: TOUCH_SPECS,
     },
     {
       name: "ar-mobile",
       use: { ...viewports.mobile, locale: "ar-EG" },
       metadata: { locale: "ar" },
-      testIgnore: VIEWER_SPECS,
+      testIgnore: CANVAS_SPECS,
     },
     {
       name: "en-desktop",
       use: { ...viewports.desktop, locale: "en-US" },
       metadata: { locale: "en" },
-      testIgnore: TOUCH_SPEC,
+      testIgnore: TOUCH_SPECS,
     },
     {
       name: "en-mobile",
       use: { ...viewports.mobile, locale: "en-US" },
       metadata: { locale: "en" },
-      testIgnore: VIEWER_SPECS,
+      testIgnore: CANVAS_SPECS,
     },
     {
       name: "mobile-360",
       use: { ...viewports.mobile360, locale: "ar-EG" },
       metadata: { locale: "ar" },
-      testMatch: TOUCH_SPEC,
+      testMatch: /viewer-touch/,
+    },
+    {
+      name: "tablet",
+      use: { ...viewports.tablet, locale: "ar-EG" },
+      metadata: { locale: "ar" },
+      testMatch: /editor-touch/,
     },
   ],
   webServer: {

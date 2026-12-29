@@ -20,6 +20,13 @@ describe("exportReducer", () => {
     expect(state).toEqual({ status: "done", kind: "a4", file: FILE });
   });
 
+  it("asks before an edited drawing with problems, then starts again", () => {
+    const problems = [{ ar: "مشكلة", en: "Problem" }];
+    const asking = exportReducer(RUNNING, { type: "confirm", problems });
+    expect(asking).toEqual({ status: "confirm", kind: "a4", problems });
+    expect(exportReducer(asking, { type: "start", kind: "a4" })).toEqual(RUNNING);
+  });
+
   it("goes running -> error and starts again from error", () => {
     const error = clientApiError("unknown");
     const failed = exportReducer(RUNNING, { type: "fail", error });

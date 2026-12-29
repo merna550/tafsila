@@ -1,7 +1,8 @@
 "use client";
-/** The actions of the "use this version" bar after the projector button: direct cut and export. */
+/** The actions of the "use this version" bar after the projector button: direct cut, editing by hand and export. */
 import type { PatternVersionDetail } from "@tafsila/schemas";
 import type { ReactElement } from "react";
+import { EditorLink } from "@/entities/design";
 import { DirectCutLink } from "@/features/direct-cut";
 import { VersionExportButton } from "./VersionExportButton";
 
@@ -18,10 +19,10 @@ interface VersionUseActionsProps {
 }
 
 /**
- * Renders the direct-cut entry and the export button.
+ * Renders the direct-cut entry, the way into the editor and the export button.
  *
  * @param props - The version, the title, the route base and whether the draft failed.
- * @returns The two actions.
+ * @returns The actions.
  */
 export function VersionUseActions({
   version,
@@ -32,6 +33,7 @@ export function VersionUseActions({
   return (
     <>
       <DirectCutLink href={`${backHref}/${version.id}/cut`} disabled={failed} />
+      {failed ? null : <EditorLink designId={version.designId} versionId={version.id} />}
       <VersionExportButton version={version} title={title} />
     </>
   );

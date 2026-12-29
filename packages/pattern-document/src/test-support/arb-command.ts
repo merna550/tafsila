@@ -36,6 +36,10 @@ export function arbCommand(
     { arbitrary: fc.constantFrom(...doc.pieces.flatMap((p) => p.nodes.map((n) => n.at))), weight: 1 },
   );
   return fc.oneof(
+    fc.record({ target, to: place }).map(({ target: { node }, to }): EditorCommand => ({
+      type: "move-piece",
+      payload: { pieceId: node.pieceId, to },
+    })),
     fc
       .record({ target, to: place })
       .map(({ target: { node }, to }): EditorCommand => ({ type: "move-node", payload: { ...node, to } })),

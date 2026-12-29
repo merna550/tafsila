@@ -1,5 +1,5 @@
 "use client";
-/** The body and footer of the export dialog for each state: choose, running, done, error (issue #289). Props in, markup out. */
+/** The body and footer of the export dialog for each state: choose, running, confirm, done, error (issues #289, #550). Props in, markup out. */
 import { Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
@@ -19,6 +19,8 @@ export interface ExportDialogBodyProps {
   readonly onKindChange: (kind: ExportKind) => void;
   /** Starts the build. */
   readonly onStart: () => void;
+  /** Starts the build of an edited drawing although it has problems. */
+  readonly onStartAnyway: () => void;
   /** Stops a running build. */
   readonly onCancel: () => void;
   /** Closes the dialog. */
@@ -119,6 +121,49 @@ function errorPanel(
 }
 
 /**
+ * Builds the panel that lists the problems of an edited drawing before it is exported.
+ *
+ * @param props - The dialog props.
+ * @param problems - The failed checks.
+ * @param t - Translator of `patternExport`.
+ * @param locale - Message language.
+ * @returns The panel.
+ */
+function confirmPanel(
+  props: ExportDialogBodyProps,
+  problems: Extract<ExportState, { status: "confirm" }>["problems"],
+  t: ReturnType<typeof useTranslations<"patternExport">>,
+  locale: string,
+): Panel {
+  return {
+    content: (
+      <div
+        role="alert"
+        data-testid="export-confirm"
+        className="flex flex-col gap-2 rounded-md border border-warning bg-warning-soft px-3.5 py-2.5 text-base text-text"
+      >
+        <p>{t("confirm.text", { count: problems.length })}</p>
+        <ul className="list-disc ps-5">
+          {problems.map((problem, index) => (
+            <li key={index}>{problem[locale === "ar" ? "ar" : "en"]}</li>
+          ))}
+        </ul>
+      </div>
+    ),
+    buttons: (
+      <>
+        <Button variant="secondary" onClick={props.onClose}>
+          {t("confirm.back")}
+        </Button>
+        <Button onClick={props.onStartAnyway} data-testid="export-anyway">
+          {t("confirm.anyway")}
+        </Button>
+      </>
+    ),
+  };
+}
+
+/**
  * Picks what to show for the state.
  *
  * @param props - The dialog props.
@@ -142,6 +187,7 @@ function panelFor(
       ),
     };
   }
+  if (state.status === "confirm") return confirmPanel(props, state.problems, t, locale);
   if (state.status === "done") return donePanel(props, t);
   if (state.status === "error") return errorPanel(props, state.error, t, locale);
   return {

@@ -5,62 +5,62 @@
 <path id="grid-major" d="M 0.00 0 V 935.00 M 100.00 0 V 935.00 M 200.00 0 V 935.00 M 300.00 0 V 935.00 M 400.00 0 V 935.00 M 500.00 0 V 935.00 M 600.00 0 V 935.00 M 700.00 0 V 935.00 M 800.00 0 V 935.00 M 900.00 0 V 935.00 M 1000.00 0 V 935.00 M 0 0.00 H 1020.00 M 0 100.00 H 1020.00 M 0 200.00 H 1020.00 M 0 300.00 H 1020.00 M 0 400.00 H 1020.00 M 0 500.00 H 1020.00 M 0 600.00 H 1020.00 M 0 700.00 H 1020.00 M 0 800.00 H 1020.00 M 0 900.00 H 1020.00" fill="none" stroke="#a0a0a0" stroke-width="0.2"/>
 </g>
 <g id="layer-cut">
-<path id="piece-skirt-front-cut" d="M 20.00 20.00 L 465.00 20.00 L 485.00 20.00 L 485.00 35.00 L 485.00 605.00 L 485.00 635.00 L 20.00 635.00 L 20.00 605.00 L 20.00 35.00 L 20.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-skirt-back-cut" d="M 535.00 20.00 L 980.00 20.00 L 1000.00 20.00 L 1000.00 35.00 L 1000.00 605.00 L 1000.00 635.00 L 535.00 635.00 L 535.00 605.00 L 535.00 35.00 L 535.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-waist-facing-cut" d="M 35.00 685.00 L 240.00 685.00 L 445.00 685.00 L 650.00 685.00 L 855.00 685.00 L 870.00 685.00 L 870.00 700.00 L 870.00 760.00 L 870.00 775.00 L 855.00 775.00 L 35.00 775.00 L 20.00 775.00 L 20.00 760.00 L 20.00 700.00 L 20.00 685.00 L 35.00 685.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-waist-facing-interfacing-cut" d="M 35.00 825.00 L 240.00 825.00 L 445.00 825.00 L 650.00 825.00 L 855.00 825.00 L 870.00 825.00 L 870.00 840.00 L 870.00 900.00 L 870.00 915.00 L 855.00 915.00 L 35.00 915.00 L 20.00 915.00 L 20.00 900.00 L 20.00 840.00 L 20.00 825.00 L 35.00 825.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
+<path id="piece-skirt-front-cut" d="M 20.00 20.00 L 465.00 20.00 L 485.00 20.00 L 485.00 35.00 L 485.00 605.00 L 485.00 635.00 L 20.00 635.00 L 20.00 605.00 L 20.00 35.00 L 20.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-skirt-back-cut" d="M 535.00 20.00 L 980.00 20.00 L 1000.00 20.00 L 1000.00 35.00 L 1000.00 605.00 L 1000.00 635.00 L 535.00 635.00 L 535.00 605.00 L 535.00 35.00 L 535.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-waist-facing-cut" d="M 35.00 685.00 L 240.00 685.00 L 445.00 685.00 L 650.00 685.00 L 855.00 685.00 L 870.00 685.00 L 870.00 700.00 L 870.00 760.00 L 870.00 775.00 L 855.00 775.00 L 35.00 775.00 L 20.00 775.00 L 20.00 760.00 L 20.00 700.00 L 20.00 685.00 L 35.00 685.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-waist-facing-interfacing-cut" d="M 35.00 825.00 L 240.00 825.00 L 445.00 825.00 L 650.00 825.00 L 855.00 825.00 L 870.00 825.00 L 870.00 840.00 L 870.00 900.00 L 870.00 915.00 L 855.00 915.00 L 35.00 915.00 L 20.00 915.00 L 20.00 900.00 L 20.00 840.00 L 20.00 825.00 L 35.00 825.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
 </g>
 <g id="layer-stitch">
-<path id="piece-skirt-front-stitch" d="M 20.00 35.00 L 465.00 35.00 L 465.00 605.00 L 20.00 605.00 L 20.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-skirt-back-stitch" d="M 535.00 35.00 L 980.00 35.00 L 980.00 605.00 L 535.00 605.00 L 535.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-waist-facing-stitch" d="M 35.00 700.00 L 240.00 700.00 L 445.00 700.00 L 650.00 700.00 L 855.00 700.00 L 855.00 760.00 L 35.00 760.00 L 35.00 700.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
-<path id="piece-waist-facing-interfacing-stitch" d="M 35.00 840.00 L 240.00 840.00 L 445.00 840.00 L 650.00 840.00 L 855.00 840.00 L 855.00 900.00 L 35.00 900.00 L 35.00 840.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
+<path id="piece-skirt-front-stitch" d="M 20.00 35.00 L 465.00 35.00 L 465.00 605.00 L 20.00 605.00 L 20.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-skirt-back-stitch" d="M 535.00 35.00 L 980.00 35.00 L 980.00 605.00 L 535.00 605.00 L 535.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-waist-facing-stitch" d="M 35.00 700.00 L 240.00 700.00 L 445.00 700.00 L 650.00 700.00 L 855.00 700.00 L 855.00 760.00 L 35.00 760.00 L 35.00 700.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+<path id="piece-waist-facing-interfacing-stitch" d="M 35.00 840.00 L 240.00 840.00 L 445.00 840.00 L 650.00 840.00 L 855.00 840.00 L 855.00 900.00 L 35.00 900.00 L 35.00 840.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
 </g>
 <g id="layer-notches">
-<path id="piece-skirt-front-notch-zip-stop" d="M 467.50 215.00 L 462.50 215.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-notch-zip-stop" d="M 982.50 215.00 L 977.50 215.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-notch-zip-stop" d="M 467.50 215.00 L 462.50 215.00" fill="none" stroke="#000000" stroke-width="0.27"/>
+<path id="piece-skirt-back-notch-zip-stop" d="M 982.50 215.00 L 977.50 215.00" fill="none" stroke="#000000" stroke-width="0.27"/>
 </g>
 <g id="layer-grain">
-<path id="piece-skirt-front-grain" d="M 131.25 149.00 L 131.25 491.00 M 129.25 485.00 L 131.25 491.00 L 133.25 485.00 M 133.25 155.00 L 131.25 149.00 L 129.25 155.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-grain" d="M 646.25 149.00 L 646.25 491.00 M 644.25 485.00 L 646.25 491.00 L 648.25 485.00 M 648.25 155.00 L 646.25 149.00 L 644.25 155.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-waist-facing-grain" d="M 240.00 730.00 L 650.00 730.00 M 644.00 732.00 L 650.00 730.00 L 644.00 728.00 M 246.00 728.00 L 240.00 730.00 L 246.00 732.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-waist-facing-interfacing-grain" d="M 240.00 870.00 L 650.00 870.00 M 644.00 872.00 L 650.00 870.00 L 644.00 868.00 M 246.00 868.00 L 240.00 870.00 L 246.00 872.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-grain" d="M 131.25 149.00 L 131.25 491.00 M 129.25 485.00 L 131.25 491.00 L 133.25 485.00 M 133.25 155.00 L 131.25 149.00 L 129.25 155.00" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-skirt-back-grain" d="M 646.25 149.00 L 646.25 491.00 M 644.25 485.00 L 646.25 491.00 L 648.25 485.00 M 648.25 155.00 L 646.25 149.00 L 644.25 155.00" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-waist-facing-grain" d="M 240.00 730.00 L 650.00 730.00 M 644.00 732.00 L 650.00 730.00 L 644.00 728.00 M 246.00 728.00 L 240.00 730.00 L 246.00 732.00" fill="none" stroke="#000000" stroke-width="0.24"/>
+<path id="piece-waist-facing-interfacing-grain" d="M 240.00 870.00 L 650.00 870.00 M 644.00 872.00 L 650.00 870.00 L 644.00 868.00 M 246.00 868.00 L 240.00 870.00 L 246.00 872.00" fill="none" stroke="#000000" stroke-width="0.24"/>
 </g>
 <g id="layer-darts">
 
 </g>
 <g id="layer-marks">
-<path id="piece-skirt-front-mark-pleat-1-fold" d="M 105.63 35.00 L 105.63 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-front-mark-pleat-1-placement" d="M 45.63 35.00 L 45.63 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-front-mark-pleat-1-direction" d="M 105.63 75.00 L 45.63 75.00 M 51.63 73.00 L 45.63 75.00 L 51.63 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-mark-pleat-1-fold" d="M 105.63 35.00 L 105.63 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-front-mark-pleat-1-placement" d="M 45.63 35.00 L 45.63 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-front-mark-pleat-1-direction" d="M 105.63 75.00 L 45.63 75.00 M 51.63 73.00 L 45.63 75.00 L 51.63 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-front-mark-pleat-1-direction-text" x="75.63" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-front-mark-pleat-2-fold" d="M 216.88 35.00 L 216.88 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-front-mark-pleat-2-placement" d="M 156.88 35.00 L 156.88 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-front-mark-pleat-2-direction" d="M 216.88 75.00 L 156.88 75.00 M 162.88 73.00 L 156.88 75.00 L 162.88 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-mark-pleat-2-fold" d="M 216.88 35.00 L 216.88 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-front-mark-pleat-2-placement" d="M 156.88 35.00 L 156.88 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-front-mark-pleat-2-direction" d="M 216.88 75.00 L 156.88 75.00 M 162.88 73.00 L 156.88 75.00 L 162.88 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-front-mark-pleat-2-direction-text" x="186.88" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-front-mark-pleat-3-fold" d="M 328.13 35.00 L 328.13 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-front-mark-pleat-3-placement" d="M 268.13 35.00 L 268.13 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-front-mark-pleat-3-direction" d="M 328.13 75.00 L 268.13 75.00 M 274.13 73.00 L 268.13 75.00 L 274.13 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-mark-pleat-3-fold" d="M 328.13 35.00 L 328.13 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-front-mark-pleat-3-placement" d="M 268.13 35.00 L 268.13 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-front-mark-pleat-3-direction" d="M 328.13 75.00 L 268.13 75.00 M 274.13 73.00 L 268.13 75.00 L 274.13 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-front-mark-pleat-3-direction-text" x="298.13" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-front-mark-pleat-4-fold" d="M 439.38 35.00 L 439.38 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-front-mark-pleat-4-placement" d="M 379.38 35.00 L 379.38 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-front-mark-pleat-4-direction" d="M 439.38 75.00 L 379.38 75.00 M 385.38 73.00 L 379.38 75.00 L 385.38 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-front-mark-pleat-4-fold" d="M 439.38 35.00 L 439.38 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-front-mark-pleat-4-placement" d="M 379.38 35.00 L 379.38 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-front-mark-pleat-4-direction" d="M 439.38 75.00 L 379.38 75.00 M 385.38 73.00 L 379.38 75.00 L 385.38 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-front-mark-pleat-4-direction-text" x="409.38" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-back-mark-pleat-1-fold" d="M 620.63 35.00 L 620.63 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-mark-pleat-1-placement" d="M 560.63 35.00 L 560.63 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-back-mark-pleat-1-direction" d="M 620.63 75.00 L 560.63 75.00 M 566.63 73.00 L 560.63 75.00 L 566.63 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-back-mark-pleat-1-fold" d="M 620.63 35.00 L 620.63 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-back-mark-pleat-1-placement" d="M 560.63 35.00 L 560.63 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-back-mark-pleat-1-direction" d="M 620.63 75.00 L 560.63 75.00 M 566.63 73.00 L 560.63 75.00 L 566.63 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-back-mark-pleat-1-direction-text" x="590.63" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-back-mark-pleat-2-fold" d="M 731.88 35.00 L 731.88 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-mark-pleat-2-placement" d="M 671.88 35.00 L 671.88 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-back-mark-pleat-2-direction" d="M 731.88 75.00 L 671.88 75.00 M 677.88 73.00 L 671.88 75.00 L 677.88 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-back-mark-pleat-2-fold" d="M 731.88 35.00 L 731.88 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-back-mark-pleat-2-placement" d="M 671.88 35.00 L 671.88 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-back-mark-pleat-2-direction" d="M 731.88 75.00 L 671.88 75.00 M 677.88 73.00 L 671.88 75.00 L 677.88 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-back-mark-pleat-2-direction-text" x="701.88" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-back-mark-pleat-3-fold" d="M 843.13 35.00 L 843.13 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-mark-pleat-3-placement" d="M 783.13 35.00 L 783.13 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-back-mark-pleat-3-direction" d="M 843.13 75.00 L 783.13 75.00 M 789.13 73.00 L 783.13 75.00 L 789.13 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-back-mark-pleat-3-fold" d="M 843.13 35.00 L 843.13 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-back-mark-pleat-3-placement" d="M 783.13 35.00 L 783.13 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-back-mark-pleat-3-direction" d="M 843.13 75.00 L 783.13 75.00 M 789.13 73.00 L 783.13 75.00 L 789.13 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-back-mark-pleat-3-direction-text" x="813.13" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
-<path id="piece-skirt-back-mark-pleat-4-fold" d="M 954.38 35.00 L 954.38 605.00" fill="none" stroke="#000000" stroke-width="0.25"/>
-<path id="piece-skirt-back-mark-pleat-4-placement" d="M 894.38 35.00 L 894.38 605.00" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="6 2"/>
-<path id="piece-skirt-back-mark-pleat-4-direction" d="M 954.38 75.00 L 894.38 75.00 M 900.38 73.00 L 894.38 75.00 L 900.38 77.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-skirt-back-mark-pleat-4-fold" d="M 954.38 35.00 L 954.38 605.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<path id="piece-skirt-back-mark-pleat-4-placement" d="M 894.38 35.00 L 894.38 605.00" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="6 2"/>
+<path id="piece-skirt-back-mark-pleat-4-direction" d="M 954.38 75.00 L 894.38 75.00 M 900.38 73.00 L 894.38 75.00 L 900.38 77.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-back-mark-pleat-4-direction-text" x="924.38" y="85.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="5.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اطوي الخط على الخط</text>
 </g>
 <g id="layer-labels">
@@ -78,8 +78,8 @@
 <text id="piece-waist-facing-interfacing-label-size" x="96.50" y="884.75" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">المقاس custom - v0.16.0</text>
 </g>
 <g id="layer-scale">
-<rect id="piece-skirt-front-scale-square" x="22.00" y="37.00" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="piece-skirt-front-scale-ticks" d="M 32.00 37.00 v 3.00 M 22.00 47.00 h 3.00 M 42.00 37.00 v 3.00 M 22.00 57.00 h 3.00 M 52.00 37.00 v 3.00 M 22.00 67.00 h 3.00 M 62.00 37.00 v 3.00 M 22.00 77.00 h 3.00 M 72.00 37.00 v 3.00 M 22.00 87.00 h 3.00 M 82.00 37.00 v 3.00 M 22.00 97.00 h 3.00 M 92.00 37.00 v 3.00 M 22.00 107.00 h 3.00 M 102.00 37.00 v 3.00 M 22.00 117.00 h 3.00 M 112.00 37.00 v 3.00 M 22.00 127.00 h 3.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<rect id="piece-skirt-front-scale-square" x="22.00" y="37.00" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-skirt-front-scale-ticks" d="M 32.00 37.00 v 3.00 M 22.00 47.00 h 3.00 M 42.00 37.00 v 3.00 M 22.00 57.00 h 3.00 M 52.00 37.00 v 3.00 M 22.00 67.00 h 3.00 M 62.00 37.00 v 3.00 M 22.00 77.00 h 3.00 M 72.00 37.00 v 3.00 M 22.00 87.00 h 3.00 M 82.00 37.00 v 3.00 M 22.00 97.00 h 3.00 M 92.00 37.00 v 3.00 M 22.00 107.00 h 3.00 M 102.00 37.00 v 3.00 M 22.00 117.00 h 3.00 M 112.00 37.00 v 3.00 M 22.00 127.00 h 3.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="piece-skirt-front-scale-caption-ar" x="72.00" y="84.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">10 سم</text>
 <text id="piece-skirt-front-scale-caption-en" x="72.00" y="93.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="ltr" unicode-bidi="plaintext" text-anchor="middle">10 cm</text>
 </g>

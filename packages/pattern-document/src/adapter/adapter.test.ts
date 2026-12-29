@@ -1,5 +1,5 @@
 /** The adapter on the hand-made square and on one real dress: settings, notches, darts, labels and bad cut lines. */
-import { generatePattern } from "@tafsila/engine";
+import { buildPatternScene, buildScenePiece, generatePattern, renderSvg } from "@tafsila/engine";
 import { pathLength, samplePath, pointInPolygon } from "@tafsila/engine/geometry";
 import { expectSvgSnapshot } from "@tafsila/engine/testing";
 import {
@@ -84,11 +84,6 @@ describe("opening an engine pattern", () => {
       25,
       undefined,
     ]);
-  });
-
-  it("lays the pieces side by side", () => {
-    const [first, second] = dress.pieces;
-    expect(second!.placement.x).toBeCloseTo(first!.placement.x + dressResult.pieces[0]!.bbox.widthMm + 60, 9);
   });
 });
 
@@ -264,6 +259,30 @@ describe("any edit", () => {
           // The engine's own cut lines can have a rounding gap just above the 0.01 mm of the schema (decision 548, 10).
           const issues = parsed.error?.issues.filter((i) => i.path[2] !== "cutPath") ?? [];
           expect(issues).toEqual([]);
+        }),
+        { numRuns: WILD_RUNS },
+      );
+    },
+    WILD_TIMEOUT_MS,
+  );
+
+  it(
+    "still draws every piece on screen and on paper: closed lines and finite numbers only",
+    () => {
+      const start: PatternDocument = { ...dress, pieces: [...dress.pieces.slice(0, 2), square] };
+      fc.assert(
+        fc.property(fc.array(arbCommand(start, wild), { minLength: 1, maxLength: 20 }), (commands) => {
+          const doc = commands.reduce(applyCommand, start);
+          const result = toPatternResult(doc);
+          expect(buildPatternScene(result).pieces).toHaveLength(result.pieces.length);
+          expect(renderSvg(result)).not.toMatch(/NaN|Infinity/);
+          for (const { id } of doc.pieces) {
+            const { cutD, stitchD, grainD, bboxMm, areaMm2 } = buildScenePiece(finishPiece(doc, id)!.piece);
+            expect(cutD).toMatch(/^M.*Z$/);
+            expect(stitchD).toMatch(/^M.*Z$/);
+            expect(`${cutD}${stitchD}${grainD}`).not.toMatch(/NaN|Infinity/);
+            expect([bboxMm.widthMm, bboxMm.heightMm, areaMm2].every(Number.isFinite)).toBe(true);
+          }
         }),
         { numRuns: WILD_RUNS },
       );

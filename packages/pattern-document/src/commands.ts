@@ -28,8 +28,13 @@ interface NodeTarget {
   readonly nodeId: string;
 }
 
-/** Every edit of a document. Positions are in piece coordinates, in mm. */
+/** Every edit of a document. Positions are in piece coordinates, in mm, except where a piece lies on the canvas. */
 export type EditorCommand =
+  | {
+      readonly type: "move-piece";
+      /** `to` is the new placement on the canvas; the drawing of the piece does not change. */
+      readonly payload: { readonly pieceId: string; readonly to: Point };
+    }
   | { readonly type: "move-node"; readonly payload: NodeTarget & { readonly to: Point } }
   | {
       readonly type: "move-handle";
@@ -66,6 +71,22 @@ function setEdgeAllowance(piece: DocumentPiece, edgeId: string, mm: number | nul
 }
 
 /**
+ * Moves a piece on the canvas.
+ *
+ * @param piece - The piece.
+ * @param to - Its new place, in mm.
+ * @returns The new piece; the same one for no change or a place that is not a number.
+ */
+function movePiece(piece: DocumentPiece, to: Point): DocumentPiece {
+  const { x, y } = piece.placement;
+  if (!Number.isFinite(to.x) || !Number.isFinite(to.y) || (to.x === x && to.y === y)) return piece;
+  return { ...piece, placement: { ...piece.placement, x: to.x, y: to.y } };
+}
+
+/** Commands that leave the drawing of an engine pattern as it was designed. */
+const KEEPS_DESIGN: ReadonlySet<EditorCommand["type"]> = new Set(["set-edge-allowance", "move-piece"]);
+
+/**
  * Applies a command to the piece it names.
  *
  * @param piece - The piece.
@@ -74,6 +95,8 @@ function setEdgeAllowance(piece: DocumentPiece, edgeId: string, mm: number | nul
  */
 function applyToPiece(piece: DocumentPiece, command: EditorCommand): DocumentPiece {
   switch (command.type) {
+    case "move-piece":
+      return movePiece(piece, command.payload.to);
     case "move-node":
       return moveNode(piece, command.payload.nodeId, command.payload.to);
     case "move-handle":
@@ -91,14 +114,14 @@ function applyToPiece(piece: DocumentPiece, command: EditorCommand): DocumentPie
 
 /**
  * The origin after a command: a geometry edit cuts the link of an engine document to its design (FR-EDIT-02); an
- * allowance does not, because it is a setting and not part of the design.
+ * allowance does not, because it is a setting and not part of the design, nor does the place of a piece on the canvas.
  *
  * @param origin - The origin before.
  * @param command - The command.
  * @returns The origin after.
  */
 function originAfter(origin: PatternDocument["origin"], command: EditorCommand): PatternDocument["origin"] {
-  if (origin.kind !== "engine" || origin.detached || command.type === "set-edge-allowance") return origin;
+  if (origin.kind !== "engine" || origin.detached || KEEPS_DESIGN.has(command.type)) return origin;
   return { ...origin, detached: true };
 }
 
