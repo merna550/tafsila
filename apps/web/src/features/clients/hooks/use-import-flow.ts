@@ -95,14 +95,6 @@ export function useImportFlow(onDone: () => void): ImportFlow {
       return false;
     }
   }, [handleError, lines, mutation, onDone, selected, showToast, t]);
-  const toggle = useCallback((index: number, on: boolean) => {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (on) next.add(index);
-      else next.delete(index);
-      return next;
-    });
-  }, []);
   const reset = useCallback(() => {
     setLines([]);
     setSelected(new Set());
@@ -110,7 +102,17 @@ export function useImportFlow(onDone: () => void): ImportFlow {
     setTooMany(false);
   }, []);
   return useMemo(
-    () => ({ lines, selected, toggle, remaining, tooMany, pending: mutation.isPending, load, run, reset }),
-    [lines, selected, toggle, remaining, tooMany, mutation.isPending, load, run, reset],
+    () => ({
+      lines,
+      selected,
+      select: setSelected,
+      remaining,
+      tooMany,
+      pending: mutation.isPending,
+      load,
+      run,
+      reset,
+    }),
+    [lines, selected, setSelected, remaining, tooMany, mutation.isPending, load, run, reset],
   );
 }

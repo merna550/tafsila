@@ -57,6 +57,47 @@ export function ClientAccountCard({ orders }: Readonly<OrdersProps>): ReactEleme
 }
 
 /**
+ * Builds the columns of the latest orders: the piece (a link), the due date and the stage.
+ *
+ * @returns The columns.
+ */
+function useRecentColumns(): TableColumn<Order>[] {
+  const t = useTranslations("clients.profile.recentOrders");
+  const tStages = useTranslations("orders.stages");
+  const locale = useLocale();
+  return [
+    {
+      id: "piece",
+      header: t("columns.piece"),
+      rowHeader: true,
+      card: "title",
+      cell: (order) => (
+        <Link href={`/orders/${order.id}`} className="font-semibold text-text hover:underline">
+          {order.title}
+        </Link>
+      ),
+    },
+    {
+      id: "due",
+      header: t("columns.due"),
+      cell: (order) => (order.dueDate === null ? "—" : formatDueDate(order.dueDate, locale)),
+    },
+    {
+      id: "stage",
+      header: t("columns.stage"),
+      card: "badge",
+      cell: (order) => (
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STAGE_STYLES[order.stage].pill}`}
+        >
+          {tStages(order.stage)}
+        </span>
+      ),
+    },
+  ];
+}
+
+/**
  * Her latest orders with stage and due date.
  *
  * @param props - Her orders.
@@ -64,32 +105,20 @@ export function ClientAccountCard({ orders }: Readonly<OrdersProps>): ReactEleme
  */
 export function ClientRecentOrders({ orders }: Readonly<OrdersProps>): ReactElement {
   const t = useTranslations("clients.profile.recentOrders");
-  const tStages = useTranslations("orders.stages");
-  const locale = useLocale();
+  const columns = useRecentColumns();
   return (
     <Card title={t("title")}>
       {orders.length === 0 ? (
         <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line">
-          {orders.slice(0, RECENT_COUNT).map((order) => (
-            <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <Link href={`/orders/${order.id}`} className="font-semibold text-text hover:underline">
-                {order.title}
-              </Link>
-              <span className="flex items-center gap-3 text-sm text-muted">
-                {order.dueDate === null ? null : (
-                  <span>{t("due", { date: formatDueDate(order.dueDate, locale) })}</span>
-                )}
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STAGE_STYLES[order.stage].pill}`}
-                >
-                  {tStages(order.stage)}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Table
+          columns={columns}
+          rows={orders.slice(0, RECENT_COUNT)}
+          getRowKey={(order) => order.id}
+          caption={t("caption")}
+          look="plain"
+          narrow="cards"
+        />
       )}
     </Card>
   );

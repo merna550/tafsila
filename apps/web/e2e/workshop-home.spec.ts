@@ -70,7 +70,8 @@ test("workshop home: numbers, stage bar, late reminder, new order and empty stat
   await expect(page.getByTestId("home-chart").getByRole("img")).toBeVisible();
 
   // The reminder opens the WhatsApp dialog with the remaining amount.
-  await page.getByTestId("late-row").getByRole("button", { name: t.whatsapp.entry.remind }).click();
+  // On a phone the row is a card (the table copy is hidden), so the button is found in the late card.
+  await page.getByTestId("home-late").getByRole("button", { name: t.whatsapp.entry.remind }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: t.whatsapp.dialog.kinds.paymentReminder }).click();
   await expect(dialog.getByTestId("whatsapp-preview")).toContainText(/2,?400|٢٬?٤٠٠/);

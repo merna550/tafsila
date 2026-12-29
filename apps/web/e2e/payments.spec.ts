@@ -74,18 +74,21 @@ test("record from the payments page, see the order paid, void with a reason", as
 
   // The order is paid in full and lists both payments.
   await page.goto(orderUrl);
-  const history = page.getByRole("list", { name: t.orders.account.history.caption });
-  await expect(history.getByRole("listitem")).toHaveCount(2);
+  // The history sits in a narrow column, so it shows as cards; each live payment has one void button.
+  const voidButtons = page.getByRole("button", {
+    name: t.orders.account.history.voidFor.split("{amount}")[0],
+  });
+  await expect(voidButtons).toHaveCount(2);
   await expect(page.getByRole("button", { name: t.orders.account.record })).toBeDisabled();
 
   // Void the last payment: the reason is required, then the row is struck out and the balance returns.
-  await history.getByRole("listitem").last().getByRole("button").click();
+  await voidButtons.last().click();
   const voiding = page.getByRole("dialog");
   await expect(voiding.getByRole("button", { name: t.orders.voidDialog.confirm })).toBeDisabled();
   await voiding.getByLabel(t.orders.voidDialog.reason).fill("Recorded twice");
   await voiding.getByRole("button", { name: t.orders.voidDialog.confirm }).click();
   await expect(voiding).toBeHidden();
-  await expect(history).toContainText(
+  await expect(page.getByRole("main")).toContainText(
     t.orders.account.history.voidReason.replace("{reason}", "Recorded twice"),
   );
   await expect(page.getByRole("button", { name: t.orders.account.record })).toBeEnabled();

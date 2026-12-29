@@ -1,7 +1,7 @@
 "use client";
 /** The payments of one order, oldest first: date, method, amount and receiver, with a "void" button per live payment; a voided row is struck through with its reason. */
 import type { OrderPayment } from "@tafsila/schemas";
-import { Badge, Button, Card } from "@tafsila/ui";
+import { Badge, Button, Card, Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -19,60 +19,95 @@ interface OrderPaymentHistoryProps {
   readonly canVoid?: boolean;
 }
 
-/** Props for {@link PaymentRow}. */
-interface PaymentRowProps {
-  /** The payment. */
-  readonly payment: OrderPayment;
+/** The void handler and whether the void button shows. */
+interface ColumnOptions {
   /** Whether to show the void button. */
   readonly canVoid: boolean;
-  /** Called to void this payment. */
+  /** Called to void a payment. */
   readonly onVoid: (payment: OrderPayment) => void;
 }
 
 /**
- * One payment line.
+ * The state of a payment and its action: "Voided" with the reason, or the void button.
  *
- * @param props - The payment and the void handler.
- * @returns The list item.
+ * @param props - The payment and the options.
+ * @returns The cell content.
  */
-function PaymentRow({ payment, canVoid, onVoid }: Readonly<PaymentRowProps>): ReactElement {
+function ActionCell({
+  payment,
+  canVoid,
+  onVoid,
+}: Readonly<{ payment: OrderPayment } & ColumnOptions>): ReactElement | null {
+  const t = useTranslations("orders.account.history");
+  const money = useMoney();
+  if (payment.voidedAt !== null) {
+    return (
+      <span className="flex flex-col items-start gap-1">
+        <Badge tone="danger">{t("voided")}</Badge>
+        {payment.voidReason ? (
+          <span className="text-sm text-late-ink">{t("voidReason", { reason: payment.voidReason })}</span>
+        ) : null}
+      </span>
+    );
+  }
+  if (!canVoid) return null;
+  return (
+    <Button
+      variant="text"
+      className="px-2"
+      aria-label={t("voidFor", { amount: money(payment.amountPiastres) })}
+      onClick={() => onVoid(payment)}
+    >
+      {t("void")}
+    </Button>
+  );
+}
+
+/**
+ * Builds the columns: date, method, amount (struck through when voided), receiver and the action.
+ *
+ * @param options - Whether voiding is allowed and its handler.
+ * @returns The columns.
+ */
+function usePaymentColumns({ canVoid, onVoid }: ColumnOptions): TableColumn<OrderPayment>[] {
   const t = useTranslations("orders.account.history");
   const tMethod = useTranslations("orders.paymentDialog.methods");
   const locale = useLocale() as DateLocale;
   const money = useMoney();
-  const voided = payment.voidedAt !== null;
-  return (
-    <li
-      className="flex flex-col gap-1 border-b border-line py-2 last:border-b-0"
-      data-voided={voided || undefined}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-muted">
-          {formatCairoDay(payment.paidOn, locale)} · {tMethod(payment.method)}
-        </span>
-        <strong className={voided ? "font-bold text-muted line-through" : "font-bold text-text"}>
+  return [
+    {
+      id: "date",
+      header: t("columns.date"),
+      rowHeader: true,
+      card: "title",
+      cell: (payment) => formatCairoDay(payment.paidOn, locale),
+    },
+    { id: "method", header: t("columns.method"), cell: (payment) => tMethod(payment.method) },
+    {
+      id: "amount",
+      header: t("columns.amount"),
+      numeric: true,
+      card: "badge",
+      cell: (payment) => (
+        <strong
+          className={payment.voidedAt === null ? "font-bold text-text" : "font-bold text-muted line-through"}
+        >
           {money(payment.amountPiastres)}
         </strong>
-      </div>
-      <div className="flex items-center justify-between gap-2 text-sm text-muted">
-        <span>{t("receivedBy", { name: payment.receivedBy })}</span>
-        {voided ? <Badge tone="danger">{t("voided")}</Badge> : null}
-        {!voided && canVoid ? (
-          <Button
-            variant="text"
-            className="px-2"
-            aria-label={t("voidFor", { amount: money(payment.amountPiastres) })}
-            onClick={() => onVoid(payment)}
-          >
-            {t("void")}
-          </Button>
-        ) : null}
-      </div>
-      {voided && payment.voidReason ? (
-        <p className="text-sm text-late-ink">{t("voidReason", { reason: payment.voidReason })}</p>
-      ) : null}
-    </li>
-  );
+      ),
+    },
+    {
+      id: "receivedBy",
+      header: t("columns.receivedBy"),
+      cell: (payment) => payment.receivedBy,
+    },
+    {
+      id: "action",
+      header: <span className="sr-only">{t("columns.action")}</span>,
+      card: "actions",
+      cell: (payment) => <ActionCell payment={payment} canVoid={canVoid} onVoid={onVoid} />,
+    },
+  ];
 }
 
 /**
@@ -91,16 +126,21 @@ export function OrderPaymentHistory({
   const action = useVoidPaymentAction();
   const [voiding, setVoiding] = useState<OrderPayment | null>(null);
   const items = payments.data ?? [];
+  const columns = usePaymentColumns({ canVoid, onVoid: setVoiding });
   return (
     <Card title={t("title")}>
       {payments.isPending ? <p className="text-sm text-muted">{t("loading")}</p> : null}
       {!payments.isPending && items.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
       {items.length > 0 ? (
-        <ul aria-label={t("caption")} className="flex flex-col">
-          {items.map((payment) => (
-            <PaymentRow key={payment.id} payment={payment} canVoid={canVoid} onVoid={setVoiding} />
-          ))}
-        </ul>
+        <Table
+          columns={columns}
+          rows={items}
+          getRowKey={(payment) => payment.id}
+          caption={t("caption")}
+          look="plain"
+          narrow="cards"
+          rowProps={(payment) => (payment.voidedAt === null ? {} : { "data-voided": true })}
+        />
       ) : null}
       <VoidPaymentDialog
         payment={voiding}

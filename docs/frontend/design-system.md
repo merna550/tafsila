@@ -171,7 +171,7 @@ Known limit: a push made with `GITHUB_TOKEN` does not start the PR checks. Push 
 | Grids and dialogs           | `look="plain"`, `look="print"`, `look="hidden"`, `groups`, `sticky`, `highlight`, `align`                                                                                                                                |
 | Loading and empty           | `DataState` with `Skeleton variant="table"` and `EmptyState`; the table has no loading prop                                                                                                                              |
 
-Rules: cells are called as functions, never mounted as component types (inputs would lose focus); a card carries no ids or test ids (use `rowProps` for the table copy); labels arrive as props. The lint guard that stops a hand-written `<table>` arrives with the last migration PR of #560 ([ADR-560](../decisions/560-shared-table.md)).
+Rules: cells are called as functions, never mounted as component types (inputs would lose focus); a card carries no ids or test ids (use `rowProps` for the table copy); labels arrive as props. A hand-written `<table>` in `apps/web/src` fails lint; the allow-list `eslint-rules/table-allowlist.mjs` is empty ([ADR-560](../decisions/560-shared-table.md)). A list of records with three or more comparable fields per row (late payments, appointments, payment history, similar prices, previous reports, the import rows) is a `Table` with `look="plain"` and `narrow="cards"` inside its `Card`: the card form shows whenever that card is narrow, so a side column reads as cards even on a desktop.
 
 ## Icons
 

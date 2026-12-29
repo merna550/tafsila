@@ -280,6 +280,17 @@ test("similar prices and the loss card show with data; the empty states without"
   await expect(page.getByRole("note", { name: t.pricing.loss.label })).toHaveCount(0);
 });
 
+/** Issue #560: the similar prices are a table on a wide card and cards at 390 px; the page does not scroll sideways. */
+test("similar prices: cards at 390 px without sideways scroll", async ({ page }, testInfo) => {
+  const { prefix } = projectLocale(testInfo);
+  await mockApi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${prefix}/dev/workshop/orders/${ORDER_ID}/pricing`);
+  await expect(page.getByText("Green evening dress").filter({ visible: true })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test("the fabric calculator link needs a linked design", async ({ page }, testInfo) => {
   const { prefix, t } = projectLocale(testInfo);
   await mockApi(page, { linked: false });

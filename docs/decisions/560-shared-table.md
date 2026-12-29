@@ -11,3 +11,4 @@ Issue: #560 · Part of M10 (ADR-410) · Supersedes ADR-519 item 6
 7. **Digits are Western** (NFR-06), although the board draws Arabic-Indic ones.
 8. **Stays out** (documented, with the reason): cards with a picture or several blocks, form editors where each row is a set of fields, label and value pairs (`dl`), steps and timelines, pickers and navigation lists, lists with fewer than three fields per row.
 9. **Delivery** in seven PRs: the component (this one), then clients and stock, orders and payments, admin lists, measurement grids, the last three tables with the lint guard, and table-like lists.
+10. **Status**: all seven PRs are delivered. The eight table-like lists (late payments, today's appointments, order payment history, order stock uses, the client's latest orders, similar prices, previous reports, the import rows) use `look="plain"` and `narrow="cards"`; the table guard has an empty allow-list. The import dialog is the first screen with row selection.

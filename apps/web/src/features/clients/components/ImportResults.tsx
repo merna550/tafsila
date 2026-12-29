@@ -34,7 +34,7 @@ export function ImportResults({ flow, remainingLimit }: Readonly<ImportResultsPr
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      <ImportRowList lines={shown} selected={flow.selected} onToggle={flow.toggle} />
+      <ImportRowList lines={shown} selected={flow.selected} onSelect={flow.select} />
       {remainingLimit ? (
         <p role="alert" className="m-0 text-sm text-danger">
           {t("overLimit", { remaining: flow.remaining ?? 0 })}

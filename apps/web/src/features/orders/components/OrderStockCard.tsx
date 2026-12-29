@@ -1,7 +1,7 @@
 /** The "fabric from stock" card of an order page: what was used on this order and a button to use more. */
 import { stockItemLabel } from "@tafsila/utils";
 import type { OrderStockUse } from "@tafsila/schemas";
-import { Button, Card, PlusIcon } from "@tafsila/ui";
+import { Button, Card, PlusIcon, Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
@@ -18,6 +18,38 @@ interface OrderStockCardProps {
 }
 
 /**
+ * Builds the columns: the item, the quantity used and the day.
+ *
+ * @param quantityText - Builds the quantity text of a use.
+ * @returns The columns.
+ */
+function useColumns(quantityText: (use: OrderStockUse) => string): TableColumn<OrderStockUse>[] {
+  const t = useTranslations("orders.stock");
+  const locale = useLocale();
+  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  return [
+    {
+      id: "item",
+      header: t("columns.item"),
+      rowHeader: true,
+      card: "title",
+      cell: (use) => (
+        <span className="font-semibold">
+          {stockItemLabel({ name: use.itemName, colour: use.itemColour })}
+        </span>
+      ),
+    },
+    {
+      id: "quantity",
+      header: t("columns.quantity"),
+      numeric: true,
+      cell: (use) => <strong className="text-text">{quantityText(use)}</strong>,
+    },
+    { id: "date", header: t("columns.date"), cell: (use) => date.format(new Date(use.at)) },
+  ];
+}
+
+/**
  * Renders the card.
  *
  * @param props - The uses and the button handler.
@@ -30,8 +62,7 @@ export function OrderStockCard({
   onUse,
 }: Readonly<OrderStockCardProps>): ReactElement {
   const t = useTranslations("orders.stock");
-  const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const columns = useColumns(quantityText);
   return (
     <Card
       title={t("title")}
@@ -46,18 +77,14 @@ export function OrderStockCard({
       {uses.length === 0 ? (
         <p className="text-muted">{loading ? t("loading") : t("empty")}</p>
       ) : (
-        <ul className="divide-y divide-line">
-          {uses.map((use) => (
-            <li key={use.id} className="flex items-center justify-between gap-3 py-2">
-              <span className="min-w-0 truncate font-semibold">
-                {stockItemLabel({ name: use.itemName, colour: use.itemColour })}
-              </span>
-              <span className="shrink-0 text-sm text-muted">
-                <strong className="text-text">{quantityText(use)}</strong> · {date.format(new Date(use.at))}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Table
+          columns={columns}
+          rows={uses}
+          getRowKey={(use) => use.id}
+          caption={t("caption")}
+          look="plain"
+          narrow="cards"
+        />
       )}
     </Card>
   );
