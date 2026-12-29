@@ -1,51 +1,11 @@
 // Proves the button guard of issue #519: a hand-styled <button className> in apps/web/src fails lint,
 // the shared components and class-less buttons pass, and an allow-listed file is exempt.
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ESLint } from "eslint";
-import { acquireFixtureLock } from "./lib/fixture-lock.mjs";
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
 import { BUTTON_ALLOWLIST } from "../eslint-rules/button-allowlist.mjs";
+import { ROOT, SLOW_TEST_MS, component, useLintGuard } from "./lib/lint-guard.mjs";
 
-const ROOT = new URL("..", import.meta.url).pathname;
-const FIXTURE_DIR = "apps/web/src/features/zz-button-guard";
-const WEB_FILE = `${FIXTURE_DIR}/components/a.tsx`;
-const SLOW_TEST_MS = 60_000;
-
-/**
- * Lints a component source (written to a fixture file, or an allow-listed file's own path) and returns the button-guard messages.
- *
- * @param code Component source.
- * @param filePath Path relative to the repository root; the fixture file when omitted.
- * @returns The messages from the button rule.
- */
-async function guardMessages(code, filePath = WEB_FILE) {
-  if (filePath === WEB_FILE) {
-    mkdirSync(dirname(`${ROOT}${filePath}`), { recursive: true });
-    writeFileSync(`${ROOT}${filePath}`, code);
-  }
-  const [result] = await new ESLint({ cwd: ROOT }).lintText(code, { filePath });
-  return result.messages.filter((m) => m.message.startsWith("Hand-styled button"));
-}
-
-/**
- * Builds a one-component source around some JSX.
- *
- * @param jsx The JSX expression.
- * @returns The source text.
- */
-const component = (jsx) => `export const X = (): null => {\n  void (${jsx});\n  return null;\n};\n`;
-
-const LOCK_WAIT_MS = 16 * 60_000;
-let releaseLock = () => {};
-beforeAll(async () => {
-  releaseLock = await acquireFixtureLock(ROOT);
-}, LOCK_WAIT_MS);
-
-afterAll(() => {
-  rmSync(`${ROOT}${FIXTURE_DIR}`, { recursive: true, force: true });
-  releaseLock();
-});
+const guardMessages = useLintGuard("apps/web/src/features/zz-button-guard", "Hand-styled button");
 
 describe("button guard", () => {
   it(

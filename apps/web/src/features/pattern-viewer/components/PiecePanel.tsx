@@ -1,5 +1,6 @@
 "use client";
 /** Side panel with the details of the selected piece: names, cut, size and edges (issue #248, FR-VIEW-02, FR-PAT-02). */
+import { Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { pieceDetails, type PieceDetails } from "../model/piece-details";
@@ -22,34 +23,22 @@ interface PiecePanelProps {
  */
 function EdgeTable({ edges }: Readonly<{ edges: PieceDetails["edges"] }>): ReactElement {
   const t = useTranslations("patternViewer.piece");
+  const columns: readonly TableColumn<PieceDetails["edges"][number]>[] = [
+    { id: "edge", header: t("edge"), rowHeader: true, cell: (e) => <bdi>{e.id}</bdi> },
+    { id: "length", header: t("length"), cell: (e) => t("cm", { value: e.lengthCm }) },
+    { id: "allowance", header: t("allowance"), cell: (e) => t("cm", { value: e.allowanceCm }) },
+  ];
   return (
-    <table dir="auto" className="w-full text-sm">
-      <caption className="pb-1 text-start font-semibold">{t("edges")}</caption>
-      <thead>
-        <tr className="text-start text-muted">
-          <th scope="col" className="text-start font-normal">
-            {t("edge")}
-          </th>
-          <th scope="col" className="text-start font-normal">
-            {t("length")}
-          </th>
-          <th scope="col" className="text-start font-normal">
-            {t("allowance")}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {edges.map((e) => (
-          <tr key={e.id} data-testid={`edge-row-${e.id}`}>
-            <th scope="row" className="text-start font-normal">
-              <bdi>{e.id}</bdi>
-            </th>
-            <td>{t("cm", { value: e.lengthCm })}</td>
-            <td>{t("cm", { value: e.allowanceCm })}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <Table
+      look="plain"
+      density="compact"
+      caption={t("edges")}
+      captionVisible
+      columns={columns}
+      rows={edges}
+      getRowKey={(e) => e.id}
+      rowProps={(e) => ({ "data-testid": `edge-row-${e.id}` })}
+    />
   );
 }
 

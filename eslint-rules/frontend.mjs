@@ -66,3 +66,9 @@ export const buttonRules = entries(
   ["JSXOpeningElement[name.name='button']:has(JSXAttribute[name.name='className'])"],
   "Hand-styled button. Use Button, IconButton or Chip from @tafsila/ui; if it truly cannot, add the file with a one-line reason to eslint-rules/button-allowlist.mjs.",
 );
+
+/** Table rule: a hand-written `<table>` in the web app is another table look; use the shared Table component (#560). */
+export const tableRules = entries(
+  ["JSXOpeningElement[name.name='table']"],
+  "Hand-written table. Use Table from @tafsila/ui; if it truly cannot, add the file with a one-line reason to eslint-rules/table-allowlist.mjs.",
+);
