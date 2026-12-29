@@ -1,7 +1,7 @@
 /** The editable size grid: one row per measurement (grouped like the measurement form), one column per size, cells in cm. */
-import { Input } from "@tafsila/ui";
+import { Input, Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { Fragment, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { FIELD_GROUPS, type MeasurementField } from "@/features/measurements/model";
 import { cellKey, type GridTexts, type GridVerdict } from "../model/size-grid";
 
@@ -27,94 +27,72 @@ function cellClasses(invalid: boolean, dirty: boolean): string {
   return dirty ? "border-accent bg-accent-soft" : "border-line";
 }
 
-/** Props for {@link SizeGridRow}. */
-interface SizeGridRowProps extends SizeGridProps {
-  /** The measurement of this row. */
-  readonly field: MeasurementField;
-}
-
 /**
- * Renders one measurement: its label as the row header and one input per size.
+ * Builds the columns: the measurement label (the row header) and one input column per size.
  *
- * @param props - The measurement, texts, verdict and the edit handler.
- * @returns The row.
+ * @param props - Texts, verdict and the edit handler.
+ * @param labels - Translator of the measurement labels.
+ * @param cellLabel - Builds the accessible name of an input from the measurement and the size.
+ * @param measurement - Header of the first column.
+ * @returns The table columns.
  */
-function SizeGridRow({ field, texts, verdict, onEdit }: Readonly<SizeGridRowProps>): ReactElement {
-  const t = useTranslations("admin.sizes");
-  const labels = useTranslations("measurements");
-  return (
-    <tr className="border-t border-line">
-      <th scope="row" className="px-4 py-2 text-start font-medium">
-        {labels(`labels.${field}`)}
-      </th>
-      {verdict.sizes.map((size) => {
+function gridColumns(
+  { texts, verdict, onEdit }: Readonly<SizeGridProps>,
+  labels: (field: MeasurementField) => string,
+  cellLabel: (field: string, size: string) => string,
+  measurement: string,
+): readonly TableColumn<MeasurementField>[] {
+  return [
+    { id: "field", header: measurement, rowHeader: true, sticky: true, cell: (field) => labels(field) },
+    ...verdict.sizes.map((size): TableColumn<MeasurementField> => ({
+      id: size,
+      header: <span dir="ltr">{size}</span>,
+      align: "center",
+      cell: (field) => {
         const key = cellKey(size, field);
         const invalid = verdict.invalid.has(key);
         const dirty = verdict.dirty.has(key);
         return (
-          <td key={size} className="px-2 py-1.5 text-center">
-            <Input
-              dir="ltr"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-label={t("cellLabel", { field: labels(`labels.${field}`), size })}
-              aria-invalid={invalid}
-              data-dirty={dirty}
-              value={texts[size]?.[field] ?? ""}
-              onChange={(event) => onEdit(size, field, event.target.value)}
-              className={`w-20 px-2 text-center ${cellClasses(invalid, dirty)}`}
-            />
-          </td>
+          <Input
+            dir="ltr"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={cellLabel(labels(field), size)}
+            aria-invalid={invalid}
+            data-dirty={dirty}
+            value={texts[size]?.[field] ?? ""}
+            onChange={(event) => onEdit(size, field, event.target.value)}
+            className={`w-20 px-2 text-center ${cellClasses(invalid, dirty)}`}
+          />
         );
-      })}
-    </tr>
-  );
+      },
+    })),
+  ];
 }
 
 /**
  * Renders the table. Cells are inputs labelled "measurement size", so each is findable by a screen reader.
+ * A grid of sizes has no useful card form, so it scrolls sideways on a phone with the measurement column in view.
  *
  * @param props - Texts, verdict and the edit handler.
  * @returns The grid.
  */
-export function SizeGrid({ texts, verdict, onEdit }: Readonly<SizeGridProps>): ReactElement {
+export function SizeGrid(props: Readonly<SizeGridProps>): ReactElement {
   const t = useTranslations("admin.sizes");
   const groups = useTranslations("measurements.groups");
+  const labels = useTranslations("measurements");
+  const columns = gridColumns(
+    props,
+    (field) => labels(`labels.${field}`),
+    (field, size) => t("cellLabel", { field, size }),
+    t("measurement"),
+  );
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-card">
-      <table className="w-full min-w-160 border-collapse text-base text-text">
-        <caption className="sr-only">{t("caption")}</caption>
-        <thead className="bg-surface-hover">
-          <tr>
-            <th scope="col" className="px-4 py-3 text-start font-semibold">
-              {t("measurement")}
-            </th>
-            {verdict.sizes.map((size) => (
-              <th key={size} scope="col" className="px-2 py-3 text-center font-semibold">
-                <span dir="ltr">{size}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {FIELD_GROUPS.map((group) => (
-            <Fragment key={group.id}>
-              <tr className="border-t border-line bg-background">
-                <th
-                  scope="colgroup"
-                  colSpan={verdict.sizes.length + 1}
-                  className="px-4 py-2 text-start text-sm font-semibold text-muted"
-                >
-                  {groups(group.id)}
-                </th>
-              </tr>
-              {group.fields.map((field) => (
-                <SizeGridRow key={field} field={field} texts={texts} verdict={verdict} onEdit={onEdit} />
-              ))}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table
+      caption={t("caption")}
+      columns={columns}
+      groups={FIELD_GROUPS.map((group) => ({ id: group.id, header: groups(group.id), rows: group.fields }))}
+      getRowKey={(field) => field}
+    />
   );
 }

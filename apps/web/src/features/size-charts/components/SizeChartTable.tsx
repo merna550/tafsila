@@ -1,6 +1,7 @@
 "use client";
 /** The chart as a table: measurements down, sizes across, a step column; cells are editable and save on blur. */
 import type { MeasurementField, WorkshopSizeChart } from "@tafsila/schemas";
+import { Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { cellText, GRID_FIELDS, stepText } from "../model/chart-grid";
@@ -18,77 +19,64 @@ interface SizeChartTableProps {
   readonly editing: CellEditing;
 }
 
-/** Props for {@link ChartRow}. */
-interface ChartRowProps extends SizeChartTableProps {
-  /** The measurement of the row. */
-  readonly field: MeasurementField;
+/** Everything the column builder needs. */
+interface ColumnsInput extends SizeChartTableProps {
   /** Cells the server's rule messages are about ("size.field"). */
   readonly ruleKeys: ReadonlySet<string>;
+  /** Translator of the chart texts. */
+  readonly t: ReturnType<typeof useTranslations>;
+  /** Translator of the measurement labels. */
+  readonly labels: ReturnType<typeof useTranslations>;
 }
 
 /**
- * The header row: measurement, one column per size (base marked) and the step.
+ * Builds the columns: measurement, one editable column per size (the base size tinted) and the step.
  *
- * @param props - The chart.
- * @param props.chart - The chart.
- * @returns The header.
+ * @param input - The chart, editing state, rule cells and translators.
+ * @returns The table columns.
  */
-function ChartHead({ chart }: Readonly<{ chart: WorkshopSizeChart }>): ReactElement {
-  const t = useTranslations("sizeCharts.chart");
-  return (
-    <thead className="bg-background text-sm text-muted">
-      <tr>
-        <th scope="col" className="sticky start-0 z-10 bg-background p-3 text-start font-semibold">
-          {t("measurement")}
-        </th>
-        {chart.sizeOrder.map((size) => (
-          <th key={size} scope="col" className="p-3 text-center font-semibold">
-            {size}
-            {size === chart.baseSize ? <span className="ms-1 text-primary">· {t("baseTag")}</span> : null}
-          </th>
-        ))}
-        <th scope="col" className="p-3 text-start font-semibold">
-          {t("step")}
-        </th>
-      </tr>
-    </thead>
-  );
-}
-
-/**
- * One measurement row.
- *
- * @param props - The chart, the measurement and the editing state.
- * @returns The row.
- */
-function ChartRow({ chart, field, readOnly, editing, ruleKeys }: Readonly<ChartRowProps>): ReactElement {
-  const t = useTranslations("sizeCharts.chart");
-  const labels = useTranslations("measurements.labels");
-  return (
-    <tr className="border-t border-line">
-      <th scope="row" className="sticky start-0 z-10 bg-surface p-3 text-start font-semibold">
-        {labels(field)}
-      </th>
-      {chart.sizeOrder.map((size) => {
+function chartColumns({
+  chart,
+  readOnly,
+  editing,
+  ruleKeys,
+  t,
+  labels,
+}: Readonly<ColumnsInput>): readonly TableColumn<MeasurementField>[] {
+  return [
+    { id: "field", header: t("measurement"), rowHeader: true, sticky: true, cell: (field) => labels(field) },
+    ...chart.sizeOrder.map((size): TableColumn<MeasurementField> => ({
+      id: size,
+      header: (
+        <>
+          {size}
+          {size === chart.baseSize ? <span className="ms-1 text-primary">· {t("baseTag")}</span> : null}
+        </>
+      ),
+      align: "center",
+      highlight: size === chart.baseSize,
+      cell: (field) => {
         const key = `${size}.${field}`;
         return (
-          <td key={size} className={`p-1 text-center ${size === chart.baseSize ? "bg-primary-soft" : ""}`}>
-            <ChartCell
-              value={editing.drafts[key] ?? cellText(chart.sizes, size, field)}
-              label={t("cellLabel", { measurement: labels(field), size })}
-              readOnly={readOnly}
-              edited={chart.edited[size]?.includes(field) === true}
-              editedLabel={t("editedTag")}
-              invalid={key in editing.errors || ruleKeys.has(key)}
-              onChange={(text) => editing.setDraft(key, text)}
-              onBlur={(text) => void editing.commit(size, field, text)}
-            />
-          </td>
+          <ChartCell
+            value={editing.drafts[key] ?? cellText(chart.sizes, size, field)}
+            label={t("cellLabel", { measurement: labels(field), size })}
+            readOnly={readOnly}
+            edited={chart.edited[size]?.includes(field) === true}
+            editedLabel={t("editedTag")}
+            invalid={key in editing.errors || ruleKeys.has(key)}
+            onChange={(text) => editing.setDraft(key, text)}
+            onBlur={(text) => void editing.commit(size, field, text)}
+          />
         );
-      })}
-      <td className="p-3 text-muted">{stepText(chart, field)}</td>
-    </tr>
-  );
+      },
+    })),
+    {
+      id: "step",
+      header: t("step"),
+      cell: (field) => <span className="text-muted">{stepText(chart, field)}</span>,
+    },
+  ];
 }
 
 /**
@@ -100,22 +88,19 @@ function ChartRow({ chart, field, readOnly, editing, ruleKeys }: Readonly<ChartR
 export function SizeChartTable(props: Readonly<SizeChartTableProps>): ReactElement {
   const { chart, readOnly, editing } = props;
   const t = useTranslations("sizeCharts.chart");
+  const labels = useTranslations("measurements.labels");
   const ruleKeys = new Set(
     editing.issues.flatMap((issue) => issue.fields.map((field) => `${issue.size ?? ""}.${field}`)),
   );
+  const columns = chartColumns({ ...props, ruleKeys, t, labels });
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-lg border border-line">
-        <table className="w-full min-w-max border-collapse text-base">
-          <caption className="sr-only">{t("caption", { name: chart.name })}</caption>
-          <ChartHead chart={chart} />
-          <tbody>
-            {GRID_FIELDS.map((field) => (
-              <ChartRow key={field} {...props} field={field} ruleKeys={ruleKeys} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table
+        caption={t("caption", { name: chart.name })}
+        columns={columns}
+        rows={GRID_FIELDS}
+        getRowKey={(field) => field}
+      />
       <p className="text-sm text-muted">{readOnly ? t("readOnly") : t("legend")}</p>
       <CellProblems editing={editing} />
     </div>

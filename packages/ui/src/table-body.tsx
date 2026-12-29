@@ -50,7 +50,7 @@ function Cell<Row>({ column, row }: Readonly<{ column: TableColumn<Row>; row: Ro
   const className = cx(
     "px-4 py-2 text-base",
     alignClass(column),
-    column.sticky && "sticky start-0 bg-surface",
+    column.sticky && "sticky start-0 z-10 bg-surface",
     column.highlight && "bg-primary-soft/40",
   );
   const content = column.cell(row);

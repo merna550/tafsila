@@ -1,7 +1,7 @@
 "use client";
 /** Dialog to grade a chart: the base size's values, a step per measurement, and a preview of the largest size. */
 import { MEASUREMENT_FIELDS, type MeasurementField, type WorkshopSizeChart } from "@tafsila/schemas";
-import { Button, Dialog, Input } from "@tafsila/ui";
+import { Button, Dialog, Input, Table, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { cellMm, cellText, previewGrade } from "../model/chart-grid";
@@ -51,36 +51,44 @@ function baseFields(chart: WorkshopSizeChart): MeasurementField[] {
   return MEASUREMENT_FIELDS.filter((field) => cellMm(chart.sizes, chart.baseSize, field) !== undefined);
 }
 
-/** Props for {@link GradeRow}. */
-interface GradeRowProps {
-  /** The measurement. */
-  readonly field: MeasurementField;
+/** What the grading columns need. */
+interface GradeColumnsInput {
   /** The chart. */
   readonly chart: WorkshopSizeChart;
-  /** Typed step (centimetres). */
-  readonly text: string;
-  /** Called with the typed step. */
-  readonly onText: (text: string) => void;
-  /** The measurement's value in the largest size after grading. */
-  readonly previewText: string;
+  /** Typed steps. */
+  readonly texts: Texts;
+  /** Called with a measurement and its typed step. */
+  readonly onText: (field: MeasurementField, text: string) => void;
+  /** The largest size after grading. */
+  readonly preview: WorkshopSizeChart["sizes"];
+  /** The name of the largest size. */
+  readonly last: string;
 }
 
 /**
- * One measurement: the base value, the step box and the preview of the largest size.
+ * Builds the columns: the measurement, its base value, the step box and the preview of the largest size.
  *
- * @param props - The measurement, the chart and the typed step.
- * @returns The row.
+ * @param input - The chart, typed steps, the handler and the preview.
+ * @param t - Translator of the dialog texts.
+ * @param labels - Translator of the measurement labels.
+ * @returns The table columns.
  */
-function GradeRow({ field, chart, text, onText, previewText }: Readonly<GradeRowProps>): ReactElement {
-  const t = useTranslations("sizeCharts.grade");
-  const labels = useTranslations("measurements.labels");
-  return (
-    <tr className="border-t border-line">
-      <th scope="row" className="p-2 text-start font-semibold">
-        {labels(field)}
-      </th>
-      <td className="p-2 font-semibold">{cellText(chart.sizes, chart.baseSize, field)}</td>
-      <td className="p-2">
+function gradeColumns(
+  { chart, texts, onText, preview, last }: Readonly<GradeColumnsInput>,
+  t: ReturnType<typeof useTranslations>,
+  labels: ReturnType<typeof useTranslations>,
+): readonly TableColumn<MeasurementField>[] {
+  return [
+    { id: "field", header: t("measurement"), rowHeader: true, cell: (field) => labels(field) },
+    {
+      id: "base",
+      header: t("baseValue", { base: chart.baseSize }),
+      cell: (field) => <span className="font-semibold">{cellText(chart.sizes, chart.baseSize, field)}</span>,
+    },
+    {
+      id: "step",
+      header: t("step"),
+      cell: (field) => (
         <span className="flex items-center gap-2">
           <span aria-hidden="true">±</span>
           <span className="w-24">
@@ -88,16 +96,20 @@ function GradeRow({ field, chart, text, onText, previewText }: Readonly<GradeRow
               inputMode="decimal"
               autoComplete="off"
               aria-label={`${labels(field)} ${t("step")}`}
-              value={text}
-              onChange={(e) => onText(e.target.value)}
+              value={texts[field] ?? ""}
+              onChange={(e) => onText(field, e.target.value)}
             />
           </span>
           <span className="text-sm text-muted">{t("cm")}</span>
         </span>
-      </td>
-      <td className="p-2 text-muted">{previewText}</td>
-    </tr>
-  );
+      ),
+    },
+    {
+      id: "preview",
+      header: t("previewLabel"),
+      cell: (field) => <span className="text-muted">{cellText(preview, last, field)}</span>,
+    },
+  ];
 }
 
 /**
@@ -119,7 +131,12 @@ function GradeForm({
   const preview = previewGrade(chart, steps);
   const fields = baseFields(chart);
   const stepCount = Object.keys(steps).length;
-  const heads = [t("measurement"), t("baseValue", { base: chart.baseSize }), t("step"), t("previewLabel")];
+  const labels = useTranslations("measurements.labels");
+  const columns = gradeColumns(
+    { chart, texts, onText: (field, text) => setTexts((old) => ({ ...old, [field]: text })), preview, last },
+    t,
+    labels,
+  );
   return (
     <form
       noValidate
@@ -129,31 +146,13 @@ function GradeForm({
         if (stepCount > 0) onApply(steps);
       }}
     >
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-max border-collapse">
-          <thead className="text-sm text-muted">
-            <tr>
-              {heads.map((head) => (
-                <th key={head} scope="col" className="p-2 text-start font-semibold">
-                  {head}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {fields.map((field) => (
-              <GradeRow
-                key={field}
-                field={field}
-                chart={chart}
-                text={texts[field] ?? ""}
-                onText={(text) => setTexts((old) => ({ ...old, [field]: text }))}
-                previewText={cellText(preview, last, field)}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table
+        look="plain"
+        caption={t("title", { base: chart.baseSize })}
+        columns={columns}
+        rows={fields}
+        getRowKey={(field) => field}
+      />
       <p className="rounded-md bg-primary-soft p-3 text-sm text-primary">{t("keep")}</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="submit" disabled={pending || stepCount === 0}>
