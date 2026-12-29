@@ -20,6 +20,22 @@ function list(
 }
 
 /**
+ * Key of one numbered page of the list.
+ *
+ * @param q - Name search.
+ * @param filter - Summary filter, if any.
+ * @param page - 1-based page.
+ * @returns The query key.
+ */
+function page(
+  q: string,
+  filter: string | undefined,
+  page: number,
+): readonly ["clients", { q: string; filter: string | undefined; page: number }] {
+  return ["clients", { q, filter, page }] as const;
+}
+
+/**
  * Key of one client.
  *
  * @param id - Client id.
@@ -40,4 +56,4 @@ function sets(clientId: string): readonly ["measurement-sets", { clientId: strin
 }
 
 /** All query keys of the feature. */
-export const clientKeys = { all: ALL, list, detail, sets };
+export const clientKeys = { all: ALL, list, page, detail, sets };

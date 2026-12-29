@@ -3,6 +3,20 @@
     "appName": "تفصيلة",
     "switchLanguage": "English"
   },
+  "dataTable": {
+    "density": {
+      "label": "ارتفاع الصفوف",
+      "comfortable": "مريح",
+      "compact": "مضغوط"
+    },
+    "pagination": {
+      "navigation": "الصفحات",
+      "range": "عرض {from}-{to} من {total}",
+      "previous": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "page": "الصفحة {page}"
+    }
+  },
   "metadata": {
     "title": "تفصيلة | Tafsila",
     "description": "تحويل صورة أي موديل إلى باترون جاهز للقص على مقاسك"
@@ -409,8 +423,6 @@
       "title": "لا توجد نتائج",
       "description": "لا توجد عميلة باسم «{q}»."
     },
-    "loadMore": "عرض المزيد",
-    "loadingMore": "جارٍ التحميل",
     "profile": {
       "breadcrumb": "مسار التنقل",
       "since": "عميلة منذ {date}",
@@ -564,7 +576,6 @@
     "table": {
       "caption": "العميلات",
       "client": "العميلة",
-      "phone": "الهاتف",
       "lastOrder": "آخر طلب",
       "orders": "الطلبات",
       "lastMeasured": "آخر قياس",

@@ -1,7 +1,8 @@
-/** The kind tabs (all, fabrics, linings, accessories) and the search box above the stock list. */
+/** The kind tabs (all, fabrics, linings, accessories), the search box and the density switch above the stock list. */
 import { Input, SearchIcon, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { DensitySwitch } from "@/shared/data-table";
 import type { StockKindFilter } from "../model/stock-kind";
 
 /** Props for {@link StockToolbar}. */
@@ -19,7 +20,7 @@ interface StockToolbarProps {
 }
 
 /**
- * Renders the tabs and the search side by side (stacked on a phone).
+ * Renders the tabs, the search and the density switch side by side (stacked on a phone).
  *
  * @param props - Tab, search and handlers.
  * @returns The toolbar.
@@ -57,6 +58,7 @@ export function StockToolbar({
           className="ps-10"
         />
       </div>
+      <DensitySwitch />
     </div>
   );
 }
