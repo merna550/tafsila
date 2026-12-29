@@ -1,11 +1,11 @@
 /** Builds the viewer's scene from a pattern: the same layout and path data as `renderSvg`, but as data (issue #243). */
 import type { Piece, PatternResult, Point } from "@tafsila/schemas";
-import { pointAtLength, translate } from "../geometry";
+import { pathLength, pointAtLength, pt, samplePath, signedArea, translate } from "../geometry";
 import { edgeLengthMm, edgeSegments } from "../pieces/measure";
-import { pathData } from "./format";
+import { fmtPoint, pathData } from "./format";
 import { DEFAULT_LABEL_SIZE_MM, dartData, grainData, notchData, onSheet } from "./layers";
-import type { PatternScene, ScenePiece, SnapPoint } from "./scene-queries";
-import { layoutSheet, type PiecePlacement } from "./sheet-layout";
+import type { LoneScenePiece, PatternScene, ScenePiece, SnapPoint } from "./scene-queries";
+import { layoutSheet, ownPlacement, type PiecePlacement } from "./sheet-layout";
 
 /**
  * Corners of the stitch line and notch positions of one piece, on the sheet.
@@ -99,4 +99,44 @@ function scenePiece(pl: PiecePlacement): ScenePiece {
 export function buildPatternScene(result: PatternResult): PatternScene {
   const layout = layoutSheet(result.pieces);
   return { widthMm: layout.widthMm, heightMm: layout.heightMm, pieces: layout.placements.map(scenePiece) };
+}
+
+/**
+ * The body lines of a piece as guides across its box; a line that is an edge is already drawn.
+ *
+ * @param piece - The piece.
+ * @param box - Its placement, for the width of a level line.
+ * @returns The lines with their start, where the name is written.
+ */
+function bodyLineGuides(piece: Piece, box: PiecePlacement): LoneScenePiece["bodyLines"] {
+  return piece.bodyLines.flatMap((line) => {
+    if (line.kind === "edge") return [];
+    const points =
+      line.kind === "polyline"
+        ? line.points
+        : [pt(box.cell.x, line.atMm), pt(box.cell.x + box.size.widthMm, line.atMm)];
+    const d = `M ${points.map(fmtPoint).join(" L ")}`;
+    return [{ id: line.id, measurement: line.measurement, d, at: points[0]! }];
+  });
+}
+
+/**
+ * One piece drawn alone, in its own coordinates: the editor places and turns it itself, and asks again for this piece
+ * only while a node moves (issue #550).
+ *
+ * @param piece - A finished piece.
+ * @returns The same data as in a scene, with the body lines, the area and the middle of each edge.
+ */
+export function buildScenePiece(piece: Piece): LoneScenePiece {
+  const middles = piece.edges.map((edge) => {
+    const segments = edgeSegments(piece, edge.id);
+    return [edge.id, pointAtLength(segments, pathLength(segments) / 2)] as const;
+  });
+  const placement = ownPlacement(piece);
+  return {
+    ...scenePiece(placement),
+    bodyLines: bodyLineGuides(piece, placement),
+    areaMm2: Math.abs(signedArea(samplePath(piece.cutPath))),
+    edgeMiddles: Object.fromEntries(middles),
+  };
 }

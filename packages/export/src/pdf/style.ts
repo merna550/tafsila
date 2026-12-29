@@ -1,4 +1,5 @@
-/** Line styles of the PDF (decision 288). Widths are in points; `userUnits` converts them for `drawSvgPath`. */
+/** Line styles of the PDF (decisions 288 and 550). Widths are in points; `userUnits` converts them for `drawSvgPath`. */
+import { type LineKind, printDashMm, printWidthMm } from "@tafsila/engine";
 import { rgb } from "pdf-lib";
 import { MM_TO_PT } from "./units";
 
@@ -16,21 +17,23 @@ const MID_GREY = 0.45;
 /** Light grey level for the hint. */
 const LIGHT_GREY = 0.7;
 
-/** Cut line width in points: bold enough to follow with scissors. */
-export const CUT_WIDTH_PT = 0.6;
-/** Stitch line width in points: thinner than the cut line so the two read apart. */
-export const STITCH_WIDTH_PT = 0.35;
-/** Stitch dash length in points. */
-const STITCH_DASH_LENGTH_PT = 3;
-/** Stitch dash gap in points. */
-const STITCH_DASH_GAP_PT = 2;
+/**
+ * Width of a pattern line, from the table shared with the editor and the SVG.
+ *
+ * @param kind - The line.
+ * @returns The width in points.
+ */
+export function lineWidthPt(kind: LineKind): number {
+  return printWidthMm(kind) * MM_TO_PT;
+}
+
+/** Stitch dash in points, from the shared table. */
+export const STITCH_DASH_PT: readonly number[] = printDashMm("stitch").map((mm) => mm * MM_TO_PT);
 /** Overlap hint dash length in points. */
 const HINT_DASH_LENGTH_PT = 4;
 /** Overlap hint dash gap in points. */
 const HINT_DASH_GAP_PT = 3;
-/** Stitch dash in points (dash, gap): the usual sewing-pattern look. */
-export const STITCH_DASH_PT: readonly [number, number] = [STITCH_DASH_LENGTH_PT, STITCH_DASH_GAP_PT];
-/** Grain, notch, dart and mark width in points. */
+/** Alignment mark and cover frame width in points. */
 export const MARK_WIDTH_PT = 0.3;
 /** Dash of the overlap hint in points (dash, gap). */
 export const HINT_DASH_PT: readonly [number, number] = [HINT_DASH_LENGTH_PT, HINT_DASH_GAP_PT];

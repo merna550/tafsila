@@ -1,5 +1,8 @@
-/** Scene types and the two small queries the pattern viewer runs on the main thread (issue #243). No drafting code here. */
+/** Scene types, line styles and the small queries the viewer and the editor run on the main thread (issues #243, #550). No drafting code here. */
 import type { Piece, Point } from "@tafsila/schemas";
+
+export { pathData } from "./format";
+export * from "./line-style";
 
 /** A text in both languages. */
 type LocalizedText = Piece["name"];
@@ -71,6 +74,21 @@ export interface ScenePiece {
   }[];
   /** Points the measure tool snaps to. */
   readonly snapPoints: readonly SnapPoint[];
+}
+
+/** One piece drawn alone, in its own coordinates (the pattern editor). */
+export interface LoneScenePiece extends ScenePiece {
+  /** Bust, waist and hip lines as path data, with their start. */
+  readonly bodyLines: readonly {
+    readonly id: string;
+    readonly measurement: Piece["bodyLines"][number]["measurement"];
+    readonly d: string;
+    readonly at: Point;
+  }[];
+  /** Area inside the cut line, in mm². */
+  readonly areaMm2: number;
+  /** Point halfway along each edge, by edge id: where its length is written. */
+  readonly edgeMiddles: Readonly<Record<string, Point>>;
 }
 
 /** Everything the viewer draws: the sheet size and its pieces. JSON-serialisable, so it crosses the worker boundary. */

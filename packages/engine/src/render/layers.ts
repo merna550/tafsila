@@ -13,6 +13,7 @@ import {
   translate,
 } from "../geometry";
 import { escapeXml, fmt, fmtPoint, pathData } from "./format";
+import { printDashMm, printWidthMm } from "./line-style";
 import { SCALE_SQUARE_MM, type PiecePlacement, type SheetLayout } from "./sheet-layout";
 
 /** Font stack for labels; the first two families must match `--font-sans` in `packages/ui/src/tokens.css` (tested). */
@@ -20,11 +21,9 @@ export const SVG_FONT_FAMILY =
   '"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 
 /** Line width of the cut line, in mm. */
-export const CUT_STROKE_MM = 0.35;
-/** Line width of the stitch line, in mm. */
-export const STITCH_STROKE_MM = 0.25;
-/** Dash and gap of the stitch line, in mm. */
-export const STITCH_DASH = "3 1.5";
+const CUT_STROKE_MM = printWidthMm("cut");
+/** Line width of the stitch line, the marks and the scale ticks, in mm. */
+const STITCH_STROKE_MM = printWidthMm("stitch");
 /** Length of a notch tick across the stitch line, in mm. */
 export const NOTCH_LENGTH_MM = 5;
 /** Distance between the two ticks of a back notch, in mm. */
@@ -103,7 +102,7 @@ export function stitchLayer(layout: SheetLayout): string {
   return layout.placements
     .map((pl) => {
       const d = pathData(translate(pl.piece.stitchPath, pl.offset), true);
-      return `<path id="piece-${escapeXml(pl.piece.id)}-stitch" d="${d}" fill="none" stroke="#000000" stroke-width="${fmt(STITCH_STROKE_MM)}" stroke-dasharray="${STITCH_DASH}"/>`;
+      return `<path id="piece-${escapeXml(pl.piece.id)}-stitch" d="${d}" fill="none" stroke="#000000" stroke-width="${fmt(STITCH_STROKE_MM)}" stroke-dasharray="${printDashMm("stitch").map(fmt).join(" ")}"/>`;
     })
     .join("\n");
 }
@@ -155,7 +154,7 @@ export function notchesLayer(layout: SheetLayout): string {
     .flatMap((pl) =>
       pl.piece.notches.map(
         (notch) =>
-          `<path id="piece-${escapeXml(pl.piece.id)}-notch-${escapeXml(notch.id)}" d="${notchData(pl, notch)}" fill="none" stroke="#000000" stroke-width="${fmt(STITCH_STROKE_MM)}"/>`,
+          `<path id="piece-${escapeXml(pl.piece.id)}-notch-${escapeXml(notch.id)}" d="${notchData(pl, notch)}" fill="none" stroke="#000000" stroke-width="${fmt(printWidthMm("notch"))}"/>`,
       ),
     )
     .join("\n");
@@ -198,7 +197,7 @@ export function grainLayer(layout: SheetLayout): string {
   return layout.placements
     .map((pl) => {
       const [from, to] = pl.piece.grainLine.map((p) => onSheet(p, pl));
-      return `<path id="piece-${escapeXml(pl.piece.id)}-grain" d="${grainData(from!, to!)}" fill="none" stroke="#000000" stroke-width="${fmt(STITCH_STROKE_MM)}"/>`;
+      return `<path id="piece-${escapeXml(pl.piece.id)}-grain" d="${grainData(from!, to!)}" fill="none" stroke="#000000" stroke-width="${fmt(printWidthMm("grain"))}"/>`;
     })
     .join("\n");
 }
@@ -226,7 +225,7 @@ export function dartsLayer(layout: SheetLayout): string {
     .flatMap((pl) =>
       pl.piece.darts.map(
         (dart) =>
-          `<path id="piece-${escapeXml(pl.piece.id)}-dart-${escapeXml(dart.id)}" d="${dartData(pl, dart)}" fill="none" stroke="#000000" stroke-width="${fmt(STITCH_STROKE_MM)}"/>`,
+          `<path id="piece-${escapeXml(pl.piece.id)}-dart-${escapeXml(dart.id)}" d="${dartData(pl, dart)}" fill="none" stroke="#000000" stroke-width="${fmt(printWidthMm("dart"))}"/>`,
       ),
     )
     .join("\n");

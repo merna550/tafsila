@@ -5,16 +5,16 @@
 <path id="grid-major" d="M 0.00 0 V 520.00 M 100.00 0 V 520.00 M 200.00 0 V 520.00 M 0 0.00 H 270.00 M 0 100.00 H 270.00 M 0 200.00 H 270.00 M 0 300.00 H 270.00 M 0 400.00 H 270.00 M 0 500.00 H 270.00" fill="none" stroke="#a0a0a0" stroke-width="0.2"/>
 </g>
 <g id="layer-cut">
-<path id="piece-front-panel-cut" d="M 20.00 20.00 L 250.00 20.00 L 250.00 350.00 L 20.00 350.00 L 20.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.35"/>
+<path id="piece-front-panel-cut" d="M 20.00 20.00 L 250.00 20.00 L 250.00 350.00 L 20.00 350.00 L 20.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
 </g>
 <g id="layer-stitch">
-<path id="piece-front-panel-stitch" d="M 35.00 35.00 L 235.00 35.00 L 235.00 335.00 L 35.00 335.00 L 35.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
+<path id="piece-front-panel-stitch" d="M 35.00 35.00 L 235.00 35.00 L 235.00 335.00 L 35.00 335.00 L 35.00 35.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
 </g>
 <g id="layer-notches">
-<path id="piece-front-panel-notch-n1" d="M 237.50 185.00 L 232.50 185.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-front-panel-notch-n1" d="M 237.50 185.00 L 232.50 185.00" fill="none" stroke="#000000" stroke-width="0.27"/>
 </g>
 <g id="layer-grain">
-<path id="piece-front-panel-grain" d="M 135.00 85.00 L 135.00 285.00 M 133.00 279.00 L 135.00 285.00 L 137.00 279.00 M 137.00 91.00 L 135.00 85.00 L 133.00 91.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<path id="piece-front-panel-grain" d="M 135.00 85.00 L 135.00 285.00 M 133.00 279.00 L 135.00 285.00 L 137.00 279.00 M 137.00 91.00 L 135.00 85.00 L 133.00 91.00" fill="none" stroke="#000000" stroke-width="0.24"/>
 </g>
 <g id="layer-darts">
 
@@ -26,8 +26,8 @@
 <text id="piece-front-panel-label-l1" x="135.00" y="185.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">الأمام</text>
 </g>
 <g id="layer-scale">
-<rect id="scale-square" x="20.00" y="400.00" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.35"/>
-<path id="scale-ticks" d="M 30.00 400.00 v 3.00 M 20.00 410.00 h 3.00 M 40.00 400.00 v 3.00 M 20.00 420.00 h 3.00 M 50.00 400.00 v 3.00 M 20.00 430.00 h 3.00 M 60.00 400.00 v 3.00 M 20.00 440.00 h 3.00 M 70.00 400.00 v 3.00 M 20.00 450.00 h 3.00 M 80.00 400.00 v 3.00 M 20.00 460.00 h 3.00 M 90.00 400.00 v 3.00 M 20.00 470.00 h 3.00 M 100.00 400.00 v 3.00 M 20.00 480.00 h 3.00 M 110.00 400.00 v 3.00 M 20.00 490.00 h 3.00" fill="none" stroke="#000000" stroke-width="0.25"/>
+<rect id="scale-square" x="20.00" y="400.00" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="scale-ticks" d="M 30.00 400.00 v 3.00 M 20.00 410.00 h 3.00 M 40.00 400.00 v 3.00 M 20.00 420.00 h 3.00 M 50.00 400.00 v 3.00 M 20.00 430.00 h 3.00 M 60.00 400.00 v 3.00 M 20.00 440.00 h 3.00 M 70.00 400.00 v 3.00 M 20.00 450.00 h 3.00 M 80.00 400.00 v 3.00 M 20.00 460.00 h 3.00 M 90.00 400.00 v 3.00 M 20.00 470.00 h 3.00 M 100.00 400.00 v 3.00 M 20.00 480.00 h 3.00 M 110.00 400.00 v 3.00 M 20.00 490.00 h 3.00" fill="none" stroke="#000000" stroke-width="0.18"/>
 <text id="scale-caption-ar" x="70.00" y="447.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">١٠ سم</text>
 <text id="scale-caption-en" x="70.00" y="456.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="ltr" unicode-bidi="plaintext" text-anchor="middle">10 cm</text>
 </g>

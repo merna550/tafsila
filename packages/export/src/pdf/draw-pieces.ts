@@ -4,15 +4,7 @@ import type { PatternScene, Rect, ScenePiece } from "@tafsila/engine";
 import { SCALE_SQUARE_MM } from "@tafsila/engine";
 import type { Point } from "@tafsila/schemas";
 import { drawTurnedLabel } from "./draw-label";
-import {
-  CUT_WIDTH_PT,
-  INK,
-  INK_SOFT,
-  MARK_WIDTH_PT,
-  STITCH_DASH_PT,
-  STITCH_WIDTH_PT,
-  userUnits,
-} from "./style";
+import { INK, INK_SOFT, lineWidthPt, STITCH_DASH_PT, userUnits } from "./style";
 import type { PageContext, PageFrame } from "./types";
 import { MM_TO_PT } from "./units";
 
@@ -55,7 +47,7 @@ function touches(piece: ScenePiece, w: Rect): boolean {
 function strokePath(
   ctx: PageContext,
   d: string,
-  style: { widthPt: number; color: typeof INK; dashPt?: readonly [number, number] },
+  style: { widthPt: number; color: typeof INK; dashPt?: readonly number[] },
 ): void {
   if (d === "") return;
   const [x, y] = toPagePoint(ctx.frame, ctx.window, { x: 0, y: 0 });
@@ -76,11 +68,11 @@ function strokePath(
  * @param piece - The piece.
  */
 function drawPiece(ctx: PageContext, piece: ScenePiece): void {
-  strokePath(ctx, piece.cutD, { widthPt: CUT_WIDTH_PT, color: INK });
-  strokePath(ctx, piece.stitchD, { widthPt: STITCH_WIDTH_PT, color: INK_SOFT, dashPt: STITCH_DASH_PT });
-  strokePath(ctx, piece.grainD, { widthPt: MARK_WIDTH_PT, color: INK });
-  for (const n of piece.notches) strokePath(ctx, n.d, { widthPt: CUT_WIDTH_PT, color: INK });
-  for (const d of piece.darts) strokePath(ctx, d.d, { widthPt: MARK_WIDTH_PT, color: INK_SOFT });
+  strokePath(ctx, piece.cutD, { widthPt: lineWidthPt("cut"), color: INK });
+  strokePath(ctx, piece.stitchD, { widthPt: lineWidthPt("stitch"), color: INK_SOFT, dashPt: STITCH_DASH_PT });
+  strokePath(ctx, piece.grainD, { widthPt: lineWidthPt("grain"), color: INK });
+  for (const n of piece.notches) strokePath(ctx, n.d, { widthPt: lineWidthPt("notch"), color: INK });
+  for (const d of piece.darts) strokePath(ctx, d.d, { widthPt: lineWidthPt("dart"), color: INK_SOFT });
   for (const label of piece.labels) {
     const [x, y] = toPagePoint(ctx.frame, ctx.window, label.at);
     drawTurnedLabel(ctx.page, ctx.fonts, label.text.ar, {
@@ -102,7 +94,7 @@ function drawPiece(ctx: PageContext, piece: ScenePiece): void {
 function drawScaleSquare(ctx: PageContext, corner: Point): void {
   const s = SCALE_SQUARE_MM;
   const d = `M ${corner.x} ${corner.y} L ${corner.x + s} ${corner.y} L ${corner.x + s} ${corner.y + s} L ${corner.x} ${corner.y + s} Z`;
-  strokePath(ctx, d, { widthPt: CUT_WIDTH_PT, color: INK });
+  strokePath(ctx, d, { widthPt: lineWidthPt("cut"), color: INK });
 }
 
 /**

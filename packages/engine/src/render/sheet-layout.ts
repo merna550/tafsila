@@ -54,6 +54,17 @@ function pieceBox(piece: Piece): PieceBox {
   return { minX: box.minX, minY: box.minY, widthMm: box.maxX - box.minX, heightMm: box.maxY - box.minY };
 }
 
+/**
+ * A piece left where its own coordinates put it, so one piece can be drawn alone (issue #550).
+ *
+ * @param piece - The piece.
+ * @returns A placement that moves nothing.
+ */
+export function ownPlacement(piece: Piece): PiecePlacement {
+  const { minX, minY, widthMm, heightMm } = pieceBox(piece);
+  return { piece, offset: { x: 0, y: 0 }, cell: { x: minX, y: minY }, size: { widthMm, heightMm } };
+}
+
 /** Running state while cells are placed row by row. */
 interface RowState {
   readonly x: number;
