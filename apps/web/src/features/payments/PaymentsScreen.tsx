@@ -1,9 +1,10 @@
 "use client";
 /** The /payments screen: heading with the period switch and the record button, the four cards, and the tabs for the movements and for what each client owes. */
-import { Button, EmptyState, PageHeader, Tabs } from "@tafsila/ui";
+import { EmptyState, PageHeader, TablePagination, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
+import { DensitySwitch, usePaginationLabels } from "@/shared/data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { MovementsTable } from "./components/MovementsTable";
@@ -13,10 +14,8 @@ import { PaymentSearch } from "./components/PaymentSearch";
 import { PeriodSwitch } from "./components/PeriodSwitch";
 import { RecordPaymentFromPage } from "./components/RecordPaymentFromPage";
 import { useOutstanding, usePaymentList, usePaymentSummary } from "./hooks/use-payments";
+import { MOVEMENTS_PAGE_SIZE } from "./model/page-size";
 import { periodRange, type DayRange, type Period } from "./model/period";
-
-/** Rows the movements ask for first, and added by each "show more". */
-const PAGE_SIZE = 20;
 
 /** The tabs of the screen. */
 type PaymentsTab = "movements" | "outstanding";
@@ -30,38 +29,42 @@ interface MovementsPanelProps {
 }
 
 /**
- * The movements table with its loading, empty and error states and a "show more" button.
+ * The movements table with its loading, empty and error states and a numbered pager.
  *
  * @param props - The period and the search text.
  * @returns The panel.
  */
 function MovementsPanel({ range, text }: Readonly<MovementsPanelProps>): ReactElement {
   const t = useTranslations("payments");
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const labels = usePaginationLabels();
   const q = useDebouncedValue(text.trim());
-  const list = usePaymentList(range, q, limit);
-  const items = list.data?.items ?? [];
+  const list = usePaymentList(range, q);
+  const items = list.items;
   const searching = q !== "";
   return (
     <DataState
       isPending={list.isPending}
       error={list.error}
       isEmpty={items.length === 0 && !searching}
-      onRetry={() => void list.refetch()}
+      onRetry={list.refetch}
       emptyTitle={t("empty.title")}
       emptyDescription={t("empty.description")}
     >
       {items.length === 0 ? (
         <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
       ) : (
-        <div className="flex flex-col gap-3">
-          <MovementsTable items={items} />
-          {(list.data?.total ?? 0) > items.length ? (
-            <Button variant="secondary" className="self-center" onClick={() => setLimit(limit + PAGE_SIZE)}>
-              {t("more")}
-            </Button>
-          ) : null}
-        </div>
+        <MovementsTable
+          items={items}
+          footer={
+            <TablePagination
+              page={list.page}
+              pageSize={MOVEMENTS_PAGE_SIZE}
+              total={list.total}
+              onPageChange={list.setPage}
+              labels={labels}
+            />
+          }
+        />
       )}
     </DataState>
   );
@@ -113,7 +116,12 @@ export function PaymentsScreen(): ReactElement {
   const [text, setText] = useState("");
   const range = useMemo(() => periodRange(period, new Date()), [period]);
   const summary = usePaymentSummary(range);
-  const search = <PaymentSearch value={text} onChange={setText} />;
+  const search = (
+    <div className="flex flex-wrap items-center gap-3">
+      <PaymentSearch value={text} onChange={setText} />
+      <DensitySwitch />
+    </div>
+  );
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader

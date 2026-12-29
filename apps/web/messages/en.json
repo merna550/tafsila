@@ -2930,7 +2930,6 @@
       "title": "No matches",
       "description": "Try another name or order number."
     },
-    "more": "Show more",
     "pickOrder": {
       "none": "Every order is paid in full, so there is nothing to record."
     }

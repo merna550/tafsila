@@ -1,17 +1,19 @@
 /** The movements of the period as a table: date, client, order, method, amount and a status pill. */
 import type { PaymentListItem, PaymentStatus } from "@tafsila/schemas";
-import { Badge, type BadgeTone, type TableColumn } from "@tafsila/ui";
+import { Badge, Table, type BadgeTone, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useMoney } from "@/entities/order";
+import { useTableDensity } from "@/shared/data-table";
 import { formatCairoDay, type DateLocale } from "@/shared/format";
 import { Link } from "@/shared/i18n";
-import { ResponsiveTable } from "./ResponsiveTable";
 
 /** Props for {@link MovementsTable}. */
 interface MovementsTableProps {
   /** The payments to show, newest first. */
   readonly items: readonly PaymentListItem[];
+  /** Pager under the table. */
+  readonly footer: ReactNode;
 }
 
 /** The badge tone of each status: a deposit is information, a partial payment waits, a full one is done. */
@@ -37,6 +39,8 @@ function useColumns(): TableColumn<PaymentListItem>[] {
     {
       id: "client",
       header: t("client"),
+      rowHeader: true,
+      card: "title",
       cell: (row) => <strong className="text-text">{row.client.name}</strong>,
     },
     {
@@ -58,25 +62,31 @@ function useColumns(): TableColumn<PaymentListItem>[] {
     {
       id: "status",
       header: t("status"),
+      card: "badge",
       cell: (row) => <Badge tone={STATUS_TONE[row.status]}>{tStatus(row.status)}</Badge>,
     },
   ];
 }
 
 /**
- * Renders the movements table (cards under 640 px).
+ * Renders the movements table (cards on a narrow container).
  *
- * @param props - The rows.
+ * @param props - The rows and the pager.
  * @returns The table.
  */
-export function MovementsTable({ items }: Readonly<MovementsTableProps>): ReactElement {
+export function MovementsTable({ items, footer }: Readonly<MovementsTableProps>): ReactElement {
   const t = useTranslations("payments.table");
+  const columns = useColumns();
+  const [density] = useTableDensity();
   return (
-    <ResponsiveTable
+    <Table
       caption={t("captionMovements")}
-      columns={useColumns()}
+      columns={columns}
       rows={items}
       getRowKey={(row) => row.id}
+      narrow="cards"
+      density={density}
+      footer={footer}
     />
   );
 }

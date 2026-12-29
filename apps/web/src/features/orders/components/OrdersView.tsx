@@ -5,6 +5,7 @@ import { Input, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactElement } from "react";
+import { DensitySwitch } from "@/shared/data-table";
 import { matchesSearch } from "../model/order-view";
 import { OrdersBoard } from "./OrdersBoard";
 import { OrdersListView } from "./OrdersListView";
@@ -59,14 +60,17 @@ export function OrdersView({ orders, today }: Readonly<OrdersViewProps>): ReactE
           ]}
         />
         {mode === "list" ? (
-          <Input
-            type="search"
-            aria-label={tList("search")}
-            placeholder={tList("search")}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className="max-w-sm"
-          />
+          <>
+            <Input
+              type="search"
+              aria-label={tList("search")}
+              placeholder={tList("search")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="max-w-sm"
+            />
+            <DensitySwitch />
+          </>
         ) : null}
       </div>
       {mode === "board" ? (

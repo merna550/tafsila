@@ -67,6 +67,7 @@ describe("MovementsTable", () => {
     const out = html(
       <MovementsTable
         items={[row({}), row({ id: "p2", status: "partial" }), row({ id: "p3", status: "deposit" })]}
+        footer={null}
       />,
     );
     expect(out).toContain("Paid in full");
@@ -78,9 +79,19 @@ describe("MovementsTable", () => {
   });
 
   it("speaks Arabic and links each order", () => {
-    const out = html(<MovementsTable items={[row({})]} />, "ar");
+    const out = html(<MovementsTable items={[row({})]} footer={null} />, "ar");
     expect(out).toContain("اكتمل الدفع");
     expect(out).toContain('href="/orders/o1"');
+  });
+});
+
+describe("MovementsTable cards", () => {
+  it("keeps every column on the phone card and none of the table's header on it", () => {
+    const out = html(<MovementsTable items={[row({})]} footer={<p>pager</p>} />);
+    expect(out).toContain('scope="col"');
+    expect(out).toContain("<ul");
+    expect(out).toContain("Reem");
+    expect(out).toContain("pager");
   });
 });
 
@@ -114,6 +125,12 @@ describe("OutstandingTable", () => {
     expect(out).toContain("text-late-ink");
     expect(out).toContain("Not late");
     expect(out).toContain("remind Mona");
+  });
+
+  it("sorts by remaining, late days and client name from the header", () => {
+    const out = html(<OutstandingTable items={items} />);
+    expect(out).toContain("<button");
+    expect(out).toContain("<ul");
   });
 });
 

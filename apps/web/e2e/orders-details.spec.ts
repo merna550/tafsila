@@ -51,9 +51,9 @@ test("create an order with a linked pattern, move its stage and find it in the l
   await page.goto(`${prefix}/orders?view=list`);
   const search = page.getByRole("searchbox");
   await search.fill("1001");
-  await expect(page.getByRole("row", { name: /Evening dress/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Evening dress" })).toBeVisible();
   await search.fill("Salma");
-  await expect(page.getByRole("row", { name: /Evening dress/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Evening dress" })).toBeVisible();
   await search.fill("zzz");
   await expect(page.getByText(t.orders.list.none)).toBeVisible();
 });
