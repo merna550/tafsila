@@ -6,6 +6,9 @@ import { MESSAGES, projectLocale } from "./support/app";
 
 const ar = MESSAGES.ar;
 
+/** The link of a user row (the table copy or the card copy, whichever is shown). */
+const USER_LINK = 'a[href*="/admin/users/"]:visible';
+
 test.describe("admin area", () => {
   test("a signed-out visitor on /admin/users is sent to sign-in", async ({ page }, testInfo) => {
     const { prefix } = projectLocale(testInfo);
@@ -34,7 +37,7 @@ test.describe("admin area", () => {
     await expect(page.getByRole("heading", { level: 1, name: t.admin.heading })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: t.admin.users.title })).toBeVisible();
     await expect(page.getByText(t.admin.users.stats.users, { exact: true })).toBeVisible();
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.locator(USER_LINK).first()).toBeVisible();
     await expect(page.getByText(t.admin.users.privacy)).toBeVisible();
   });
 
@@ -64,14 +67,10 @@ test.describe("admin area", () => {
     await signInAsAdmin(page, t, prefix);
     await page.goto(`${prefix}/admin/users`);
     await page.getByLabel(t.admin.users.search.label).fill("pro@tafsila");
-    // The link carries the name ("Pro Workshop"); the e-mail is the small line under it, so find the row by its text.
-    const dataRows = page
-      .getByRole("table")
-      .getByRole("row")
-      .filter({ has: page.getByRole("link") });
-    await expect(dataRows).toHaveCount(1);
-    await expect(dataRows.first()).toContainText("pro@tafsila.test");
-    await expect(dataRows.first().getByRole("link")).toBeVisible();
+    // Table on a wide screen, cards on a phone: only the visible copy of the e-mail counts.
+    const emails = page.getByText("pro@tafsila.test").locator("visible=true");
+    await expect(emails).toHaveCount(1);
+    await expect(page.locator(USER_LINK).first()).toBeVisible();
     await page.getByLabel(t.admin.users.search.label).fill("nobody-matches-this");
     await expect(page.getByText(t.admin.users.noResults.title)).toBeVisible();
     await page.getByRole("button", { name: t.admin.users.noResults.clear }).click();
@@ -85,7 +84,7 @@ test.describe("admin area", () => {
     const { prefix, t } = projectLocale(testInfo);
     await signInAsAdmin(page, t, prefix);
     await page.goto(`${prefix}/admin/users`);
-    await page.getByRole("table").getByRole("link").first().click();
+    await page.locator(USER_LINK).first().click();
     await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f-]{36}$/);
     await expect(page.getByText(t.admin.users.detail.measurementSets)).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
