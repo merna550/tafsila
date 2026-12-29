@@ -1,6 +1,6 @@
-/** Pure parts of the editor's state: what stays chosen, what is unsaved and which pieces must be drawn again. */
+/** Pure parts of the editor's state: what stays chosen and which pieces must be drawn again. */
 import type { DocumentPiece, PatternDocument, Point } from "@tafsila/schemas";
-import type { EditorCommand, EditorHistory, HandleSide } from "@tafsila/pattern-document";
+import type { EditorCommand, HandleSide } from "@tafsila/pattern-document";
 import type { Selection } from "./types";
 
 /**
@@ -22,17 +22,6 @@ export function keepSelection(doc: PatternDocument, selection: Selection | null)
 }
 
 /**
- * Whether there are edits nobody saved.
- *
- * @param history - The history, or null before the document opened.
- * @param opened - The document as it was opened.
- * @returns True once the drawing differs from it.
- */
-export function isDirty(history: EditorHistory | null, opened: PatternDocument | null): boolean {
-  return history !== null && history.present !== opened;
-}
-
-/**
  * Whether the drawing was changed by hand and no longer is what the design gives.
  *
  * @param doc - The document.
@@ -40,6 +29,18 @@ export function isDirty(history: EditorHistory | null, opened: PatternDocument |
  */
 export function isEditedByHand(doc: PatternDocument): boolean {
   return doc.origin.kind !== "engine" || doc.origin.detached;
+}
+
+/**
+ * Whether the drawing was made by another engine version than its pattern version. The drawing is stored, so what counts
+ * is the engine that made it, not the one running now.
+ *
+ * @param doc - The document.
+ * @param engineVersion - The engine that saved the pattern version.
+ * @returns True when the lines may differ a little from the pattern version.
+ */
+export function isDrawnByOtherEngine({ origin }: PatternDocument, engineVersion: string): boolean {
+  return origin.kind === "engine" && origin.engineVersion !== engineVersion;
 }
 
 /**

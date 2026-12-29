@@ -54,6 +54,7 @@ export function ProblemsSheet({ check, onReveal, ...state }: Readonly<ProblemsSh
 const SHORTCUTS = [
   { label: "tools.select", keys: "V" },
   { label: "tools.nodes", keys: "A" },
+  { label: "menu.save", keys: "Ctrl+S" },
   { label: "undo", keys: "Ctrl+Z" },
   { label: "redo", keys: "Ctrl+Shift+Z" },
   { label: "menu.removeNode", keys: "Delete" },
@@ -91,7 +92,7 @@ export function ShortcutsDialog(props: Readonly<OpenProps>): ReactElement {
 }
 
 /**
- * Asks before edits are lost.
+ * Asks before edits that could not be saved are lost.
  *
  * @param props - The open state and the action that leaves.
  * @returns The dialog.

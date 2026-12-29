@@ -11,35 +11,76 @@ import { apiRequest } from "@/shared/api";
 import { useLeaveWarning } from "@/shared/hooks/use-leave-warning";
 import { createAutosave, type Autosave, type AutosaveState } from "../autosave";
 import { patternDocumentKeys } from "../pattern-document-keys";
+import type { OpenedPatternDocument } from "./use-pattern-documents";
 
-/** Holds the revision the page works on. A holder, not the query cache: another tab must never move it. */
-export interface RevisionHolder {
+/** What the server holds, as far as this page knows. */
+export interface StoredState {
   /** The revision the next save is based on. */
-  current: number;
+  readonly revision: number;
+  /** Whether the stored drawing may already be marked as edited by hand. */
+  readonly isDetached: boolean;
+}
+
+/** Holds the stored state. A holder, not the query cache: another tab must never move it. */
+export interface StoredHolder {
+  /** The newest state this page knows. */
+  current: StoredState;
+}
+
+/** A stored document as it was read. */
+export type StoredDocument = Pick<OpenedPatternDocument, "revision" | "document">;
+
+/**
+ * Whether a drawing was changed by hand.
+ *
+ * @param document - The document.
+ * @returns True for an engine pattern whose lines were changed.
+ */
+function isDetached({ origin }: PatternDocument): boolean {
+  return origin.kind === "engine" && origin.detached;
 }
 
 /**
- * Builds the function that sends one document and moves the revision on.
+ * What the page knows after reading a document.
+ *
+ * @param stored - The document as it was read.
+ * @returns Its stored state.
+ */
+function stateOf({ revision, document }: StoredDocument): StoredState {
+  return { revision, isDetached: isDetached(document) };
+}
+
+/**
+ * Builds the function that sends one document and moves the revision on. Undoing every edit gives back a drawing that is
+ * not marked as edited; the server refuses to take the mark off (ADR-549), so once sent it stays on what is sent.
  *
  * @param id - Document id.
- * @param revision - Where the revision is kept.
+ * @param stored - Where the stored state is kept.
  * @param onSaved - Told about each stored document.
  * @returns The save function of the autosave controller.
  */
 export function createDocumentSave(
   id: string,
-  revision: RevisionHolder,
+  stored: StoredHolder,
   onSaved: (result: SavePatternDocumentResult) => void,
 ): (document: PatternDocument) => Promise<void> {
   return async (document) => {
-    const baseRevision = revision.current;
+    const { revision: baseRevision, isDetached: wasDetached } = stored.current;
+    const { origin } = document;
+    const isMarkLost = wasDetached && origin.kind === "engine" && !origin.detached;
+    // Kept before the answer: a save whose answer is lost may still be stored.
+    stored.current = { revision: baseRevision, isDetached: wasDetached || isDetached(document) };
     const result = await apiRequest(`/pattern-documents/${id}`, {
       method: "PUT",
-      body: { document, baseRevision },
+      body: {
+        document: isMarkLost ? { ...document, origin: { ...origin, detached: true } } : document,
+        baseRevision,
+      },
       schema: savePatternDocumentResultSchema,
     });
     // A restore may have moved the page on while this answer was on its way.
-    if (revision.current === baseRevision) revision.current = result.revision;
+    if (stored.current.revision === baseRevision)
+      stored.current = { ...stored.current, revision: result.revision };
     onSaved(result);
   };
 }
@@ -59,14 +100,6 @@ export function flushWhenHidden(flush: () => Promise<boolean>): () => void {
   return () => document.removeEventListener("visibilitychange", onChange);
 }
 
-/** The document a page opened. */
-export interface AutosaveTarget {
-  /** Document id. */
-  readonly id: string;
-  /** Its revision when it was opened. */
-  readonly revision: number;
-}
-
 /** What the editor page uses. */
 export interface AutosaveResult {
   /** How saving goes. */
@@ -77,26 +110,26 @@ export interface AutosaveResult {
   readonly flush: () => Promise<boolean>;
   /** The stored revision this page works on. */
   readonly revision: () => number;
-  /** Tells that the page now shows another stored state (after a restore, or after opening the other copy). */
-  readonly adopt: (revision: number) => void;
+  /** Tells that the page goes on from another stored state (after a restore or a conflict). Unsent edits are dropped. */
+  readonly adopt: (stored: StoredDocument) => void;
 }
 
 /**
  * Saves the open document. Unsent edits live in the page only, so the browser asks before it is closed.
  * Give the component that calls it `key={id}`: each document needs its own revision.
  *
- * @param target - The document as it was opened.
+ * @param opened - The document as it was opened.
  * @returns The state and the controls.
  */
-export function useAutosave({ id, revision: openedAt }: AutosaveTarget): AutosaveResult {
+export function useAutosave({ id, ...opened }: StoredDocument & { readonly id: string }): AutosaveResult {
   const queryClient = useQueryClient();
   const [state, setState] = useState<AutosaveState>({ status: "saved" });
-  const revision = useRef(openedAt);
+  const stored = useRef(stateOf(opened));
   const controller = useRef<Autosave<PatternDocument> | null>(null);
 
   useEffect(() => {
     let versionNo: number | undefined;
-    const save = createDocumentSave(id, revision, (result) => {
+    const save = createDocumentSave(id, stored, (result) => {
       void queryClient.invalidateQueries({ queryKey: patternDocumentKeys.lists });
       if (result.lastVersionNo === versionNo) return;
       versionNo = result.lastVersionNo;
@@ -116,9 +149,9 @@ export function useAutosave({ id, revision: openedAt }: AutosaveTarget): Autosav
     state,
     change: useCallback((document) => controller.current?.change(document), []),
     flush: useCallback(() => controller.current?.flush() ?? Promise.resolve(true), []),
-    revision: useCallback(() => revision.current, []),
+    revision: useCallback(() => stored.current.revision, []),
     adopt: useCallback((next) => {
-      revision.current = next;
+      stored.current = stateOf(next);
       controller.current?.reset();
     }, []),
   };

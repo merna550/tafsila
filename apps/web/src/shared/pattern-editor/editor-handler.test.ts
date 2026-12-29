@@ -1,36 +1,34 @@
+import { generatePattern } from "@tafsila/engine";
 import { applyCommand } from "@tafsila/pattern-document";
+import { fromPatternResult } from "@tafsila/pattern-document/adapter";
 import { seedDress, sizeM, squareDocument } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { handleEditorRequest } from "./editor-handler";
 import type { EditorAnswers } from "./protocol";
 
-const opened = handleEditorRequest({
-  id: 7,
-  kind: "open",
-  job: { input: { spec: seedDress, measurements: sizeM }, title: "Dress", versionId: "v1" },
-});
+const doc = fromPatternResult(generatePattern(seedDress, sizeM), { title: "Dress", versionId: "v1" });
+const opened = handleEditorRequest({ id: 7, kind: "open", job: { doc } });
 const open = (opened.ok ? opened.answer : null) as EditorAnswers["open"];
 
 describe("handleEditorRequest", () => {
-  it("opens a version as a document with every piece ready to draw and a clean report", () => {
+  it("opens a document with every piece ready to draw and a clean report", () => {
     expect(opened).toMatchObject({ id: 7, ok: true });
-    expect(open.doc.origin).toMatchObject({ kind: "engine", versionId: "v1", detached: false });
-    expect(open.pieces.map((p) => p.id)).toEqual(open.doc.pieces.map((p) => p.id));
+    expect(open.pieces.map((p) => p.id)).toEqual(doc.pieces.map((p) => p.id));
     expect(open.report.status).toBe("pass");
     expect(open.scene.pieces).toHaveLength(open.pieces.length);
   });
 
   it("draws one piece again after an edit", () => {
-    const piece = open.doc.pieces[0]!;
+    const piece = doc.pieces[0]!;
     const node = piece.nodes[0]!;
-    const doc = applyCommand(open.doc, {
+    const moved = applyCommand(doc, {
       type: "move-node",
       payload: { pieceId: piece.id, nodeId: node.id, to: { x: node.at.x - 20, y: node.at.y } },
     });
     const done = handleEditorRequest({
       id: 1,
       kind: "finish",
-      job: { doc: { ...doc, pieces: [doc.pieces[0]!] } },
+      job: { doc: { ...moved, pieces: [moved.pieces[0]!] } },
     });
     expect(done.ok && (done.answer as EditorAnswers["finish"]).piece.cutD).not.toBe(open.pieces[0]!.cutD);
   });
@@ -44,8 +42,11 @@ describe("handleEditorRequest", () => {
     expect(done.ok && (done.answer as EditorAnswers["check"]).report.status).toBe("fail");
   });
 
-  it("answers with the error when the version cannot be drafted", () => {
-    const job = { input: { spec: null, measurements: null }, title: "", versionId: "v" };
-    expect(handleEditorRequest({ id: 2, kind: "open", job })).toMatchObject({ id: 2, ok: false });
+  it("answers with the error when the document cannot be drawn", () => {
+    const broken = { ...squareDocument, pieces: [{ ...squareDocument.pieces[0]!, nodes: [] }] };
+    expect(handleEditorRequest({ id: 2, kind: "open", job: { doc: broken } })).toMatchObject({
+      id: 2,
+      ok: false,
+    });
   });
 });

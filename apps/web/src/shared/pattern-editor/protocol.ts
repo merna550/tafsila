@@ -1,7 +1,7 @@
 /** Messages between the pattern editor and its worker: one source of types for both sides (issue #550). */
 import type { LoneScenePiece, PatternScene } from "@tafsila/engine/viewer";
 import type { PatternDocument, ValidationReport } from "@tafsila/schemas";
-import type { PreviewInput, PreviewWorkerError } from "../pattern-preview/protocol";
+import type { PreviewWorkerError } from "../pattern-preview/protocol";
 
 /** The report of the drawing with the scene its rows point into. */
 export interface EditorCheck {
@@ -13,8 +13,8 @@ export interface EditorCheck {
 
 /** What each request sends. */
 export interface EditorJobs {
-  /** Drafts a saved version and opens it as a document. */
-  readonly open: { readonly input: PreviewInput; readonly title: string; readonly versionId: string };
+  /** Draws every piece of a stored document and checks it. */
+  readonly open: { readonly doc: PatternDocument };
   /** Draws one piece again; the document holds only that piece, so little is copied while a node moves. */
   readonly finish: { readonly doc: PatternDocument };
   /** Checks the whole drawing. */
@@ -23,8 +23,8 @@ export interface EditorJobs {
 
 /** What each request gets back. */
 export interface EditorAnswers {
-  /** The document and its pieces ready to draw. */
-  readonly open: { readonly doc: PatternDocument; readonly pieces: readonly LoneScenePiece[] } & EditorCheck;
+  /** The pieces ready to draw, with the report. */
+  readonly open: { readonly pieces: readonly LoneScenePiece[] } & EditorCheck;
   /** The piece ready to draw. */
   readonly finish: { readonly piece: LoneScenePiece };
   /** The report. */

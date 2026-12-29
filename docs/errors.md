@@ -85,7 +85,7 @@ How the web app shows each case: [docs/frontend/README.md](frontend/README.md#er
 
 ## Pattern documents (issue #549)
 
-Thrown by `domain/pattern-document.ts`, `services/pattern-document*.ts` and the body limit of the routes. How the page reacts: [tutorial](backend/tutorials/pattern-documents.md).
+Thrown by `domain/pattern-document.ts`, `services/pattern-document*.ts` and the body limit of the routes. How the page reacts: [tutorial](backend/tutorials/pattern-documents.md) and [decision 575](decisions/575-editor-saving.md).
 
 | Code                             | HTTP | Arabic message                                                               | English message                                                                                                                            | When                                                                                                                                                                                                                                                                    | What to do                                                   |
 | -------------------------------- | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -118,7 +118,7 @@ An edited drawing (issue #550) adds two codes; they are asked and answered in th
 
 ## Browser-only codes (editor worker, issue #550)
 
-The editor worker (`apps/web/src/shared/pattern-editor`) posts the codes of the pattern preview: `ENGINE_CRASH` when a saved version can no longer be drawn, and `WORKER_FAILED` when the worker crashed or could not load. The page shows them with "Try again".
+The editor worker (`apps/web/src/shared/pattern-editor`) posts the codes of the pattern preview: `ENGINE_CRASH` when a stored drawing can no longer be drawn, and `WORKER_FAILED` when the worker crashed or could not load. The page shows them with "Try again".
 
 ## Browser-only codes (fabric nesting worker, issue #318)
 

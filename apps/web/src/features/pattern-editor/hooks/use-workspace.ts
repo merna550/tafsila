@@ -1,17 +1,16 @@
 "use client";
 /** Hook that joins the menus with the canvas, the dialogs and the way out (issue #550). */
-import { useRef, useState, type RefObject } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import type { ViewerTarget } from "@/features/pattern-viewer";
-import { useLeaveWarning } from "@/shared/hooks/use-leave-warning";
 import { useRouter } from "@/shared/i18n";
-import { isDirty } from "../model/editor-state";
 import type { CanvasHandle, EditorTheme } from "../model/types";
+import type { DocumentStorage } from "../model/document-storage";
 import type { MenuActions } from "./use-editor-menus";
 import { useEditorStore } from "./use-editor-store";
 import { useNodeActions } from "./use-node-actions";
 
 /** The dialogs of the editor. */
-type DialogName = "export" | "leave" | "problems" | "shortcuts";
+type DialogName = "export" | "leave" | "problems" | "shortcuts" | "versions";
 
 /** The open state of one dialog. */
 interface DialogState {
@@ -31,8 +30,8 @@ export interface Workspace {
   readonly dialogState: (name: DialogName) => DialogState;
   /** What the menus call. */
   readonly actions: MenuActions;
-  /** Whether there are edits nobody saved. */
-  readonly isUnsaved: boolean;
+  /** Open state of the question about the two drawings of a conflict. */
+  readonly conflictState: DialogState;
   /** Goes back to the version without asking. */
   readonly leave: () => void;
   /** Chooses what a row of the report points at and shows it. */
@@ -40,24 +39,33 @@ export interface Workspace {
 }
 
 /**
- * Builds the actions of one open editor, and asks before the page is closed with unsaved edits.
+ * Builds the actions of one open editor. A conflict opens its question by itself, in front of any other dialog.
  *
- * @param input - The way back and the look.
+ * @param input - The way back, the look and the stored document.
  * @param input.backHref - Where leaving goes.
  * @param input.look - The look and what changes it.
+ * @param input.storage - Saves the drawing.
  * @returns The refs, the dialogs and the actions.
  */
 export function useWorkspace(input: {
   readonly backHref: string;
   readonly look: readonly [EditorTheme, (theme: EditorTheme) => void];
+  readonly storage: Pick<DocumentStorage, "save" | "status">;
 }): Workspace {
   const router = useRouter();
   const canvas = useRef<CanvasHandle>(null);
   const variablesRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<DialogName | null>(null);
-  const isUnsaved = useEditorStore((state) => isDirty(state.history, state.opened));
+  const { save, status } = input.storage;
+  const [isPutOff, setIsPutOff] = useState(false);
+  const isConflict = status === "conflict";
+  // The next conflict asks again.
+  if (isPutOff && !isConflict) setIsPutOff(false);
+  const isAsking = isConflict && !isPutOff;
+  // Saved after all, or the question about the two drawings comes first.
+  if (dialog === "leave" && (isAsking || status === "saved")) setDialog(null);
+  const saveNow = useCallback(() => void save(), [save]);
   const nodeActions = useNodeActions();
-  useLeaveWarning(isUnsaved);
   /**
    * Goes back to the version.
    *
@@ -68,13 +76,16 @@ export function useWorkspace(input: {
     canvas,
     variablesRef,
     dialogState: (name) => ({
-      open: dialog === name,
+      open: dialog === name && !isAsking,
       onOpenChange: (open) => setDialog(open ? name : null),
     }),
+    conflictState: { open: isAsking, onOpenChange: (open) => setIsPutOff(!open) },
     actions: {
       ...nodeActions,
+      save: saveNow,
+      openVersions: () => setDialog("versions"),
       openExport: () => setDialog("export"),
-      leave: () => (isUnsaved ? setDialog("leave") : leave()),
+      leave: () => void save().then((isSaved) => (isSaved ? leave() : setDialog("leave"))),
       zoomIn: () => canvas.current?.zoomIn(),
       zoomOut: () => canvas.current?.zoomOut(),
       fitAll: () => canvas.current?.fitAll(),
@@ -84,7 +95,6 @@ export function useWorkspace(input: {
       openShortcuts: () => setDialog("shortcuts"),
       setTheme: input.look[1],
     },
-    isUnsaved,
     leave,
     reveal([first, ...rest]) {
       if (!first) return;

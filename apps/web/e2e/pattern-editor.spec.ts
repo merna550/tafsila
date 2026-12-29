@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { projectLocale } from "./support/app";
-import { cutLine, dragNode, editNodesOf, middleOf, openEditor } from "./support/editor";
+import { cutLine, dragNode, editNodesOf, expectStatus, middleOf, openEditor } from "./support/editor";
 import { saveAndOpenVersion } from "./support/pattern";
 
 /** Issue #550: the pattern editor. The dev page needs no sign-in; the API answers with one saved dress. */
@@ -46,7 +46,7 @@ test("drags a node, undoes, redoes and exports the edited pattern", async ({ pag
   await openEditor(page, locale);
   const before = await cutLine(page, PIECE);
   const nodes = await editNodesOf(page, PIECE);
-  await expect(page.getByTestId("editor-unsaved")).toHaveCount(0);
+  await expectStatus(page, "saved");
 
   // The plan measures a drag on a processor four times slower than this one; the target is 33 ms.
   const client = await page.context().newCDPSession(page);
@@ -61,7 +61,6 @@ test("drags a node, undoes, redoes and exports the edited pattern", async ({ pag
   const edited = await cutLine(page, PIECE);
   await expect(page.getByTestId("editor-edited")).toBeVisible();
   await expect(page.getByText(t.patternEditor.firstEdit.title).first()).toBeVisible();
-  await expect(page.getByTestId("editor-unsaved")).toBeVisible();
 
   await page.getByTestId("editor-undo").click();
   await expect.poll(() => cutLine(page, PIECE)).toBe(before);
@@ -146,8 +145,8 @@ test("moves a piece and hides it", async ({ page }, testInfo) => {
   await expect(piece).toHaveCount(0);
 });
 
-/** Edits are never lost without a question, and the tools that are not built say so. */
-test("asks before leaving, names the coming tools and keeps the look", async ({ page }, testInfo) => {
+/** Tools that are not built say so, and the look is kept. */
+test("names the coming tools and keeps the look", async ({ page }, testInfo) => {
   const { locale, t } = projectLocale(testInfo);
   await openEditor(page, locale);
   const soon = page.getByRole("button", {
@@ -157,18 +156,6 @@ test("asks before leaving, names the coming tools and keeps the look", async ({ 
   await soon.focus();
   await expect(page.getByRole("tooltip")).toContainText(t.patternEditor.tools.rotate);
   await page.getByRole("button", { name: t.patternEditor.theme.light }).click();
-  await expect(page.getByTestId("pattern-editor")).toHaveAttribute("data-editor-theme", "light");
-
-  await editNodesOf(page, PIECE);
-  await page.locator("[data-node-id]").first().focus();
-  await page.keyboard.press("ArrowRight");
-  await page.getByTestId("editor-leave").click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText(t.patternEditor.leave.text);
-  await dialog.getByRole("button", { name: t.patternEditor.leave.stay }).click();
-  await expect(dialog).toHaveCount(0);
-
-  page.on("dialog", (native) => void native.accept());
   await page.reload();
   await expect(page.getByTestId("pattern-editor")).toHaveAttribute("data-editor-theme", "light");
 });
@@ -184,16 +171,34 @@ test("only shows the pattern on a narrow screen", async ({ page }, testInfo) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
 });
 
-/** The way in from a saved version, with the real API. */
-test("opens from a saved version and goes back to it", async ({ page }, testInfo) => {
+/** The way in from a saved version, saving and coming back, with the real API. */
+test("opens from a saved version, saves on the way out and opens the edited drawing again", async ({
+  page,
+}, testInfo) => {
   const env = projectLocale(testInfo);
   await saveAndOpenVersion(page, env, "skirt");
   const versionUrl = page.url();
   await page.getByTestId("open-editor").click();
   await expect(page.getByTestId("editor-canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("g[data-piece-id]").first()).toBeAttached();
+
+  // An edit is saved on the way out and is there again on the next visit.
+  await page.locator("[data-testid^='piece-']").first().click();
+  await page.keyboard.press("a");
+  await page.locator("[data-node-id]").first().focus();
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(page.getByTestId("editor-edited")).toBeVisible();
+  const moved = await page.getByTestId("node-y").inputValue();
   await page.getByTestId("editor-leave").click();
   await expect(page).toHaveURL(versionUrl);
+  await page.getByTestId("open-editor").click();
+  await expect(page.getByTestId("editor-edited")).toBeVisible({ timeout: 30_000 });
+  await page.locator("[data-testid^='piece-']").first().click();
+  await page.keyboard.press("a");
+  await page.locator("[data-node-id]").first().focus();
+  await expect(page.getByTestId("node-y")).toHaveValue(moved);
+  await page.getByTestId("editor-versions").click();
+  await expect(page.getByTestId("document-version")).toHaveCount(1);
 });
 
 // Screenshots for the PR; without SHOT_DIR there is no such test.

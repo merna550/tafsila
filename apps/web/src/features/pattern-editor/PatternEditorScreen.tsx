@@ -1,20 +1,23 @@
 "use client";
-/** The pattern editor screen: opens a saved version as a drawing and lets the user edit it by hand (issue #550). */
+/** The pattern editor screen: opens the stored drawing of a saved version and lets the user edit it by hand (issues #550, #575). */
 import type { PatternVersionDetail } from "@tafsila/schemas";
 import { Spinner } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
+import type { OpenedPatternDocument } from "@/entities/pattern-document";
 import { useClient } from "@/features/clients";
 import { useMeasurementSet } from "@/features/measurements";
 import { exportSourceOf } from "@/features/pattern-export";
 import { ApiErrorView, routeError } from "@/shared/error-display";
 import type { AppLocale } from "@/shared/i18n";
-import { useEditorWorker } from "@/shared/pattern-editor";
+import { useEditorWorker, type EditorClient } from "@/shared/pattern-editor";
 import { EditorWorkspace } from "./EditorWorkspace";
 import { useDrawingWorker } from "./hooks/use-drawing-worker";
 import { useEditorStore } from "./hooks/use-editor-store";
 import { useEditorTheme } from "./hooks/use-editor-theme";
-import { useOpenVersion } from "./hooks/use-open-version";
+import { useDocumentStorage } from "./hooks/use-document-storage";
+import { useOpenDocument } from "./hooks/use-open-document";
+import { isDrawnByOtherEngine } from "./model/editor-state";
 import { variableRows } from "./model/variables";
 
 /** Props of {@link PatternEditorScreen}. */
@@ -39,7 +42,7 @@ export function PatternEditorScreen({
   const locale = useLocale() as AppLocale;
   const look = useEditorTheme();
   const run = useEditorWorker();
-  const { detail, title, isPending, error, retry } = useOpenVersion(designId, versionId, run);
+  const { detail, stored, title, isPending, error, retry } = useOpenDocument(designId, versionId, run);
   useDrawingWorker(run);
   return (
     <div
@@ -59,9 +62,12 @@ export function PatternEditorScreen({
           <ApiErrorView route={routeError(error, "load", locale)} onRetry={retry} />
         </div>
       ) : null}
-      {!isPending && !error && detail && title !== undefined ? (
+      {!isPending && !error && detail && stored && title !== undefined ? (
         <OpenEditor
+          key={stored.id}
           detail={detail}
+          stored={stored}
+          run={run}
           title={title}
           backHref={`/designs/${designId}/versions/${versionId}`}
           look={look}
@@ -75,6 +81,10 @@ export function PatternEditorScreen({
 interface OpenEditorProps {
   /** The saved version. */
   readonly detail: PatternVersionDetail;
+  /** The stored drawing as it was opened. */
+  readonly stored: OpenedPatternDocument;
+  /** Sends a request to the worker. */
+  readonly run: EditorClient["run"];
   /** The design title. */
   readonly title: string;
   /** Where leaving goes. */
@@ -84,13 +94,20 @@ interface OpenEditorProps {
 }
 
 /**
- * Joins the open document with what an export prints: the title, the version and the client's name.
+ * Joins the open document with its storage and what an export prints: the title, the version and the client's name.
  *
- * @param props - The version, the title and the look.
+ * @param props - The version, its stored drawing, the title and the look.
  * @returns The workspace, or nothing before the document is open.
  */
-function OpenEditor({ detail, title, backHref, look }: Readonly<OpenEditorProps>): ReactElement | null {
-  const { version, engineChanged } = detail;
+function OpenEditor({
+  detail: { version },
+  stored,
+  run,
+  title,
+  backHref,
+  look,
+}: Readonly<OpenEditorProps>): ReactElement | null {
+  const storage = useDocumentStorage(stored, run);
   const doc = useEditorStore((state) => state.history?.present);
   const set = useMeasurementSet(version.measurementSetId ?? undefined);
   const client = useClient(set.data?.clientId ?? null);
@@ -105,7 +122,8 @@ function OpenEditor({ detail, title, backHref, look }: Readonly<OpenEditorProps>
     <EditorWorkspace
       doc={doc}
       source={source}
-      isEngineOld={engineChanged}
+      isEngineOther={isDrawnByOtherEngine(doc, version.engineVersion)}
+      storage={storage}
       variables={variables}
       backHref={backHref}
       look={look}

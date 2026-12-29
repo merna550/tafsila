@@ -14,9 +14,9 @@ afterEach(() => {
 
 describe("createDocumentSave", () => {
   it("bases each save on the revision of the one before", async () => {
-    const revision = { current: 3 };
+    const stored = { current: { revision: 3, isDetached: false } };
     const onSaved = vi.fn();
-    const save = createDocumentSave("d1", revision, onSaved);
+    const save = createDocumentSave("d1", stored, onSaved);
     apiRequest.mockResolvedValueOnce({ revision: 4 }).mockResolvedValueOnce({ revision: 5 });
     await save(squareDocument);
     await save(squareDocument);
@@ -26,22 +26,41 @@ describe("createDocumentSave", () => {
         expect.objectContaining({ method: "PUT", body: { document: squareDocument, baseRevision } }),
       ]),
     );
-    expect(revision.current).toBe(5);
+    expect(stored.current.revision).toBe(5);
     expect(onSaved).toHaveBeenLastCalledWith({ revision: 5 });
   });
 
   it("keeps the revision when the save fails, and one the page adopted meanwhile", async () => {
-    const revision = { current: 3 };
-    const save = createDocumentSave("d1", revision, () => undefined);
+    const stored = { current: { revision: 3, isDetached: false } };
+    const save = createDocumentSave("d1", stored, () => undefined);
     apiRequest.mockRejectedValueOnce(new Error("network"));
     await expect(save(squareDocument)).rejects.toThrow("network");
-    expect(revision.current).toBe(3);
+    expect(stored.current.revision).toBe(3);
     apiRequest.mockImplementationOnce(() => {
-      revision.current = 9;
+      stored.current = { revision: 9, isDetached: false };
       return Promise.resolve({ revision: 4 });
     });
     await save(squareDocument);
-    expect(revision.current).toBe(9);
+    expect(stored.current.revision).toBe(9);
+  });
+});
+
+describe("the mark of a drawing edited by hand", () => {
+  const origin = { kind: "engine", engineVersion: "1", createdFrom: "x", detached: false } as const;
+  const untouched = { ...squareDocument, origin };
+  const edited = { ...squareDocument, origin: { ...origin, detached: true } };
+
+  it("stays on what is sent after the edits were undone, even when the first answer was lost", async () => {
+    const save = createDocumentSave("d1", { current: { revision: 1, isDetached: false } }, () => undefined);
+    apiRequest.mockResolvedValueOnce({ revision: 2 }).mockRejectedValueOnce(new Error("lost"));
+    await save(untouched);
+    await expect(save(edited)).rejects.toThrow("lost");
+    apiRequest.mockResolvedValueOnce({ revision: 3 });
+    await save(untouched);
+    const sent = apiRequest.mock.calls.map(
+      ([, options]) => (options as { body: { document: typeof edited } }).body.document.origin.detached,
+    );
+    expect(sent).toEqual([false, true, true]);
   });
 });
 

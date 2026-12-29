@@ -79,6 +79,9 @@ describe("EditorMenuBar", () => {
       <EditorMenuBar
         title="Dress · version 1"
         isEdited={isEdited}
+        saveStatus="saved"
+        versionCount={3}
+        onVersions={noop}
         menus={[]}
         history={history}
         onLeave={noop}
@@ -93,8 +96,9 @@ describe("EditorMenuBar", () => {
     expect(bar(true)).toContain(en.editedByHand);
   });
 
-  it("says that saving is coming instead of hiding it", () => {
-    expect(bar(true)).toContain('aria-label="Save · Soon"');
+  it("shows how saving goes and how many versions there are", () => {
+    expect(bar(true)).toContain(en.save.saved);
+    expect(bar(true)).toContain("Versions (3)");
   });
 });
 
@@ -157,20 +161,20 @@ describe("PropertiesPanel", () => {
 });
 
 describe("EditorStatusBar", () => {
-  it("counts the problems and says when nothing is saved", () => {
+  it("counts the problems and says how saving goes", () => {
     const html = render(
       <EditorStatusBar
         doc={squareDocument}
         pieceId={undefined}
         problems={2}
-        isEngineOld
-        isUnsaved
+        isEngineOther
+        saveStatus="retrying"
         onOpenProblems={noop}
       />,
     );
     expect(html).toContain("2 problems");
-    expect(html).toContain(en.notSaved);
-    expect(html).toContain(en.status.engineOld);
+    expect(html).toContain(en.save.retrying);
+    expect(html).toContain(en.status.engineOther);
     expect(html).toContain(en.status.none);
   });
 });

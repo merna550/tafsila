@@ -7,7 +7,7 @@ import type { EditorTool } from "./types";
 /** What a key press asks for. */
 export type ShortcutAction =
   | { readonly type: "tool"; readonly tool: EditorTool }
-  | { readonly type: "undo" | "redo" | "delete" | "escape" }
+  | { readonly type: "undo" | "redo" | "save" | "delete" | "escape" }
   | { readonly type: "nudge"; readonly dx: number; readonly dy: number };
 
 /** The parts of a key event that are read. */
@@ -39,11 +39,13 @@ const PLAIN: Readonly<Record<string, ShortcutAction>> = {
  * Reads a key pressed with Ctrl or Cmd.
  *
  * @param e - The key event.
- * @returns Undo, redo or null.
+ * @returns Undo, redo, save or null.
  */
-function historyShortcut(e: KeyInfo): ShortcutAction | null {
+function commandShortcut(e: KeyInfo): ShortcutAction | null {
   if (e.code === "KeyZ") return { type: e.shiftKey ? "redo" : "undo" };
-  return e.code === "KeyY" && !e.shiftKey ? { type: "redo" } : null;
+  if (e.shiftKey) return null;
+  if (e.code === "KeyS") return { type: "save" };
+  return e.code === "KeyY" ? { type: "redo" } : null;
 }
 
 /**
@@ -54,7 +56,7 @@ function historyShortcut(e: KeyInfo): ShortcutAction | null {
  */
 export function shortcutOf(e: KeyInfo): ShortcutAction | null {
   if (e.altKey) return null;
-  if (e.ctrlKey || e.metaKey) return historyShortcut(e);
+  if (e.ctrlKey || e.metaKey) return commandShortcut(e);
   const arrow = ARROWS[e.key];
   if (arrow) {
     const step = e.shiftKey ? BIG_NUDGE_MM : NUDGE_MM;
