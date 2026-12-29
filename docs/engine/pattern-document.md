@@ -1,6 +1,6 @@
 # Pattern document format (version 1)
 
-The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). No screen or table uses it yet.
+The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). The editor screen uses it ([decision 550](../decisions/550-editor-screen.md)); no table does yet.
 
 ## Shape
 
@@ -72,4 +72,11 @@ Every reader goes through `openPatternDocument`, which upgrades an older documen
 
 ## Commands
 
-Each edit is plain data, `{ type, payload }`, applied by a pure function: `move-node`, `move-handle`, `insert-node`, `remove-node`, `set-node-type`, `set-edge-allowance`. One drag is one command. The history keeps 200 entries. A command that is impossible or changes nothing returns the same document and is not recorded. Setting a node to `smooth` or `symmetric` lines up its handles at once; every command except `set-edge-allowance` detaches an engine document.
+Each edit is plain data, `{ type, payload }`, applied by a pure function: `move-piece`, `move-node`, `move-handle`, `insert-node`, `remove-node`, `set-node-type`, `set-edge-allowance`. One drag is one command. The history keeps 200 entries. A command that is impossible or changes nothing returns the same document and is not recorded. Setting a node to `smooth` or `symmetric` lines up its handles at once; every command except `set-edge-allowance` and `move-piece` detaches an engine document.
+
+## Placement, snapping and lines
+
+- **Placement.** `fromPatternResult` puts the pieces in rows with `layoutSheet`, by their cut-line box, so none covers another. `pieceToCanvas` and `canvasToPiece` turn a point between the piece and the canvas; rulers, typed places and snapping are on the canvas.
+- **`snapPoint(document, input)`** gives the place a dragged node jumps to, or `null` when nothing is near. It leaves out hidden pieces, the node itself and its two neighbours.
+- **`nearestSide(piece, at)`** names the side under a point and the place on it, for adding a node; `sideLengthMm(segment)` is its length.
+- **A side without length** (a node exactly on its neighbour) is drawn as nothing: `buildScenePiece` and the exports skip it.

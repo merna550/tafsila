@@ -94,6 +94,17 @@ These never come from the API. The export worker posts them and `exportErrorToAp
 | `WORKER_FAILED`    | Same as above                                    | The export worker crashed or could not load                                | Try again                                   |
 | `PATTERN_INVALID`  | "This design ... cannot be exported."            | The stored inputs no longer pass validation (saved versions never do this) | Open the version and read the report        |
 
+An edited drawing (issue #550) adds two codes; they are asked and answered in the export dialog:
+
+| Code                    | Shown as                                              | Cause                                                                              | What to do                                   |
+| ----------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `DOCUMENT_BROKEN`       | "The cut line is broken in: ..." with the piece names | `STRUCT_OPEN_PATH`, `STRUCT_SELF_INTERSECTION` or `STRUCT_MISSING_SA` fails        | Fix the line in the editor, or undo          |
+| `DOCUMENT_HAS_PROBLEMS` | The list of problems with "Export anyway"             | Another check fails, usually a seam that no longer matches the piece it is sewn to | Change the other piece too, or export anyway |
+
+## Browser-only codes (editor worker, issue #550)
+
+The editor worker (`apps/web/src/shared/pattern-editor`) posts the codes of the pattern preview: `ENGINE_CRASH` when a saved version can no longer be drawn, and `WORKER_FAILED` when the worker crashed or could not load. The page shows them with "Try again".
+
 ## Browser-only codes (fabric nesting worker, issue #318)
 
 The nesting worker posts these and `fabricErrorToApiError` (`apps/web/src/shared/fabric-nesting/fabric-error.ts`) turns them into the shared error display; the texts live in `messages/` under `fabric.calc.errors`. Engine input errors keep their own text.
