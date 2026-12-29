@@ -78,7 +78,12 @@ function BodyLines({ drawing }: Readonly<Pick<PieceDrawingProps, "drawing">>): R
       {drawing.bodyLines.map((line) => (
         <g key={line.id}>
           <PatternLine kind="construction" d={line.d} />
-          <text x={line.at.x} y={line.at.y - 2} fontSize={WORD_MM} className="fill-draw-construction">
+          <text
+            x={line.at.x + WORD_MM}
+            y={line.at.y - 2}
+            fontSize={WORD_MM}
+            className="fill-draw-construction"
+          >
             {t(line.measurement)}
           </text>
         </g>

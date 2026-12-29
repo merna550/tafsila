@@ -49,7 +49,7 @@ function PieceRow({ piece, ...list }: Readonly<PieceListProps & { piece: Documen
         data-testid={`piece-${piece.id}`}
         className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 text-start text-sm font-semibold text-text focus-visible:outline-2 focus-visible:outline-focus disabled:text-muted"
       >
-        <span className="min-w-0 flex-1 truncate">{name}</span>
+        <span className="min-w-0 flex-1 break-words">{name}</span>
         <span className="shrink-0 font-medium text-muted">
           {t(onFold ? "onFold" : "count", { count: quantity })}
         </span>
@@ -142,7 +142,7 @@ export function PieceBrowser({
     </div>
   );
   return (
-    <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-e border-line bg-surface lg:flex xl:w-60">
+    <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-e border-line bg-surface lg:flex">
       <Tabs
         label={t("pieces.tabs")}
         dir={dir}
