@@ -37,6 +37,8 @@ export * from "./use-count-up";
 export * from "./spinner";
 export * from "./stat-tile";
 export * from "./table";
+export * from "./table-pagination";
+export * from "./use-table-sort";
 export * from "./tile-buttons";
 export * from "./tabs";
 export * from "./toast";

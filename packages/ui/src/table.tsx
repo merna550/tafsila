@@ -1,85 +1,82 @@
-/** Table: a data table that scrolls sideways on narrow screens; columns are described, not hand-built. */
-import type { ReactElement, ReactNode } from "react";
+/** Table: the one shared data table (white box, light header band, hairline rows, optional sort, selection, cards on narrow containers). */
+import type { ReactElement } from "react";
 import { cx } from "./styles";
+import { TableBody, toGroups } from "./table-body";
+import { TableCards } from "./table-cards";
+import { TableHead } from "./table-head";
+import { SelectionBar } from "./table-selection";
+import type { TableLook, TableProps } from "./table-types";
 
-/** One column of a {@link Table}. */
-export interface TableColumn<Row> {
-  /** Unique column id. */
-  readonly id: string;
-  /** Header text (already translated). */
-  readonly header: ReactNode;
-  /** Renders the cell for a row. */
-  readonly cell: (row: Row) => ReactNode;
-  /** True for numbers, so they align to the end of the cell. */
-  readonly numeric?: boolean;
-}
+export type {
+  SortDirection,
+  TableCardSlot,
+  TableColumn,
+  TableGroup,
+  TableLook,
+  TableProps,
+  TableSelection,
+  TableSort,
+} from "./table-types";
 
-/** Props for {@link Table}. */
-export interface TableProps<Row> {
-  /** Column descriptions, in display order. */
-  readonly columns: readonly TableColumn<Row>[];
-  /** Data rows. */
-  readonly rows: readonly Row[];
-  /** Returns a stable unique key for a row. */
-  readonly getRowKey: (row: Row) => string;
-  /** Accessible caption (already translated); visually hidden. */
-  readonly caption: string;
-  /** Extra classes for the scroll container. */
-  readonly className?: string;
-}
+/** Classes of the box around the table, per look. */
+const BOX_CLASSES: Record<TableLook, string> = {
+  card: "relative overflow-x-auto rounded-lg bg-surface shadow-card",
+  plain: "relative overflow-x-auto",
+  print: "",
+  hidden: "sr-only",
+};
 
 /**
- * Renders a semantic table inside a horizontally scrollable container.
+ * Renders a semantic table (real `table`, `th scope`, `aria-sort`) inside the look chosen by `look`.
  *
- * @param props - Columns, rows, row key and caption.
- * @returns The table element.
+ * @param props - Columns, rows or groups, row key, caption and the optional sort, selection, density and footer.
+ * @returns The table, its card form when `narrow="cards"`, the footer and the bulk bar.
  * @example
  * <Table caption={t("clients.title")} columns={columns} rows={rows} getRowKey={(r) => r.id} />
  */
-export function Table<Row>({
-  columns,
-  rows,
-  getRowKey,
-  caption,
-  className,
-}: Readonly<TableProps<Row>>): ReactElement {
+export function Table<Row>(props: Readonly<TableProps<Row>>): ReactElement {
+  const { columns, getRowKey, caption, captionVisible, className, selection } = props;
+  const { look = "card", narrow = "scroll", density = "comfortable", sort, footer, rowProps } = props;
+  const groups = toGroups(props);
+  const cards = narrow === "cards";
+  const selectable = groups
+    .flatMap((group) => group.rows)
+    .filter((row) => selection?.isDisabled?.(row) !== true)
+    .map(getRowKey);
   return (
-    <div
-      className={cx(
-        "relative overflow-x-auto rounded-lg border border-transparent bg-surface shadow-card",
-        className,
-      )}
-    >
-      <table className="w-full border-collapse text-base text-text">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="bg-surface-hover">
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.id}
-                scope="col"
-                className={cx(
-                  "min-h-11 whitespace-nowrap px-4 py-3 text-sm font-semibold text-muted",
-                  column.numeric ? "text-end" : "text-start",
-                )}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={getRowKey(row)} className="border-t border-line hover:bg-surface-hover">
-              {columns.map((column) => (
-                <td key={column.id} className={cx("px-4 py-3", column.numeric ? "text-end" : "text-start")}>
-                  {column.cell(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div data-density={density} className={cx("w-full", cards && "@container", className)}>
+      <div className={cx(BOX_CLASSES[look], cards && look !== "hidden" && "hidden @xl:block")}>
+        <table className="w-full border-collapse text-base text-text">
+          <caption className={captionVisible ? "px-4 py-3 text-start text-base font-semibold" : "sr-only"}>
+            {caption}
+          </caption>
+          <TableHead
+            columns={columns}
+            sort={sort}
+            selection={selection}
+            selectable={selectable}
+            band={look === "card"}
+          />
+          <TableBody
+            groups={groups}
+            columns={columns}
+            getRowKey={getRowKey}
+            selection={selection}
+            rowProps={rowProps}
+          />
+        </table>
+      </div>
+      {cards ? (
+        <TableCards
+          groups={groups}
+          columns={columns}
+          getRowKey={getRowKey}
+          selection={selection}
+          className="@xl:hidden"
+        />
+      ) : null}
+      {footer}
+      {selection ? <SelectionBar selection={selection} /> : null}
     </div>
   );
 }

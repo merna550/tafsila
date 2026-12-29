@@ -58,3 +58,57 @@ test.describe("reduced motion", () => {
     expect(duration).toBe("0s");
   });
 });
+
+const TABLE = "display-table--default";
+const SELECTED = "display-table--selected";
+const CARDS = "display-table--cards";
+
+for (const direction of ["ltr", "rtl"] as const) {
+  test.describe(`table (${direction})`, () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    test("Enter on a sort header sorts, Space cycles to descending, and aria-sort follows", async ({
+      page,
+    }) => {
+      await open(page, TABLE, direction);
+      const amount = page.getByRole("columnheader").nth(2);
+      await amount.getByRole("button").focus();
+      await page.keyboard.press("Enter");
+      await expect(amount).toHaveAttribute("aria-sort", "ascending");
+      await page.keyboard.press("Space");
+      await expect(amount).toHaveAttribute("aria-sort", "descending");
+      await expect(page.locator("[aria-sort]")).toHaveCount(1);
+    });
+
+    test("Space on a row checkbox shows the bulk bar and announces the count", async ({ page }) => {
+      await open(page, SELECTED, direction);
+      const boxes = page.getByRole("checkbox");
+      await boxes.nth(2).focus();
+      await page.keyboard.press("Space");
+      await expect(page.getByTestId("table-bulk-bar")).toBeVisible();
+      await expect(page.getByRole("status")).toContainText("2");
+      await expect(boxes.first()).toHaveAttribute("aria-checked", "mixed");
+    });
+
+    test("at phone width the rows become cards and nothing scrolls sideways", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 700 });
+      await open(page, CARDS, direction);
+      await expect(page.getByRole("table")).toBeHidden();
+      await expect(page.getByRole("listitem")).toHaveCount(3);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow).toBe(false);
+    });
+  });
+}
+
+test.describe("table with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the bulk bar does not animate", async ({ page }) => {
+    await open(page, SELECTED);
+    const name = await page
+      .getByTestId("table-bulk-bar")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(name).toBe("none");
+  });
+});

@@ -30,9 +30,14 @@ export function Skeleton({ variant = "line", rows = 4, className }: Readonly<Ske
   if (variant === "profile") return <SkeletonProfile className={className} />;
   if (variant === "table") {
     return (
-      <div aria-hidden="true" className={cx("flex flex-col gap-3", className)}>
+      <div aria-hidden="true" className={cx("overflow-hidden rounded-lg bg-surface shadow-card", className)}>
+        <div className="h-10 border-b border-line bg-background" />
         {Array.from({ length: rows }, (_, index) => (
-          <div key={index} className={cx(SKELETON_SHAPE, "h-11 w-full")} />
+          <div key={index} className="flex h-16 items-center gap-3 border-b border-line px-4 last:border-b-0">
+            <div className={cx(SKELETON_SHAPE, "size-10 shrink-0 rounded-full")} />
+            <div className={cx(SKELETON_SHAPE, "h-4 w-1/3")} />
+            <div className={cx(SKELETON_SHAPE, "ms-auto h-4 w-16")} />
+          </div>
         ))}
       </div>
     );
