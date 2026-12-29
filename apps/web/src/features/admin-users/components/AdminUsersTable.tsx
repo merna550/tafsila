@@ -1,8 +1,10 @@
 /** The users table: name with a LTR e-mail, phone with badge, sign-up date, client count and last sign-in. */
-import { Button, EmptyState, Table } from "@tafsila/ui";
+import { Button, EmptyState, Table, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { usePaginationLabels, useTableDensity } from "@/shared/data-table";
 import type { AdminUserRowView } from "../model/user-view";
+import { ADMIN_USERS_PAGE_SIZE } from "../model/page-size";
 import { useAdminUserColumns } from "./use-admin-user-columns";
 
 /** Props for {@link AdminUsersTable}. */
@@ -11,26 +13,28 @@ interface AdminUsersTableProps {
   readonly rows: readonly AdminUserRowView[];
   /** True when a search or filter is active, for the "no results" text. */
   readonly filtered: boolean;
-  /** True when more pages exist. */
-  readonly hasMore: boolean;
-  /** True while the next page loads. */
-  readonly isLoadingMore: boolean;
-  /** Loads the next page. */
-  readonly onLoadMore: () => void;
+  /** Current 1-based page. */
+  readonly page: number;
+  /** Users over all pages. */
+  readonly total: number;
+  /** Called with the page to show. */
+  readonly onPageChange: (page: number) => void;
   /** Clears the search and the filter. */
   readonly onClear: () => void;
 }
 
 /**
- * Renders the table with "show more", or the "no results" state.
+ * Renders the table with a numbered pager, or the "no results" state.
  *
  * @param props - Rows and paging controls.
  * @returns The table.
  */
 export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactElement {
-  const { rows, filtered, hasMore, isLoadingMore, onLoadMore, onClear } = props;
+  const { rows, filtered, page, total, onPageChange, onClear } = props;
   const t = useTranslations("admin.users");
   const columns = useAdminUserColumns();
+  const labels = usePaginationLabels();
+  const [density] = useTableDensity();
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -47,19 +51,22 @@ export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactEle
     );
   }
   return (
-    <div className="flex flex-col items-center gap-6">
-      <Table
-        className="w-full"
-        caption={t("title")}
-        columns={columns}
-        rows={rows}
-        getRowKey={(row) => row.id}
-      />
-      {hasMore ? (
-        <Button variant="secondary" onClick={onLoadMore} disabled={isLoadingMore}>
-          {isLoadingMore ? t("loadingMore") : t("loadMore")}
-        </Button>
-      ) : null}
-    </div>
+    <Table
+      caption={t("title")}
+      columns={columns}
+      rows={rows}
+      getRowKey={(row) => row.id}
+      narrow="cards"
+      density={density}
+      footer={
+        <TablePagination
+          page={page}
+          pageSize={ADMIN_USERS_PAGE_SIZE}
+          total={total}
+          onPageChange={onPageChange}
+          labels={labels}
+        />
+      }
+    />
   );
 }

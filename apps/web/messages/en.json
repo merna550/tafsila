@@ -694,8 +694,6 @@
         "description": "No user matches the search.",
         "clear": "Clear search and filter"
       },
-      "loadMore": "Show more",
-      "loadingMore": "Loading",
       "privacy": "The admin panel shows counts only, never clients' measurements or notes.",
       "detail": {
         "breadcrumb": "Breadcrumb",

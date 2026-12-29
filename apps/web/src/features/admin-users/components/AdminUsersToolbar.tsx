@@ -2,6 +2,7 @@
 import { Input, SearchIcon, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { DensitySwitch } from "@/shared/data-table";
 import type { VerifiedFilter } from "../model/verified-filter";
 
 /** Props for {@link AdminUsersToolbar}. */
@@ -17,7 +18,7 @@ interface AdminUsersToolbarProps {
 }
 
 /**
- * Renders the labelled search input and the three-way filter.
+ * Renders the labelled search input, the three-way filter and the density switch.
  *
  * @param props - Text, filter and their handlers.
  * @returns The toolbar.
@@ -48,6 +49,9 @@ export function AdminUsersToolbar(props: Readonly<AdminUsersToolbarProps>): Reac
           { value: "unverified", label: t("filter.unverified") },
         ]}
       />
+      <div className="ms-auto">
+        <DensitySwitch />
+      </div>
     </div>
   );
 }

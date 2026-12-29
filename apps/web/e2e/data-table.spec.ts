@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newEmail, signUpAndConfirm } from "./support/accounts";
+import { signInAsAdmin } from "./support/admin";
 import { projectLocale } from "./support/app";
 
 /** Clients the mocked API holds (two pages of 20). */
@@ -216,4 +217,34 @@ test("orders list: sort by the due header, cards at 390 px", async ({ page }, te
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Evening dress" })).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+});
+
+/** Issue #560: the admin lists (users, fabrics, rules) sort or page, and become cards at 390 px. */
+test("admin lists: users, fabrics and rules are cards at 390 px, fabrics sort by name", async ({
+  page,
+}, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(90_000);
+  await signInAsAdmin(page, t, prefix);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${prefix}/admin/fabrics`);
+  const header = page.getByRole("columnheader", { name: t.admin.fabrics.columns.fabric });
+  await header.getByRole("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/admin/users", "/admin/fabrics", "/admin/fabric-rules"]) {
+    await page.goto(`${prefix}${path}`);
+    if (path !== "/admin/fabric-rules") {
+      await expect(
+        page
+          .getByRole("list")
+          .filter({ has: page.getByRole("link") })
+          .first(),
+      ).toBeVisible();
+    }
+    await expect(page.getByRole("table")).toHaveCount(0);
+    expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+  }
 });
