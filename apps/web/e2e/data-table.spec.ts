@@ -119,3 +119,101 @@ test("stock: sort by remaining with the keyboard, cards at 390 px", async ({ pag
   ).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 });
+
+/** Payments the mocked API holds (two pages of 20). */
+const PAYMENTS_TOTAL = 24;
+
+/**
+ * Answers `GET /api/order-payments?limit&offset` (the movements list only) with `PAYMENTS_TOTAL` payments.
+ *
+ * @param page - The page.
+ */
+async function mockPayments(page: Page): Promise<void> {
+  await page.route(/\/api\/order-payments\?/, async (route) => {
+    const url = new URL(route.request().url());
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? PAGE_SIZE);
+    const items = Array.from(
+      { length: Math.max(0, Math.min(limit, PAYMENTS_TOTAL - offset)) },
+      (_, index) => {
+        const n = offset + index + 1;
+        const suffix = String(n).padStart(12, "0");
+        return {
+          id: `00000000-0000-4000-8000-${suffix}`,
+          orderId: "00000000-0000-4000-8000-0000000000c2",
+          orderNumber: 1000 + n,
+          orderTitle: `Dress ${String(n).padStart(2, "0")}`,
+          client: { id: "00000000-0000-4000-8000-0000000000b1", name: `Payer ${String(n).padStart(2, "0")}` },
+          amountPiastres: 10000 * n,
+          method: "cash",
+          paidOn: "2026-12-14",
+          receivedBy: "Mona",
+          note: null,
+          status: "partial",
+          createdAt: "2026-12-14T10:00:00.000Z",
+        };
+      },
+    );
+    await route.fulfill({ json: { items, total: PAYMENTS_TOTAL, limit, offset } });
+  });
+}
+
+/** Issue #560: the payments movements page with numbers and become cards at 390 px. */
+test("payments: page 2 and back, cards at 390 px", async ({ page }, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(90_000);
+  await signUpAndConfirm(page, t, prefix, newEmail());
+  await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await mockPayments(page);
+  const range = (from: number, to: number): string =>
+    t.dataTable.pagination.range
+      .replace("{from}", String(from))
+      .replace("{to}", String(to))
+      .replace("{total}", String(PAYMENTS_TOTAL));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${prefix}/payments`);
+  await expect(page.getByText(range(1, 20))).toBeVisible();
+  await page.getByRole("button", { name: t.dataTable.pagination.page.replace("{page}", "2") }).click();
+  await expect(page.getByText(range(21, 24))).toBeVisible();
+  await expect(page.getByRole("cell", { name: /Payer 24/ })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(page.getByText("Payer 24")).toBeVisible();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+});
+
+/** Issue #560: the orders list sorts by a header and becomes cards at 390 px. */
+test("orders list: sort by the due header, cards at 390 px", async ({ page }, testInfo) => {
+  const { prefix, t } = projectLocale(testInfo);
+  test.setTimeout(120_000);
+  await signUpAndConfirm(page, t, prefix, newEmail());
+  await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await page.goto(`${prefix}/clients`);
+  await page.getByRole("button", { name: t.clients.empty.action }).click();
+  await page.getByLabel(t.clients.form.name, { exact: true }).fill("Salma Adel");
+  await page.getByRole("button", { name: t.clients.form.save }).click();
+  await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
+  await page.goto(`${prefix}/orders`);
+  await page.getByRole("button", { name: t.orders.new }).first().click();
+  const drawer = page.getByRole("dialog");
+  await drawer.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "Salma Adel" }).press("Enter");
+  await drawer.getByLabel(t.orders.form.title).fill("Evening dress");
+  await drawer.getByLabel(t.orders.form.price).fill("3200");
+  await drawer.getByRole("button", { name: t.orders.form.save }).click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${prefix}/orders?view=list`);
+  const header = page.getByRole("columnheader", { name: t.orders.list.remaining });
+  await header.getByRole("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Evening dress" })).toBeVisible();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+});

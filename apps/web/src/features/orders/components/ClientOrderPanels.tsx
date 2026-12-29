@@ -4,6 +4,7 @@ import { Card, Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
 import { STAGE_STYLES, useMoney } from "@/entities/order";
+import { useTableDensity } from "@/shared/data-table";
 import { Link } from "@/shared/i18n";
 import { balanceOf, formatDueDate } from "../model/order-view";
 
@@ -107,6 +108,8 @@ function usePaymentColumns(): TableColumn<Order>[] {
       {
         id: "order",
         header: t("order"),
+        rowHeader: true,
+        card: "title",
         cell: (o) => (
           <Link href={`/orders/${o.id}`} className="font-semibold text-primary underline">
             {o.title}
@@ -119,6 +122,7 @@ function usePaymentColumns(): TableColumn<Order>[] {
         id: "remaining",
         header: t("remaining"),
         numeric: true,
+        card: "badge",
         cell: (o) => (
           <span className={balanceOf(o) > 0 ? "font-semibold text-order-waiting-ink" : "text-muted"}>
             {money(balanceOf(o))}
@@ -139,6 +143,16 @@ function usePaymentColumns(): TableColumn<Order>[] {
 export function ClientPaymentsTable({ orders }: Readonly<OrdersProps>): ReactElement {
   const t = useTranslations("clients.profile.payments");
   const columns = usePaymentColumns();
+  const [density] = useTableDensity();
   if (orders.length === 0) return <p className="text-sm text-muted">{t("empty")}</p>;
-  return <Table columns={columns} rows={orders} getRowKey={(o) => o.id} caption={t("caption")} />;
+  return (
+    <Table
+      columns={columns}
+      rows={orders}
+      getRowKey={(o) => o.id}
+      caption={t("caption")}
+      narrow="cards"
+      density={density}
+    />
+  );
 }

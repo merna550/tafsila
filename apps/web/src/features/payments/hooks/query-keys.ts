@@ -17,15 +17,15 @@ function summary(range: DayRange): readonly [...typeof PAYMENT_REPORTS_KEY, "sum
  *
  * @param range - The period's days.
  * @param q - Search text.
- * @param limit - How many rows are asked for.
+ * @param page - The 1-based page.
  * @returns The query key.
  */
 function list(
   range: DayRange,
   q: string,
-  limit: number,
+  page: number,
 ): readonly [...typeof PAYMENT_REPORTS_KEY, "list", DayRange, string, number] {
-  return [...PAYMENT_REPORTS_KEY, "list", range, q, limit] as const;
+  return [...PAYMENT_REPORTS_KEY, "list", range, q, page] as const;
 }
 
 /**
