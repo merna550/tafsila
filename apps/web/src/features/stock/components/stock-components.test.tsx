@@ -91,3 +91,17 @@ describe("StockHeading", () => {
     );
   });
 });
+
+describe("StockTable sorting and cards", () => {
+  it("has sortable item, remaining and cost headers and none on the others", () => {
+    const out = html(<StockTable items={[ITEM, PIECES]} onAction={vi.fn()} />);
+    expect(out.match(/<button[^>]*>[^<]*(Item|Remaining|Cost)/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(out).not.toContain("aria-sort=");
+  });
+  it("shows every field on the phone card, cost included", () => {
+    const out = html(<StockTable items={[ITEM]} onAction={vi.fn()} />);
+    expect(out).toContain("@container");
+    expect(out).toContain("<dl");
+    expect(out.match(/320/g)?.length).toBe(2);
+  });
+});

@@ -1,5 +1,5 @@
 "use client";
-/** The /clients screen: heading with count, "new client", debounced name or phone search, the filter chips, the list and the create dialog. */
+/** The /clients screen: heading with count, "new client", debounced name or phone search, the filter chips, the numbered list and the create dialog. */
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
@@ -13,7 +13,7 @@ import { ClientsToolbar } from "./components/ClientsToolbar";
 import type { ClientsChip } from "./model/client-filter";
 import { ClientsList } from "./components/ClientsList";
 import { useCreateClientDialog } from "./hooks/use-create-client-dialog";
-import { useClients } from "./hooks/use-clients";
+import { useClientsPage } from "./hooks/use-clients-page";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { toClientRow } from "./model/client-view";
 
@@ -28,7 +28,7 @@ export function ClientsScreen(): ReactElement {
   const [text, setText] = useState("");
   const q = useDebouncedValue(text.trim());
   const [filter, setFilter] = useState<ClientsChip>("all");
-  const list = useClients(q, undefined, filter === "all" ? undefined : filter);
+  const list = useClientsPage(q, filter === "all" ? undefined : filter);
   const { form, onSubmit, pending, creating, setCreating, openCreate } = useCreateClientDialog();
   const rows = useMemo(
     () => list.clients.map((client) => toClientRow(client, new Date(), locale)),
@@ -60,9 +60,9 @@ export function ClientsScreen(): ReactElement {
           rows={rows}
           query={q}
           filter={filter}
-          hasMore={list.hasMore}
-          isLoadingMore={list.isLoadingMore}
-          onLoadMore={list.loadMore}
+          page={list.page}
+          total={list.total}
+          onPageChange={list.setPage}
           onClearSearch={() => {
             setText("");
             setFilter("all");

@@ -85,9 +85,9 @@ export default async function WorkshopGalleryPage(): Promise<ReactElement> {
           rows={SAMPLE_ROWS}
           query=""
           filter="all"
-          hasMore={false}
-          isLoadingMore={false}
-          onLoadMore={() => undefined}
+          page={1}
+          total={SAMPLE_ROWS.length}
+          onPageChange={() => undefined}
           onClearSearch={() => undefined}
         />
         <div className="flex flex-wrap gap-3" aria-hidden="true">

@@ -1,12 +1,14 @@
-/** The stock items as a table (name and kind, width, remaining, cost, place, actions); cards under 640 px. */
+/** The stock items as the shared table (name and kind, width, remaining, cost, place, actions) with sortable columns; cards on a narrow container. */
 import type { StockItem } from "@tafsila/schemas";
-import { ActionMenu, Button, Table, type TableColumn } from "@tafsila/ui";
+import { ActionMenu, Button, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { isLowStock, stockItemLabel } from "@tafsila/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
+import { useTableDensity } from "@/shared/data-table";
 import { useDirection } from "@/shared/i18n";
 import { useQuantityText } from "../model/quantity-text";
+import { remainingSortValue } from "../model/stock-sort";
 
 /** What a row's buttons ask for. */
 export type StockAction = "purchase" | "use" | "adjust" | "archive";
@@ -32,7 +34,7 @@ function Swatch({ item }: Readonly<{ item: StockItem }>): ReactElement {
   return (
     <span
       aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-primary-soft text-base font-semibold text-primary"
+      className="flex size-10 shrink-0 items-center justify-center rounded-md border table-compact:size-8 border-line bg-primary-soft text-base font-semibold text-primary"
     >
       {(item.colour ?? item.name).slice(0, 1)}
     </span>
@@ -52,7 +54,9 @@ function NameCell({ item }: Readonly<{ item: StockItem }>): ReactElement {
       <Swatch item={item} />
       <span className="flex min-w-0 flex-col">
         <strong className="truncate text-base font-semibold text-text">{stockItemLabel(item)}</strong>
-        <span className="truncate text-sm text-muted">{t(`${item.kind}One`)}</span>
+        <span className="truncate text-sm font-normal text-muted table-compact:@xl:hidden">
+          {t(`${item.kind}One`)}
+        </span>
       </span>
     </span>
   );
@@ -125,7 +129,14 @@ function useColumns(onAction: StockTableProps["onAction"]): TableColumn<StockIte
   const t = useTranslations("stock.table");
   const money = useMoney();
   return [
-    { id: "item", header: t("item"), cell: (item) => <NameCell item={item} /> },
+    {
+      id: "item",
+      header: t("item"),
+      rowHeader: true,
+      card: "title",
+      sortValue: (item) => stockItemLabel(item),
+      cell: (item) => <NameCell item={item} />,
+    },
     {
       id: "width",
       header: t("width"),
@@ -136,69 +147,50 @@ function useColumns(onAction: StockTableProps["onAction"]): TableColumn<StockIte
           <span className="whitespace-nowrap">{t("widthValue", { width: item.widthCm })}</span>
         ),
     },
-    { id: "remaining", header: t("remaining"), cell: (item) => <RemainingCell item={item} /> },
+    {
+      id: "remaining",
+      header: t("remaining"),
+      card: "badge",
+      sortValue: remainingSortValue,
+      cell: (item) => <RemainingCell item={item} />,
+    },
     {
       id: "cost",
       header: t("cost"),
+      sortValue: (item) => item.costPiastres,
       cell: (item) => (item.costPiastres === null ? "—" : money(item.costPiastres)),
     },
     { id: "location", header: t("location"), cell: (item) => item.location ?? "—" },
     {
       id: "actions",
       header: <span className="sr-only">{t("actions")}</span>,
+      card: "actions",
       cell: (item) => <RowActions item={item} onAction={onAction} />,
     },
   ];
 }
 
 /**
- * One item as a card, for narrow screens.
- *
- * @param props - The item and the handler.
- * @returns A list item.
- */
-function StockCard({
-  item,
-  onAction,
-}: Readonly<{ item: StockItem } & Pick<StockTableProps, "onAction">>): ReactElement {
-  const t = useTranslations("stock.table");
-  return (
-    <li className="flex flex-col gap-2 p-4">
-      <NameCell item={item} />
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-muted">{t("remaining")}</dt>
-        <dd>
-          <RemainingCell item={item} />
-        </dd>
-        <dt className="text-muted">{t("width")}</dt>
-        <dd>{item.widthCm === null ? "—" : t("widthValue", { width: item.widthCm })}</dd>
-        <dt className="text-muted">{t("location")}</dt>
-        <dd>{item.location ?? "—"}</dd>
-      </dl>
-      <RowActions item={item} onAction={onAction} />
-    </li>
-  );
-}
-
-/**
- * Renders the table on wide screens and cards on narrow ones.
+ * The stock items as a sortable table; each row becomes a card on a narrow container.
  *
  * @param props - The items and the row handler.
- * @returns The list.
+ * @returns The table.
  */
 export function StockTable({ items, onAction }: Readonly<StockTableProps>): ReactElement {
   const t = useTranslations("stock.table");
+  const locale = useLocale();
   const columns = useColumns(onAction);
+  const { sort, sortedRows } = useTableSort(columns, items, locale);
+  const [density] = useTableDensity();
   return (
-    <>
-      <div className="hidden w-full sm:block">
-        <Table columns={columns} rows={items} getRowKey={(item) => item.id} caption={t("caption")} />
-      </div>
-      <ul className="w-full divide-y divide-line overflow-hidden rounded-lg border border-transparent shadow-card bg-surface sm:hidden">
-        {items.map((item) => (
-          <StockCard key={item.id} item={item} onAction={onAction} />
-        ))}
-      </ul>
-    </>
+    <Table
+      columns={columns}
+      rows={sortedRows}
+      getRowKey={(item) => item.id}
+      caption={t("caption")}
+      narrow="cards"
+      density={density}
+      sort={sort}
+    />
   );
 }

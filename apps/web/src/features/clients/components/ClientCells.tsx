@@ -1,4 +1,4 @@
-/** Small cells shared by the clients table and the client cards: the balance pill and the "last measured" text. */
+/** Small cells of the clients table: the balance pill and the "last measured" text. */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -10,8 +10,6 @@ interface BalancePillProps {
   readonly balance: number;
   /** True when one of her orders is late. */
   readonly overdue: boolean;
-  /** Money formatter; defaults to the page's own (pass one to share it with the caller). */
-  readonly format?: (piastres: number) => string;
 }
 
 /**
@@ -20,11 +18,11 @@ interface BalancePillProps {
  * @param props - The balance and the late flag.
  * @returns The pill, or a dash.
  */
-export function BalancePill({ balance, overdue, format }: Readonly<BalancePillProps>): ReactElement {
+export function BalancePill({ balance, overdue }: Readonly<BalancePillProps>): ReactElement {
   const t = useTranslations("clients.balance");
   const money = useMoney();
   if (balance <= 0) return <span className="text-muted">—</span>;
-  const text = (format ?? money)(balance);
+  const text = money(balance);
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold ${

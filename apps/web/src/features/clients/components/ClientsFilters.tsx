@@ -23,6 +23,7 @@ export function ClientsFilters({ value, onChange }: Readonly<ClientsFiltersProps
   return (
     <SegmentedControl
       label={t("label")}
+      className="max-w-full overflow-x-auto whitespace-nowrap"
       value={value}
       onChange={onChange}
       options={[
