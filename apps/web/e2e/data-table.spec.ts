@@ -180,7 +180,7 @@ test("payments: page 2 and back, cards at 390 px", async ({ page }, testInfo) =>
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByText("Payer 24")).toBeVisible();
+  await expect(page.locator("strong:visible", { hasText: "Payer 24" })).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 });
 
