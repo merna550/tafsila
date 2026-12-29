@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
     "@tafsila/export",
     "@tafsila/fabric-kb",
     "@tafsila/nesting",
+    "@tafsila/pattern-document",
     "@tafsila/test-fixtures",
     "@tafsila/schemas",
     "@tafsila/utils",
