@@ -1,8 +1,8 @@
-/** The rows of the import dialog: a checkbox, name and number; rows that cannot be added are greyed with the reason. */
-import { Checkbox } from "@tafsila/ui";
+/** The rows of the import dialog as the shared table with row selection; rows that cannot be added are greyed with the reason and cannot be selected. */
+import { Table, type TableColumn, type TableSelection } from "@tafsila/ui";
 import { formatEgyptianMobile } from "@tafsila/utils";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import type { ImportLine } from "../model/client-import";
 
 /** Props for {@link ImportRowList}. */
@@ -11,45 +11,74 @@ interface ImportRowListProps {
   readonly lines: readonly ImportLine[];
   /** Positions of the selected lines. */
   readonly selected: ReadonlySet<number>;
-  /** Changes a line's selection. */
-  readonly onToggle: (index: number, on: boolean) => void;
+  /** Replaces the selection. */
+  readonly onSelect: (next: ReadonlySet<number>) => void;
 }
 
 /**
- * Renders the list.
+ * Builds the columns: name, phone (always left to right) and the status of a row that cannot be added.
  *
- * @param props - Lines, selection and the toggle handler.
- * @returns The list.
+ * @returns The columns.
  */
-export function ImportRowList({ lines, selected, onToggle }: Readonly<ImportRowListProps>): ReactElement {
-  const t = useTranslations("clients.import.status");
+function useColumns(): TableColumn<ImportLine>[] {
+  const t = useTranslations("clients.import");
+  return [
+    {
+      id: "name",
+      header: t("table.name"),
+      rowHeader: true,
+      card: "title",
+      cell: (line) => <span className="font-semibold">{line.row.name}</span>,
+    },
+    {
+      id: "phone",
+      header: t("table.phone"),
+      cell: (line) => <bdi dir="ltr">{line.phone ? formatEgyptianMobile(line.phone) : line.row.phone}</bdi>,
+    },
+    {
+      id: "status",
+      header: t("table.status"),
+      card: "badge",
+      cell: (line) =>
+        line.status === "new" ? null : <span className="text-muted">{t(`status.${line.status}`)}</span>,
+    },
+  ];
+}
+
+/**
+ * Renders the rows as a table; only new rows can be selected, "select all" skips the greyed ones.
+ *
+ * @param props - Lines, selection and the change handler.
+ * @returns The table.
+ */
+export function ImportRowList({ lines, selected, onSelect }: Readonly<ImportRowListProps>): ReactElement {
+  const t = useTranslations("clients.import");
+  const columns = useColumns();
+  const selection = useMemo<TableSelection<ImportLine>>(
+    () => ({
+      selected: new Set([...selected].map(String)),
+      onChange: (next) => onSelect(new Set([...next].map(Number))),
+      isDisabled: (line) => line.status !== "new",
+      labels: {
+        selectAll: t("table.selectAll"),
+        selectRow: (line) => t("table.selectRow", { name: line.row.name }),
+        selectedCount: (count) => t("table.selectedCount", { count }),
+        clear: t("table.clear"),
+      },
+    }),
+    [onSelect, selected, t],
+  );
   return (
-    <ul className="m-0 flex max-h-72 list-none flex-col overflow-y-auto p-0">
-      {lines.map((line) => {
-        const enabled = line.status === "new";
-        const id = `import-row-${line.index}`;
-        const shown = line.phone ? formatEgyptianMobile(line.phone) : line.row.phone;
-        return (
-          <li
-            key={line.index}
-            className={`flex min-h-11 items-center gap-3 border-b border-line py-2 ${enabled ? "" : "opacity-60"}`}
-          >
-            <Checkbox
-              id={id}
-              checked={selected.has(line.index)}
-              disabled={!enabled}
-              onCheckedChange={(on) => onToggle(line.index, on === true)}
-            />
-            <label htmlFor={id} className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-semibold">{line.row.name}</span>
-              <span dir="ltr" className="text-sm text-muted">
-                {shown}
-              </span>
-            </label>
-            {enabled ? null : <span className="shrink-0 text-sm text-muted">{t(line.status)}</span>}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="max-h-72 overflow-y-auto">
+      <Table
+        columns={columns}
+        rows={lines}
+        getRowKey={(line) => String(line.index)}
+        caption={t("table.caption")}
+        look="plain"
+        narrow="cards"
+        selection={selection}
+      />
+    </div>
   );
 }

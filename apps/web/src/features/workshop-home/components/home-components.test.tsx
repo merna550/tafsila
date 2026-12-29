@@ -154,6 +154,14 @@ describe("LateRows", () => {
     expect(html).toContain('href="/payments"');
   });
 
+  it("is a table with a row test id, and a card copy for a narrow card", () => {
+    const html = renderWithIntl(<LateRows rows={lateTop} />, "en");
+    expect(html).toContain("<table");
+    expect(html).toContain('data-testid="late-row"');
+    expect(html).toContain('scope="row"');
+    expect(html.match(/data-testid="late-row"/g)).toHaveLength(1);
+  });
+
   it("says delivered-not-paid for a row with 0 days", () => {
     const rows = [{ ...lateTop[0]!, daysLate: 0 }];
     expect(renderWithIntl(<LateRows rows={rows} />, "en")).toContain("Delivered, not paid");

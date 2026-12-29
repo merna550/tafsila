@@ -469,7 +469,12 @@
       "recentOrders": {
         "title": "Orders",
         "empty": "No orders for her yet.",
-        "due": "Due {date}"
+        "caption": "Latest orders",
+        "columns": {
+          "piece": "Piece",
+          "due": "Due",
+          "stage": "Stage"
+        }
       },
       "payments": {
         "caption": "Her payments by order",
@@ -557,6 +562,16 @@
         "phone_taken": "Already added",
         "duplicate_in_file": "Repeated in the file",
         "invalid_phone": "Invalid number"
+      },
+      "table": {
+        "caption": "Rows to import",
+        "selectAll": "Select all new rows",
+        "selectRow": "Select {name}",
+        "selectedCount": "{count} selected",
+        "clear": "Clear selection",
+        "name": "Name",
+        "phone": "Phone",
+        "status": "Status"
       }
     },
     "filters": {
@@ -2059,7 +2074,14 @@
         "voided": "Voided",
         "voidReason": "Reason: {reason}",
         "void": "Void",
-        "voidFor": "Void the payment of {amount}"
+        "voidFor": "Void the payment of {amount}",
+        "columns": {
+          "date": "Date",
+          "method": "Method",
+          "amount": "Amount",
+          "receivedBy": "Received by",
+          "action": "Action"
+        }
       }
     },
     "form": {
@@ -2237,7 +2259,13 @@
       "title": "Fabric from stock",
       "use": "Use from stock",
       "loading": "Loading",
-      "empty": "No stock used on this order yet."
+      "empty": "No stock used on this order yet.",
+      "caption": "Stock used on this order",
+      "columns": {
+        "item": "Item",
+        "quantity": "Quantity",
+        "date": "Date"
+      }
     },
     "voidDialog": {
       "title": "Void this payment?",
@@ -2842,6 +2870,13 @@
         "measuring": "Measuring",
         "fitting": "Fitting",
         "delivery": "Delivery"
+      },
+      "caption": "Today's appointments",
+      "columns": {
+        "time": "Time",
+        "client": "Client",
+        "piece": "Piece",
+        "kind": "Visit"
       }
     },
     "chart": {
@@ -2857,7 +2892,15 @@
       "empty": "No late payments. Well done.",
       "unpaid": "Delivered, not paid",
       "allPayments": "All payments",
-      "days": "{count, plural, one {# day late} other {# days late}}"
+      "days": "{count, plural, one {# day late} other {# days late}}",
+      "caption": "Late payments",
+      "columns": {
+        "client": "Client",
+        "piece": "Piece",
+        "remaining": "Remaining",
+        "late": "Late",
+        "reminder": "Reminder"
+      }
     }
   },
   "payments": {
@@ -2980,7 +3023,14 @@
       "title": "Pieces like this you priced",
       "empty": "No earlier pieces of this kind yet.",
       "noQuote": "no cost saved",
-      "margin": "margin {percent}%"
+      "margin": "margin {percent}%",
+      "caption": "Pieces like this you priced",
+      "columns": {
+        "piece": "Piece",
+        "month": "Month",
+        "margin": "Margin",
+        "price": "Price"
+      }
     },
     "loss": {
       "label": "Loss warning",
@@ -3130,6 +3180,12 @@
       "sent": {
         "whatsapp": "Sent on WhatsApp · {date}",
         "print": "Printed · {date}"
+      },
+      "caption": "Previous reports",
+      "columns": {
+        "report": "Report",
+        "number": "Number",
+        "sent": "Sent"
       }
     },
     "sheet": {

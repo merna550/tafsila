@@ -1,6 +1,6 @@
 /** "Similar pieces you priced": earlier orders of the same garment type with price, markup and month. */
 import type { SimilarPrice } from "@tafsila/schemas";
-import { Card } from "@tafsila/ui";
+import { Card, Table, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -25,6 +25,40 @@ function monthName(month: string, locale: string): string {
 }
 
 /**
+ * Builds the columns: the piece, the month, the margin and the price.
+ *
+ * @returns The columns.
+ */
+function useColumns(): TableColumn<SimilarPrice>[] {
+  const t = useTranslations("pricing.similar");
+  const locale = useLocale();
+  const money = useMoney();
+  return [
+    {
+      id: "piece",
+      header: t("columns.piece"),
+      rowHeader: true,
+      card: "title",
+      cell: (item) => <span className="font-semibold text-text">{item.title}</span>,
+    },
+    { id: "month", header: t("columns.month"), cell: (item) => monthName(item.month, locale) },
+    {
+      id: "margin",
+      header: t("columns.margin"),
+      cell: (item) =>
+        item.marginPercent === null ? t("noQuote") : t("margin", { percent: item.marginPercent }),
+    },
+    {
+      id: "price",
+      header: t("columns.price"),
+      numeric: true,
+      card: "badge",
+      cell: (item) => <strong className="text-text">{money(item.pricePiastres)}</strong>,
+    },
+  ];
+}
+
+/**
  * Renders the card, or a short note when there is nothing to compare with.
  *
  * @param props - The items.
@@ -32,30 +66,20 @@ function monthName(month: string, locale: string): string {
  */
 export function SimilarPricesCard({ items }: Readonly<SimilarPricesCardProps>): ReactElement {
   const t = useTranslations("pricing.similar");
-  const locale = useLocale();
-  const money = useMoney();
+  const columns = useColumns();
   return (
     <Card title={t("title")}>
       {items.length === 0 ? (
         <p className="m-0 text-sm text-muted">{t("empty")}</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {items.map((item) => (
-            <li
-              key={item.orderId}
-              className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0"
-            >
-              <span className="min-w-0">
-                <span className="block font-semibold text-text">{item.title}</span>
-                <span className="text-sm text-muted">
-                  {monthName(item.month, locale)} ·{" "}
-                  {item.marginPercent === null ? t("noQuote") : t("margin", { percent: item.marginPercent })}
-                </span>
-              </span>
-              <span className="font-bold text-text">{money(item.pricePiastres)}</span>
-            </li>
-          ))}
-        </ul>
+        <Table
+          columns={columns}
+          rows={items}
+          getRowKey={(item) => item.orderId}
+          caption={t("caption")}
+          look="plain"
+          narrow="cards"
+        />
       )}
     </Card>
   );

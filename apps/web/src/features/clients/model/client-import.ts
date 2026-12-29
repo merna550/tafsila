@@ -166,8 +166,8 @@ export interface ImportFlow {
   readonly lines: readonly ImportLine[];
   /** Positions of the selected lines. */
   readonly selected: ReadonlySet<number>;
-  /** Changes one line's selection. */
-  readonly toggle: (index: number, on: boolean) => void;
+  /** Replaces the selection. */
+  readonly select: (next: ReadonlySet<number>) => void;
   /** Room the plan has (null = unlimited or not known yet). */
   readonly remaining: number | null;
   /** True when the source had more rows than one import takes. */

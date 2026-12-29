@@ -12,10 +12,17 @@ const LINES: ImportLine[] = [
 
 describe("ImportRowList", () => {
   it("shows the number formatted, and greys rows that cannot be added with the reason", () => {
-    const html = renderWithIntl(<ImportRowList lines={LINES} selected={new Set([0])} onToggle={noop} />);
+    const html = renderWithIntl(<ImportRowList lines={LINES} selected={new Set([0])} onSelect={noop} />);
     expect(html).toContain("010 1234 5678");
     expect(html).toContain("موجودة بالفعل");
     expect(html).toContain("رقم غير صحيح");
-    expect(html.match(/data-disabled/g)?.length).toBe(2);
+    expect(html.match(/data-disabled/g)?.length).toBe(4);
+  });
+
+  it("is a table with a selection column: one named checkbox per row and a header one, in both forms", () => {
+    const html = renderWithIntl(<ImportRowList lines={LINES} selected={new Set([0])} onSelect={noop} />);
+    expect(html).toContain("<table");
+    expect(html).toContain('aria-label="تحديد منى"');
+    expect(html).toContain('aria-label="تحديد كل الصفوف الجديدة"');
   });
 });

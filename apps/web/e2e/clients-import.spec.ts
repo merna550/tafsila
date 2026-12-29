@@ -63,7 +63,8 @@ test.describe("client import", () => {
       mimeType: "text/csv",
       buffer: Buffer.from(CSV),
     });
-    await expect(page.getByText("منى أحمد")).toBeVisible();
+    // The dialog is narrow, so the rows show as cards; the table copy is hidden.
+    await expect(page.getByText("منى أحمد").filter({ visible: true })).toBeVisible();
     await page.getByRole("button", { name: "استيراد 3", exact: false }).click();
     await expect(page.getByText("تمت إضافة 3 وتخطي 0").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /منى أحمد/ })).toBeVisible();
@@ -75,7 +76,9 @@ test.describe("client import", () => {
       mimeType: "text/csv",
       buffer: Buffer.from(`${CSV}سلمى,01212345678\n`),
     });
-    await expect(page.getByText(t.clients.import.status.phone_taken)).toHaveCount(3);
+    await expect(page.getByText(t.clients.import.status.phone_taken).filter({ visible: true })).toHaveCount(
+      3,
+    );
     await expect(page.getByText("تم اختيار 1")).toBeVisible();
   });
 
@@ -103,7 +106,7 @@ test.describe("client import", () => {
     });
     await openImport(page);
     await page.getByRole("button", { name: t.clients.import.pickContacts }).click();
-    await expect(page.getByText("ليلى")).toBeVisible();
+    await expect(page.getByText("ليلى").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("تم اختيار 2")).toBeVisible();
   });
 });
