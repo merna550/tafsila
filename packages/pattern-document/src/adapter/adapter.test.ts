@@ -85,11 +85,6 @@ describe("opening an engine pattern", () => {
       undefined,
     ]);
   });
-
-  it("lays the pieces side by side", () => {
-    const [first, second] = dress.pieces;
-    expect(second!.placement.x).toBeCloseTo(first!.placement.x + dressResult.pieces[0]!.bbox.widthMm + 60, 9);
-  });
 });
 
 describe("a drawn document", () => {

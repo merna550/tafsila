@@ -30,6 +30,42 @@ const nodeAfter = (doc: PatternDocument, command: EditorCommand, id: string): Do
 const curvedTop = (type: DocumentNode["type"]): PatternDocument =>
   withNodes({ "top-middle": { in: { x: 90, y: 0 }, out: { x: 120, y: 0 }, type } });
 
+describe("move-piece", () => {
+  const moved = applyCommand(squareDocument, {
+    type: "move-piece",
+    payload: { pieceId, to: { x: 30, y: -5 } },
+  });
+
+  it("changes only where the piece lies, whatever the distance", () => {
+    expect(moved.pieces[0]).toEqual({ ...square, placement: { ...square.placement, x: 30, y: -5 } });
+    const far = applyCommand(squareDocument, {
+      type: "move-piece",
+      payload: { pieceId, to: { x: 1e6, y: 0 } },
+    });
+    expect(far.pieces[0]!.placement.x).toBe(1e6);
+  });
+
+  it("does nothing for the same place or a place that is not a number", () => {
+    const { x, y } = square.placement;
+    for (const to of [
+      { x, y },
+      { x: Number.NaN, y },
+      { x, y: Infinity },
+    ]) {
+      expect(applyCommand(squareDocument, { type: "move-piece", payload: { pieceId, to } })).toBe(
+        squareDocument,
+      );
+    }
+  });
+
+  it("keeps an engine document linked to its design", () => {
+    const origin = { kind: "engine", engineVersion: "1", createdFrom: "x", detached: false } as const;
+    const doc: PatternDocument = { ...squareDocument, origin };
+    const next = applyCommand(doc, { type: "move-piece", payload: { pieceId, to: { x: 1, y: 1 } } });
+    expect(next.origin).toBe(origin);
+  });
+});
+
 describe("move-node", () => {
   it("moves the handles and a dart leg on the node with it, and nothing else", () => {
     const dart = {
