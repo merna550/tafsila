@@ -258,12 +258,12 @@ test("size grid: scrolls inside its box at 390 px with the measurement column in
   await signInAsAdmin(page, t, prefix);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${prefix}/admin/sizes`);
-  const rowHeader = page.getByRole("rowheader", { name: t.measurements.labels.waist });
+  const rowHeader = page.getByRole("rowheader", { name: t.measurements.labels.waist, exact: true });
   await expect(rowHeader).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await rowHeader.evaluate((th) => {
     const box = th.closest("table")?.parentElement;
-    if (box) box.scrollLeft = (document.dir === "rtl" ? -1 : 1) * 10_000;
+    if (box) box.scrollLeft = (getComputedStyle(box).direction === "rtl" ? -1 : 1) * 10_000;
   });
   await expect(rowHeader).toBeInViewport();
 });
