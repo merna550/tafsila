@@ -114,9 +114,9 @@ test("hidden, foreign and defined shapes are not read, and a CSS transform is no
 
 test("floods of attributes and name spaces do not freeze the page", async ({ page }, testInfo) => {
   await openProbe(page, testInfo);
-  for (const content of files.FLOODS) {
+  for (const [content, code] of files.FLOODS) {
     const start = Date.now();
-    expect((await importFile(page, content)).code).toBe("IMPORT_NOT_SVG");
+    expect((await importFile(page, content)).code).toBe(code);
     expect(Date.now() - start).toBeLessThan(5000);
   }
 });

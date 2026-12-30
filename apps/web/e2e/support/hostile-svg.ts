@@ -138,8 +138,11 @@ const USE_BOMB = svg(
 /** An element with as many attributes, or name spaces, as fit in the file. */
 const FLOOD_ATTRIBUTES = Array.from({ length: 150_000 }, (_, i) => `a${i}=""`).join(" ");
 const FLOOD_NAMESPACES = Array.from({ length: 90_000 }, (_, i) => `xmlns:a${i}="b"`).join(" ");
-/** The two floods. The parser of Chromium gives up on both by itself, quickly. */
-export const FLOODS = [FLOOD_ATTRIBUTES, FLOOD_NAMESPACES].map((flood) => svg(`<g ${flood}/>${SQUARE}`));
+/** The two floods and their codes: the parser of Chromium gives up on the first by itself and reads the second. */
+export const FLOODS: readonly (readonly [content: string, code: string | undefined])[] = [
+  [svg(`<g ${FLOOD_ATTRIBUTES}/>${SQUARE}`), "IMPORT_NOT_SVG"],
+  [svg(`<g ${FLOOD_NAMESPACES}/>${SQUARE}`), undefined],
+];
 /** A drawing with a style sheet that moves something. */
 export const STYLED = svg(`<style>.a{transform:scale(2)}</style><g class="a">${SQUARE}</g>`);
 /** A strip with more corners than the editor can work with. */
