@@ -2871,3 +2871,9 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** A box in the rule editor that shows which fabrics a sample design would get with the rule as you edited it, next to what the saved rules give, before anything is saved. Arabic: معاينة القاعدة.  
 **In Tafsila:** `PreviewBox` and `previewRule` in `apps/web/src/features/admin-fabrics/`; it runs `recommend` from `@tafsila/fabric-kb` in the browser ([decision 320](../decisions/320-admin-fabrics-ui.md)). **Level:** intermediate  
 **Learn:** <https://developer.mozilla.org/en-US/docs/Glossary/Pure_function>
+
+### XXE and entity bomb
+
+**Plain words:** An XML file may define its own abbreviations, called entities. One can point at a file or address outside (XXE, XML external entity) so that the reader fetches it, or stand for ten others that stand for ten others, until a tiny file fills the memory (an entity bomb). Arabic: كيانات XML الخارجية وقنبلة الكيانات.  
+**In Tafsila:** SVG is XML, so `readSvgText` in `apps/web/src/shared/pattern-import/svg-text.ts` refuses a file with entities before any parser sees it ([decision 551](../decisions/551-svg-import.md)). **Level:** intermediate  
+**Learn:** <https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html>

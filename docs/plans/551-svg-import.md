@@ -1,6 +1,6 @@
 # Plan: #551 Editor P1d, SVG import with a security review of hostile files
 
-Status: **waiting for Merna's approval**. Nothing is built.
+Status: approved, as passed on by the coordinating session on 2026-12-30. Slices A and B are built ([decision 551](../decisions/551-svg-import.md)); slice C waits for its board.
 
 **References:** [ADR-541](../decisions/541-pattern-editor.md) (`DOMParser` and `svgpath`, file markup never enters the page), [ADR-549](../decisions/549-pattern-document-storage.md), [ADR-550](../decisions/550-editor-screen.md), [decision 575](../decisions/575-editor-saving.md), [ADR-535](../decisions/535-workshop-subscriptions.md), [decision 543](../decisions/543-editor-start-screen.md), [format](../engine/pattern-document.md). SRS FR-EDIT-10 (SVG part). Board: `EditorStart` (the drop zone); the import dialog has **no board yet**.
 
@@ -197,3 +197,16 @@ Each has an Arabic and an English text that says what to do, in `docs/errors.md`
 PDF and DXF (P2d), darts and notches from a file, `<use>` and `<style>`, simplifying lines, plan checks (#567), a Content-Security-Policy, drawing below 1024 px.
 
 **Size:** L. **Build:** `build:opus` stays: hostile input and geometry are easy to get subtly wrong. **`needs:interactive`:** no. No costly decision, so no `needs:decision`.
+
+## Deviations
+
+- **Slices A and B are one PR**, and no child issues were made: #551 stays open for slice C.
+- **The limits, codes and names are also in the main entry** of the package (`import/contract.ts`): the page needs them.
+- **Arcs use the engine's `arcToCubics`,** not `svgpath`, which is 0.3 mm off at the radius of a circle skirt.
+- **The limit of 100 closed lines** counts only lines of at least 2% of the largest. The node limits are checked for the chosen pieces when the document is made.
+- **`storedDocumentMeta`** instead of `storedDocumentSource`: the editor already builds the export source and only needs the printed texts.
+- **The "Edited by hand" badge** is shown for engine patterns only, and leaving is called "Leave the editor", because a drawing of its own has no design to return to.
+- **A CSS transform** (`style` or `transform-origin`) makes a shape unreadable and counted. A guess would misplace it.
+- **Two document types, or one that is not `svg`,** are refused like entities.
+- **A tower of 30,000 levels** is refused by Chromium's own parser first, so its code is `IMPORT_NOT_SVG`.
+- **The hostile files run in a dev-only page** (`/dev/pattern-import`, 404 in production), because the dialog does not exist yet. Slice C can point the same spec at the dialog.

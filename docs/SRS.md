@@ -377,7 +377,7 @@ One editor for a blank sheet, a pattern of ours, an electronic file or a photo o
 | FR-EDIT-07 | Seam allowance is set per piece or per edge; the cut line never crosses itself, and when no valid one exists the user is told and export is refused | S | P2b |
 | FR-EDIT-08 | Notches, grain line and construction marks can be placed and are printed in every export | S | P2b |
 | FR-EDIT-09 | Darts, mirroring, and slash and spread | S | P2c |
-| FR-EDIT-10 | SVG, vector PDF and DXF patterns can be imported at true size; file content is read as data only | S | P1d, P2d |
+| FR-EDIT-10 | SVG, vector PDF and DXF patterns can be imported at true size; file content is read as data only and never leaves the device; the user confirms the size and says whether the line includes the seam allowance ([decision 551](decisions/551-svg-import.md)). The SVG reader and the editor for a drawing without a design are built (#551); the import dialog waits for its board | S | P1d, P2d |
 | FR-EDIT-11 | A document can be exported as DXF for cutting shops (FR-EXP-04) | C | P2d |
 | FR-EDIT-12 | A photo of a paper pattern is placed under the drawing and scaled from known sizes, within 2 mm over 50 cm when two A4 sheets or a rectangle around the piece are in the photo; distances are measured on it in cm | S | P3a |
 | FR-EDIT-13 | The outline of a piece photographed on a plain background is traced into an editable piece, on the device | S | P3b |

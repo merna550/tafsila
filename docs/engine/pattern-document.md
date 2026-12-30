@@ -80,3 +80,15 @@ Each edit is plain data, `{ type, payload }`, applied by a pure function: `move-
 - **`snapPoint(document, input)`** gives the place a dragged node jumps to, or `null` when nothing is near. It leaves out hidden pieces, the node itself and its two neighbours.
 - **`nearestSide(piece, at)`** names the side under a point and the place on it, for adding a node; `sideLengthMm(segment)` is its length.
 - **A side without length** (a node exactly on its neighbour) is drawn as nothing: `buildScenePiece` and the exports skip it.
+
+## Import of an SVG file
+
+`@tafsila/pattern-document/import` (issue #551, [decision 551](../decisions/551-svg-import.md)) turns the plain data of a parsed file into a document. It runs in the editor worker; the page loads only the limits, codes and types, which are in the main entry.
+
+1. `readSvgDrawing(data)` applies every `transform` and the size of the file, joins open lines whose ends touch, and returns the possible pieces in mm with what was left out. A closed line inside another one with at least 60% of its area is the inner line of the same piece. In our own exports the ids `piece-<id>-stitch` are used and nothing is guessed.
+2. `makeImportDocument(choice)` takes the title, the corrected size, the chosen pieces and the answer about the allowance. With an allowance it works the stitch line out inwards, runs the engine's own allowance step outwards again, and refuses the piece when the result is over 0.1 mm from the line of the file (`refused`: `NO_STITCH_LINE` or `CUT_LINE_MOVED`).
+
+- **What a piece gets:** ids of ours (`p1`, `n0`, `e0`), one edge between each two corners (a turn of more than 20 degrees), quantity 1, a vertical grain line, and a place relative to the first piece as in the file. Coordinates are kept to 0.0001 mm.
+- **Sizes:** `origin.scale` is the mm of one unit of the file after the correction.
+- **Errors** are `ImportError` with a code only ([errors](../errors.md)). A shape that cannot be read exactly is counted in `leftOut.unreadable`.
+- **Limits** are in `src/import/limits.ts`.
