@@ -1,8 +1,8 @@
 /** The place on an outline closest to a point: where a double click inserts a node. */
 import { distance, lerp, subdivideCubic } from "@tafsila/engine/subdivide";
-import type { DocumentPiece, Point, Segment } from "@tafsila/schemas";
-import type { NodeInsertion } from "./node-edits";
-import { nodesToPath } from "./outline";
+import type { Point, Segment } from "@tafsila/schemas";
+import type { NodeInsertion, NodePath, PathShape } from "./node-edits";
+import { nodesToOpenPath, nodesToPath } from "./outline";
 
 /** Points tried along each side: 1 mm apart on a side of 6 cm, and the search then narrows around the best one. */
 const SAMPLES = 60;
@@ -73,17 +73,16 @@ function closestOn(side: Segment, at: Point): Probe {
 }
 
 /**
- * The closest place on the outline of a piece.
+ * The closest place on the outline of a piece or on an open line.
  *
- * @param piece - The piece.
- * @param at - The point, in piece coordinates.
+ * @param path - The piece or line.
+ * @param at - The point, in the coordinates of its nodes.
+ * @param shape - Whether the last node joins the first one.
  * @returns The side, the place on it and the distance.
  */
-export function nearestSide(piece: DocumentPiece, at: Point): SidePlace {
-  const places = nodesToPath(piece.nodes).map((side, i) => ({
-    ...closestOn(side, at),
-    afterNodeId: piece.nodes[i]!.id,
-  }));
+export function nearestSide({ nodes }: NodePath, at: Point, shape: PathShape = "closed"): SidePlace {
+  const sides = shape === "closed" ? nodesToPath(nodes) : nodesToOpenPath(nodes);
+  const places = sides.map((side, i) => ({ ...closestOn(side, at), afterNodeId: nodes[i]!.id }));
   const [{ mm, ...place }] = places.toSorted((a, b) => a.mm - b.mm) as [(typeof places)[number]];
   return { ...place, distanceMm: mm };
 }

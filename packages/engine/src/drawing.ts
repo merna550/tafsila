@@ -5,4 +5,4 @@
 export { defaultGrainLine } from "./finishing/default-grain-line";
 export { intersectSegments } from "./geometry/intersect";
 export { samplePath } from "./geometry/path";
-export { bbox, bboxOverlap, type BBox } from "./geometry/polygon";
+export { bbox, bboxOverlap, pointInPolygon, type BBox } from "./geometry/polygon";

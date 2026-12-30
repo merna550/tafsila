@@ -1,9 +1,19 @@
 /** Makes the nodes and the piece of a shape drawn on the canvas (FR-EDIT-06). Pure, in canvas millimetres. */
-import { bbox, defaultGrainLine, samplePath } from "@tafsila/engine/drawing";
+import { bbox, defaultGrainLine, pointInPolygon, samplePath } from "@tafsila/engine/drawing";
 import { add, scale, sub } from "@tafsila/engine/subdivide";
-import type { DocumentEdge, DocumentNode, DocumentPiece, PatternDocument, Point } from "@tafsila/schemas";
+import type {
+  DocumentEdge,
+  DocumentLine,
+  DocumentNode,
+  DocumentPiece,
+  PatternDocument,
+  Point,
+} from "@tafsila/schemas";
+import { freeId } from "./layers";
+import { nearestSide } from "./nearest-side";
 import { shiftedNode } from "./node-edits";
 import { nodesToPath } from "./outline";
+import { canvasToPiece } from "./placement";
 
 /** Length of the handles of a quarter circle as a share of the radius: the curve stays within 0.03 % of the circle. */
 const CIRCLE_HANDLE_RATIO = 0.5522847498;
@@ -11,6 +21,8 @@ const CIRCLE_HANDLE_RATIO = 0.5522847498;
 const SMOOTH_HANDLE_RATIO = 0.16666666666666666;
 /** Smallest area of a piece, in mm²: 1 cm². */
 const MIN_PIECE_AREA_MM2 = 100;
+/** How far outside its outline a point still counts as on a piece, in mm. */
+const ON_PIECE_MM = 0.5;
 /** Fewest nodes of a piece with a straight side. */
 const MIN_CORNERS = 3;
 
@@ -146,4 +158,46 @@ export function pieceFromNodes(
     labels: [],
     bodyLines: [],
   };
+}
+
+/**
+ * Whether a place is on a piece: inside it, or on its outline.
+ *
+ * @param piece - The piece.
+ * @param at - The place on the canvas.
+ * @returns True on the piece.
+ */
+export function isOnPiece(piece: DocumentPiece, at: Point): boolean {
+  const own = canvasToPiece(piece.placement, at);
+  return (
+    pointInPolygon(own, samplePath(nodesToPath(piece.nodes))) ||
+    nearestSide(piece, own).distanceMm <= ON_PIECE_MM
+  );
+}
+
+/**
+ * Makes an open line of drawn nodes. With a piece it is an internal line, in the coordinates of that piece, so it moves
+ * and turns with it; without one it is a construction line on the canvas.
+ *
+ * @param doc - The document it is for.
+ * @param nodes - The nodes in drawing order, on the canvas.
+ * @param layerId - The layer it goes on.
+ * @param piece - The piece it is drawn on, if any.
+ * @returns The line to give to `add-line`, with a free id.
+ */
+export function lineFromNodes(
+  doc: PatternDocument,
+  nodes: readonly DocumentNode[],
+  layerId: string,
+  piece: DocumentPiece | undefined,
+): DocumentLine {
+  const id = freeId("line", new Set(doc.lines.map((line) => line.id)));
+  if (!piece) return { id, layerId, nodes: [...nodes] };
+  const own = nodes.map((node): DocumentNode => ({
+    ...node,
+    at: canvasToPiece(piece.placement, node.at),
+    ...(node.in ? { in: canvasToPiece(piece.placement, node.in) } : {}),
+    ...(node.out ? { out: canvasToPiece(piece.placement, node.out) } : {}),
+  }));
+  return { id, layerId, pieceId: piece.id, nodes: own };
 }

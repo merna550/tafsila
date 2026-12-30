@@ -79,3 +79,28 @@ export function isLocked(doc: PatternDocument, command: EditorCommand): boolean 
   const locked = new Set<string | undefined>(doc.layers.filter((l) => l.locked).map((l) => l.id));
   return locked.size > 0 && touchedLayers(doc, command).some((id) => locked.has(id));
 }
+
+/**
+ * The layer new things are drawn on: the chosen one when it has the right kind, else the first one that can be used.
+ *
+ * @param doc - The document.
+ * @param kind - What is drawn.
+ * @param activeId - The chosen layer, if any.
+ * @returns The layer, or null when it is hidden or locked: a new piece would vanish or be refused.
+ */
+export function layerToDrawOn(
+  doc: PatternDocument,
+  kind: DocumentLayer["kind"],
+  activeId: string | undefined,
+): DocumentLayer | null {
+  const layers = doc.layers.filter((layer) => layer.kind === kind);
+  /**
+   * Whether something new can be put on a layer and seen.
+   *
+   * @param layer - The layer.
+   * @returns True for a visible layer that is not locked.
+   */
+  const isUsable = (layer: DocumentLayer): boolean => layer.visible && !layer.locked;
+  const layer = layers.find((l) => l.id === activeId) ?? layers.find(isUsable);
+  return layer && isUsable(layer) ? layer : null;
+}

@@ -5,11 +5,14 @@
 export * from "./commands";
 export * from "./history";
 export * from "./import/contract";
-export { CONSTRUCTION_LAYER, freeId, isLocked } from "./layers";
+export * from "./hidden-pieces";
+export { CONSTRUCTION_LAYER, freeId, isLayerHidden, isLocked, layerToDrawOn } from "./layers";
 export * from "./migrate";
 export * from "./nearest-side";
-export type { HandleSide } from "./node-edits";
+export type { HandleSide, NodePath, PathShape } from "./node-edits";
 export * from "./outline";
+export { pieceMiddle } from "./piece-edits";
 export * from "./placement";
 export * from "./shapes";
 export * from "./snap";
+export * from "./snap-piece";

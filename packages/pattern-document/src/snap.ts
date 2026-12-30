@@ -54,6 +54,8 @@ export interface SnapQuery {
   readonly nodeId?: string;
   /** The last point drawn, while drawing. */
   readonly from?: DrawnFrom;
+  /** Earlier points of the line being drawn, on the canvas: the next one can be level or upright with them. */
+  readonly drawn?: readonly Point[];
   /** Where the pointer is, on the canvas in mm. */
   readonly at: Point;
   /** How close counts, in mm. */
@@ -203,7 +205,10 @@ function onGuide(guides: readonly DocumentGuide[], { at, radiusMm }: SnapQuery):
 function alignmentOrDirection(paths: readonly SnapPath[], query: SnapQuery): Snap | undefined {
   const own = paths.find((path) => path.isOwn);
   const peers = own ? own.nodes.filter((_, i) => i !== own.moved).map((n) => n.at) : [];
-  const aligned = alignment(query.from ? [...peers, query.from.at] : peers, query);
+  const aligned = alignment(
+    [...peers, ...(query.drawn ?? []), ...(query.from ? [query.from.at] : [])],
+    query,
+  );
   const directed = direction(query);
   if (!aligned || !directed) return aligned ?? directed;
   return distance(directed.at, query.at) < distance(aligned.at, query.at) ? directed : aligned;
@@ -260,13 +265,14 @@ export function snapPoint(doc: PatternDocument, query: SnapQuery): Snap | null {
 }
 
 /**
- * Keeps the direction from the last point to steps of 45 degrees, as while Shift is held.
+ * Keeps the direction from the last point to equal steps: 45 degrees while Shift is held, or the step of a switch.
  *
  * @param from - The last point drawn.
  * @param at - The pointer.
- * @returns The place on the nearest of the eight directions that is closest to the pointer.
+ * @param stepDeg - The step in degrees.
+ * @returns The place on the nearest of these directions that is closest to the pointer.
  */
-export function lockDirection(from: Point, at: Point): Point {
+export function lockDirection(from: Point, at: Point, stepDeg: number = LOCK_STEP_DEG): Point {
   const deg = (Math.atan2(at.y - from.y, at.x - from.x) * HALF_TURN_DEG) / Math.PI;
-  return footOn(from, Math.round(deg / LOCK_STEP_DEG) * LOCK_STEP_DEG, at).foot;
+  return footOn(from, Math.round(deg / stepDeg) * stepDeg, at).foot;
 }

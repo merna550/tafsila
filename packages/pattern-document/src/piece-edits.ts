@@ -40,6 +40,27 @@ export function movePiece(piece: DocumentPiece, to: Point): DocumentPiece {
 }
 
 /**
+ * The middle of the box of a piece, in its own coordinates: the point it turns around.
+ *
+ * @param piece - The piece.
+ * @returns The middle.
+ */
+function ownMiddle(piece: DocumentPiece): Point {
+  const { minX, minY, maxX, maxY } = bbox(samplePath(nodesToPath(piece.nodes)));
+  return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+}
+
+/**
+ * The point on the canvas a piece turns around.
+ *
+ * @param piece - The piece.
+ * @returns The middle of its box, in mm.
+ */
+export function pieceMiddle(piece: DocumentPiece): Point {
+  return pieceToCanvas(piece.placement, ownMiddle(piece));
+}
+
+/**
  * Turns a piece on the canvas around the middle of its box, which stays where it is.
  *
  * @param piece - The piece.
@@ -49,8 +70,7 @@ export function movePiece(piece: DocumentPiece, to: Point): DocumentPiece {
 export function rotatePiece(piece: DocumentPiece, toDeg: number): DocumentPiece {
   const rotationDeg = ((toDeg % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG;
   if (!Number.isFinite(rotationDeg) || rotationDeg === piece.placement.rotationDeg) return piece;
-  const box = bbox(samplePath(nodesToPath(piece.nodes)));
-  const middle = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+  const middle = ownMiddle(piece);
   const stays = pieceToCanvas(piece.placement, middle);
   const turned = pieceToCanvas({ x: 0, y: 0, rotationDeg }, middle);
   return { ...piece, placement: { x: stays.x - turned.x, y: stays.y - turned.y, rotationDeg } };
