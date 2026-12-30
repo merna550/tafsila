@@ -17,6 +17,8 @@ vi.mock("@/shared/error-display", () => ({ useApiErrorHandler: () => () => undef
 const noop = (): void => undefined;
 const BASE: ExportDialogBodyProps = {
   state: { status: "idle" },
+  notes: null,
+  canExport: true,
   kind: "a4",
   onKindChange: noop,
   onStart: noop,

@@ -2,7 +2,7 @@
 /** The export dialog of a saved version: choose a file, watch it build, download it (issue #289, screen ExportDialog). */
 import { Dialog } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { usePatternExport, type ExportKind } from "@/shared/pattern-export";
 import { DEFAULT_EXPORT_KIND } from "../model/export-options";
@@ -17,6 +17,10 @@ export interface ExportDialogProps {
   readonly onOpenChange: (open: boolean) => void;
   /** What to export. */
   readonly source: ExportSource;
+  /** What to know before the export; shown above the kinds of file. */
+  readonly notes?: ReactNode;
+  /** False when there is nothing to export. */
+  readonly canExport?: boolean;
   /** Page direction. */
   readonly dir: "rtl" | "ltr";
 }
@@ -27,7 +31,14 @@ export interface ExportDialogProps {
  * @param props - Open state, the source and the direction.
  * @returns The dialog.
  */
-export function ExportDialog({ open, onOpenChange, source, dir }: Readonly<ExportDialogProps>): ReactElement {
+export function ExportDialog({
+  open,
+  onOpenChange,
+  source,
+  dir,
+  notes,
+  canExport = true,
+}: Readonly<ExportDialogProps>): ReactElement {
   const t = useTranslations("patternExport");
   const handleError = useApiErrorHandler();
   const exporter = usePatternExport();
@@ -63,6 +74,8 @@ export function ExportDialog({ open, onOpenChange, source, dir }: Readonly<Expor
     >
       <ExportDialogBody
         state={state}
+        notes={notes}
+        canExport={canExport}
         kind={kind}
         onKindChange={setKind}
         onStart={() => start({ ...source, kind })}

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
 import { clientApiError } from "@/shared/api";
 import type { SaveProblem } from "../model/save-status";
+import type { Sketch } from "../model/sketch";
 import type { Selection } from "../model/types";
 import type { DocumentStorage } from "../model/document-storage";
 import { EditorMenuBar } from "./EditorMenuBar";
@@ -47,22 +48,16 @@ const render = (element: ReactElement): string =>
  * The property panel with something chosen.
  *
  * @param selection - What is chosen.
+ * @param sketch - What is drawn.
  * @returns The HTML.
  */
-const panel = (selection: Selection | null): string =>
-  render(<PropertiesPanel doc={squareDocument} selection={selection} drawing={drawing} run={noop} />);
+const panel = (selection: Selection | null, sketch: Sketch | null = null): string =>
+  render(
+    <PropertiesPanel {...{ selection, drawing, sketch }} doc={squareDocument} onAddPoint={noop} run={noop} />,
+  );
 
 describe("EditorToolbar", () => {
-  const html = render(
-    <EditorToolbar
-      tool="nodes"
-      setTool={noop}
-      isSnapOn
-      toggleSnap={noop}
-      isGridOn={false}
-      toggleGrid={noop}
-    />,
-  );
+  const html = render(<EditorToolbar tool="nodes" setTool={noop} isSnapOn isGridOn={false} toggle={noop} />);
 
   it("presses the tool in use and names its key", () => {
     expect(html).toMatch(
@@ -71,9 +66,9 @@ describe("EditorToolbar", () => {
   });
 
   it("keeps the coming tools focusable and says that they are coming", () => {
-    expect(html).toContain('aria-label="Rotate · Soon"');
+    expect(html).toContain('aria-label="Dart · Soon"');
     expect(html).not.toContain('disabled=""');
-    expect(html.match(/aria-disabled="true"/g)!.length).toBeGreaterThan(10);
+    expect(html.match(/aria-disabled="true"/g)!.length).toBeGreaterThan(5);
   });
 });
 
@@ -119,6 +114,8 @@ describe("PieceBrowser", () => {
         onSelect={noop}
         onToggleHidden={noop}
         onReveal={noop}
+        run={noop}
+        onNewPiece={noop}
       />,
     );
     expect(html).toContain(`Show ${squareDocument.pieces[0]!.name.en}`);
@@ -156,6 +153,8 @@ describe("PropertiesPanel", () => {
         doc={doc}
         selection={{ pieceId: "square", nodeId: "bottom-left" }}
         drawing={drawing}
+        sketch={null}
+        onAddPoint={noop}
         run={noop}
       />,
     );

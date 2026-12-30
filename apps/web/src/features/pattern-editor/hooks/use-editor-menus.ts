@@ -3,6 +3,7 @@
 import type { MenuButtonItem } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { EditorMenu, EditorTheme } from "../model/types";
+import { removeCommand } from "../model/editor-state";
 import { useEditorStore } from "./use-editor-store";
 import { useHistoryControls } from "./use-history-controls";
 import type { NodeActions } from "./use-node-actions";
@@ -31,6 +32,10 @@ export interface MenuActions extends NodeActions {
   readonly showVariables: () => void;
   /** Opens the list of shortcuts. */
   readonly openShortcuts: () => void;
+  /** Asks for the place of a new guide. */
+  readonly openAddGuide: () => void;
+  /** Starts to draw a piece. */
+  readonly newPiece: () => void;
   /** Changes the look. */
   readonly setTheme: (theme: EditorTheme) => void;
 }
@@ -62,10 +67,12 @@ function useEditItems(t: Translate, actions: MenuActions): MenuButtonItem[] {
     },
     {
       key: "remove",
-      label: t("removeNode"),
+      label: t(hasNode ? "removeNode" : "removeChosen"),
       shortcut: "Delete",
-      disabled: !hasNode,
-      onSelect: actions.removeNode,
+      disabled: removeCommand(selection) === null,
+      onSelect: () => {
+        actions.removeChosen();
+      },
     },
     {
       key: "deselect",
@@ -87,15 +94,28 @@ function useEditItems(t: Translate, actions: MenuActions): MenuButtonItem[] {
  * @returns Its entries.
  */
 function useViewItems(t: Translate, actions: MenuActions, theme: EditorTheme): MenuButtonItem[] {
-  const { isGridOn, isSnapOn, selection, toggleGrid, toggleSnap } = useEditorStore();
+  const { isGridOn, isSnapOn, areGuidesOn, selection, toggle } = useEditorStore();
   const isDark = theme === "dark";
   return [
     { key: "in", label: t("zoomIn"), shortcut: "+", onSelect: actions.zoomIn },
     { key: "out", label: t("zoomOut"), shortcut: "-", onSelect: actions.zoomOut },
     { key: "all", label: t("fitAll"), shortcut: "0", onSelect: actions.fitAll },
-    { key: "piece", label: t("fitPiece"), disabled: !selection, onSelect: actions.fitPiece },
-    { key: "grid", label: t("grid"), checked: isGridOn, onSelect: toggleGrid, startsGroup: true },
-    { key: "snap", label: t("snap"), checked: isSnapOn, onSelect: toggleSnap },
+    {
+      key: "piece",
+      label: t("fitPiece"),
+      disabled: selection?.pieceId === undefined,
+      onSelect: actions.fitPiece,
+    },
+    {
+      key: "grid",
+      label: t("grid"),
+      checked: isGridOn,
+      onSelect: () => toggle("isGridOn"),
+      startsGroup: true,
+    },
+    { key: "snap", label: t("snap"), checked: isSnapOn, onSelect: () => toggle("isSnapOn") },
+    { key: "guides", label: t("guides"), checked: areGuidesOn, onSelect: () => toggle("areGuidesOn") },
+    { key: "addGuide", label: t("addGuide"), onSelect: actions.openAddGuide },
     {
       key: "dark",
       label: t("dark"),
@@ -117,12 +137,6 @@ export function useEditorMenus(actions: MenuActions, theme: EditorTheme): readon
   const t = useTranslations("patternEditor.menu");
   const editItems = useEditItems(t, actions);
   const viewItems = useViewItems(t, actions, theme);
-  /**
-   * Does nothing: the entry is switched off.
-   *
-   * @returns Nothing.
-   */
-  const nothing = (): void => undefined;
   return [
     {
       key: "file",
@@ -139,7 +153,7 @@ export function useEditorMenus(actions: MenuActions, theme: EditorTheme): readon
       key: "pattern",
       items: [
         { key: "check", label: t("check"), onSelect: actions.openProblems },
-        { key: "new", label: t("newPiece"), disabled: true, onSelect: nothing },
+        { key: "new", label: t("newPiece"), onSelect: actions.newPiece },
       ],
     },
     {

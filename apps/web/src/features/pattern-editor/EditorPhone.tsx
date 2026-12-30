@@ -13,6 +13,7 @@ import type { DocumentStorage } from "./model/document-storage";
 import { phoneMenuGroups } from "./model/phone-menu";
 import type { CanvasHandle, EditorTheme, EditorTool } from "./model/types";
 import type { VariableRow } from "./model/variables";
+import { DrawSheet } from "./components/phone/DrawSheet";
 import { MoreSheet } from "./components/phone/MoreSheet";
 import { PhoneBar } from "./components/phone/PhoneBar";
 import { PhoneToolbar } from "./components/phone/PhoneToolbar";
@@ -48,9 +49,12 @@ export function EditorPanel({
   const selection = useEditorStore((state) => state.selection);
   const hidden = useEditorStore((state) => state.hidden);
   const drawing = useEditorStore((state) => state.drawings[state.selection?.pieceId ?? ""]);
-  const { select, toggleHidden, run } = useEditorStore.getState();
+  const sketch = useEditorStore((state) => state.sketch);
+  const { select, toggleHidden, run, addPoint, setTool } = useEditorStore.getState();
   if (kind === "properties")
-    return <PropertiesPanel doc={doc} selection={selection} drawing={drawing} run={run} />;
+    return (
+      <PropertiesPanel {...{ doc, selection, drawing, sketch, run }} onAddPoint={(at) => addPoint({ at })} />
+    );
   /**
    * Shows a piece large.
    *
@@ -70,6 +74,11 @@ export function EditorPanel({
         if (!onPicked) return;
         reveal(pieceId);
         onPicked();
+      }}
+      run={run}
+      onNewPiece={() => {
+        setTool("polygon");
+        onPicked?.();
       }}
       onToggleHidden={toggleHidden}
       onReveal={reveal}
@@ -148,14 +157,17 @@ export function PhoneControls({
   const groups = phoneMenuGroups(useEditorMenus(actions, theme));
   const pieces = dialogState("pieces");
   const properties = dialogState("properties");
+  const draw = dialogState("draw");
   /**
-   * Changes the tool. Nodes belong to the chosen piece, so without one it says what to do first.
+   * Changes the tool. Nodes and a turn belong to something chosen, so without it the page says what to do first.
    *
    * @param next - The tool.
    */
   const pickTool = (next: EditorTool): void => {
     setTool(next);
-    if (next === "nodes" && !useEditorStore.getState().selection)
+    const { selection } = useEditorStore.getState();
+    const isReady = next === "rotate" ? selection?.pieceId !== undefined : selection !== null;
+    if ((next === "nodes" || next === "rotate") && !isReady)
       showToast({ title: t("phone.pickPiece"), tone: "info" });
   };
   const sheet = { side: "bottom", dir, closeLabel: t("phone.close") } as const;
@@ -164,6 +176,7 @@ export function PhoneControls({
       <PhoneToolbar
         tool={tool}
         onTool={pickTool}
+        onDraw={() => draw.onOpenChange(true)}
         onMeasure={() => showToast({ title: t("soon", { name: t("tools.measure") }), tone: "info" })}
         onLayers={() => pieces.onOpenChange(true)}
         onMore={() => dialogState("more").onOpenChange(true)}
@@ -171,6 +184,7 @@ export function PhoneControls({
       <Sheet {...sheet} {...pieces} title={t("phone.piecesTitle")}>
         <EditorPanel kind="pieces" {...panel} onPicked={() => pieces.onOpenChange(false)} />
       </Sheet>
+      <DrawSheet {...draw} tool={tool} onTool={pickTool} />
       <Sheet {...sheet} {...properties} title={t("phone.properties")}>
         <EditorPanel kind="properties" {...panel} />
       </Sheet>

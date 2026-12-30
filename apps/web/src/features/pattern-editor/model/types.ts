@@ -1,18 +1,50 @@
 /** Small shapes shared by the parts of the pattern editor. */
 import type { MenuButtonItem } from "@tafsila/ui";
 
-/** What is chosen: a piece, and maybe one node or one edge of it. */
-export interface Selection {
+/** A chosen piece, and maybe one node or one edge of it. */
+export interface PieceSelection {
   /** The piece. */
   readonly pieceId: string;
   /** A node of the piece. */
   readonly nodeId?: string;
   /** An edge of the piece. */
   readonly edgeId?: string;
+  readonly lineId?: undefined;
+  readonly guideId?: undefined;
 }
 
-/** The two tools of this phase: choose and move pieces, or edit nodes. */
-export type EditorTool = "select" | "nodes";
+/** A chosen internal or construction line, and maybe one node of it. */
+export interface LineSelection {
+  /** The line. */
+  readonly lineId: string;
+  /** A node of the line. */
+  readonly nodeId?: string;
+  readonly pieceId?: undefined;
+  readonly edgeId?: undefined;
+  readonly guideId?: undefined;
+}
+
+/** A chosen guide. */
+export interface GuideSelection {
+  /** The guide. */
+  readonly guideId: string;
+  readonly pieceId?: undefined;
+  readonly nodeId?: undefined;
+  readonly edgeId?: undefined;
+  readonly lineId?: undefined;
+}
+
+/** What is chosen. */
+export type Selection = PieceSelection | LineSelection | GuideSelection;
+
+/** The tools that draw something new (FR-EDIT-06). */
+export type DrawTool = "polygon" | "rectangle" | "circle" | "curve" | "line";
+
+/** The tools that are built: choose and move, edit nodes, turn a piece, or draw. */
+export type EditorTool = "select" | "nodes" | "rotate" | DrawTool;
+
+/** Lines of every piece that can be left out of the view. */
+export type HideableLine = "cut" | "stitch";
 
 /** What the menus can ask of the canvas. */
 export interface CanvasHandle {

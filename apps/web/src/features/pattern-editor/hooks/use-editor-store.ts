@@ -1,84 +1,13 @@
 "use client";
 /** The editor's own store (Zustand): the document with its undo steps, what is chosen, and the drawing under a drag. */
-import {
-  createHistory,
-  type EditorCommand,
-  type EditorHistory,
-  execute,
-  redo,
-  type Snap,
-  undo,
-} from "@tafsila/pattern-document";
+import { createHistory, type EditorHistory, execute, isLocked, redo, undo } from "@tafsila/pattern-document";
 import type { LoneScenePiece } from "@tafsila/engine/viewer";
-import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
 import { create } from "zustand";
-import type { EditorAnswers, EditorCheck } from "@/shared/pattern-editor";
-import { keepSelection } from "../model/editor-state";
-import type { EditorTool, Selection } from "../model/types";
-
-/** What is shown while a node or a piece is dragged; the document changes once, when it is let go. */
-export interface EditorDraft {
-  /** The piece as it is now under the pointer. */
-  readonly piece: DocumentPiece;
-  /** What the moved node snapped to, if anything. */
-  readonly snap: Snap | null;
-}
-
-/** The data of the store. */
-interface EditorData {
-  /** Id of the stored document, or null before it is open. */
-  readonly documentId: string | null;
-  /** The document as it was opened; another one after a restore. */
-  readonly opened: PatternDocument | null;
-  /** The document with its undo and redo steps. */
-  readonly history: EditorHistory | null;
-  /** The finished drawing of each piece by id; it follows an edit a moment later. */
-  readonly drawings: Readonly<Record<string, LoneScenePiece>>;
-  /** The latest report. */
-  readonly check: EditorCheck | null;
-  /** What is chosen. */
-  readonly selection: Selection | null;
-  /** The tool in use. */
-  readonly tool: EditorTool;
-  /** Pieces that are not shown. */
-  readonly hidden: ReadonlySet<string>;
-  /** Whether a dragged node snaps. */
-  readonly isSnapOn: boolean;
-  /** Whether the grid is shown, and snapped to. */
-  readonly isGridOn: boolean;
-  /** The drag in progress. */
-  readonly draft: EditorDraft | null;
-}
-
-/** The store. */
-export interface EditorState extends EditorData {
-  /** Starts with a document, or goes on with another state of it. The tool, the grid and snapping stay as they are. */
-  readonly open: (documentId: string, doc: PatternDocument, answer: EditorAnswers["open"]) => void;
-  /** Forgets everything, when the screen closes. */
-  readonly reset: () => void;
-  /** Applies one edit and records it. */
-  readonly run: (command: EditorCommand) => void;
-  /** Goes back one edit. */
-  readonly undo: () => void;
-  /** Repeats an edit that was undone. */
-  readonly redo: () => void;
-  /** Chooses something, or nothing. */
-  readonly select: (selection: Selection | null) => void;
-  /** Changes the tool. */
-  readonly setTool: (tool: EditorTool) => void;
-  /** Shows or hides a piece; a hidden piece is no longer chosen. */
-  readonly toggleHidden: (pieceId: string) => void;
-  /** Switches snapping. */
-  readonly toggleSnap: () => void;
-  /** Switches the grid. */
-  readonly toggleGrid: () => void;
-  /** Shows a drag, or ends it. */
-  readonly setDraft: (draft: EditorDraft | null) => void;
-  /** Takes the finished drawing of a piece. */
-  readonly setDrawing: (piece: LoneScenePiece) => void;
-  /** Takes a report. */
-  readonly setCheck: (check: EditorCheck) => void;
-}
+import { keepSelection, wholeOf } from "../model/editor-state";
+import { emptySketch, isDrawTool, isShapeTool } from "../model/sketch";
+import type { EditorData, EditorNotice, EditorState } from "../model/store-types";
+import type { EditorTool } from "../model/types";
+import { sketchActions } from "./sketch-actions";
 
 /** The store before a document is open. */
 const EMPTY: EditorData = {
@@ -93,6 +22,14 @@ const EMPTY: EditorData = {
   isSnapOn: true,
   isGridOn: true,
   draft: null,
+  sketch: null,
+  activeLayerId: undefined,
+  isAutoClose: true,
+  isAngleStepOn: false,
+  areGuidesOn: true,
+  areGuidesLocked: false,
+  hiddenLines: new Set(),
+  notice: null,
 };
 
 /**
@@ -111,39 +48,91 @@ function stepHistory(
   return { history, draft: null, selection: keepSelection(history.present, state.selection) };
 }
 
+/**
+ * A set with one item added, or removed when it was there.
+ *
+ * @param items - The set.
+ * @param item - The item.
+ * @returns A new set.
+ */
+function toggled<T>(items: ReadonlySet<T>, item: T): ReadonlySet<T> {
+  const next = new Set(items);
+  if (!next.delete(item)) next.add(item);
+  return next;
+}
+
+/**
+ * The next notice.
+ *
+ * @param state - The state.
+ * @param key - What is refused.
+ * @returns The changed part.
+ */
+function refused(state: EditorData, key: EditorNotice["key"]): Partial<EditorData> {
+  return { notice: { id: (state.notice?.id ?? 0) + 1, key } };
+}
+
+/**
+ * The state with another tool. A node is only chosen in the node tool; its piece or line stays chosen.
+ *
+ * @param state - The state before.
+ * @param tool - The tool.
+ * @returns The changed part.
+ */
+function withTool({ selection }: EditorData, tool: EditorTool): Partial<EditorData> {
+  return {
+    tool,
+    sketch: isDrawTool(tool) ? emptySketch(tool) : null,
+    selection: tool !== "nodes" && selection?.nodeId ? wholeOf(selection) : selection,
+  };
+}
+
 /** The store hook. */
-export const useEditorStore = create<EditorState>((set) => ({
+export const useEditorStore = create<EditorState>((set, get) => ({
   ...EMPTY,
+  ...sketchActions(set, get),
   open: (documentId, doc, { pieces, report, scene }) =>
-    set({
+    set(({ tool }) => ({
       documentId,
       opened: doc,
       history: createHistory(doc),
-      drawings: Object.fromEntries(pieces.map((piece) => [piece.id, piece])),
+      drawings: Object.fromEntries(pieces.map((piece): [string, LoneScenePiece] => [piece.id, piece])),
       check: { report, scene },
       selection: null,
       hidden: new Set(),
       draft: null,
-    }),
+      sketch: isDrawTool(tool) ? emptySketch(tool) : null,
+      activeLayerId: undefined,
+    })),
   reset: () => set(EMPTY),
-  run: (command) => set((state) => stepHistory(state, (history) => execute(history, command))),
-  undo: () => set((state) => stepHistory(state, undo)),
+  run: (command) =>
+    set((state) => {
+      if (state.history && isLocked(state.history.present, command))
+        return { draft: null, ...refused(state, "locked") };
+      return stepHistory(state, (history) => execute(history, command));
+    }),
+  undo: () => {
+    const { sketch, stepBack } = get();
+    if (sketch && sketch.points.length > 0) stepBack();
+    else set((state) => stepHistory(state, undo));
+  },
   redo: () => set((state) => stepHistory(state, redo)),
   select: (selection) => set({ selection }),
-  setTool: (tool) =>
-    set(({ selection }) => ({
-      tool,
-      // A node is only chosen in the node tool; its piece stays chosen.
-      selection: tool === "select" && selection?.nodeId ? { pieceId: selection.pieceId } : selection,
-    })),
+  setTool: (tool) => {
+    const { sketch, finishSketch } = get();
+    // A line with two points is work done, so it stays; one point or half a rectangle is not.
+    if (sketch && sketch.points.length > 1 && !isShapeTool(sketch.tool)) finishSketch("open");
+    set((state) => withTool(state, tool));
+  },
   toggleHidden: (pieceId) =>
     set(({ hidden, selection }) => {
-      const next = new Set(hidden);
-      if (!next.delete(pieceId)) next.add(pieceId);
+      const next = toggled(hidden, pieceId);
       return { hidden: next, selection: next.has(selection?.pieceId ?? "") ? null : selection };
     }),
-  toggleSnap: () => set(({ isSnapOn }) => ({ isSnapOn: !isSnapOn })),
-  toggleGrid: () => set(({ isGridOn }) => ({ isGridOn: !isGridOn })),
+  toggleLine: (line) => set(({ hiddenLines }) => ({ hiddenLines: toggled(hiddenLines, line) })),
+  toggle: (key) => set((state) => ({ [key]: !state[key] })),
+  setActiveLayer: (activeLayerId) => set({ activeLayerId }),
+  refuse: (key) => set((state) => refused(state, key)),
   setDraft: (draft) => set({ draft }),
   setDrawing: (piece) => set(({ drawings }) => ({ drawings: { ...drawings, [piece.id]: piece } })),
   setCheck: (check) => set({ check }),

@@ -6,8 +6,9 @@ import { clientApiError } from "@/shared/api";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import type { EditorClient } from "@/shared/pattern-editor";
-import { hasSameLines, shownPieces } from "../model/editor-state";
-import { useEditorStore, type EditorState } from "./use-editor-store";
+import { hasSameDrawing } from "../model/editor-state";
+import type { EditorState } from "../model/store-types";
+import { useEditorStore } from "./use-editor-store";
 
 /**
  * Asks for each piece whose lines changed since it was last asked for; during a drag that is the piece under the
@@ -25,10 +26,10 @@ function pieceFollower(run: EditorClient["run"]): (state: EditorState) => void {
       askedFor = opened;
       asked = new Map(opened.pieces.map((piece) => [piece.id, piece]));
     }
-    for (const piece of shownPieces(history.present, draft)) {
-      if (hasSameLines(asked.get(piece.id)!, piece)) continue;
+    for (const piece of (draft?.doc ?? history.present).pieces) {
+      if (hasSameDrawing(asked.get(piece.id), piece)) continue;
       asked.set(piece.id, piece);
-      void run("finish", { doc: { ...history.present, pieces: [piece] } }).then((outcome) => {
+      void run("finish", { doc: { ...history.present, pieces: [piece], lines: [] } }).then((outcome) => {
         if ("ok" in outcome && outcome.ok) setDrawing(outcome.answer.piece);
       });
     }

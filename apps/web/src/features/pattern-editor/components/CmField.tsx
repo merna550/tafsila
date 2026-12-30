@@ -1,9 +1,9 @@
 "use client";
-/** A length field of the property panel: Enter or leaving the field applies it, Escape puts the old value back. */
-import { FormField, Input } from "@tafsila/ui";
-import { useState, type KeyboardEvent, type ReactElement } from "react";
-import { cmText } from "../model/cm-text";
+/** A length field of the property panel, in centimetres. */
+import type { ReactElement } from "react";
 import { parseCm } from "../model/cm-input";
+import { cmText } from "../model/cm-text";
+import { CommitField, type ReadText } from "./CommitField";
 
 /** Props of {@link CmField}. */
 interface CmFieldProps {
@@ -22,7 +22,7 @@ interface CmFieldProps {
 }
 
 /**
- * Renders the field. While nobody types it follows the drawing.
+ * Renders the field.
  *
  * @param props - Label, value and the limits.
  * @returns The field.
@@ -35,50 +35,26 @@ export function CmField({
   range,
   testId,
 }: Readonly<CmFieldProps>): ReactElement {
-  const shown = cmText(mm);
-  const [text, setText] = useState<string | null>(null);
-  const typed = text === null ? null : parseCm(text);
   /**
-   * Says what is wrong with the text.
+   * Reads what was typed.
    *
-   * @returns The error, or undefined.
+   * @param text - The text.
+   * @returns The length in mm, or what is wrong.
    */
-  function errorOf(): string | undefined {
-    if (text === null) return undefined;
-    if (typed === null) return invalidText;
-    return range && (typed < range.min || typed > range.max) ? range.text : undefined;
-  }
-  const error = errorOf();
-  /** Applies a good text; a wrong one stays with its message. */
-  function commit(): void {
-    if (text === null || error !== undefined || typed === null) return;
-    if (text !== shown) onChange(typed);
-    setText(null);
-  }
-  /**
-   * Enter applies and Escape cancels.
-   *
-   * @param e - The key event.
-   */
-  function onKeyDown(e: KeyboardEvent): void {
-    if (e.key === "Enter") commit();
-    if (e.key === "Escape") setText(null);
+  function read(text: string): ReadText<number> {
+    const typed = parseCm(text);
+    if (typed === null) return { error: invalidText };
+    return range && (typed < range.min || typed > range.max) ? { error: range.text } : { value: typed };
   }
   return (
-    <FormField label={label} error={error}>
-      {(control) => (
-        <Input
-          {...control}
-          dir="ltr"
-          inputMode="decimal"
-          autoComplete="off"
-          value={text ?? shown}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={commit}
-          onKeyDown={onKeyDown}
-          data-testid={testId}
-        />
-      )}
-    </FormField>
+    <CommitField
+      label={label}
+      shown={cmText(mm)}
+      read={read}
+      onCommit={onChange}
+      dir="ltr"
+      inputMode="decimal"
+      testId={testId}
+    />
   );
 }

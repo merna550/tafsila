@@ -150,11 +150,11 @@ test("names the coming tools and keeps the look", async ({ page }, testInfo) => 
   const { locale, t } = projectLocale(testInfo);
   await openEditor(page, locale);
   const soon = page.getByRole("button", {
-    name: t.patternEditor.soon.replace("{name}", t.patternEditor.tools.rotate),
+    name: t.patternEditor.soon.replace("{name}", t.patternEditor.tools.dart),
   });
   await expect(soon).toHaveAttribute("aria-disabled", "true");
   await soon.focus();
-  await expect(page.getByRole("tooltip")).toContainText(t.patternEditor.tools.rotate);
+  await expect(page.getByRole("tooltip")).toContainText(t.patternEditor.tools.dart);
   await page.getByRole("button", { name: t.patternEditor.theme.light }).click();
   await page.reload();
   await expect(page.getByTestId("pattern-editor")).toHaveAttribute("data-editor-theme", "light");

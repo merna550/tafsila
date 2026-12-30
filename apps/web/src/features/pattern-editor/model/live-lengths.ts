@@ -1,8 +1,8 @@
 /** The lengths shown beside the lines while a node is moved, and beside the chosen edge. */
-import { nodesToPath, pieceToCanvas, sideLengthMm } from "@tafsila/pattern-document";
+import { nodesToOpenPath, nodesToPath, pieceToCanvas, sideLengthMm } from "@tafsila/pattern-document";
 import type { LoneScenePiece } from "@tafsila/engine/viewer";
-import type { DocumentPiece, Point, Segment } from "@tafsila/schemas";
-import type { Selection } from "./types";
+import type { DocumentNode, DocumentPiece, Point, Segment } from "@tafsila/schemas";
+import type { NodeHolder } from "./node-holder";
 
 /** A length with its place. */
 export interface LiveLength {
@@ -36,34 +36,45 @@ function sideMiddle(side: Segment): Point {
 }
 
 /**
- * The lengths to show: the two sides at the chosen node, or the chosen edge.
+ * The length of the chosen edge.
  *
  * @param piece - The chosen piece as it is now.
  * @param drawing - Its finished drawing.
- * @param selection - What is chosen.
- * @returns Zero, one or two lengths.
+ * @param edgeId - The edge.
+ * @returns The length, or none while the drawing does not have the edge yet.
  */
-export function liveLengths(
-  piece: DocumentPiece,
-  drawing: LoneScenePiece,
-  { nodeId, edgeId }: Selection,
-): LiveLength[] {
-  if (edgeId !== undefined) {
-    const edge = drawing.edges.find((e) => e.id === edgeId);
-    const middle = drawing.edgeMiddles[edgeId];
-    if (!edge || !middle) return [];
-    return [{ key: edgeId, at: pieceToCanvas(piece.placement, middle), mm: edge.lengthMm }];
-  }
-  const index = piece.nodes.findIndex((n) => n.id === nodeId);
+export function edgeLength(piece: DocumentPiece, drawing: LoneScenePiece, edgeId: string): LiveLength[] {
+  const edge = drawing.edges.find((e) => e.id === edgeId);
+  const middle = drawing.edgeMiddles[edgeId];
+  if (!edge || !middle) return [];
+  return [{ key: edgeId, at: pieceToCanvas(piece.placement, middle), mm: edge.lengthMm }];
+}
+
+/**
+ * The lengths of the sides at the chosen node: two, or one at the end of an open line.
+ *
+ * @param holder - The chosen piece or line as it is now.
+ * @param nodeId - The node.
+ * @returns The lengths.
+ */
+export function sideLengths({ nodes, placement, shape }: NodeHolder, nodeId: string): LiveLength[] {
+  const index = nodes.findIndex((n) => n.id === nodeId);
   if (index < 0) return [];
-  const count = piece.nodes.length;
-  const sides = nodesToPath(piece.nodes);
-  return [(index + count - 1) % count, index].map((i) => {
-    const side = sides[i]!;
-    return {
-      key: piece.nodes[i]!.id,
-      at: pieceToCanvas(piece.placement, sideMiddle(side)),
-      mm: sideLengthMm(side),
-    };
+  const sides = shape === "closed" ? nodesToPath(nodes) : nodesToOpenPath(nodes);
+  const before = shape === "closed" ? (index + nodes.length - 1) % nodes.length : index - 1;
+  return [before, index].flatMap((i) => {
+    const side = sides[i];
+    if (!side) return [];
+    return [{ key: nodes[i]!.id, at: pieceToCanvas(placement, sideMiddle(side)), mm: sideLengthMm(side) }];
   });
+}
+
+/**
+ * The length of an open line.
+ *
+ * @param nodes - Its nodes.
+ * @returns The length in mm.
+ */
+export function lineLengthMm(nodes: readonly DocumentNode[]): number {
+  return nodesToOpenPath(nodes).reduce((sum, side) => sum + sideLengthMm(side), 0);
 }

@@ -1,17 +1,17 @@
 "use client";
 /** The chosen node: corner or smooth, and its place on the canvas (FR-EDIT-01). */
 import { canvasToPiece, pieceToCanvas, type EditorCommand } from "@tafsila/pattern-document";
-import type { DocumentPiece } from "@tafsila/schemas";
 import { SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import type { NodeHolder } from "../model/node-holder";
 import { CmField } from "./CmField";
 import { PropertyGroup } from "./PropertyRow";
 
 /** Props of {@link NodeProperties}. */
 interface NodePropertiesProps {
-  /** The chosen piece. */
-  readonly piece: DocumentPiece;
+  /** The chosen piece or line. */
+  readonly holder: NodeHolder;
   /** The chosen node. */
   readonly nodeId: string | undefined;
   /** Runs an edit. */
@@ -22,20 +22,20 @@ interface NodePropertiesProps {
  * Renders the group; without a node it says how to choose one. The place is read against the rulers, so it is on the
  * canvas and not in the piece.
  *
- * @param props - The piece and the node.
+ * @param props - The piece or line and the node.
  * @returns The group.
  */
-export function NodeProperties({ piece, nodeId, run }: Readonly<NodePropertiesProps>): ReactElement {
+export function NodeProperties({ holder, nodeId, run }: Readonly<NodePropertiesProps>): ReactElement {
   const t = useTranslations("patternEditor.properties");
-  const node = piece.nodes.find((n) => n.id === nodeId);
+  const node = holder.nodes.find((n) => n.id === nodeId);
   if (!node)
     return (
       <PropertyGroup title={t("node")}>
         <p className="text-sm text-muted">{t("nodeHint")}</p>
       </PropertyGroup>
     );
-  const target = { pieceId: piece.id, nodeId: node.id };
-  const place = pieceToCanvas(piece.placement, node.at);
+  const target = { ...holder.target, nodeId: node.id };
+  const place = pieceToCanvas(holder.placement, node.at);
   const canBeSmooth = node.in !== undefined && node.out !== undefined;
   /**
    * Moves the node along one axis.
@@ -48,7 +48,7 @@ export function NodeProperties({ piece, nodeId, run }: Readonly<NodePropertiesPr
     (mm: number): void =>
       run({
         type: "move-node",
-        payload: { ...target, to: canvasToPiece(piece.placement, { ...place, [axis]: mm }) },
+        payload: { ...target, to: canvasToPiece(holder.placement, { ...place, [axis]: mm }) },
       });
   return (
     <PropertyGroup title={t("node")}>

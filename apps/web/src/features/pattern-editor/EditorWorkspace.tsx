@@ -1,13 +1,14 @@
 "use client";
 /** The open editor: bars, tools, panels, canvas and dialogs around one document, on a wide screen or a phone (issue #550). */
-import type { PatternDocument } from "@tafsila/schemas";
-import { useLocale, useTranslations } from "next-intl";
-import { useMemo, type ReactElement } from "react";
-import { documentExportSource, ExportDialog, type ExportSource } from "@/features/pattern-export";
-import { DIRECTION, type AppLocale } from "@/shared/i18n";
+import { freeId } from "@tafsila/pattern-document";
+import type { DocumentGuide, PatternDocument } from "@tafsila/schemas";
+import { useTranslations } from "next-intl";
+import type { ReactElement } from "react";
+import type { ExportSource } from "@/features/pattern-export";
 import type { DocumentStorage } from "./model/document-storage";
 import { useDownloadCopy } from "./hooks/use-download-copy";
 import { useEditorKeys } from "./hooks/use-editor-keys";
+import { useEditorNotice } from "./hooks/use-editor-notice";
 import { useFirstEditNotice } from "./hooks/use-first-edit-notice";
 import { useIsWide } from "./hooks/use-is-wide";
 import { useSteady } from "./hooks/use-steady";
@@ -21,10 +22,13 @@ import type { VariableRow } from "./model/variables";
 import { EditorCanvas } from "./EditorCanvas";
 import { EditorPanel, PhoneControls, PhoneTop } from "./EditorPhone";
 import { ConflictDialog } from "./components/ConflictDialog";
+import { DrawBar } from "./components/DrawBar";
 import { LeaveDialog, ProblemsSheet, ShortcutsDialog } from "./components/EditorDialogs";
+import { EditorExportDialog } from "./components/EditorExportDialog";
 import { EditorMenuBar } from "./components/EditorMenuBar";
 import { EditorStatusBar } from "./components/EditorStatusBar";
 import { EditorToolbar } from "./components/EditorToolbar";
+import { GuideDialog } from "./components/GuideDialog";
 import { SaveNotice } from "./components/SaveStatus";
 import { VersionsSheet } from "./components/VersionsSheet";
 
@@ -75,7 +79,7 @@ function EditorControls({
 }: Readonly<EditorControlsProps>): ReactElement {
   const history = useHistoryControls();
   const menus = useEditorMenus(actions, theme);
-  const { tool, setTool, isSnapOn, toggleSnap, isGridOn, toggleGrid } = useEditorStore();
+  const { tool, setTool, isSnapOn, isGridOn, toggle } = useEditorStore();
   return (
     <>
       <EditorMenuBar
@@ -91,7 +95,7 @@ function EditorControls({
         theme={theme}
         onTheme={actions.setTheme}
       />
-      <EditorToolbar {...{ tool, setTool, isSnapOn, toggleSnap, isGridOn, toggleGrid }} />
+      <EditorToolbar {...{ tool, setTool, isSnapOn, isGridOn, toggle }} />
     </>
   );
 }
@@ -125,7 +129,9 @@ function EditorBody({
   onDownload,
 }: Readonly<EditorBodyProps>): ReactElement {
   const onKey = useEditorKeys(actions);
-  const isDragging = useEditorStore((state) => state.draft !== null);
+  const isDragging = useEditorStore(
+    (state) => state.draft !== null || (state.sketch?.points.length ?? 0) > 0,
+  );
   // The line moves the canvas, so it neither comes nor goes under a drag.
   const problem = useSteady(storage.problem, isDragging);
   const isConflict = useSteady(storage.status === "conflict", isDragging);
@@ -145,6 +151,7 @@ function EditorBody({
           onDownload={onDownload}
           onSettle={() => conflictState.onOpenChange(true)}
         />
+        <DrawBar />
         <EditorCanvas ref={canvas} doc={doc} hasRulers={isWide} onKey={onKey} />
       </main>
       {isWide ? (
@@ -157,6 +164,20 @@ function EditorBody({
 }
 
 /**
+ * Adds a guide with its own id, chooses it and makes sure that guides are shown.
+ *
+ * @param guide - Its direction and place.
+ */
+function addGuide(guide: Omit<DocumentGuide, "id">): void {
+  const { history, areGuidesOn, toggle, run, select } = useEditorStore.getState();
+  if (!history) return;
+  if (!areGuidesOn) toggle("areGuidesOn");
+  const id = freeId("guide", new Set(history.present.guides.map((other) => other.id)));
+  run({ type: "add-guide", payload: { guide: { ...guide, id } } });
+  select({ guideId: id });
+}
+
+/**
  * Renders the workspace.
  *
  * @param props - The document, its version and the look.
@@ -165,20 +186,16 @@ function EditorBody({
 export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactElement {
   const { doc, source, storage, variables } = props;
   const t = useTranslations("patternEditor");
-  const dir = DIRECTION[useLocale() as AppLocale];
   const isWide = useIsWide();
   const { dialogState, leave, reveal, ...workspace } = useWorkspace(props);
   const { actions, canvas, variablesRef } = workspace;
   useFirstEditNotice(doc);
+  useEditorNotice();
   const pieceId = useEditorStore((state) => state.selection?.pieceId);
   const check = useEditorStore((state) => state.check);
   const problems = (check?.report.checks ?? []).filter(({ status }) => status !== "pass").length;
   const { title, versionNo } = source.meta;
   const onDownload = useDownloadCopy(title, versionNo);
-  const exportSource = useMemo(
-    () => documentExportSource(source, doc, t("editedTitle", { title })),
-    [source, doc, t, title],
-  );
   const bar = { title: t("title", { title, n: versionNo }), isEdited: isEditedByHand(doc), actions, storage };
   const [theme] = props.look;
   return (
@@ -201,7 +218,8 @@ export function EditorWorkspace(props: Readonly<EditorWorkspaceProps>): ReactEle
       ) : (
         <PhoneControls {...{ doc, variables, variablesRef, canvas, actions, theme, dialogState }} />
       )}
-      <ExportDialog {...dialogState("export")} source={exportSource} dir={dir} />
+      <EditorExportDialog {...dialogState("export")} source={source} doc={doc} />
+      <GuideDialog {...dialogState("guide")} onAdd={addGuide} />
       <ProblemsSheet {...dialogState("problems")} check={check} onReveal={reveal} />
       <ShortcutsDialog {...dialogState("shortcuts")} />
       <VersionsSheet {...dialogState("versions")} storage={storage} isWide={isWide} />

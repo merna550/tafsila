@@ -13,6 +13,10 @@ import { ExportProgress } from "./ExportProgress";
 export interface ExportDialogBodyProps {
   /** Where the export is. */
   readonly state: ExportState;
+  /** What to know before the export. */
+  readonly notes: ReactNode;
+  /** False when there is nothing to export. */
+  readonly canExport: boolean;
   /** The chosen kind. */
   readonly kind: ExportKind;
   /** Called when another kind is chosen. */
@@ -193,6 +197,7 @@ function panelFor(
   return {
     content: (
       <>
+        {props.notes}
         <ExportOptionList value={props.kind} onChange={props.onKindChange} disabled={false} />
         <ExportInstructions kind={props.kind} />
       </>
@@ -202,7 +207,7 @@ function panelFor(
         <Button variant="secondary" onClick={props.onClose}>
           {t("cancel")}
         </Button>
-        <Button onClick={props.onStart} data-testid="export-start">
+        <Button onClick={props.onStart} disabled={!props.canExport} data-testid="export-start">
           {t("export")}
         </Button>
       </>

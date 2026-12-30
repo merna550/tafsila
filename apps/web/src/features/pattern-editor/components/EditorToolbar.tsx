@@ -16,12 +16,10 @@ export interface EditorToolbarProps {
   readonly setTool: (tool: EditorTool) => void;
   /** Whether a moved node snaps. */
   readonly isSnapOn: boolean;
-  /** Turns snapping on or off. */
-  readonly toggleSnap: () => void;
   /** Whether the grid shows. */
   readonly isGridOn: boolean;
-  /** Shows or hides the grid. */
-  readonly toggleGrid: () => void;
+  /** Turns one of both on or off. */
+  readonly toggle: (key: "isSnapOn" | "isGridOn") => void;
 }
 
 /**
@@ -54,7 +52,7 @@ function ToolButton({
       </Tooltip>
     );
   const isOn = tool === entry.tool;
-  const hint = t("withKey", { name, key: entry.shortcut ?? "" });
+  const hint = entry.shortcut ? t("withKey", { name, key: entry.shortcut }) : name;
   return (
     <Tooltip content={hint} dir={dir}>
       <IconButton
@@ -81,18 +79,17 @@ function ToolButton({
 function ViewSwitches({
   isSnapOn,
   isGridOn,
-  toggleSnap,
-  toggleGrid,
+  toggle,
 }: Readonly<Omit<EditorToolbarProps, "tool" | "setTool">>): ReactElement {
   const t = useTranslations("patternEditor");
   const dir = DIRECTION[useLocale() as AppLocale];
   const solid = t("soon", { name: t("mode.solid") });
   return (
     <div className="ms-auto flex shrink-0 items-center gap-1.5 ps-3">
-      <Chip selected={isSnapOn} onClick={toggleSnap} data-testid="toggle-snap">
+      <Chip selected={isSnapOn} onClick={() => toggle("isSnapOn")} data-testid="toggle-snap">
         {t("snapToggle")}
       </Chip>
-      <Chip selected={isGridOn} onClick={toggleGrid} data-testid="toggle-grid">
+      <Chip selected={isGridOn} onClick={() => toggle("isGridOn")} data-testid="toggle-grid">
         {t("gridToggle")}
       </Chip>
       <div role="group" aria-label={t("mode.label")} className="flex items-center gap-1.5">

@@ -34,9 +34,15 @@ export const TOOL_GROUPS: readonly (readonly ToolEntry[])[] = [
   [
     { key: "select", shortcut: "V", tool: "select" },
     { key: "nodes", shortcut: "A", tool: "nodes" },
-    { key: "rotate" },
+    { key: "rotate", tool: "rotate" },
   ],
-  [{ key: "polygon" }, { key: "rectangle" }, { key: "circle" }, { key: "curve" }, { key: "line" }],
+  [
+    { key: "polygon", shortcut: "P", tool: "polygon" },
+    { key: "rectangle", tool: "rectangle" },
+    { key: "circle", tool: "circle" },
+    { key: "curve", shortcut: "B", tool: "curve" },
+    { key: "line", shortcut: "L", tool: "line" },
+  ],
   [
     { key: "dart" },
     { key: "allowance" },
@@ -47,3 +53,9 @@ export const TOOL_GROUPS: readonly (readonly ToolEntry[])[] = [
   ],
   [{ key: "measure" }],
 ];
+
+/** The tools the phone keeps in the sheet of its "Draw" button: turning a piece, and everything that draws. */
+export const PHONE_DRAW_TOOLS = TOOL_GROUPS.flat().filter(
+  (entry): entry is ToolEntry & { readonly tool: EditorTool } =>
+    entry.tool !== undefined && entry.tool !== "select" && entry.tool !== "nodes",
+);

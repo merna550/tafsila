@@ -1,12 +1,13 @@
 "use client";
-/** The nodes and handles of the chosen piece, in screen pixels so they stay the same size at any zoom (issue #550). */
+/** The nodes and handles of the chosen piece or line, in screen pixels so they stay the same size at any zoom (issue #550). */
 import { pieceToCanvas } from "@tafsila/pattern-document";
-import type { DocumentNode, DocumentPiece } from "@tafsila/schemas";
+import type { DocumentNode } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { Viewport } from "@/shared/viewport";
 import { cmText } from "../../model/cm-text";
 import { toScreen } from "../../model/hit-test";
+import type { NodeHolder } from "../../model/node-holder";
 
 /** Side of a corner node, in pixels. */
 const NODE_PX = 9;
@@ -18,8 +19,8 @@ const TOUCH_CLASSES = "pointer-coarse:scale-150";
 
 /** Props of {@link NodeLayer}. */
 interface NodeLayerProps {
-  /** The chosen piece as it is now. */
-  readonly piece: DocumentPiece;
+  /** The chosen piece or line as it is now. */
+  readonly holder: NodeHolder;
   /** The chosen node. */
   readonly nodeId: string | undefined;
   /** The view. */
@@ -34,23 +35,23 @@ interface NodeLayerProps {
  * The two handles of a node, each with the line to it.
  *
  * @param props - Component props.
- * @param props.piece - The piece.
+ * @param props.placement - Where the piece or line lies.
  * @param props.node - The node.
  * @param props.viewport - The view.
  * @returns The handles that exist.
  */
 function HandleLayer({
-  piece,
+  placement,
   node,
   viewport,
-}: Readonly<{ piece: DocumentPiece; node: DocumentNode; viewport: Viewport }>): ReactElement {
-  const from = toScreen(viewport, pieceToCanvas(piece.placement, node.at));
+}: Readonly<Pick<NodeHolder, "placement"> & { node: DocumentNode; viewport: Viewport }>): ReactElement {
+  const from = toScreen(viewport, pieceToCanvas(placement, node.at));
   return (
     <g className="stroke-primary">
       {(["in", "out"] as const).map((side) => {
         const place = node[side];
         if (!place) return null;
-        const to = toScreen(viewport, pieceToCanvas(piece.placement, place));
+        const to = toScreen(viewport, pieceToCanvas(placement, place));
         return (
           <g key={side} data-handle={side}>
             <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} strokeWidth={1.2} />
@@ -99,19 +100,19 @@ function NodeSign({
  * @returns The layer.
  */
 export function NodeLayer({
-  piece,
+  holder: { nodes, placement },
   nodeId,
   viewport,
   isActive,
   onFocusNode,
 }: Readonly<NodeLayerProps>): ReactElement {
   const t = useTranslations("patternEditor.canvas");
-  const selected = piece.nodes.find((node) => node.id === nodeId);
+  const selected = nodes.find((node) => node.id === nodeId);
   return (
     <g data-testid="editor-nodes">
-      {selected ? <HandleLayer piece={piece} node={selected} viewport={viewport} /> : null}
-      {piece.nodes.map((node, i) => {
-        const place = pieceToCanvas(piece.placement, node.at);
+      {selected ? <HandleLayer placement={placement} node={selected} viewport={viewport} /> : null}
+      {nodes.map((node, i) => {
+        const place = pieceToCanvas(placement, node.at);
         const { x, y } = toScreen(viewport, place);
         const sign = <NodeSign isRound={node.type !== "corner"} isSelected={node.id === nodeId} />;
         const shared = { transform: `translate(${x} ${y})`, "data-node-id": node.id };
@@ -130,7 +131,7 @@ export function NodeLayer({
             aria-pressed={node.id === nodeId}
             aria-label={t("node", {
               index: i + 1,
-              total: piece.nodes.length,
+              total: nodes.length,
               x: cmText(place.x),
               y: cmText(place.y),
             })}

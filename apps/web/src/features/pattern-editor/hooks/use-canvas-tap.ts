@@ -5,16 +5,22 @@ import { useCallback, type RefObject } from "react";
 import type { PxPoint, TapHandler, Viewport } from "@/shared/viewport";
 import { newNodeId } from "../model/editor-state";
 import { hitNode, hitRadiusPx, toCanvas } from "../model/hit-test";
-import { edgeIdAt, pieceIdAt } from "../model/press-target";
+import { holderOf, selectionOf } from "../model/node-holder";
+import { edgeIdAt, guideIdAt, lineIdAt, pieceIdAt } from "../model/press-target";
 import { useEditorStore } from "./use-editor-store";
 
 /**
- * Chooses the piece that is under a tap, or its edge when the piece was chosen before; empty canvas chooses nothing.
+ * Chooses the guide, line or piece that is under a tap, or an edge of the piece that was chosen before; empty canvas
+ * chooses nothing.
  *
  * @param target - The element under the tap.
+ * @returns Nothing.
  */
 function chooseAt(target: EventTarget | null): void {
   const { selection, select } = useEditorStore.getState();
+  const [guideId, lineId] = [guideIdAt(target), lineIdAt(target)];
+  if (guideId !== undefined) return select({ guideId });
+  if (lineId !== undefined) return select({ lineId });
   const pieceId = pieceIdAt(target);
   const edgeId = edgeIdAt(target);
   if (pieceId === undefined) select(null);
@@ -35,12 +41,10 @@ export function useCanvasTap(viewport: RefObject<Viewport>): {
   const onTap = useCallback<TapHandler>(
     (target, at, pointerType) => {
       const { history, selection, tool, select } = useEditorStore.getState();
-      const piece = history?.present.pieces.find((p) => p.id === selection?.pieceId);
-      const press = { at, pointerType };
+      const holder = history && tool === "nodes" ? holderOf(history.present, selection) : null;
       // A handle belongs to the chosen node, so a tap on it changes nothing.
-      const hit =
-        tool === "nodes" && piece ? hitNode(piece, selection?.nodeId, viewport.current, press) : null;
-      if (piece && hit) select({ pieceId: piece.id, nodeId: hit.node.id });
+      const hit = holder && hitNode(holder, selection?.nodeId, viewport.current, { at, pointerType });
+      if (holder && hit) select(selectionOf(holder.target, hit.node.id));
       else chooseAt(target);
     },
     [viewport],
@@ -48,15 +52,16 @@ export function useCanvasTap(viewport: RefObject<Viewport>): {
   const insertAt = useCallback(
     (at: PxPoint): void => {
       const { history, selection, tool, run, select } = useEditorStore.getState();
-      const piece = history?.present.pieces.find((p) => p.id === selection?.pieceId);
-      if (tool !== "nodes" || !piece) return;
+      const holder = history && tool === "nodes" ? holderOf(history.present, selection) : null;
+      if (!holder) return;
       const vp = viewport.current;
-      if (hitNode(piece, undefined, vp, { at, pointerType: "mouse" })) return;
-      const { distanceMm, ...place } = nearestSide(piece, canvasToPiece(piece.placement, toCanvas(vp, at)));
+      if (hitNode(holder, undefined, vp, { at, pointerType: "mouse" })) return;
+      const own = canvasToPiece(holder.placement, toCanvas(vp, at));
+      const { distanceMm, ...place } = nearestSide(holder, own, holder.shape);
       if (distanceMm * vp.zoom > hitRadiusPx("mouse")) return;
-      const newId = newNodeId(piece);
-      run({ type: "insert-node", payload: { pieceId: piece.id, ...place, newId } });
-      select({ pieceId: piece.id, nodeId: newId });
+      const newId = newNodeId(holder);
+      run({ type: "insert-node", payload: { ...holder.target, ...place, newId } });
+      if (useEditorStore.getState().history !== history) select(selectionOf(holder.target, newId));
     },
     [viewport],
   );

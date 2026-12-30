@@ -9,7 +9,6 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   "edit.redo",
   "view.in",
   "view.out",
-  "pattern.new",
   "measurements.show",
   "help.keys",
 ]);

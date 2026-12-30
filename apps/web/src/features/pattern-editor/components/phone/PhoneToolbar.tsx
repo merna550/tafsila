@@ -1,9 +1,10 @@
 "use client";
-/** The five tools under the canvas on a phone (board `EditorMobile`, issue #550). */
+/** The six tools under the canvas on a phone (board `EditorMobile`; drawing is added by issue #552). */
 import { Button, MoreIcon } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import type { EditorTool } from "../../model/types";
+import { PHONE_DRAW_TOOLS } from "../../model/tools";
 import { LayersIcon, ToolIcon } from "../tool-icons";
 
 /** Room a notice leaves for the toolbar. */
@@ -15,6 +16,8 @@ interface PhoneToolbarProps {
   readonly tool: EditorTool;
   /** Changes the tool. */
   readonly onTool: (tool: EditorTool) => void;
+  /** Opens the drawing tools. */
+  readonly onDraw: () => void;
   /** Says that measuring is coming. */
   readonly onMeasure: () => void;
   /** Opens the pieces and layers. */
@@ -40,13 +43,34 @@ function BarButton({
   return (
     <Button
       variant={isOn ? "secondary" : "text"}
-      className={`min-h-12! min-w-12 flex-1 flex-col gap-0.5! px-1! text-xs! ${isOn ? "" : "text-muted!"}`}
+      className={`min-h-12! min-w-0 flex-1 flex-col gap-0.5! px-1! text-xs! ${isOn ? "" : "text-muted!"}`}
       {...rest}
     >
       {icon}
       {name}
     </Button>
   );
+}
+
+/**
+ * A button that opens a sheet.
+ *
+ * @param props - The props of {@link BarButton}.
+ * @returns The button.
+ */
+function SheetButton(props: Readonly<ComponentProps<typeof BarButton>>): ReactElement {
+  return <BarButton aria-haspopup="dialog" {...props} />;
+}
+
+/** Leaves room for the toolbar under the notices while it is on screen. */
+function useToastInset(): void {
+  useEffect(() => {
+    const { style } = document.body;
+    style.setProperty("--toast-inset", TOAST_INSET);
+    return () => {
+      style.removeProperty("--toast-inset");
+    };
+  }, []);
 }
 
 /**
@@ -58,18 +82,14 @@ function BarButton({
 export function PhoneToolbar({
   tool,
   onTool,
+  onDraw,
   onMeasure,
   onLayers,
   onMore,
 }: Readonly<PhoneToolbarProps>): ReactElement {
   const t = useTranslations("patternEditor");
-  useEffect(() => {
-    const { style } = document.body;
-    style.setProperty("--toast-inset", TOAST_INSET);
-    return () => {
-      style.removeProperty("--toast-inset");
-    };
-  }, []);
+  const drawTool = PHONE_DRAW_TOOLS.find((entry) => entry.tool === tool);
+  useToastInset();
   return (
     <div
       role="group"
@@ -88,6 +108,13 @@ export function PhoneToolbar({
           data-testid={`tool-${key}`}
         />
       ))}
+      <SheetButton
+        icon={<ToolIcon name={drawTool?.key ?? "polygon"} />}
+        name={t("phone.draw")}
+        isOn={drawTool !== undefined}
+        onClick={onDraw}
+        data-testid="tool-draw"
+      />
       <BarButton
         icon={<ToolIcon name="measure" />}
         name={t("tools.measure")}
@@ -96,17 +123,15 @@ export function PhoneToolbar({
         onClick={onMeasure}
         data-testid="tool-measure"
       />
-      <BarButton
+      <SheetButton
         icon={<LayersIcon />}
         name={t("phone.layers")}
-        aria-haspopup="dialog"
         onClick={onLayers}
         data-testid="tool-layers"
       />
-      <BarButton
+      <SheetButton
         icon={<MoreIcon className="size-5" />}
         name={t("phone.more")}
-        aria-haspopup="dialog"
         onClick={onMore}
         data-testid="tool-more"
       />

@@ -1,7 +1,7 @@
 "use client";
 /** Hook with the keyboard of the editor: tools, undo and saving work everywhere, moving and deleting on the canvas. */
 import { useCallback, useEffect, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { nudgeCommand } from "../model/editor-state";
+import { nudgeCommand, wholeOf } from "../model/editor-state";
 import { ownsKeys, shortcutOf, type ShortcutAction } from "../model/shortcuts";
 import { useEditorStore } from "./use-editor-store";
 import type { MenuActions } from "./use-editor-menus";
@@ -32,7 +32,7 @@ function letGo(): boolean {
   const { selection, select } = useEditorStore.getState();
   if (!selection) return false;
   const isPart = selection.nodeId !== undefined || selection.edgeId !== undefined;
-  select(isPart ? { pieceId: selection.pieceId } : null);
+  select(isPart ? wholeOf(selection) : null);
   return true;
 }
 
@@ -40,17 +40,13 @@ function letGo(): boolean {
  * Runs an action that needs the canvas.
  *
  * @param action - The action.
- * @param removeNode - Removes the chosen node.
+ * @param removeChosen - Removes what is chosen.
  * @returns False when nothing is chosen, so the key can move the view.
  */
-function runOnCanvas(action: ShortcutAction, removeNode: () => void): boolean {
+function runOnCanvas(action: ShortcutAction, removeChosen: () => boolean): boolean {
   const { history, selection, run } = useEditorStore.getState();
   if (action.type === "escape") return letGo();
-  if (action.type === "delete") {
-    if (!selection?.nodeId) return false;
-    removeNode();
-    return true;
-  }
+  if (action.type === "delete") return removeChosen();
   if (action.type !== "nudge" || !history) return false;
   const command = nudgeCommand(history.present, selection, { x: action.dx, y: action.dy });
   if (command) run(command);
@@ -64,9 +60,9 @@ function runOnCanvas(action: ShortcutAction, removeNode: () => void): boolean {
  * @returns The key handler of the canvas; it returns true when it used the key.
  */
 export function useEditorKeys({
-  removeNode,
+  removeChosen,
   save,
-}: Pick<MenuActions, "removeNode" | "save">): (e: ReactKeyboardEvent<HTMLElement>) => boolean {
+}: Pick<MenuActions, "removeChosen" | "save">): (e: ReactKeyboardEvent<HTMLElement>) => boolean {
   useEffect(() => {
     /**
      * Runs the actions that work everywhere.
@@ -83,10 +79,10 @@ export function useEditorKeys({
   return useCallback(
     (e) => {
       const action = shortcutOf(e.nativeEvent);
-      if (!action || !runOnCanvas(action, removeNode)) return false;
+      if (!action || !runOnCanvas(action, removeChosen)) return false;
       e.preventDefault();
       return true;
     },
-    [removeNode],
+    [removeChosen],
   );
 }

@@ -1,7 +1,8 @@
 /** What a press on the canvas means, by distance on the screen: small signs stay easy to hit with a finger. */
 import { pieceToCanvas } from "@tafsila/pattern-document";
-import type { DocumentNode, DocumentPiece, Point } from "@tafsila/schemas";
+import type { DocumentNode, Point } from "@tafsila/schemas";
 import type { PxPoint, Viewport } from "@/shared/viewport";
+import type { NodeHolder } from "./node-holder";
 
 /** Radius around a node that counts as on it with a finger: a target of 44 px. */
 const TOUCH_RADIUS_PX = 22;
@@ -55,7 +56,7 @@ export function toCanvas(vp: Viewport, p: PxPoint): Point {
  * The nearest node, or handle of the selected node. A handle wins over a node at the same distance, because it is
  * drawn above it.
  *
- * @param piece - The selected piece.
+ * @param holder - The selected piece or line.
  * @param selectedId - The selected node, whose handles are on screen.
  * @param vp - The view.
  * @param press - The place and what pressed there.
@@ -64,7 +65,7 @@ export function toCanvas(vp: Viewport, p: PxPoint): Point {
  * @returns What was hit, or null.
  */
 export function hitNode(
-  piece: DocumentPiece,
+  holder: Pick<NodeHolder, "nodes" | "placement">,
   selectedId: string | undefined,
   vp: Viewport,
   press: { readonly at: PxPoint; readonly pointerType: string },
@@ -80,13 +81,13 @@ export function hitNode(
   function consider(node: DocumentNode, part: NodePart): void {
     const place = part === "node" ? node.at : node[part];
     if (!place) return;
-    const { x, y } = toScreen(vp, pieceToCanvas(piece.placement, place));
+    const { x, y } = toScreen(vp, pieceToCanvas(holder.placement, place));
     const px = Math.hypot(x - press.at.x, y - press.at.y);
     if (px > bestPx || (px === bestPx && best !== null && part === "node")) return;
     best = { node, part };
     bestPx = px;
   }
-  for (const node of piece.nodes) {
+  for (const node of holder.nodes) {
     consider(node, "node");
     if (node.id === selectedId) for (const side of ["in", "out"] as const) consider(node, side);
   }

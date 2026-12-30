@@ -31,3 +31,23 @@ export function pieceIdAt(target: EventTarget | null): string | undefined {
 export function edgeIdAt(target: EventTarget | null): string | undefined {
   return closestValue(target, "data-edge-id");
 }
+
+/**
+ * The open line under a press.
+ *
+ * @param target - Where the press started.
+ * @returns Its id, or undefined.
+ */
+export function lineIdAt(target: EventTarget | null): string | undefined {
+  return closestValue(target, "data-line-id");
+}
+
+/**
+ * The guide under a press.
+ *
+ * @param target - Where the press started.
+ * @returns Its id, or undefined.
+ */
+export function guideIdAt(target: EventTarget | null): string | undefined {
+  return closestValue(target, "data-guide-id");
+}

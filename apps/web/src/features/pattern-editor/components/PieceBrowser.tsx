@@ -1,13 +1,15 @@
 "use client";
 /** The start panel, or a sheet on a phone: the pieces with their show and hide buttons, and the version's measurements (issue #550). */
+import type { EditorCommand } from "@tafsila/pattern-document";
 import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
-import { IconButton, Tabs, Tooltip } from "@tafsila/ui";
+import { Button, IconButton, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement, RefObject } from "react";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { cmText } from "../model/cm-text";
 import type { VariableRow } from "../model/variables";
-import { EditorIcon, ToolIcon } from "./tool-icons";
+import { LayerPanel } from "./LayerPanel";
+import { EyeIcon, ToolIcon } from "./tool-icons";
 
 /** What the list of pieces shows and changes. */
 interface PieceListProps {
@@ -59,11 +61,7 @@ function PieceRow({ piece, ...list }: Readonly<PieceListProps & { piece: Documen
         className="shrink-0 text-muted!"
         onClick={() => list.onToggleHidden(piece.id)}
       >
-        <EditorIcon>
-          <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
-          <circle cx="12" cy="12" r="2.5" />
-          {isHidden ? <path d="M4 20 20 4" /> : null}
-        </EditorIcon>
+        <EyeIcon isHidden={isHidden} />
       </IconButton>
     </li>
   );
@@ -101,25 +99,30 @@ interface PieceBrowserProps extends PieceListProps {
   readonly doc: PatternDocument;
   /** The measurements of the version. */
   readonly variables: readonly VariableRow[];
+  /** Runs an edit of a layer. */
+  readonly run: (command: EditorCommand) => void;
+  /** Starts to draw a piece. */
+  readonly onNewPiece: () => void;
   /** Attached to the measurements, so the menu can scroll to them. */
   readonly variablesRef: RefObject<HTMLDivElement | null>;
 }
 
 /**
- * Renders the panel. Layers and images only say that they are coming.
+ * Renders the panel. Images only say that they are coming.
  *
- * @param props - The document, the measurements and the reveal action.
+ * @param props - The document, the measurements and the actions.
  * @returns The content of the panel.
  */
 export function PieceBrowser({
   doc,
   variables,
   variablesRef,
+  run,
+  onNewPiece,
   ...pieces
 }: Readonly<PieceBrowserProps>): ReactElement {
   const t = useTranslations("patternEditor");
   const dir = DIRECTION[useLocale() as AppLocale];
-  const newPiece = t("soon", { name: t("pieces.newPiece") });
   const list = (
     <div className="flex flex-col gap-3">
       <ul aria-label={t("pieces.listLabel")} className="flex flex-col gap-1 px-2">
@@ -127,16 +130,15 @@ export function PieceBrowser({
           <PieceRow key={piece.id} piece={piece} {...pieces} />
         ))}
       </ul>
-      <Tooltip content={newPiece} dir={dir}>
-        <IconButton
-          label={newPiece}
-          aria-disabled="true"
-          className="mx-2 w-auto! cursor-not-allowed justify-start! px-3! text-sm! opacity-50"
-        >
-          <ToolIcon name="polygon" />
-          {t("pieces.newPiece")}
-        </IconButton>
-      </Tooltip>
+      <Button
+        variant="text"
+        className="mx-2 min-h-11! justify-start! gap-2 px-3! text-sm!"
+        onClick={onNewPiece}
+        data-testid="new-piece"
+      >
+        <ToolIcon name="polygon" />
+        {t("pieces.newPiece")}
+      </Button>
       <div ref={variablesRef}>
         <VariableList variables={variables} />
       </div>
@@ -148,7 +150,7 @@ export function PieceBrowser({
       dir={dir}
       items={[
         { value: "pieces", label: t("pieces.pieces"), content: list },
-        { value: "layers", label: t("pieces.layers"), content: <SoonText text={t("pieces.layersSoon")} /> },
+        { value: "layers", label: t("pieces.layers"), content: <LayerPanel doc={doc} run={run} /> },
         { value: "images", label: t("pieces.images"), content: <SoonText text={t("pieces.imagesSoon")} /> },
       ]}
     />

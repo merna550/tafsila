@@ -91,6 +91,39 @@ export function LayersIcon(): ReactElement {
 }
 
 /**
+ * An eye, crossed out for something hidden.
+ *
+ * @param props - Component props.
+ * @param props.isHidden - Whether it is hidden.
+ * @returns A decorative SVG.
+ */
+export function EyeIcon({ isHidden }: Readonly<{ isHidden: boolean }>): ReactElement {
+  return (
+    <EditorIcon>
+      <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
+      <circle cx="12" cy="12" r="2.5" />
+      {isHidden ? <path d="M4 20 20 4" /> : null}
+    </EditorIcon>
+  );
+}
+
+/**
+ * A lock, open or closed.
+ *
+ * @param props - Component props.
+ * @param props.isLocked - Whether it is closed.
+ * @returns A decorative SVG.
+ */
+export function LockIcon({ isLocked }: Readonly<{ isLocked: boolean }>): ReactElement {
+  return (
+    <EditorIcon>
+      <path d="M5 11h14v9H5z" />
+      <path d={isLocked ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V7a4 4 0 0 1 7.5-2"} />
+    </EditorIcon>
+  );
+}
+
+/**
  * An exclamation mark.
  *
  * @param props - Component props.

@@ -11,7 +11,16 @@ import { useNodeActions } from "./use-node-actions";
 
 /** The dialogs of the editor. */
 type DialogName =
-  "export" | "leave" | "more" | "pieces" | "problems" | "properties" | "shortcuts" | "versions";
+  | "draw"
+  | "export"
+  | "guide"
+  | "leave"
+  | "more"
+  | "pieces"
+  | "problems"
+  | "properties"
+  | "shortcuts"
+  | "versions";
 
 /** The open state of one dialog. */
 export interface DialogState {
@@ -98,6 +107,8 @@ export function useWorkspace(input: {
       openProblems: () => setDialog("problems"),
       showVariables: () => variablesRef.current?.scrollIntoView(),
       openShortcuts: () => setDialog("shortcuts"),
+      openAddGuide: () => setDialog("guide"),
+      newPiece: () => useEditorStore.getState().setTool("polygon"),
       setTheme: input.look[1],
     },
     leave,

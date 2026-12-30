@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expectPieces, onScreen, openSquare } from "./support/draw";
 import { projectLocale } from "./support/app";
 import { createEditorStore, cutLine, expectStatus, middleOf, openEditor } from "./support/editor";
 import { shoot } from "./support/shoot";
@@ -73,7 +74,7 @@ test("has targets of 48 px in the toolbar and nothing wider than the screen", as
   const { locale } = projectLocale(testInfo);
   await openEditor(page, locale);
   const tools = page.getByTestId("phone-toolbar").getByRole("button");
-  await expect(tools).toHaveCount(5);
+  await expect(tools).toHaveCount(6);
   for (const button of [...(await tools.all()), page.getByTestId("editor-zoom-in")]) {
     const { width, height } = (await button.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(48);
@@ -153,4 +154,33 @@ test("asks about a conflict, and says above the drawing that saving failed", asy
   await expectStatus(page, "saved");
   expect(store.versions[0]).toMatchObject({ kind: "manual", document: { title: "Newer" } });
   await expect(banner).toHaveCount(0);
+});
+
+/** Issue #552: the drawing tools are in the sheet of the "Draw" button. */
+test("draws on a phone", async ({ page }, testInfo) => {
+  const { locale } = projectLocale(testInfo);
+  const canvas = await openSquare(page, locale);
+  await page.getByTestId("tool-draw").tap();
+  await shoot(page, `phone-draw-sheet-${locale}`);
+  await page.getByTestId("tool-polygon").tap();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  for (const [x, y] of [
+    [20, 330],
+    [150, 330],
+    [150, 420],
+  ] as const) {
+    const at = await onScreen(canvas, x, y);
+    await page.touchscreen.tap(at.x, at.y);
+  }
+  await expect(page.getByTestId("sketch-points").locator("rect")).toHaveCount(3);
+  await page.getByTestId("draw-back").tap();
+  await expect(page.getByTestId("sketch-points").locator("rect")).toHaveCount(2);
+  const at = await onScreen(canvas, 150, 420);
+  await page.touchscreen.tap(at.x, at.y);
+  await shoot(page, `phone-draw-${locale}`);
+  for (const button of await page.getByTestId("draw-bar").getByRole("button").all())
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByTestId("draw-finish").tap();
+  await expectPieces(page, 2);
 });

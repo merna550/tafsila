@@ -6,9 +6,10 @@ import type { DocumentPiece } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import { memo, type CSSProperties, type ReactElement } from "react";
 import { foldMarks } from "../../model/fold-marks";
+import type { HideableLine } from "../../model/types";
 
 /** Keeps a line the same thickness on screen at any zoom. */
-const SCREEN_STROKE: CSSProperties = { vectorEffect: "non-scaling-stroke" };
+export const SCREEN_STROKE: CSSProperties = { vectorEffect: "non-scaling-stroke" };
 /** Width of the invisible band that catches a press on an edge, in screen pixels. */
 const EDGE_HIT_PX = 16;
 /** Width of the chosen edge, in screen pixels. */
@@ -37,7 +38,7 @@ const COLOURS: Readonly<Record<LineKind, string>> = {
  * @param props.d - Path data in mm.
  * @returns The path.
  */
-function PatternLine({ kind, d }: Readonly<{ kind: LineKind; d: string }>): ReactElement {
+export function PatternLine({ kind, d }: Readonly<{ kind: LineKind; d: string }>): ReactElement {
   const { weight, dash } = LINE_STYLES[kind];
   return (
     <path
@@ -56,12 +57,22 @@ function PatternLine({ kind, d }: Readonly<{ kind: LineKind; d: string }>): Reac
 interface PieceDrawingProps {
   /** The piece as it is now, also under a drag. */
   readonly piece: DocumentPiece;
-  /** Its finished drawing; during a drag it follows a moment later. */
-  readonly drawing: LoneScenePiece;
+  /** Its finished drawing; it follows a drag a moment later, and a new piece has none at first. */
+  readonly drawing: LoneScenePiece | undefined;
   /** Whether the piece is chosen. */
   readonly isSelected: boolean;
   /** The chosen edge of the piece. */
   readonly edgeId: string | undefined;
+  /** Lines that are not shown. */
+  readonly hiddenLines: ReadonlySet<HideableLine>;
+}
+
+/** What the parts of a piece need: the piece with its finished drawing. */
+interface FinishedPiece {
+  /** The piece. */
+  readonly piece: DocumentPiece;
+  /** Its drawing. */
+  readonly drawing: LoneScenePiece;
 }
 
 /**
@@ -71,7 +82,7 @@ interface PieceDrawingProps {
  * @param props.drawing - The finished drawing.
  * @returns The guides.
  */
-function BodyLines({ drawing }: Readonly<Pick<PieceDrawingProps, "drawing">>): ReactElement {
+function BodyLines({ drawing }: Readonly<Pick<FinishedPiece, "drawing">>): ReactElement {
   const t = useTranslations("patternEditor.canvas");
   return (
     <>
@@ -98,10 +109,7 @@ function BodyLines({ drawing }: Readonly<Pick<PieceDrawingProps, "drawing">>): R
  * @param props - The piece and its drawing.
  * @returns The marks.
  */
-function PieceMarks({
-  piece,
-  drawing,
-}: Readonly<Pick<PieceDrawingProps, "piece" | "drawing">>): ReactElement {
+function PieceMarks({ piece, drawing }: Readonly<FinishedPiece>): ReactElement {
   const t = useTranslations("patternEditor.canvas");
   return (
     <g className="pointer-events-none">
@@ -147,28 +155,19 @@ function PieceMarks({
 }
 
 /**
- * Draws one piece. The stitch line comes from the nodes, so it follows the pointer at once.
+ * The bands that catch a press on an edge; the one of the chosen edge is seen.
  *
- * @param props - The piece, its drawing and what is chosen.
- * @returns The piece group at its place on the canvas, carrying `data-piece-id`.
+ * @param props - Component props.
+ * @param props.drawing - The finished drawing.
+ * @param props.edgeId - The chosen edge.
+ * @returns One band per edge.
  */
-export const PieceDrawing = memo(function PieceDrawing({
-  piece,
+function EdgeBands({
   drawing,
-  isSelected,
   edgeId,
-}: Readonly<PieceDrawingProps>): ReactElement {
-  const { x, y, rotationDeg } = piece.placement;
+}: Readonly<Pick<FinishedPiece, "drawing"> & { edgeId: string | undefined }>): ReactElement {
   return (
-    <g
-      transform={`translate(${x} ${y}) rotate(${rotationDeg})`}
-      data-piece-id={piece.id}
-      data-selected={isSelected || undefined}
-    >
-      <path d={drawing.cutD} className={isSelected ? "fill-primary/20" : "fill-text/5"} />
-      <BodyLines drawing={drawing} />
-      <PatternLine kind="cut" d={drawing.cutD} />
-      <PatternLine kind="stitch" d={pathData(nodesToPath(piece.nodes), true)} />
+    <>
       {drawing.edges.map((edge) => (
         <path
           key={edge.id}
@@ -180,7 +179,42 @@ export const PieceDrawing = memo(function PieceDrawing({
           style={SCREEN_STROKE}
         />
       ))}
-      <PieceMarks piece={piece} drawing={drawing} />
+    </>
+  );
+}
+
+/**
+ * Draws one piece. The stitch line comes from the nodes, so it follows the pointer at once, and a new piece shows it alone
+ * until its cut line is ready.
+ *
+ * @param props - The piece, its drawing and what is chosen.
+ * @returns The piece group at its place on the canvas, carrying `data-piece-id`.
+ */
+export const PieceDrawing = memo(function PieceDrawing({
+  piece,
+  drawing,
+  isSelected,
+  edgeId,
+  hiddenLines,
+}: Readonly<PieceDrawingProps>): ReactElement {
+  const { x, y, rotationDeg } = piece.placement;
+  const stitchD = pathData(nodesToPath(piece.nodes), true);
+  return (
+    <g
+      transform={`translate(${x} ${y}) rotate(${rotationDeg})`}
+      data-piece-id={piece.id}
+      data-selected={isSelected || undefined}
+    >
+      <path d={drawing?.cutD ?? stitchD} className={isSelected ? "fill-primary/20" : "fill-text/5"} />
+      {drawing ? <BodyLines drawing={drawing} /> : null}
+      {drawing && !hiddenLines.has("cut") ? <PatternLine kind="cut" d={drawing.cutD} /> : null}
+      {hiddenLines.has("stitch") ? null : <PatternLine kind="stitch" d={stitchD} />}
+      {drawing ? (
+        <>
+          <EdgeBands drawing={drawing} edgeId={edgeId} />
+          <PieceMarks piece={piece} drawing={drawing} />
+        </>
+      ) : null}
     </g>
   );
 });

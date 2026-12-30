@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { boxOf } from "./boxes";
 import { cmText } from "./cm-text";
 import { foldMarks } from "./fold-marks";
-import { liveLengths } from "./live-lengths";
+import { edgeLength, lineLengthMm, sideLengths } from "./live-lengths";
+import { holderOf } from "./node-holder";
 
 const square = { ...squareDocument.pieces[0]!, placement: { x: 1000, y: 0, rotationDeg: 0 } };
 const drawing = {
@@ -24,18 +25,30 @@ describe("foldMarks", () => {
   });
 });
 
-describe("liveLengths", () => {
+describe("lengths on the canvas", () => {
   it("gives the two sides at a node, on the canvas", () => {
-    const lengths = liveLengths(square, drawing, { pieceId: "square", nodeId: "bottom-left" });
+    const lengths = sideLengths(
+      holderOf({ ...squareDocument, pieces: [square] }, { pieceId: "square" })!,
+      "bottom-left",
+    );
     expect(lengths.map(({ mm }) => mm)).toEqual([200, 300]);
     expect(lengths[0]!.at).toEqual({ x: 1100, y: 300 });
   });
 
-  it("gives the engine's length of an edge, and nothing for a whole piece", () => {
-    expect(liveLengths(square, drawing, { pieceId: "square", edgeId: "hem" })).toEqual([
-      { key: "hem", at: { x: 1100, y: 300 }, mm: 200 },
-    ]);
-    expect(liveLengths(square, drawing, { pieceId: "square" })).toEqual([]);
+  it("gives the engine's length of an edge, and nothing for an edge that is gone", () => {
+    expect(edgeLength(square, drawing, "hem")).toEqual([{ key: "hem", at: { x: 1100, y: 300 }, mm: 200 }]);
+    expect(edgeLength(square, drawing, "gone")).toEqual([]);
+  });
+});
+
+describe("lineLengthMm", () => {
+  it("adds the sides of an open line, without the way back", () => {
+    const nodes = [
+      { id: "a", at: { x: 0, y: 0 }, type: "corner" },
+      { id: "b", at: { x: 30, y: 0 }, type: "corner" },
+      { id: "c", at: { x: 30, y: 40 }, type: "corner" },
+    ] as const;
+    expect(lineLengthMm(nodes)).toBe(70);
   });
 });
 

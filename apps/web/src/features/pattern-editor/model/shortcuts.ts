@@ -7,7 +7,7 @@ import type { EditorTool } from "./types";
 /** What a key press asks for. */
 export type ShortcutAction =
   | { readonly type: "tool"; readonly tool: EditorTool }
-  | { readonly type: "undo" | "redo" | "save" | "delete" | "escape" }
+  | { readonly type: "undo" | "redo" | "save" | "delete" | "escape" | "finish" | "place" }
   | { readonly type: "nudge"; readonly dx: number; readonly dy: number };
 
 /** The parts of a key event that are read. */
@@ -30,6 +30,12 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 const PLAIN: Readonly<Record<string, ShortcutAction>> = {
   KeyV: { type: "tool", tool: "select" },
   KeyA: { type: "tool", tool: "nodes" },
+  KeyP: { type: "tool", tool: "polygon" },
+  KeyB: { type: "tool", tool: "curve" },
+  KeyL: { type: "tool", tool: "line" },
+  Enter: { type: "finish" },
+  NumpadEnter: { type: "finish" },
+  Space: { type: "place" },
   Delete: { type: "delete" },
   Backspace: { type: "delete" },
   Escape: { type: "escape" },

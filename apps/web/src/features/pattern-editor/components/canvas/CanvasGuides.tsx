@@ -1,6 +1,8 @@
-/** The grid under the drawing and the two rulers beside it (issue #550). Both only follow the view, so a drag skips them. */
+/** The grid under the drawing and the two rulers beside it (issue #550); a guide is pulled out of a ruler (issue #552). */
+import type { DocumentGuide } from "@tafsila/schemas";
 import { memo, type ReactElement } from "react";
 import type { PxSize, Viewport } from "@/shared/viewport";
+import type { RulerHandlers } from "../../hooks/use-ruler-drag";
 import { gridPaths, rulerMarks, type Axis } from "../../model/rulers";
 
 /** Thickness of a ruler, in pixels; the canvas starts after it. */
@@ -9,6 +11,9 @@ const RULER_PX = 20;
 const MARK_PX = { minor: 5, major: 10 } as const;
 /** Height of the numbers, in pixels. */
 const NUMBER_PX = 10;
+
+/** Half the width of the mark of a guide on its ruler, in pixels. */
+const GUIDE_MARK_PX = 7;
 
 /** Props of {@link GridLines} and {@link Rulers}. */
 interface GuideProps {
@@ -49,23 +54,51 @@ export const GridLines = memo(function GridLines(props: Readonly<GuideProps>): R
   );
 });
 
+/** Props of {@link Ruler}. */
+interface RulerProps {
+  /** The axis. */
+  readonly axis: Axis;
+  /** The left ruler instead of the top one. */
+  readonly isVertical: boolean;
+  /** Places of the guides that cross this ruler, in mm. */
+  readonly guidesMm: readonly number[];
+  /** Pull out a new guide. */
+  readonly handlers: RulerHandlers;
+}
+
 /**
- * One ruler: a strip with marks and centimetre numbers.
+ * One ruler: a strip with marks and centimetre numbers, and a pointer at each guide.
  *
- * @param props - Component props.
- * @param props.axis - The axis.
- * @param props.isVertical - The left ruler instead of the top one.
+ * @param props - The axis, the guides and the handlers.
  * @returns The strip.
  */
-function Ruler({ axis, isVertical }: Readonly<{ axis: Axis; isVertical: boolean }>): ReactElement {
+function Ruler({ axis, isVertical, guidesMm, handlers }: Readonly<RulerProps>): ReactElement {
   const marks = rulerMarks(axis);
   return (
     <svg
       aria-hidden="true"
       width={isVertical ? RULER_PX : axis.lengthPx}
       height={isVertical ? axis.lengthPx : RULER_PX}
-      className={`pointer-events-none absolute bg-surface ${isVertical ? "start-0 top-5" : "start-5 top-0"}`}
+      data-testid={isVertical ? "ruler-side" : "ruler-top"}
+      className={`absolute touch-none bg-surface ${isVertical ? "start-0 top-5 cursor-ew-resize" : "start-5 top-0 cursor-ns-resize"}`}
+      {...handlers}
     >
+      {guidesMm.map((mm) => {
+        const px = axis.originPx + mm * axis.zoom;
+        const [before, after] = [px - GUIDE_MARK_PX, px + GUIDE_MARK_PX];
+        const from = RULER_PX / 2;
+        return (
+          <path
+            key={mm}
+            d={
+              isVertical
+                ? `M ${from} ${before} L ${RULER_PX} ${px} L ${from} ${after} z`
+                : `M ${before} ${from} L ${px} ${RULER_PX} L ${after} ${from} z`
+            }
+            className="fill-draw-snap-point"
+          />
+        );
+      })}
       {marks.map(({ px, cm, isMajor }) => {
         const from = RULER_PX - (isMajor ? MARK_PX.major : MARK_PX.minor);
         return (
@@ -91,19 +124,35 @@ function Ruler({ axis, isVertical }: Readonly<{ axis: Axis; isVertical: boolean 
   );
 }
 
+/** Props of {@link Rulers}. */
+interface RulersProps extends GuideProps {
+  /** The guides on screen. */
+  readonly guides: readonly DocumentGuide[];
+  /** Gives the handlers of a ruler for the axis of its new guide. */
+  readonly pullGuide: (axis: DocumentGuide["axis"]) => RulerHandlers;
+}
+
 /**
- * Both rulers and the corner between them.
+ * Both rulers and the corner between them. The top ruler gives level guides, the side ruler upright ones.
  *
- * @param props - The view and the size of the canvas.
+ * @param props - The view, the size of the canvas and the guides.
  * @returns The rulers.
  */
-export const Rulers = memo(function Rulers(props: Readonly<GuideProps>): ReactElement {
-  const { x, y } = axesOf(props);
+export function Rulers({ guides, pullGuide, ...view }: Readonly<RulersProps>): ReactElement {
+  const { x, y } = axesOf(view);
+  /**
+   * The places of the guides on one axis.
+   *
+   * @param axis - The axis.
+   * @returns The places in mm.
+   */
+  const placesOn = (axis: DocumentGuide["axis"]): number[] =>
+    guides.filter((guide) => guide.axis === axis).map((guide) => guide.atMm);
   return (
     <>
-      <Ruler axis={x} isVertical={false} />
-      <Ruler axis={y} isVertical />
+      <Ruler axis={x} isVertical={false} guidesMm={placesOn("x")} handlers={pullGuide("y")} />
+      <Ruler axis={y} isVertical guidesMm={placesOn("y")} handlers={pullGuide("x")} />
       <span aria-hidden="true" className="absolute start-0 top-0 size-5 bg-surface" />
     </>
   );
-});
+}

@@ -1644,6 +1644,12 @@
       "font": "The font could not be loaded. Check your connection and try again.",
       "invalid": "This design with these measurements cannot be drawn as a pattern, so it cannot be exported.",
       "broken": "The cut line is broken in: {pieces}. Fix the line in the editor, then export again."
+    },
+    "notes": {
+      "internalLines": "{count, plural, one {# internal line is} other {# internal lines are}} not printed yet. They will be printed soon, together with the match marks.",
+      "hiddenPieces": "Hidden pieces are printed too: {names}.",
+      "leaveOut": "Do not print hidden pieces",
+      "nothing": "There is no piece to export. A piece is a closed line drawn in the editor."
     }
   },
   "directCut": {
@@ -3515,9 +3521,12 @@
       "snap": "Snapping",
       "dark": "Dark look",
       "check": "Check the pattern",
-      "newPiece": "New piece · Soon",
+      "newPiece": "New piece",
       "showVariables": "Show the version's measurements",
-      "shortcuts": "Keyboard shortcuts"
+      "shortcuts": "Keyboard shortcuts",
+      "removeChosen": "Delete the selection",
+      "guides": "Guides",
+      "addGuide": "Add a guide…"
     },
     "toolbar": "Drawing tools",
     "tools": {
@@ -3550,7 +3559,6 @@
       "layers": "Layers",
       "images": "Images",
       "listLabel": "Pattern pieces",
-      "layersSoon": "Sorting the drawing into layers is coming soon.",
       "imagesSoon": "Placing a photo under the drawing is coming soon.",
       "newPiece": "New piece",
       "show": "Show {name}",
@@ -3598,7 +3606,14 @@
       "notNumber": "Type a number in centimetres.",
       "outOfRange": "Type a number from 0 to {max}.",
       "notches": "Notches",
-      "darts": "Darts"
+      "darts": "Darts",
+      "internalLine": "Internal line",
+      "constructionLine": "Construction line",
+      "layer": "Layer",
+      "rotation": "Angle of the piece (°)",
+      "nameNeeded": "A piece needs a name.",
+      "countRange": "Use a whole number from 1 to {max}.",
+      "notAngle": "Type a number in degrees."
     },
     "edgeKinds": {
       "side": "Side seam",
@@ -3619,7 +3634,8 @@
       "percent": "{value}%",
       "bust": "Bust line",
       "waist": "Waist line",
-      "hip": "Hip line"
+      "hip": "Hip line",
+      "drawHint": "Arrow keys move the mark of the next point 1 mm, with Shift 10 mm. Space sets the point, Enter finishes, Esc removes the last point."
     },
     "snap": {
       "point": "Node",
@@ -3655,7 +3671,12 @@
       "insert": "Add a node on a line",
       "insertKeys": "Double click a line",
       "arrows": "Arrow keys",
-      "shiftArrows": "Shift + arrow keys"
+      "shiftArrows": "Shift + arrow keys",
+      "finish": "Finish the drawing",
+      "stepBack": "Remove the last point while drawing",
+      "place": "Set a point at the mark",
+      "straight": "Fixed angles while drawing or rotating",
+      "removeChosen": "Delete the selection"
     },
     "open": "Open in the editor",
     "openThis": "Open {title} in the editor",
@@ -3672,7 +3693,87 @@
       "piecesTitle": "Pieces and layers",
       "properties": "Properties",
       "close": "Close",
-      "pickPiece": "Choose a piece first to see its nodes"
+      "pickPiece": "Choose a piece first to see its nodes",
+      "draw": "Draw",
+      "drawTitle": "Drawing tools"
+    },
+    "lineNodeKept": "This node cannot be deleted: a line needs at least two.",
+    "notices": {
+      "locked": "The layer is locked, so nothing changed. Unlock it in Layers.",
+      "layerClosed": "The layer is locked or hidden, so nothing can be drawn on it.",
+      "tooSmall": "The shape is too small or not finished: a piece needs three points and at least 1 cm²."
+    },
+    "draw": {
+      "label": "Drawing options",
+      "autoClose": "Auto-close",
+      "snap": "Snap",
+      "angleStep": "15° angles",
+      "hint": "Click for the next point · Enter to finish · Esc to go back",
+      "shapeHint": "Drag, or click twice, to draw the shape · Esc to go back",
+      "finish": "Finish",
+      "back": "Remove the last point",
+      "leave": "Leave",
+      "lengthValue": "{value} cm",
+      "angleValue": "Angle {value}°",
+      "angleAndSnap": "{angle} · {snap}",
+      "sizeValue": "{width} × {height} cm",
+      "radiusValue": "Radius {value} cm",
+      "firstPoint": "First point",
+      "nextPoint": "Next point",
+      "exactSize": "Exact size",
+      "length": "Length (cm)",
+      "angle": "Angle (°)",
+      "width": "Width (cm)",
+      "height": "Height (cm)",
+      "radius": "Radius (cm)",
+      "add": "Add the point",
+      "make": "Draw the shape",
+      "angleHint": "0 points right and 90 points down.",
+      "needsNumber": "The number is missing or not valid.",
+      "needsPositive": "Use a number above zero."
+    },
+    "layers": {
+      "listLabel": "Layers of the drawing",
+      "linesLabel": "Lines on screen",
+      "names": {
+        "pieces": "Pieces",
+        "construction": "Construction lines"
+      },
+      "cut": "Cut line (seam allowance)",
+      "stitch": "Stitch line",
+      "guides": "Guides",
+      "show": "Show {name}",
+      "hide": "Hide {name}",
+      "lock": "Lock {name}",
+      "unlock": "Unlock {name}",
+      "pieces": "{count, plural, =0 {No pieces} one {# piece} other {# pieces}}",
+      "lines": "{count, plural, =0 {No lines} one {# line} other {# lines}}",
+      "new": "＋ New layer",
+      "newPieces": "Layer for pieces",
+      "newLines": "Layer for construction lines",
+      "newName": "Layer {number}",
+      "name": "Layer name",
+      "remove": "Delete the layer",
+      "removeText": "What is on it moves to another layer of its kind.",
+      "lastOne": "This is the last layer of its kind, so it cannot be deleted.",
+      "note": "A lock stops moving and drawing on the layer. Hiding does not change the print unless you ask for it when you export.",
+      "nameNeeded": "A layer needs a name."
+    },
+    "guides": {
+      "value": "{value} cm",
+      "upright": "Upright guide at {value} cm",
+      "level": "Level guide at {value} cm",
+      "place": "Place of the guide (cm)",
+      "title": "Guide",
+      "dialogTitle": "Add a guide",
+      "dialogText": "Pieces and points snap to it. It is never printed.",
+      "axis": "Direction of the guide",
+      "uprightShort": "Upright",
+      "levelShort": "Level",
+      "add": "Add",
+      "close": "Close",
+      "cancel": "Cancel",
+      "hint": "Drag it back to the ruler to remove it."
     }
   }
 }

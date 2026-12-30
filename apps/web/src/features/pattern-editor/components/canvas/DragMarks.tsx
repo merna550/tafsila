@@ -44,7 +44,7 @@ const SHAPES: Readonly<Record<SnapKind, string>> = {
  * @param props.text - The text.
  * @returns The text with a halo in the canvas colour.
  */
-function CanvasText({ at, text }: Readonly<{ at: PxPoint; text: string }>): ReactElement {
+export function CanvasText({ at, text }: Readonly<{ at: PxPoint; text: string }>): ReactElement {
   return (
     <text
       x={at.x}
@@ -68,12 +68,14 @@ function CanvasText({ at, text }: Readonly<{ at: PxPoint; text: string }>): Reac
  * @param props - Component props.
  * @param props.snap - What was found.
  * @param props.viewport - The view.
+ * @param props.isDrawing - Whether the badge of the drawing says the rest, so no text is needed.
  * @returns The sign.
  */
 export function SnapIndicator({
   snap,
   viewport,
-}: Readonly<{ snap: Snap; viewport: Viewport }>): ReactElement {
+  isDrawing = false,
+}: Readonly<{ snap: Snap; viewport: Viewport; isDrawing?: boolean }>): ReactElement {
   const t = useTranslations("patternEditor.snap");
   const at = toScreen(viewport, snap.at);
   const text = t("at", { kind: t(snap.kind), x: cmText(snap.at.x), y: cmText(snap.at.y) });
@@ -100,7 +102,7 @@ export function SnapIndicator({
         strokeWidth={2}
         className={`fill-none ${COLOURS[snap.kind]}`}
       />
-      <CanvasText at={{ x: at.x, y: at.y - TEXT_GAP_PX }} text={text} />
+      {isDrawing ? null : <CanvasText at={{ x: at.x, y: at.y - TEXT_GAP_PX }} text={text} />}
     </g>
   );
 }
