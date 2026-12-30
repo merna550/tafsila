@@ -18,7 +18,7 @@ import {
 } from "./pattern";
 
 /** Version of the format written today; `openPatternDocument` upgrades older documents to it. */
-export const PATTERN_DOCUMENT_VERSION = 1;
+export const PATTERN_DOCUMENT_VERSION = 2;
 /** Most nodes one document may hold: a stress case is 2000, so this only stops hostile files. */
 export const PATTERN_DOCUMENT_MAX_NODES = 20_000;
 /**
@@ -28,6 +28,8 @@ export const PATTERN_DOCUMENT_MAX_NODES = 20_000;
 export const PATTERN_DOCUMENT_MAX_VALUE = 20_000;
 /** Fewest nodes of a closed outline (two curves can close a shape). */
 const MIN_NODES = 2;
+/** Fewest nodes of an open line. */
+export const MIN_LINE_NODES = 2;
 /** Fewest known points of a photo scale. */
 const MIN_CALIBRATION_POINTS = 2;
 /** Values in a 3x3 matrix. */
@@ -40,11 +42,14 @@ export type PatternDocumentIssueCode =
   | "DUPLICATE_NOTCH_ID"
   | "DUPLICATE_PIECE_ID"
   | "DUPLICATE_LAYER_ID"
+  | "DUPLICATE_LINE_ID"
+  | "DUPLICATE_GUIDE_ID"
   | "EDGE_NODE_MISSING"
   | "EDGES_OVERLAP"
   | "NOTCH_EDGE_MISSING"
   | "NOTCH_PARTNER_MISSING"
   | "LAYER_MISSING"
+  | "LINE_PIECE_MISSING"
   | "PIECE_ID_INVALID"
   | "TOO_MANY_NODES"
   | "VALUE_OUT_OF_RANGE";
@@ -61,7 +66,7 @@ export const documentNodeTypeSchema = z.enum(["corner", "smooth", "symmetric"]);
 /** How the two handles of a node move together. */
 export type DocumentNodeType = z.infer<typeof documentNodeTypeSchema>;
 
-/** One point of the closed stitch line; `in` and `out` are absolute handle positions, absent on a straight side. */
+/** One point of a stitch line or an open line; `in` and `out` are absolute handle positions, absent on a straight side. */
 export const documentNodeSchema = z.object({
   id: idSchema,
   at: pointSchema,
@@ -70,7 +75,7 @@ export const documentNodeSchema = z.object({
   type: documentNodeTypeSchema,
 });
 
-/** One point of the closed stitch line. */
+/** One point of a stitch line or an open line. */
 export type DocumentNode = z.infer<typeof documentNodeSchema>;
 
 /** A named run of the stitch line, from one node to another in drawing order. It may cross the first node. */
@@ -305,16 +310,53 @@ export const documentLayerSchema = z.object({
   kind: z.enum(["pieces", "construction", "reference"]),
 });
 
+/** A layer of the drawing. */
+export type DocumentLayer = z.infer<typeof documentLayerSchema>;
+
+/**
+ * An open line that is not part of an outline. With `pieceId` it is internal: its points are in piece coordinates, so it
+ * moves and turns with the piece. Without it, it is a construction line on the canvas.
+ */
+export const documentLineSchema = z.object({
+  id: idSchema,
+  layerId: idSchema,
+  pieceId: idSchema.optional(),
+  nodes: z.array(documentNodeSchema).min(MIN_LINE_NODES),
+});
+
+/** An internal or construction line. */
+export type DocumentLine = z.infer<typeof documentLineSchema>;
+
+/** An endless straight line on the canvas to snap to: `x` is upright and `y` is level. */
+export const documentGuideSchema = z.object({ id: idSchema, axis: z.enum(["x", "y"]), atMm: z.number() });
+
+/** A guide of the canvas. */
+export type DocumentGuide = z.infer<typeof documentGuideSchema>;
+
 /** The parts of a document its own checks read. */
 interface DocumentParts {
   /** Allowance per edge kind. */
   readonly settings: { readonly seamAllowanceMm: Readonly<Record<string, number>> };
   /** The layers. */
-  readonly layers: readonly z.infer<typeof documentLayerSchema>[];
+  readonly layers: readonly DocumentLayer[];
   /** Photos and scans. */
   readonly references: readonly z.infer<typeof documentReferenceSchema>[];
   /** The pieces. */
   readonly pieces: readonly DocumentPiece[];
+  /** Internal and construction lines. */
+  readonly lines: readonly DocumentLine[];
+  /** Guides of the canvas. */
+  readonly guides: readonly DocumentGuide[];
+}
+
+/**
+ * Number of nodes of a document, of its pieces and its open lines.
+ *
+ * @param doc - The document.
+ * @returns The number, limited by {@link PATTERN_DOCUMENT_MAX_NODES}.
+ */
+export function documentNodeCount(doc: Pick<DocumentParts, "pieces" | "lines">): number {
+  return [...doc.pieces, ...doc.lines].reduce((sum, { nodes }) => sum + nodes.length, 0);
 }
 
 /**
@@ -335,14 +377,33 @@ function checkNotchPartners(pieces: readonly DocumentPiece[], refuse: Refuse): v
 }
 
 /**
+ * Checks the open lines and the guides. A construction line is not limited in size, like the place of a piece: both only
+ * say where something lies on the canvas.
+ *
+ * @param doc - The document.
+ * @param refuse - Receives each problem.
+ */
+function checkLinesAndGuides(doc: DocumentParts, refuse: Refuse): void {
+  if (hasDuplicates(doc.lines.map((l) => l.id))) refuse("DUPLICATE_LINE_ID", ["lines"]);
+  if (hasDuplicates(doc.guides.map((g) => g.id))) refuse("DUPLICATE_GUIDE_ID", ["guides"]);
+  if (!isWithinDocumentRange(doc.guides)) refuse("VALUE_OUT_OF_RANGE", ["guides"]);
+  const pieces = new Set(doc.pieces.map((p) => p.id));
+  doc.lines.forEach((line, index) => {
+    if (hasDuplicates(line.nodes.map((n) => n.id))) refuse("DUPLICATE_NODE_ID", ["lines", index, "nodes"]);
+    if (line.pieceId === undefined) return;
+    if (!pieces.has(line.pieceId)) refuse("LINE_PIECE_MISSING", ["lines", index]);
+    if (!isWithinDocumentRange(line.nodes)) refuse("VALUE_OUT_OF_RANGE", ["lines", index]);
+  });
+}
+
+/**
  * Checks sizes and the references between the parts of a document.
  *
  * @param doc - The document.
  * @param refuse - Receives each problem.
  */
 function checkDocument(doc: DocumentParts, refuse: Refuse): void {
-  if (doc.pieces.reduce((sum, p) => sum + p.nodes.length, 0) > PATTERN_DOCUMENT_MAX_NODES)
-    refuse("TOO_MANY_NODES", ["pieces"]);
+  if (documentNodeCount(doc) > PATTERN_DOCUMENT_MAX_NODES) refuse("TOO_MANY_NODES", ["pieces"]);
   if (hasDuplicates(doc.pieces.map((p) => p.id))) refuse("DUPLICATE_PIECE_ID", ["pieces"]);
   if (hasDuplicates(doc.layers.map((l) => l.id))) refuse("DUPLICATE_LAYER_ID", ["layers"]);
   if (!isWithinDocumentRange(doc.settings)) refuse("VALUE_OUT_OF_RANGE", ["settings"]);
@@ -352,9 +413,11 @@ function checkDocument(doc: DocumentParts, refuse: Refuse): void {
     if (!isWithinDocumentRange({ ...piece, placement: undefined }))
       refuse("VALUE_OUT_OF_RANGE", ["pieces", index]);
   });
-  doc.references.forEach((reference, index) => {
-    if (!layers.has(reference.layerId)) refuse("LAYER_MISSING", ["references", index]);
-  });
+  for (const list of ["references", "lines"] as const)
+    doc[list].forEach(({ layerId }, index) => {
+      if (!layers.has(layerId)) refuse("LAYER_MISSING", [list, index]);
+    });
+  checkLinesAndGuides(doc, refuse);
   checkNotchPartners(doc.pieces, refuse);
 }
 
@@ -373,6 +436,8 @@ export const patternDocumentSchema = z
     layers: z.array(documentLayerSchema).min(1),
     references: z.array(documentReferenceSchema),
     pieces: z.array(documentPieceSchema),
+    lines: z.array(documentLineSchema),
+    guides: z.array(documentGuideSchema),
   })
   .superRefine((doc, ctx) => checkDocument(doc, refuser(ctx)));
 

@@ -4,9 +4,11 @@
  */
 export * from "./commands";
 export * from "./history";
+export { CONSTRUCTION_LAYER, freeId, isLocked } from "./layers";
 export * from "./migrate";
 export * from "./nearest-side";
 export type { HandleSide } from "./node-edits";
 export * from "./outline";
 export * from "./placement";
+export * from "./shapes";
 export * from "./snap";

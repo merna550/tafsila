@@ -21,7 +21,7 @@ describe("pattern document API contract", () => {
   });
 
   it("lets documents of other format versions through untouched, for the service to judge", () => {
-    const newer = { ...squareDocument, schemaVersion: 2, added: { a: 1 } };
+    const newer = { ...squareDocument, schemaVersion: 3, added: { a: 1 } };
     expect(savePatternDocumentInputSchema.parse({ document: newer, baseRevision: 3 }).document).toEqual(
       newer,
     );

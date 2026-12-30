@@ -1130,6 +1130,14 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 
 ## G
 
+<a id="guide-line"></a>
+
+### Guide (canvas) and construction line
+
+**Plain words:** Helping lines that are not part of a piece. A guide is an endless level or upright line to line things up with; a construction line is any line drawn to find a point.  
+**In Tafsila:** `guides` and `lines` of the [pattern document](#pattern-document); a line with `pieceId` is internal and moves with its piece ([decision 552](../decisions/552-drawing-tools.md)). The screen for them comes with slices B and C of #552. **Level:** beginner  
+**Learn:** <https://en.wikipedia.org/wiki/Technical_drawing>
+
 <a id="guide-placeholder-art"></a>
 
 ### Guide placeholder art
@@ -1612,6 +1620,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** A versioned script that changes the database structure, kept in Git.  
 **In Tafsila:** `supabase/migrations/` (empty until M1); applied by CI; how-to in `docs/backend/tutorials/add-migration.md`. **Card:** [Supabase](tech/supabase.md) · **Level:** intermediate  
 **Learn:** <https://supabase.com/docs/guides/deployment/database-migrations>
+
+<a id="migration-on-read"></a>
+
+### Migration on read
+
+**Plain words:** Old stored data is not converted all at once. Each time one is read, small steps bring it up to the newest format, and the next save stores the new form.  
+**In Tafsila:** `openPatternDocument` in `packages/pattern-document/src/migrate.ts` upgrades a version 1 [pattern document](#pattern-document) to version 2 ([decision 552](../decisions/552-drawing-tools.md)); a [migration](#migration) of the database is not needed. **Level:** intermediate  
+**Learn:** <https://martinfowler.com/articles/evodb.html>
 
 <a id="milestone"></a>
 
@@ -2430,6 +2446,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** The curved top of a sleeve that fits into the armhole. Cap ease is how much longer the cap seam is than the armhole, so the fabric can be gently eased in. Arabic: دوران الكم.  
 **In Tafsila:** `packages/engine/src/sleeve/sleeve-cap.ts`; FR-VAL-02 requires 10 to 40 mm for woven set-in sleeves. **Level:** intermediate  
 **Learn:** <https://en.wikipedia.org/wiki/Sleeve>
+
+<a id="snapping"></a>
+
+### Snapping
+
+**Plain words:** While you drag or draw, the point jumps to something exact that is near: another point, a crossing, the middle of a side, a guide or the grid. It is how a hand drawing becomes accurate.  
+**In Tafsila:** `snapPoint` in `packages/pattern-document/src/snap.ts`; the order of the kinds decides, not the distance ([decision 552](../decisions/552-drawing-tools.md)). **Level:** beginner  
+**Learn:** <https://en.wikipedia.org/wiki/Computer-aided_design>
 
 <a id="snapshot-test"></a>
 

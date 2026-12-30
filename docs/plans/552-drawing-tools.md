@@ -1,6 +1,6 @@
 # Plan: #552 Editor P2a, drawing tools, snapping, guides, layers
 
-Status: **waiting for Merna's approval** (`status:plan-review`). Nothing is built.
+Status: **approved by Merna**. Slice A is built; B and C wait for the board `EditorDraw`; D (the blank sheet) becomes its own issue; internal lines are printed with the match marks in #553. What changed while building is in [Deviations](#deviations).
 
 **References:** boards `EditorPro` (toolbar, browser tabs) and `DrawStyle` (lines, nodes, snap signs) in [`docs/design/pattern-editor/`](../design/pattern-editor/README.md); `EditorStart` for the blank sheet. [ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md), [ADR-549](../decisions/549-pattern-document-storage.md), [decision 550](../decisions/550-editor-screen.md), [decision 575](../decisions/575-editor-saving.md), [document format](../engine/pattern-document.md). Covers FR-EDIT-06 and the rest of FR-EDIT-03 (snapping).
 
@@ -219,3 +219,18 @@ SRS FR-EDIT-03 and 06; [format page](../engine/pattern-document.md); decision fi
 | P2b and P2c edit the same files                                     | A merges first; #553 and #554 start from it                                                        |
 
 Size: `size:L` for A to C. Build label stays `build:opus`. `needs-interactive`: no.
+
+## Deviations
+
+Slice A:
+
+| Planned                                          | Built                                                                                                                                        | Why                                                                                                                                                    |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| New signs for parallel, perpendicular and guides | They are `align`, with the id of the guide in `guideId`                                                                                      | The board draws them with the same orange sign, and the screen needs no change                                                                         |
+| Crossings compare whole sides                    | Curves are cut to their part near the pointer first                                                                                          | Two curves on each other took about 30 ms before the engine gave up                                                                                    |
+| Not foreseen                                     | `scripts/check-engine-chunk.mjs` looks for a message of the outline offset instead of "Segment has zero length"                              | The plan lets the editor page load the crossing code, which carries that message. A new dependency rule checks that the entry reaches no drafting code |
+| `intersect.ts` adds 1.9 kB gzip                  | Slice A adds 6.0 kB gzip to the editor page (583.1 to 589.1 kB); no other page loads the new chunk                                           | The bundler keeps whole modules that a worker shares with the page. 2 kB of the 8 kB budget are left for B and C                                       |
+| Layers in `layers.ts`                            | Lookups in `layers.ts`, edits in `layer-edits.ts`; pieces in `piece-edits.ts`; types in `command-types.ts`; visible paths in `snap-paths.ts` | File size limit, and no circular import                                                                                                                |
+| `document-store.ts` of the e2e changes           | Unchanged                                                                                                                                    | It already uses `fromPatternResult`                                                                                                                    |
+| Snapping budget of 4 ms                          | 4 ms without coverage, 100 ms with coverage (as `pnpm test` and CI run it)                                                                   | No wall-clock limit below 100 ms in CI ([build procedure](../../.claude/procedures/build.md)). Measured p95: 0.9 ms, with coverage 1.7 ms              |
+| `docs/design/copy.md`, boards README             | Not changed                                                                                                                                  | No text or screen yet; they come with B and C                                                                                                          |

@@ -1,11 +1,32 @@
 /** Opens stored documents of any known version: the one door every reader goes through (ADR-541). */
-import { PATTERN_DOCUMENT_VERSION, patternDocumentSchema, type PatternDocument } from "@tafsila/schemas";
+import {
+  PATTERN_DOCUMENT_VERSION,
+  patternDocumentSchema,
+  type DocumentLayer,
+  type PatternDocument,
+} from "@tafsila/schemas";
+import { CONSTRUCTION_LAYER, freeId } from "./layers";
 
 /** Turns a document of one version into the next one. It returns a new object and never changes its input. */
 export type DocumentMigration = (doc: Readonly<Record<string, unknown>>) => Record<string, unknown>;
 
-/** Migrations by the version they start from. Empty while version 1 is the only one. */
-const MIGRATIONS: Readonly<Record<number, DocumentMigration>> = {};
+/**
+ * Version 2 adds open lines and guides, and a layer to draw them on. The input is not checked yet, so a list of layers
+ * that is wrong stays as it is and the schema names the problem.
+ *
+ * @param doc - A document of version 1.
+ * @returns The document of version 2.
+ */
+const addLinesAndGuides: DocumentMigration = (doc) => {
+  const layers = Array.isArray(doc["layers"]) ? (doc["layers"] as (Partial<DocumentLayer> | null)[]) : null;
+  const upgraded = { ...doc, lines: [], guides: [] };
+  if (!layers?.length || layers.some((layer) => layer?.kind === CONSTRUCTION_LAYER.kind)) return upgraded;
+  const id = freeId(CONSTRUCTION_LAYER.id, new Set(layers.map((layer) => layer?.id)));
+  return { ...upgraded, layers: [...layers, { ...CONSTRUCTION_LAYER, id }] };
+};
+
+/** Migrations by the version they start from. */
+const MIGRATIONS: Readonly<Record<number, DocumentMigration>> = { 1: addLinesAndGuides };
 
 /** Why a stored document cannot be opened. */
 export type PatternDocumentErrorCode = "DOCUMENT_INVALID" | "DOCUMENT_TOO_NEW" | "DOCUMENT_VERSION_UNKNOWN";

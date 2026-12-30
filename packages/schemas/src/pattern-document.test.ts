@@ -6,6 +6,9 @@ import { patternResultSchema } from "./pattern";
 import {
   isWithinDocumentRange,
   PATTERN_DOCUMENT_MAX_NODES,
+  type DocumentGuide,
+  type DocumentLine,
+  type DocumentNode,
   type DocumentPiece,
   type PatternDocument,
   patternDocumentSchema,
@@ -13,6 +16,17 @@ import {
 
 const [square] = squareDocument.pieces as [DocumentPiece];
 const layer = squareDocument.layers[0]!;
+const lineNode: DocumentNode = { id: "a", at: { x: 0, y: 0 }, type: "corner" };
+const line: DocumentLine = {
+  id: "l1",
+  layerId: "construction",
+  nodes: [lineNode, { ...lineNode, id: "b", at: { x: 50, y: 0 } }],
+};
+const farLine: DocumentLine = {
+  ...line,
+  nodes: [lineNode, { ...lineNode, id: "b", at: { x: 30_000, y: 0 } }],
+};
+const guide: DocumentGuide = { id: "g1", axis: "x", atMm: 200 };
 
 // The square with changed piece fields.
 const withPiece = (changes: Partial<DocumentPiece>): PatternDocument => ({
@@ -71,6 +85,13 @@ describe("patternDocumentSchema", () => {
         references: [{ id: "r", layerId: "gone", assetId: "a", widthPx: 1, heightPx: 1, opacity: 1 }],
       },
     ],
+    ["LAYER_MISSING", { ...squareDocument, lines: [{ ...line, layerId: "gone" }] }],
+    ["DUPLICATE_LINE_ID", { ...squareDocument, lines: [line, line] }],
+    ["DUPLICATE_NODE_ID", { ...squareDocument, lines: [{ ...line, nodes: [lineNode, lineNode] }] }],
+    ["LINE_PIECE_MISSING", { ...squareDocument, lines: [{ ...line, pieceId: "gone" }] }],
+    ["VALUE_OUT_OF_RANGE", { ...squareDocument, lines: [{ ...farLine, pieceId: "square" }] }],
+    ["DUPLICATE_GUIDE_ID", { ...squareDocument, guides: [guide, guide] }],
+    ["VALUE_OUT_OF_RANGE", { ...squareDocument, guides: [{ ...guide, atMm: 20_001 }] }],
     ["PIECE_ID_INVALID", withPiece({ id: "front/left" })],
     [
       "VALUE_OUT_OF_RANGE",
@@ -114,6 +135,25 @@ describe("patternDocumentSchema", () => {
   it.each([Number.NaN, Number.POSITIVE_INFINITY])("refuses %s as a coordinate", (x) => {
     const nodes = square.nodes.map((n, i) => (i === 0 ? { ...n, at: { x, y: 0 } } : n));
     expect(refusals(withPiece({ nodes }))).toHaveLength(1);
+  });
+
+  it("counts the nodes of open lines too", () => {
+    const nodes = Array.from({ length: PATTERN_DOCUMENT_MAX_NODES }, (_, i) => ({
+      ...lineNode,
+      id: `n${i}`,
+    }));
+    expect(refusals({ ...squareDocument, lines: [{ ...line, nodes }] })).toEqual(["TOO_MANY_NODES"]);
+  });
+
+  it("accepts internal and construction lines and guides, and refuses a line of one node", () => {
+    const lines = [line, { ...line, id: "l2", pieceId: "square" }];
+    const doc = { ...squareDocument, lines, guides: [guide, { ...guide, id: "g2", axis: "y" }] };
+    expect(patternDocumentSchema.parse(doc)).toEqual(doc);
+    expect(refusals({ ...squareDocument, lines: [{ ...line, nodes: [lineNode] }] })).toHaveLength(1);
+  });
+
+  it("does not limit where a construction line lies on the canvas", () => {
+    expect(refusals({ ...squareDocument, lines: [farLine] })).toEqual([]);
   });
 
   it("does not limit where a piece lies on the canvas", () => {

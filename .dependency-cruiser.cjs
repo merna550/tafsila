@@ -71,13 +71,21 @@ module.exports = {
       name: "pattern-document-entry-has-no-engine",
       severity: "error",
       comment:
-        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ it may import only the curve split of the engine, `@tafsila/engine/subdivide`, and never the adapter (decision 548).",
+        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ it may import only the two light entries of the engine, `@tafsila/engine/subdivide` and `@tafsila/engine/drawing`, and never the adapter (decisions 548 and 552).",
       from: { path: "^packages/pattern-document/src/(?!adapter/)", pathNot: "\\.test\\.ts$" },
       to: {
-        path: [
-          "^packages/engine/src/(?!geometry/subdivide\\.ts$)",
-          "^packages/pattern-document/src/adapter/",
-        ],
+        path: "^packages/(engine/src/(?!(geometry/subdivide|drawing)\\.ts$)|pattern-document/src/adapter/)",
+      },
+    },
+    {
+      name: "engine-drawing-entry-is-light",
+      severity: "error",
+      comment:
+        "`@tafsila/engine/drawing` is loaded by the pattern editor page, so nothing it reaches may be drafting code: only geometry, constants, errors and the default grain line (decision 552).",
+      from: { path: "^packages/engine/src/drawing\\.ts$" },
+      to: {
+        path: "^packages/engine/src/(?!(geometry|constants|errors|finishing/default-))",
+        reachable: true,
       },
     },
     {

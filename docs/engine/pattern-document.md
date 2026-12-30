@@ -1,12 +1,12 @@
-# Pattern document format (version 1)
+# Pattern document format (version 2)
 
-The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md), stored by [ADR-549](../decisions/549-pattern-document-storage.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). It is stored by `/api/pattern-documents` ([tutorial](../backend/tutorials/pattern-documents.md)); the editor screen opens and edits it ([decision 550](../decisions/550-editor-screen.md)) but does not save yet.
+The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md), stored by [ADR-549](../decisions/549-pattern-document-storage.md)). The Zod schema is `packages/schemas/src/pattern-document.ts`; opening, commands and history are in `packages/pattern-document`, and the way to and from the engine is its entry `@tafsila/pattern-document/adapter` (workers and server only, because it loads the engine). It is stored by `/api/pattern-documents` ([tutorial](../backend/tutorials/pattern-documents.md)); the editor screen opens and edits it ([decision 550](../decisions/550-editor-screen.md)) and saves it ([decision 575](../decisions/575-editor-saving.md)). Version 2 adds lines and guides ([decision 552](../decisions/552-drawing-tools.md)).
 
 ## Shape
 
 ```ts
 {
-  format: "tafsila.pattern-document", schemaVersion: 1, unit: "mm",
+  format: "tafsila.pattern-document", schemaVersion: 2, unit: "mm",
   title, category?, sizeLabel,
   origin: { kind: "blank" }
         | { kind: "engine", versionId?, engineVersion, createdFrom, detached: boolean }
@@ -23,7 +23,9 @@ The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.m
     edges: { id, fromNode, toNode, kind?, seamAllowanceMm?, pairsWith? }[],
     notches: { id, edgeId, from: "start" | "end", atMm, marks, pairsWith }[],
     grainLine, darts, marks, labels, bodyLines, sleeveCap?
-  }[]
+  }[],
+  lines: { id, layerId, pieceId?, nodes }[],     // open, at least 2 nodes
+  guides: { id, axis: "x" | "y", atMm }[]        // "x" is an upright line
 }
 ```
 
@@ -31,33 +33,42 @@ The format the pattern editor saves ([ADR-541](../decisions/541-pattern-editor.m
 
 ## Rules
 
-| Rule                                                                                   | Reason                                                                                |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Lengths are stored in mm; the user sees and types cm                                   | The engine, the tolerances and the exports are in mm                                  |
-| `nodes` is the closed stitch line in drawing order; a side with no handles is straight | One outline, no separate segment list                                                 |
-| `in` and `out` are absolute positions                                                  | Relative ones add rounding, and an unedited pattern must come back identical (NFR-08) |
-| Edges and notches point at ids, never at positions in a list                           | Adding a node moves nothing else                                                      |
-| The cut line is not stored                                                             | It always follows from the stitch line and the allowances                             |
-| An edge without `seamAllowanceMm` uses the value of its kind in `settings`             | One change updates the whole pattern                                                  |
-| `detached` turns true at the first geometry edit                                       | The design no longer describes the drawing                                            |
-| `variables[].expression` is reserved and ignored                                       | P4 decides the language                                                               |
+| Rule                                                                                                              | Reason                                                                                |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Lengths are stored in mm; the user sees and types cm                                                              | The engine, the tolerances and the exports are in mm                                  |
+| `nodes` is the closed stitch line in drawing order; a side with no handles is straight                            | One outline, no separate segment list                                                 |
+| `in` and `out` are absolute positions                                                                             | Relative ones add rounding, and an unedited pattern must come back identical (NFR-08) |
+| Edges and notches point at ids, never at positions in a list                                                      | Adding a node moves nothing else                                                      |
+| The cut line is not stored                                                                                        | It always follows from the stitch line and the allowances                             |
+| An edge without `seamAllowanceMm` uses the value of its kind in `settings`                                        | One change updates the whole pattern                                                  |
+| `detached` turns true at the first geometry edit                                                                  | The design no longer describes the drawing                                            |
+| A line with `pieceId` is internal, in piece coordinates; without it, it is a construction line on the canvas      | An internal line moves and turns with its piece                                       |
+| Pieces lie on layers of kind `pieces`, lines on layers of kind `construction` (kept by the commands, not checked) | Hiding or locking one kind does not touch the other                                   |
+| Every piece is exported, also from a hidden layer; lines and guides are not exported                              | Internal lines are printed from #553 on                                               |
+| `variables[].expression` is reserved and ignored                                                                  | P4 decides the language                                                               |
 
 `category` may be `other`, for a garment the engine does not draft. An edge may cross the first node of the outline.
 
 A document is refused when it breaks a rule. `openPatternDocument` throws `PatternDocumentError` with the code `DOCUMENT_INVALID` and one of these per problem in `issues`:
 
-| Code                                                                                                       | Meaning                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `DUPLICATE_NODE_ID`, `DUPLICATE_EDGE_ID`, `DUPLICATE_NOTCH_ID`, `DUPLICATE_PIECE_ID`, `DUPLICATE_LAYER_ID` | An id is used twice. A notch id may repeat on another edge, as in engine patterns                                         |
-| `EDGE_NODE_MISSING`, `NOTCH_EDGE_MISSING`, `LAYER_MISSING`                                                 | A reference points at nothing                                                                                             |
-| `EDGES_OVERLAP`, `NOTCH_PARTNER_MISSING`                                                                   | The engine cannot finish such a piece. A **seam** whose partner is missing is allowed: `SEAM_MATCH_BROKEN_REF` reports it |
-| `PIECE_ID_INVALID`                                                                                         | A piece id holds `/`, which separates piece and edge in references                                                        |
-| `TOO_MANY_NODES`                                                                                           | Over 20,000, against hostile files                                                                                        |
-| `VALUE_OUT_OF_RANGE`                                                                                       | A number in a piece or a setting is above 20,000 mm (20 m); the place of a piece on the canvas is free                    |
+| Code                                                                                                                                                  | Meaning                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DUPLICATE_NODE_ID`, `DUPLICATE_EDGE_ID`, `DUPLICATE_NOTCH_ID`, `DUPLICATE_PIECE_ID`, `DUPLICATE_LAYER_ID`, `DUPLICATE_LINE_ID`, `DUPLICATE_GUIDE_ID` | An id is used twice. A notch id may repeat on another edge, as in engine patterns                                                                            |
+| `EDGE_NODE_MISSING`, `NOTCH_EDGE_MISSING`, `LAYER_MISSING`, `LINE_PIECE_MISSING`                                                                      | A reference points at nothing                                                                                                                                |
+| `EDGES_OVERLAP`, `NOTCH_PARTNER_MISSING`                                                                                                              | The engine cannot finish such a piece. A **seam** whose partner is missing is allowed: `SEAM_MATCH_BROKEN_REF` reports it                                    |
+| `PIECE_ID_INVALID`                                                                                                                                    | A piece id holds `/`, which separates piece and edge in references                                                                                           |
+| `TOO_MANY_NODES`                                                                                                                                      | Over 20,000 in pieces and lines together, against hostile files                                                                                              |
+| `VALUE_OUT_OF_RANGE`                                                                                                                                  | A number in a piece, an internal line, a guide or a setting is above 20,000 mm (20 m); the place of a piece and of a construction line on the canvas is free |
 
 ## Versions
 
 Every reader goes through `openPatternDocument`, which upgrades an older document step by step and then checks the schema. A version newer than the app, or an unknown one, is refused (`DOCUMENT_TOO_NEW`, `DOCUMENT_VERSION_UNKNOWN`) and the file is left as it is.
+
+| From | To  | What the upgrade does                                                                                                                            |
+| ---- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | 2   | Adds `lines: []`, `guides: []`, and a layer of kind `construction` when there is none (id `construction`, or the first free `construction-2`, …) |
+
+A stored document keeps its old version until the next save; there is no SQL migration. `src/test-support/document-v1.json` and `document-v2.json` are frozen files that prove this.
 
 ## Path to the exports
 
@@ -72,11 +83,25 @@ Every reader goes through `openPatternDocument`, which upgrades an older documen
 
 ## Commands
 
-Each edit is plain data, `{ type, payload }`, applied by a pure function: `move-piece`, `move-node`, `move-handle`, `insert-node`, `remove-node`, `set-node-type`, `set-edge-allowance`. One drag is one command. The history keeps 200 entries. A command that is impossible or changes nothing returns the same document and is not recorded. Setting a node to `smooth` or `symmetric` lines up its handles at once; every command except `set-edge-allowance` and `move-piece` detaches an engine document.
+Each edit is plain data, `{ type, payload }`, applied by a pure function: `move-piece`, `move-node`, `move-handle`, `insert-node`, `remove-node`, `set-node-type`, `set-edge-allowance`, and those below. One drag and one finished shape is one command. The history keeps 200 entries. A command that is impossible or changes nothing returns the same document and is not recorded. Setting a node to `smooth` or `symmetric` lines up its handles at once; a change of the nodes of a piece detaches an engine document.
+
+| Command                                                   | What it does                                                                                              | Detaches |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| `add-piece`, `remove-piece`                               | A whole piece. Its internal lines go with it, and notches that pair with it lose their partner            | yes      |
+| `set-piece-info`                                          | Name (also on the stored name label) and count                                                            | yes      |
+| `rotate-piece`                                            | Turns the placement around the middle of the piece                                                        | no       |
+| `add-line`, `remove-line`, `move-line`                    | An open line                                                                                              | no       |
+| the five node commands with `lineId` instead of `pieceId` | The same edits on an open line, which keeps at least 2 nodes                                              | no       |
+| `add-guide`, `move-guide`, `remove-guide`                 | A guide                                                                                                   | no       |
+| `add-layer`, `update-layer`, `remove-layer`, `set-layer`  | Layers. What lies on a removed one goes to the first unlocked layer of its kind; the last of a kind stays | no       |
+
+**Locked layer.** `applyCommand` refuses every command that changes something on it, except `update-layer`. `isLocked(document, command)` tells the page why nothing happened.
+
+**Drawn shapes.** `rectangleNodes`, `circleNodes` and `smoothNodes` give nodes on the canvas; `pieceFromNodes(document, nodes, layerId)` makes the piece for `add-piece`: one edge of kind `other` per side, an upright grain line through the middle, the next free number in its name, or `null` below 1 cm². A shape that crosses itself is accepted, and `STRUCT_SELF_INTERSECTION` reports it.
 
 ## Placement, snapping and lines
 
 - **Placement.** `fromPatternResult` puts the pieces in rows with `layoutSheet`, by their cut-line box, so none covers another. `pieceToCanvas` and `canvasToPiece` turn a point between the piece and the canvas; rulers, typed places and snapping are on the canvas.
-- **`snapPoint(document, input)`** gives the place a dragged node jumps to, or `null` when nothing is near. It leaves out hidden pieces, the node itself and its two neighbours.
+- **`snapPoint(document, input)`** gives the place a dragged or drawn point jumps to, or `null` when nothing is near. The order decides, not the distance: node, crossing (of sides, lines and guides), middle of a straight side, alignment or direction, guide, grid. With `from`, the last point drawn, it also offers parallel and perpendicular to the side that ends there. It leaves out hidden pieces and layers, the node itself and its neighbours. `lockDirection` keeps steps of 45° (Shift).
 - **`nearestSide(piece, at)`** names the side under a point and the place on it, for adding a node; `sideLengthMm(segment)` is its length.
 - **A side without length** (a node exactly on its neighbour) is drawn as nothing: `buildScenePiece` and the exports skip it.

@@ -1,144 +1,269 @@
 /**
  * Editing commands (FR-EDIT-01): each edit is plain data applied by one pure function, so a list of them can be stored
- * or replayed. One drag is one command.
+ * or replayed. One drag and one finished shape is one command.
  */
 import {
+  documentNodeCount,
+  type DocumentLine,
+  type DocumentPiece,
   isWithinDocumentRange,
   PATTERN_DOCUMENT_MAX_NODES,
-  type DocumentNodeType,
-  type DocumentPiece,
   type PatternDocument,
-  type Point,
+  patternDocumentSchema,
 } from "@tafsila/schemas";
+import type { CommandPayloads, CommandType, EditorCommand, PathTarget } from "./command-types";
+import { addLayer, removeLayer, setLayer, updateLayer } from "./layer-edits";
+import { hasLayerOfKind, isLocked } from "./layers";
 import {
-  type HandleSide,
   insertNode,
   moveHandle,
   moveNode,
-  type NodeInsertion,
+  type NodePath,
+  type PathShape,
   removeNode,
   setNodeType,
+  shiftedNode,
+  withDartsMoved,
 } from "./node-edits";
+import { movePiece, rotatePiece, setEdgeAllowance, setPieceInfo } from "./piece-edits";
 
-/** The node a command changes. */
-interface NodeTarget {
-  /** Its piece. */
-  readonly pieceId: string;
-  /** The node. */
-  readonly nodeId: string;
-}
+export type * from "./command-types";
 
-/** Every edit of a document. Positions are in piece coordinates, in mm, except where a piece lies on the canvas. */
-export type EditorCommand =
-  | {
-      readonly type: "move-piece";
-      /** `to` is the new placement on the canvas; the drawing of the piece does not change. */
-      readonly payload: { readonly pieceId: string; readonly to: Point };
-    }
-  | { readonly type: "move-node"; readonly payload: NodeTarget & { readonly to: Point } }
-  | {
-      readonly type: "move-handle";
-      readonly payload: NodeTarget & { readonly side: HandleSide; readonly to: Point };
-    }
-  | { readonly type: "insert-node"; readonly payload: NodeInsertion & { readonly pieceId: string } }
-  | { readonly type: "remove-node"; readonly payload: NodeTarget }
-  | {
-      readonly type: "set-node-type";
-      readonly payload: NodeTarget & { readonly nodeType: DocumentNodeType };
-    }
-  | {
-      readonly type: "set-edge-allowance";
-      /** `mm: null` goes back to the document setting. */
-      readonly payload: { readonly pieceId: string; readonly edgeId: string; readonly mm: number | null };
-    };
+/** Changes a piece or a line and returns it; the same object means that nothing changed. */
+type PathEdit = <T extends NodePath>(path: T, shape: PathShape) => T;
 
 /**
- * Sets or clears the own allowance of one edge.
+ * Changes one piece.
  *
- * @param piece - The piece.
- * @param edgeId - The edge.
- * @param mm - The allowance, or null to follow the document setting.
- * @returns The new piece; the same one for an unknown edge, a negative number or no change.
+ * @param doc - The document.
+ * @param pieceId - The piece.
+ * @param edit - Returns the new piece, or the same one when nothing changed.
+ * @returns The document; the same one when nothing changed or a number or the number of nodes became too large.
  */
-function setEdgeAllowance(piece: DocumentPiece, edgeId: string, mm: number | null): DocumentPiece {
-  const index = piece.edges.findIndex((e) => e.id === edgeId);
-  const edge = piece.edges[index];
-  const next = mm ?? undefined;
-  if (!edge || edge.seamAllowanceMm === next || (next !== undefined && next < 0)) return piece;
-  const changed = { ...edge, seamAllowanceMm: next };
-  if (next === undefined) delete changed.seamAllowanceMm;
-  return { ...piece, edges: piece.edges.with(index, changed) };
+function changePiece(
+  doc: PatternDocument,
+  pieceId: string,
+  edit: (piece: DocumentPiece) => DocumentPiece,
+): PatternDocument {
+  const index = doc.pieces.findIndex((p) => p.id === pieceId);
+  const before = doc.pieces[index];
+  if (!before) return doc;
+  const after = edit(before);
+  if (after === before || !isWithinDocumentRange([after.nodes, after.edges, after.darts])) return doc;
+  const next = { ...doc, pieces: doc.pieces.with(index, after) };
+  return documentNodeCount(next) > PATTERN_DOCUMENT_MAX_NODES ? doc : next;
 }
 
 /**
- * Moves a piece on the canvas.
+ * Whether the nodes of a line can be stored: within the limit of its piece, or any number for a construction line, which
+ * lies on the canvas.
  *
- * @param piece - The piece.
- * @param to - Its new place, in mm.
- * @returns The new piece; the same one for no change or a place that is not a number.
+ * @param line - The line.
+ * @returns True when every coordinate is allowed.
  */
-function movePiece(piece: DocumentPiece, to: Point): DocumentPiece {
-  const { x, y } = piece.placement;
-  if (!Number.isFinite(to.x) || !Number.isFinite(to.y) || (to.x === x && to.y === y)) return piece;
-  return { ...piece, placement: { ...piece.placement, x: to.x, y: to.y } };
+function hasStorableNodes({ pieceId, nodes }: DocumentLine): boolean {
+  if (pieceId !== undefined) return isWithinDocumentRange(nodes);
+  return nodes.every((n) =>
+    [n.at, n.in, n.out].every((p) => !p || (Number.isFinite(p.x) && Number.isFinite(p.y))),
+  );
 }
 
-/** Commands that leave the drawing of an engine pattern as it was designed. */
-const KEEPS_DESIGN: ReadonlySet<EditorCommand["type"]> = new Set(["set-edge-allowance", "move-piece"]);
-
 /**
- * Applies a command to the piece it names.
+ * Changes one open line.
  *
- * @param piece - The piece.
- * @param command - The command.
- * @returns The new piece, or the same object when nothing changed.
+ * @param doc - The document.
+ * @param lineId - The line.
+ * @param edit - Returns the new line, or the same one when nothing changed.
+ * @returns The document; the same one when nothing changed or a number or the number of nodes became too large.
  */
-function applyToPiece(piece: DocumentPiece, command: EditorCommand): DocumentPiece {
-  switch (command.type) {
-    case "move-piece":
-      return movePiece(piece, command.payload.to);
-    case "move-node":
-      return moveNode(piece, command.payload.nodeId, command.payload.to);
-    case "move-handle":
-      return moveHandle(piece, command.payload.nodeId, command.payload.side, command.payload.to);
-    case "insert-node":
-      return insertNode(piece, command.payload);
-    case "remove-node":
-      return removeNode(piece, command.payload.nodeId);
-    case "set-node-type":
-      return setNodeType(piece, command.payload.nodeId, command.payload.nodeType);
-    case "set-edge-allowance":
-      return setEdgeAllowance(piece, command.payload.edgeId, command.payload.mm);
-  }
+function changeLine(
+  doc: PatternDocument,
+  lineId: string,
+  edit: (line: DocumentLine) => DocumentLine,
+): PatternDocument {
+  const index = doc.lines.findIndex((l) => l.id === lineId);
+  const before = doc.lines[index];
+  if (!before) return doc;
+  const after = edit(before);
+  if (after === before || !hasStorableNodes(after)) return doc;
+  const next = { ...doc, lines: doc.lines.with(index, after) };
+  return documentNodeCount(next) > PATTERN_DOCUMENT_MAX_NODES ? doc : next;
 }
 
 /**
- * The origin after a command: a geometry edit cuts the link of an engine document to its design (FR-EDIT-02); an
- * allowance does not, because it is a setting and not part of the design, nor does the place of a piece on the canvas.
+ * Changes the nodes of a piece or of an open line.
+ *
+ * @param doc - The document.
+ * @param target - The piece or line.
+ * @param edit - The change of its nodes.
+ * @returns The document.
+ */
+function changePath(doc: PatternDocument, target: PathTarget, edit: PathEdit): PatternDocument {
+  return "lineId" in target
+    ? changeLine(doc, target.lineId, (line) => edit(line, "open"))
+    : changePiece(doc, target.pieceId, (piece) => edit(piece, "closed"));
+}
+
+/**
+ * Adds a piece or a line that came ready made, after checking the whole document.
+ *
+ * @param doc - The document.
+ * @param next - The document with it.
+ * @returns The new document, or the old one when it would break a rule.
+ */
+function ifValid(doc: PatternDocument, next: PatternDocument): PatternDocument {
+  return patternDocumentSchema.safeParse(next).success ? next : doc;
+}
+
+/**
+ * Removes a piece with its internal lines. Notches of other pieces that pair with it lose their partner, because a
+ * document with a missing partner is refused.
+ *
+ * @param doc - The document.
+ * @param pieceId - The piece.
+ * @returns The document; the same one for an unknown piece.
+ */
+function removePiece(doc: PatternDocument, pieceId: string): PatternDocument {
+  if (!doc.pieces.some((p) => p.id === pieceId)) return doc;
+  const pieces = doc.pieces
+    .filter((p) => p.id !== pieceId)
+    .map((piece) => {
+      if (!piece.notches.some((n) => n.pairsWith?.pieceId === pieceId)) return piece;
+      const notches = piece.notches.map(({ pairsWith, ...notch }) =>
+        pairsWith && pairsWith.pieceId !== pieceId ? { ...notch, pairsWith } : notch,
+      );
+      return { ...piece, notches };
+    });
+  return { ...doc, pieces, lines: doc.lines.filter((l) => l.pieceId !== pieceId) };
+}
+
+/**
+ * Removes the item with an id.
+ *
+ * @param items - Items.
+ * @param id - The one to remove.
+ * @returns The rest, or undefined when it is not there.
+ */
+function without<T extends { readonly id: string }>(items: readonly T[], id: string): T[] | undefined {
+  const rest = items.filter((item) => item.id !== id);
+  return rest.length === items.length ? undefined : rest;
+}
+
+/** What each command does. A handler returns the same document when it changes nothing or is not possible. */
+const HANDLERS: {
+  readonly [K in CommandType]: (doc: PatternDocument, payload: CommandPayloads[K]) => PatternDocument;
+} = {
+  "add-piece": (doc, { piece }) =>
+    hasLayerOfKind(doc, piece.layerId, "pieces")
+      ? ifValid(doc, { ...doc, pieces: [...doc.pieces, piece] })
+      : doc,
+  "remove-piece": (doc, { pieceId }) => removePiece(doc, pieceId),
+  "move-piece": (doc, { pieceId, to }) => changePiece(doc, pieceId, (piece) => movePiece(piece, to)),
+  "rotate-piece": (doc, { pieceId, toDeg }) =>
+    changePiece(doc, pieceId, (piece) => rotatePiece(piece, toDeg)),
+  "set-piece-info": (doc, { pieceId, ...info }) =>
+    changePiece(doc, pieceId, (piece) => setPieceInfo(piece, info)),
+  "set-edge-allowance": (doc, { pieceId, edgeId, mm }) =>
+    changePiece(doc, pieceId, (piece) => setEdgeAllowance(piece, edgeId, mm)),
+  "move-node": (doc, payload) => {
+    const { nodeId, to } = payload;
+    if ("lineId" in payload) return changeLine(doc, payload.lineId, (line) => moveNode(line, nodeId, to));
+    return changePiece(doc, payload.pieceId, (piece) =>
+      withDartsMoved(piece, moveNode(piece, nodeId, to), nodeId),
+    );
+  },
+  "move-handle": (doc, payload) =>
+    changePath(doc, payload, (path) => moveHandle(path, payload.nodeId, payload.side, payload.to)),
+  "insert-node": (doc, payload) =>
+    changePath(doc, payload, (path, shape) => insertNode(path, payload, shape)),
+  "remove-node": (doc, payload) => {
+    const { nodeId } = payload;
+    if ("lineId" in payload)
+      return changeLine(doc, payload.lineId, (line) => removeNode(line, nodeId, "open"));
+    return changePiece(doc, payload.pieceId, (piece) => {
+      const isUsed = piece.edges.some((e) => e.fromNode === nodeId || e.toNode === nodeId);
+      return isUsed ? piece : removeNode(piece, nodeId, "closed");
+    });
+  },
+  "set-node-type": (doc, payload) =>
+    changePath(doc, payload, (path) => setNodeType(path, payload.nodeId, payload.nodeType)),
+  "add-line": (doc, { line }) =>
+    hasLayerOfKind(doc, line.layerId, "construction")
+      ? ifValid(doc, { ...doc, lines: [...doc.lines, line] })
+      : doc,
+  "remove-line": (doc, { lineId }) => {
+    const lines = without(doc.lines, lineId);
+    return lines ? { ...doc, lines } : doc;
+  },
+  "move-line": (doc, { lineId, by }) =>
+    changeLine(doc, lineId, (line) =>
+      by.x === 0 && by.y === 0 ? line : { ...line, nodes: line.nodes.map((node) => shiftedNode(node, by)) },
+    ),
+  "add-guide": (doc, { guide }) => {
+    const isUsable = guide.id !== "" && !doc.guides.some((g) => g.id === guide.id);
+    return isUsable && isWithinDocumentRange(guide.atMm) ? { ...doc, guides: [...doc.guides, guide] } : doc;
+  },
+  "move-guide": (doc, { guideId, atMm }) => {
+    const index = doc.guides.findIndex((g) => g.id === guideId);
+    const guide = doc.guides[index];
+    if (!guide || guide.atMm === atMm || !isWithinDocumentRange(atMm)) return doc;
+    return { ...doc, guides: doc.guides.with(index, { ...guide, atMm }) };
+  },
+  "remove-guide": (doc, { guideId }) => {
+    const guides = without(doc.guides, guideId);
+    return guides ? { ...doc, guides } : doc;
+  },
+  "add-layer": (doc, { layer }) => addLayer(doc, layer),
+  "update-layer": (doc, { layerId, changes }) => updateLayer(doc, layerId, changes),
+  "remove-layer": (doc, { layerId }) => removeLayer(doc, layerId),
+  "set-layer": (doc, payload) => setLayer(doc, payload),
+};
+
+/** Commands that change what the design of an engine pattern describes, when they are about a piece. */
+const CHANGES_DESIGN: ReadonlySet<CommandType> = new Set([
+  "add-piece",
+  "remove-piece",
+  "set-piece-info",
+  "move-node",
+  "move-handle",
+  "insert-node",
+  "remove-node",
+  "set-node-type",
+]);
+
+/**
+ * The origin after a command: a change of a piece cuts the link of an engine document to its design (FR-EDIT-02). An
+ * allowance does not, because it is a setting; nor do the place of a piece, layers, guides and open lines, because none
+ * of them changes a piece (decision 552).
  *
  * @param origin - The origin before.
  * @param command - The command.
  * @returns The origin after.
  */
-function originAfter(origin: PatternDocument["origin"], command: EditorCommand): PatternDocument["origin"] {
-  if (origin.kind !== "engine" || origin.detached || KEEPS_DESIGN.has(command.type)) return origin;
+function originAfter(
+  origin: PatternDocument["origin"],
+  { type, payload }: EditorCommand,
+): PatternDocument["origin"] {
+  const isKept = !CHANGES_DESIGN.has(type) || "lineId" in payload;
+  if (origin.kind !== "engine" || origin.detached || isKept) return origin;
   return { ...origin, detached: true };
 }
 
 /**
- * Applies a command to a document. Pure: the input is never changed, and unchanged pieces are shared.
+ * Applies a command to a document. Pure: the input is never changed, and unchanged pieces are shared. What lies on a
+ * locked layer does not change.
  *
  * @param doc - A valid document.
  * @param command - The command.
  * @returns The new valid document, or the same object when the command changed nothing or was refused.
  */
 export function applyCommand(doc: PatternDocument, command: EditorCommand): PatternDocument {
-  const index = doc.pieces.findIndex((p) => p.id === command.payload.pieceId);
-  const before = doc.pieces[index];
-  if (!before) return doc;
-  const after = applyToPiece(before, command);
-  if (after === before || !isWithinDocumentRange([after.nodes, after.edges, after.darts])) return doc;
-  const pieces = doc.pieces.with(index, after);
-  if (pieces.reduce((sum, p) => sum + p.nodes.length, 0) > PATTERN_DOCUMENT_MAX_NODES) return doc;
-  return { ...doc, origin: originAfter(doc.origin, command), pieces };
+  if (isLocked(doc, command)) return doc;
+  // The type of the payload follows from the type of the command, which TypeScript cannot follow through a table.
+  const handler = HANDLERS[command.type] as (
+    before: PatternDocument,
+    payload: EditorCommand["payload"],
+  ) => PatternDocument;
+  const next = handler(doc, command.payload);
+  return next === doc ? doc : { ...next, origin: originAfter(doc.origin, command) };
 }
