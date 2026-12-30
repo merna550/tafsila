@@ -11,6 +11,7 @@ describe("cleanName", () => {
     ["a\uD83Db", "a b"],
     ["\u200B\u00AD\u2060", undefined],
     ["\u200D\u200C", undefined],
+    ["\u3164\u115F\uFFA0\u2800", undefined],
     ["آستين\u200Cها", "آستين\u200Cها"],
     ["ثوب 👗", "ثوب 👗"],
     ["<script>alert(1)</script>", "<script>alert(1)</script>"],

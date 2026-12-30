@@ -6,11 +6,15 @@
 /** Stands for a transform that is written in CSS. No transform function has this name, so the shape is unreadable. */
 export const CSS_TRANSFORM = "css";
 
-/** Properties that change the place, the size or the form of a shape. */
-const SHAPING: ReadonlySet<string> = new Set([
-  ...["transform", "transform-origin", "transform-box", "translate", "rotate", "scale", "zoom"],
+/** Properties that move, turn or scale an element with everything in it. */
+const MOVING: ReadonlySet<string> = new Set([
+  ...["transform", "transform-origin", "transform-box", "translate", "rotate", "scale", "zoom", "all"],
   ...["offset", "offset-path", "offset-distance", "offset-position", "offset-anchor", "offset-rotate"],
-  ...["d", "x", "y", "cx", "cy", "r", "rx", "ry", "width", "height", "all"],
+]);
+/** These, and the ones that give a shape its place, size or form. */
+const SHAPING: ReadonlySet<string> = new Set([
+  ...MOVING,
+  ...["d", "x", "y", "cx", "cy", "r", "rx", "ry", "width", "height"],
 ]);
 
 /** The name of a property and its value. */
@@ -60,6 +64,16 @@ export function hidesByStyle(style: string | null): boolean {
 export function reshapesByStyle(style: string | null): boolean {
   const declarations = declarationsOf(style ?? "");
   return !declarations || declarations.some(([property]) => SHAPING.has(property));
+}
+
+/**
+ * Whether a `style` attribute moves its element with everything in it.
+ *
+ * @param style - The attribute.
+ * @returns True for a transform; a width or a height is none.
+ */
+export function movesByStyle(style: string | null): boolean {
+  return (declarationsOf(style ?? "") ?? []).some(([property]) => MOVING.has(property));
 }
 
 /**

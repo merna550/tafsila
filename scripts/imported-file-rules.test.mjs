@@ -18,6 +18,7 @@ it.each([
   'document.createElement("script");',
   "const { appendChild } = document.body;",
   "frame.src = url;",
+  'frame["src"] = url;',
   "URL.createObjectURL(file);",
   "new Image();",
   "const a = <div dangerouslySetInnerHTML={{ __html: text }} />;",

@@ -10,7 +10,7 @@ const UNSAFE = /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\uFEFF]/gu;
  * Characters that show nothing: marks that turn the direction of the text, so a name could read as another one, and
  * other hidden ones. The two joiners stay, because Arabic script and emoji need them.
  */
-const HIDDEN = /(?![\u200C\u200D])\p{Cf}/gu;
+const HIDDEN = /(?![\u200C\u200D])[\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 /** Something that can be seen. */
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 

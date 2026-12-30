@@ -145,6 +145,14 @@ export const FLOODS: readonly (readonly [content: string, code: string | undefin
 ];
 /** A drawing with a style sheet that moves something. */
 export const STYLED = svg(`<style>.a{transform:scale(2)}</style><g class="a">${SQUARE}</g>`);
+/** Style sheets inside each other around much text: each one must be read once, not again on every level. */
+const SHEET_LEVELS = 60;
+const SHEET_TEXT = 1_900_000;
+export const NESTED_SHEETS = svg(
+  `${SQUARE}${times("<style>", SHEET_LEVELS)}${times(";", SHEET_TEXT)}${times("</style>", SHEET_LEVELS)}`,
+);
+/** A file whose root has its size on the web page in CSS, as many programs write it. */
+export const SIZED_BY_CSS = svg(SQUARE, 'style="width:100%;height:auto"');
 /** A strip with more corners than the editor can work with. */
 const CORNERS = Array.from({ length: 2100 }, (_, i) => `${i / TEN} ${i % 2}`).join(" ");
 const TRACED = svg(`<polygon points="${CORNERS} 210 50 0 50"/>`);

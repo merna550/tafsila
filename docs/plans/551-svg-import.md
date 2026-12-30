@@ -209,6 +209,6 @@ PDF and DXF (P2d), darts and notches from a file, `<use>` and `<style>`, simplif
 - **A CSS transform** (`style` or `transform-origin`) makes a shape unreadable and counted. A guess would misplace it.
 - **Two document types, or one that is not `svg`,** are refused like entities.
 - **Format 2** (#552) was merged meanwhile: an imported document has its empty lists of lines and guides and the construction layer. Inner lines are still only counted.
-- **A `<style>` sheet** that hides, moves or reshapes something is counted (`leftOut.styles`), and the size is then not taken as known.
+- **CSS that hides, moves or reshapes something** (a `<style>` sheet, an outside sheet, a size in the `style` of the root) is counted (`leftOut.styles`), and the size is then not taken as known. It is not tied to single shapes, so **the dialog of slice C must warn** when the count is above 0: a hidden shape can be among the pieces.
 - **A tower of 30,000 levels** is refused by Chromium's own parser first, so its code is `IMPORT_NOT_SVG`.
 - **The hostile files run in a dev-only page** (`/dev/pattern-import`, 404 in production), because the dialog does not exist yet. Slice C can point the same spec at the dialog.

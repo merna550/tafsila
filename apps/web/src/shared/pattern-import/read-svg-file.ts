@@ -12,7 +12,7 @@ import {
   type SvgShape,
   type SvgShapeTag,
 } from "@tafsila/pattern-document";
-import { CSS_TRANSFORM, hidesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
+import { CSS_TRANSFORM, hidesByStyle, movesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
 import { readSvgText, type ChosenFile } from "./svg-text";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -180,14 +180,32 @@ function toShape({ element, group, groupName }: Todo, tag: SvgShapeTag): SvgShap
 }
 
 /**
- * Counts the style sheets that may change what the drawing looks like. Most files have one that only sets colours.
+ * The text written directly in an element. `textContent` would add the text of everything inside, so style sheets in
+ * style sheets would be read again on every level.
+ *
+ * @param element - The element.
+ * @returns Its own text.
+ */
+function ownText(element: Element): string {
+  const texts = [...element.childNodes].filter(
+    ({ nodeType }) => nodeType === Node.TEXT_NODE || nodeType === Node.CDATA_SECTION_NODE,
+  );
+  return texts.map((node) => node.nodeValue ?? "").join("");
+}
+
+/**
+ * Counts the CSS that may change what the drawing looks like: style sheets inside it and outside it, and a size in the
+ * `style` of the root. Most files have a sheet that only sets colours; it does not count.
  *
  * @param root - The root.
  * @returns Their number.
  */
-function countStyleSheets(root: Element): number {
-  const sheets = [...root.getElementsByTagNameNS("*", "style")];
-  return sheets.filter((sheet) => sheetMatters(sheet.textContent)).length;
+function countStyles(root: Element): number {
+  const inside = [...root.getElementsByTagNameNS("*", "style")].filter((sheet) =>
+    sheetMatters(ownText(sheet)),
+  );
+  const outside = [...root.ownerDocument.childNodes].filter(({ nodeName }) => nodeName === "xml-stylesheet");
+  return inside.length + outside.length + (reshapesByStyle(root.getAttribute("style")) ? 1 : 0);
 }
 
 /**
@@ -199,7 +217,7 @@ function countStyleSheets(root: Element): number {
 function collect(root: Element): SvgFileData {
   const groups: SvgGroup[] = [];
   const shapes: SvgShape[] = [];
-  const leftOut = { texts: 0, images: 0, copies: 0, styles: countStyleSheets(root) };
+  const leftOut = { texts: 0, images: 0, copies: 0, styles: countStyles(root) };
   const open: Todo[] = [];
   /**
    * Puts the children of an element on the list, so that the first one is read next.
@@ -240,6 +258,10 @@ export async function readSvgFile(file: ChosenFile): Promise<SvgFileData> {
   assertSmallTree(root);
   // A transform of the root itself is drawn by browsers but not by every program: its shapes would have an unsure size.
   const { groups, shapes, ...data } = collect(root);
-  if (transformOf(root).transform === undefined) return { groups, shapes, ...data };
+  const isMoved =
+    root.hasAttribute("transform") ||
+    root.hasAttribute("transform-origin") ||
+    movesByStyle(root.getAttribute("style"));
+  if (!isMoved) return { groups, shapes, ...data };
   return { ...data, groups, shapes: shapes.map((shape) => ({ ...shape, transform: CSS_TRANSFORM })) };
 }

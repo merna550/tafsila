@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hidesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
+import { hidesByStyle, movesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
 
 describe("CSS of an imported file", () => {
   it.each<[string | null, boolean, boolean]>([
@@ -17,6 +17,14 @@ describe("CSS of an imported file", () => {
   ])("%j: hidden %s, reshaped %s", (style, isHidden, isReshaped) => {
     expect(hidesByStyle(style)).toBe(isHidden);
     expect(reshapesByStyle(style)).toBe(isReshaped);
+  });
+
+  it.each<[string | null, boolean]>([
+    [null, false],
+    ["width:100%;height:auto", false],
+    ["width:100%;transform:scale(2)", true],
+  ])("%j moves its content: %s", (style, isMoved) => {
+    expect(movesByStyle(style)).toBe(isMoved);
   });
 
   it.each<[string, boolean]>([

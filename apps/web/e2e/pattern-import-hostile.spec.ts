@@ -59,7 +59,7 @@ test("a file with every active element runs nothing, loads nothing and leaves no
   page.on("dialog", (dialog) => requests.push(`dialog ${dialog.message()}`));
   const { drawing, document: made } = await importFile(page, files.EVERY_ACTIVE_ELEMENT);
   expect(made!.pieces).toHaveLength(1);
-  expect(drawing!.leftOut).toMatchObject({ texts: 1, images: 1, copies: 2 });
+  expect(drawing!.leftOut).toMatchObject({ texts: 1, images: 1, copies: 2, styles: 3 });
   // A script or request of the file would have started by now: the next import is a round trip through the worker.
   await importFile(page, files.svg(files.SQUARE));
   expect(requests).toEqual([]);
@@ -119,6 +119,20 @@ test("floods of attributes and name spaces do not freeze the page", async ({ pag
     expect((await importFile(page, content)).code).toBe(code);
     expect(Date.now() - start).toBeLessThan(5000);
   }
+});
+
+test("style sheets inside each other do not freeze the page", async ({ page }, testInfo) => {
+  await openProbe(page, testInfo);
+  const start = Date.now();
+  expect((await importFile(page, files.NESTED_SHEETS)).document!.pieces).toHaveLength(1);
+  expect(Date.now() - start).toBeLessThan(5000);
+});
+
+test("a root with a CSS size is read, and its size must be confirmed", async ({ page }, testInfo) => {
+  await openProbe(page, testInfo);
+  const { drawing, document: made } = await importFile(page, files.SIZED_BY_CSS);
+  expect(made!.pieces).toHaveLength(1);
+  expect(drawing!.isSizeKnown).toBe(false);
 });
 
 test("a style sheet that moves something is counted, and the size must be confirmed", async ({
