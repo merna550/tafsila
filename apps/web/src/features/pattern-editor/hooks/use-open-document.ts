@@ -1,22 +1,21 @@
 "use client";
-/** Hook that loads a saved version with its stored drawing and shows the drawing, once. */
+/** Hooks that load a stored drawing, of a pattern version or by its own id, and show it once (issues #575, #551). */
 import type { PatternDocument, PatternVersionDetail } from "@tafsila/schemas";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useVersionDocument, type OpenedPatternDocument } from "@/entities/pattern-document";
+import {
+  usePatternDocument,
+  useVersionDocument,
+  type OpenedPatternDocument,
+} from "@/entities/pattern-document";
 import { useDesign } from "@/features/design-picker";
 import { useVersion } from "@/features/pattern-versions";
 import type { EditorAnswers, EditorClient } from "@/shared/pattern-editor";
 import { previewErrorToApiError } from "@/shared/pattern-preview";
 import { useEditorStore } from "./use-editor-store";
 
-/** What the screen needs to know about the opening. */
-export interface OpenDocument {
-  /** The saved version, once loaded. */
-  readonly detail: PatternVersionDetail | undefined;
-  /** The stored drawing as it was opened, once loaded. */
-  readonly stored: OpenedPatternDocument | undefined;
-  /** The design title, once loaded. */
-  readonly title: string | undefined;
+/** What the frame of the screen needs to know about the opening. */
+export interface OpeningState {
   /** True until the drawing is on screen or an error is. */
   readonly isPending: boolean;
   /** Why the drawing could not be opened. */
@@ -24,6 +23,23 @@ export interface OpenDocument {
   /** Tries again. */
   readonly retry: () => void;
 }
+
+/** A stored drawing being opened. */
+export interface OpenDrawing extends OpeningState {
+  /** The stored drawing as it was opened, once loaded. */
+  readonly stored: OpenedPatternDocument | undefined;
+}
+
+/** The drawing of a pattern version being opened. */
+export interface OpenVersionDrawing extends OpenDrawing {
+  /** The saved version, once loaded. */
+  readonly detail: PatternVersionDetail | undefined;
+  /** The design title, once loaded. */
+  readonly title: string | undefined;
+}
+
+/** The parts of a query the opening reads. */
+type LoadedPart<Data> = Pick<UseQueryResult<Data>, "data" | "error" | "refetch">;
 
 /**
  * Draws every piece of a document in the worker.
@@ -44,18 +60,18 @@ export async function drawDocument(
 }
 
 /**
- * Opens the drawing of a version; the first visit makes it on the server. A later refetch never replaces a drawing that
- * is being edited.
+ * Shows a stored drawing on the canvas once it is loaded. A later refetch never replaces a drawing that is being edited.
  *
- * @param designId - The design, for its title.
- * @param versionId - The version.
  * @param run - Sends a request to the worker.
- * @returns The loaded parts and the state.
+ * @param drawing - Loads the drawing.
+ * @param others - What else must be loaded before the screen can show.
+ * @returns The drawing and the state.
  */
-export function useOpenDocument(designId: string, versionId: string, run: EditorClient["run"]): OpenDocument {
-  const version = useVersion(versionId);
-  const design = useDesign(designId);
-  const drawing = useVersionDocument(versionId);
+function useShownDrawing(
+  run: EditorClient["run"],
+  drawing: LoadedPart<OpenedPatternDocument>,
+  others: readonly LoadedPart<unknown>[] = [],
+): OpenDrawing {
   const openedId = useEditorStore((state) => state.documentId);
   const [failure, setFailure] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
@@ -75,14 +91,12 @@ export function useOpenDocument(designId: string, versionId: string, run: Editor
       if (answer && !isOpen()) useEditorStore.getState().open(stored.id, stored.document, answer);
     }, setFailure);
   }, [stored, run, attempt]);
-  const queries = [version, design, drawing];
+  const queries = [...others, drawing];
   const error = queries.find((query) => query.error)?.error ?? failure;
   const isOpen = stored !== undefined && openedId === stored.id;
-  const isLoaded = version.data !== undefined && design.data !== undefined;
+  const isLoaded = others.every((query) => query.data !== undefined);
   return {
-    detail: version.data,
     stored,
-    title: design.data?.design.title,
     isPending: !(isOpen && isLoaded) && !error,
     error: isOpen && isLoaded ? null : error,
     retry: () => {
@@ -91,4 +105,34 @@ export function useOpenDocument(designId: string, versionId: string, run: Editor
       for (const query of queries) if (query.error) void query.refetch();
     },
   };
+}
+
+/**
+ * Opens the drawing of a version; the first visit makes it on the server.
+ *
+ * @param designId - The design, for its title.
+ * @param versionId - The version.
+ * @param run - Sends a request to the worker.
+ * @returns The loaded parts and the state.
+ */
+export function useOpenVersionDrawing(
+  designId: string,
+  versionId: string,
+  run: EditorClient["run"],
+): OpenVersionDrawing {
+  const version = useVersion(versionId);
+  const design = useDesign(designId);
+  const opening = useShownDrawing(run, useVersionDocument(versionId), [version, design]);
+  return { ...opening, detail: version.data, title: design.data?.design.title };
+}
+
+/**
+ * Opens a drawing by its own id: one that was imported or drawn, so it has no design and no pattern version.
+ *
+ * @param documentId - The document.
+ * @param run - Sends a request to the worker.
+ * @returns The drawing and the state.
+ */
+export function useOpenStoredDrawing(documentId: string, run: EditorClient["run"]): OpenDrawing {
+  return useShownDrawing(run, usePatternDocument(documentId));
 }

@@ -12,6 +12,16 @@ function ofVersion(versionId: string): readonly ["pattern-document-of-version", 
 }
 
 /**
+ * Key of a document opened by its own id, apart from `lists` for the same reason.
+ *
+ * @param id - Document id.
+ * @returns The query key.
+ */
+function opened(id: string): readonly ["pattern-document-opened", string] {
+  return ["pattern-document-opened", id] as const;
+}
+
+/**
  * Key of the versions of one document.
  *
  * @param id - Document id.
@@ -32,4 +42,10 @@ function newer(id: string): readonly ["pattern-document-newer", string] {
 }
 
 /** All query keys of pattern documents. */
-export const patternDocumentKeys = { lists: ["pattern-documents"] as const, ofVersion, versions, newer };
+export const patternDocumentKeys = {
+  lists: ["pattern-documents"] as const,
+  ofVersion,
+  opened,
+  versions,
+  newer,
+};

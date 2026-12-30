@@ -120,6 +120,21 @@ An edited drawing (issue #550) adds two codes; they are asked and answered in th
 
 The editor worker (`apps/web/src/shared/pattern-editor`) posts the codes of the pattern preview: `ENGINE_CRASH` when a stored drawing can no longer be drawn, and `WORKER_FAILED` when the worker crashed or could not load. The page shows them with "Try again".
 
+## Browser-only codes (import of drawings, issue #551)
+
+`readSvgFile` (`apps/web/src/shared/pattern-import`) and the editor worker refuse a file with one of these. The message of the error is the code itself, so no text of the file can reach a log. The texts are proposals for the import dialog (slice C of #551); nothing in the app shows them yet.
+
+| Code                  | Arabic                                                                    | English                                                                               | Cause                                                                                           |
+| --------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `IMPORT_TOO_LARGE`    | الملف كبير، الحد الأقصى 2 ميجابايت                                        | The file is too large, the limit is 2 MB                                              | Over 2,000,000 bytes; it is not read at all                                                     |
+| `IMPORT_COMPRESSED`   | الملف مضغوط، احفظيه كملف SVG عادي بدون ضغط                                | The file is compressed, save it as plain SVG                                          | A `.svgz`, seen by its first bytes                                                              |
+| `IMPORT_NOT_SVG`      | الملف ليس رسم SVG سليمًا، صدّريه مرة أخرى من برنامج الرسم                 | This is not a valid SVG drawing, export it again from your drawing program            | Broken XML, not UTF-8, or another kind of file                                                  |
+| `IMPORT_HAS_ENTITIES` | الملف فيه تعريفات لا نقبلها، صدّريه مرة أخرى كملف SVG عادي                | The file holds definitions we do not accept, export it again as plain SVG             | `<!ENTITY`, or a document type with its own declarations; older Illustrator files can have them |
+| `IMPORT_TOO_COMPLEX`  | الرسم فيه تفاصيل أكثر من اللازم، احذفي ما ليس من الباترون أو بسّطي الخطوط | The drawing has too much detail, delete what is not the pattern or simplify the lines | A limit of `packages/pattern-document/src/import/limits.ts`, or it cannot be drawn              |
+| `IMPORT_NO_PIECES`    | لم نجد خطًا مغلقًا في الملف، خط القطعة يجب أن يكون مغلقًا                 | There is no closed line in the file, the outline of a piece must be closed            | Only open lines, texts, pictures or copies (`<use>`)                                            |
+| `IMPORT_OUT_OF_RANGE` | مقاس الرسم غير ممكن، راجعي العرض بالسنتيمتر                               | The size is not possible, check the width in cm                                       | Over 20 m, a piece under 1 mm, or an allowance over 10 cm                                       |
+| `IMPORT_TIMEOUT`      | قراءة الملف أخذت وقتًا أطول من اللازم، جرّبي ملفًا أبسط                   | Reading the file took too long, try a simpler file                                    | No answer in 10 s; the worker was stopped and the next file gets a new one                      |
+
 ## Browser-only codes (fabric nesting worker, issue #318)
 
 The nesting worker posts these and `fabricErrorToApiError` (`apps/web/src/shared/fabric-nesting/fabric-error.ts`) turns them into the shared error display; the texts live in `messages/` under `fabric.calc.errors`. Engine input errors keep their own text.

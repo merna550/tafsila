@@ -90,6 +90,22 @@ export function useVersionDocument(versionId: string): UseQueryResult<OpenedPatt
 }
 
 /**
+ * Opens a drawing by its own id, for one that comes from no pattern version (issue #551). Like
+ * {@link useVersionDocument} it is read once and never refreshed behind the user's back.
+ *
+ * @param id - Document id.
+ * @returns The query.
+ */
+export function usePatternDocument(id: string): UseQueryResult<OpenedPatternDocument> {
+  return useQuery({
+    queryKey: patternDocumentKeys.opened(id),
+    queryFn: () => fetchPatternDocument(id),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+}
+
+/**
  * Tells when another page saved the document, for the question about the two drawings.
  *
  * @param id - Document id.

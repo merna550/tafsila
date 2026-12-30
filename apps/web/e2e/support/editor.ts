@@ -68,6 +68,17 @@ export async function openEditor(
   locale: string,
   store: DocumentStore = createEditorStore(),
 ): Promise<Locator> {
+  await answerEditor(page, store);
+  return openEditorAt(page, `/${locale}/dev/workshop/pattern-editor`);
+}
+
+/**
+ * Answers the API calls of the editor.
+ *
+ * @param page - The page.
+ * @param store - The stored drawing.
+ */
+export async function answerEditor(page: Page, store: DocumentStore): Promise<void> {
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.startsWith("/api/pattern-documents")) return answerDocuments(store, route);
@@ -77,7 +88,17 @@ export async function openEditor(
       return route.fulfill({ json: { design: DESIGN, currentVersion: VERSION } });
     return route.fulfill({ json: { items: [], total: 0, limit: 20, offset: 0 } });
   });
-  await page.goto(`/${locale}/dev/workshop/pattern-editor`);
+}
+
+/**
+ * Opens a page with the editor and waits until the drawing is fitted.
+ *
+ * @param page - The page.
+ * @param path - Its address.
+ * @returns The canvas.
+ */
+export async function openEditorAt(page: Page, path: string): Promise<Locator> {
+  await page.goto(path);
   const canvas = page.getByTestId("editor-canvas");
   await expect(canvas).toBeVisible({ timeout: 30_000 });
   await expect(canvas).not.toHaveAttribute("data-zoom", "1.0000");

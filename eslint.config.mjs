@@ -6,7 +6,14 @@ import sonarjs from "eslint-plugin-sonarjs";
 import importPlugin from "eslint-plugin-import-x";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
-import { FETCH_MESSAGE, buttonRules, tableRules, textRules, tokenRules } from "./eslint-rules/frontend.mjs";
+import {
+  FETCH_MESSAGE,
+  buttonRules,
+  importedFileRules,
+  tableRules,
+  textRules,
+  tokenRules,
+} from "./eslint-rules/frontend.mjs";
 import { BUTTON_ALLOWLIST } from "./eslint-rules/button-allowlist.mjs";
 import { TABLE_ALLOWLIST } from "./eslint-rules/table-allowlist.mjs";
 
@@ -139,6 +146,24 @@ export default tseslint.config(
         },
       ]
     : []),
+  {
+    // Imported files are hostile (decision 551): nothing of them may enter the page, so no way to add markup or load a file.
+    files: [
+      "apps/web/src/shared/pattern-import/**/*.{ts,tsx}",
+      "apps/web/src/features/pattern-import/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...tokenRules,
+        ...textRules,
+        ...buttonRules,
+        ...tableRules,
+        ...importedFileRules,
+      ],
+    },
+  },
   {
     // Engine purity (SRS §3.3, decision 124): same input, same output, so no randomness and no clock. The pattern
     // document (decision 548) follows it: ids come from the caller.

@@ -17,9 +17,9 @@ interface StoredVersion extends PatternDocumentVersion {
 
 /** What a test can read and change. */
 export interface DocumentStore {
-  /** The pattern version the drawing is made from. */
-  readonly versionId: string;
-  /** The design title. */
+  /** The pattern version the drawing is made from; null for one of its own. */
+  readonly versionId: string | null;
+  /** The title. */
   readonly title: string;
   /** The stored drawing; null until the editor asks for it the first time. */
   document: PatternDocument | null;
@@ -61,6 +61,18 @@ export function createDocumentStore(versionId: string, title: string): DocumentS
 }
 
 /**
+ * Starts with a drawing that has no design, such as an imported one (issue #551).
+ *
+ * @param document - The drawing.
+ * @returns The store.
+ */
+export function createDrawingStore(document: PatternDocument): DocumentStore {
+  const store = { ...createDocumentStore("", document.title), versionId: null, document };
+  keep(store, "start");
+  return store;
+}
+
+/**
  * The stored document as the API answers it.
  *
  * @param store - The store.
@@ -70,8 +82,8 @@ function detail(store: DocumentStore): object {
   return {
     id: DOCUMENT_ID,
     title: store.title,
-    category: "dress",
-    originKind: "engine",
+    category: store.document?.category ?? null,
+    originKind: store.document?.origin.kind ?? "engine",
     sourceVersionId: store.versionId,
     revision: store.revision,
     lastVersionNo: store.versions[0]?.versionNo ?? 1,
@@ -117,7 +129,10 @@ const ROUTES: Readonly<Record<string, (store: DocumentStore, call: Call) => obje
   },
   "POST /": (store) => {
     const { title, versionId } = store;
-    store.document = fromPatternResult(generatePattern(seedDress, sizeM), { title, versionId });
+    store.document = fromPatternResult(generatePattern(seedDress, sizeM), {
+      title,
+      versionId: versionId!,
+    });
     keep(store, "start");
     return detail(store);
   },

@@ -1,5 +1,6 @@
-/** Messages between the pattern editor and its worker: one source of types for both sides (issue #550). */
+/** Messages between the pattern editor, the import of files and their worker: one source of types for both sides (issues #550, #551). */
 import type { LoneScenePiece, PatternScene } from "@tafsila/engine/viewer";
+import type { ImportChoice, ImportedDrawing, MadeImport, SvgFileData } from "@tafsila/pattern-document";
 import type { PatternDocument, ValidationReport } from "@tafsila/schemas";
 import type { PreviewWorkerError } from "../pattern-preview/protocol";
 
@@ -19,6 +20,10 @@ export interface EditorJobs {
   readonly finish: { readonly doc: PatternDocument };
   /** Checks the whole drawing. */
   readonly check: { readonly doc: PatternDocument };
+  /** Finds the pieces in an SVG file that the page parsed. */
+  readonly "read-svg": { readonly data: SvgFileData };
+  /** Makes a document from the chosen pieces, and draws and checks it before anyone stores it. */
+  readonly "make-import": { readonly choice: ImportChoice };
 }
 
 /** What each request gets back. */
@@ -29,6 +34,10 @@ export interface EditorAnswers {
   readonly finish: { readonly piece: LoneScenePiece };
   /** The report. */
   readonly check: EditorCheck;
+  /** The pieces, the size and what is left out. */
+  readonly "read-svg": { readonly drawing: ImportedDrawing };
+  /** The document and the pieces that could not be made. */
+  readonly "make-import": MadeImport;
 }
 
 /** The kinds of request. */

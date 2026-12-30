@@ -32,11 +32,11 @@ import { VersionsSheet } from "./components/VersionsSheet";
 interface EditorWorkspaceProps {
   /** The document. */
   readonly doc: PatternDocument;
-  /** The version it was opened from: what an export prints. */
-  readonly source: ExportSource;
+  /** What an export prints: the title, the version number and the client. */
+  readonly source: Pick<ExportSource, "meta">;
   /** Whether another engine than the one of the version drew the document. */
   readonly isEngineOther: boolean;
-  /** The measurements of the version. */
+  /** The measurements of the version; empty for a drawing without one. */
   readonly variables: readonly VariableRow[];
   /** Where leaving goes. */
   readonly backHref: string;

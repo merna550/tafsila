@@ -82,6 +82,7 @@ function VariableList({ variables }: Readonly<{ variables: readonly VariableRow[
   return (
     <section className="flex flex-col gap-2 border-t border-line p-3" data-testid="editor-variables">
       <h2 className="text-sm font-semibold text-muted">{t("title")}</h2>
+      {variables.length === 0 ? <p className="text-sm text-muted">{t("none")}</p> : null}
       <dl className="flex flex-col gap-2 text-sm">
         {variables.map(({ field, mm }) => (
           <div key={field} className="flex justify-between gap-2">

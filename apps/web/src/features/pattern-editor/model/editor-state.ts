@@ -22,13 +22,14 @@ export function keepSelection(doc: PatternDocument, selection: Selection | null)
 }
 
 /**
- * Whether the drawing was changed by hand and no longer is what the design gives.
+ * Whether the drawing was changed by hand and no longer is what the design gives. A drawing without a design, such as an
+ * imported one, has nothing to differ from.
  *
  * @param doc - The document.
- * @returns True after the first change of a line.
+ * @returns True after the first change of a line of an engine pattern.
  */
 export function isEditedByHand(doc: PatternDocument): boolean {
-  return doc.origin.kind !== "engine" || doc.origin.detached;
+  return doc.origin.kind === "engine" && doc.origin.detached;
 }
 
 /**

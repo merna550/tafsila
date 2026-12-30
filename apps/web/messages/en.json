@@ -3393,7 +3393,7 @@
   },
   "patternEditor": {
     "loading": "Opening the pattern…",
-    "back": "Back to the version",
+    "back": "Leave the editor",
     "editedTitle": "{title} (edited)",
     "title": "{title} · version {n}",
     "soon": "{name} · Soon",
@@ -3501,7 +3501,7 @@
       "export": "Export…",
       "save": "Save",
       "versions": "Versions of the drawing",
-      "leave": "Back to the version",
+      "leave": "Leave the editor",
       "undo": "Undo",
       "redo": "Redo",
       "addNode": "Add a node after the selected one",
@@ -3560,7 +3560,8 @@
     },
     "variables": {
       "title": "Variables (the version's measurements)",
-      "value": "{value} cm"
+      "value": "{value} cm",
+      "none": "This drawing has no measurements."
     },
     "properties": {
       "tabs": "Properties panel",

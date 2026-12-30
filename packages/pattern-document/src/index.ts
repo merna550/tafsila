@@ -4,6 +4,7 @@
  */
 export * from "./commands";
 export * from "./history";
+export * from "./import/contract";
 export { CONSTRUCTION_LAYER, freeId, isLocked } from "./layers";
 export * from "./migrate";
 export * from "./nearest-side";

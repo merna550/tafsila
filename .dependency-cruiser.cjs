@@ -31,11 +31,7 @@ module.exports = {
         "The fabric knowledge base is pure data and logic over DesignSpec: it depends on @tafsila/schemas only (ADR-314).",
       from: { path: "^packages/fabric-kb" },
       to: {
-        path: [
-          "^apps/",
-          "^packages/(api|ui|config|engine|export)",
-          "node_modules/(@supabase|next|react|hono)",
-        ],
+        path: "^apps/|^packages/(api|ui|config|engine|export)|node_modules/(@supabase|next|react|hono)",
       },
     },
     {
@@ -60,22 +56,26 @@ module.exports = {
         "The pattern document is plain data and pure functions over the schemas and the engine: no app, API, UI or framework code (ADR-541).",
       from: { path: "^packages/pattern-document" },
       to: {
-        path: [
-          "^apps/",
-          "^packages/(api|ui|ai|config|export|nesting|fabric-kb)",
-          "node_modules/(@supabase|next|react|hono)",
-        ],
+        path: "^apps/|^packages/(api|ui|ai|config|export|nesting|fabric-kb)|node_modules/(@supabase|next|react|hono)",
       },
     },
     {
       name: "pattern-document-entry-has-no-engine",
       severity: "error",
       comment:
-        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ it may import only the two light entries of the engine, `@tafsila/engine/subdivide` and `@tafsila/engine/drawing`, and never the adapter (decisions 548 and 552).",
-      from: { path: "^packages/pattern-document/src/(?!adapter/)", pathNot: "\\.test\\.ts$" },
+        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ and src/import/ it may import only the two light entries of the engine, `@tafsila/engine/subdivide` and `@tafsila/engine/drawing`, never the adapter (decisions 548 and 552), and of the import only its contract: limits, codes, names and types (decision 551).",
+      from: { path: "^packages/pattern-document/src/(?!adapter/|import/|test-support/|.*\\.test\\.ts$)" },
       to: {
-        path: "^packages/(engine/src/(?!(geometry/subdivide|drawing)\\.ts$)|pattern-document/src/adapter/)",
+        path: "^packages/(engine/src/(?!(geometry/subdivide|drawing)\\.ts$)|pattern-document/src/(adapter/|import/(?!contract\\.ts$)))",
       },
+    },
+    {
+      name: "pattern-document-import-contract-is-light",
+      severity: "error",
+      comment:
+        "Pages load the import contract, so it and what it names never import geometry, `svgpath` or the rest of the import (decision 551).",
+      from: { path: "^packages/pattern-document/src/import/(contract|errors|limits|names|types)\\.ts$" },
+      to: { path: "svgpath|^packages/(engine|pattern-document/src/(?!import/(errors|limits|names|types)))" },
     },
     {
       name: "engine-drawing-entry-is-light",
@@ -92,13 +92,13 @@ module.exports = {
       name: "pattern-document-adapter-only-in-worker",
       severity: "error",
       comment:
-        "The web app imports @tafsila/pattern-document/adapter only in worker files and the two handlers they run, because it loads the engine (ADR-541); the main entry is free to import.",
+        "The web app imports @tafsila/pattern-document/adapter and /import only in worker files and the two handlers they run, because they load the engine and `svgpath` (ADR-541, decision 551); the main entry is free to import.",
       from: {
         path: "^apps/web/src",
         pathNot:
           "(\\.worker|/shared/pattern-editor/editor-handler|/shared/pattern-export/export-handler)(\\.test)?\\.ts$",
       },
-      to: { path: "^packages/pattern-document/src/adapter/" },
+      to: { path: "^packages/pattern-document/src/(adapter|import)/" },
     },
     {
       name: "export-is-pure",
