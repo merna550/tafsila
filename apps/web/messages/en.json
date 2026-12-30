@@ -3686,7 +3686,7 @@
     "tryAgain": "Change your answers and try again, or choose another file.",
     "drop": {
       "title": "Drop the file here",
-      "choose": "or choose it from your device",
+      "choose": "Choose it from your device",
       "limit": "SVG up to {mb} MB"
     },
     "file": {

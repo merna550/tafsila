@@ -42,7 +42,9 @@ function PieceRow({ piece, number, correction, answers, onChoose }: Readonly<Pie
       />
       <PieceImage pieces={alone} className="size-11" />
       <label htmlFor={id} className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center">
-        <bdi className="break-words font-semibold">{piece.name ?? t("unnamed", { number })}</bdi>
+        <strong className="break-words font-semibold">
+          <bdi>{piece.name ?? t("unnamed", { number })}</bdi>
+        </strong>
         <span className="text-sm text-muted">
           {t("size", {
             width: mmToCmText(piece.widthMm * correction),

@@ -66,9 +66,10 @@ test("imports a file only after she says which line it is, opens it, finds it ag
 
   await page.getByTestId("import-width").fill("40");
   await page.getByTestId("import-line-without").click();
+  // Without a session the server answers with the sign-in page, but the editor is what is asked for.
+  const editor = page.waitForRequest(/\/drawings\/[0-9a-f-]{36}\/edit/);
   await submit.click();
-  // Without a session the editor page asks for a sign-in, but it is the page that is opened.
-  await expect(page).toHaveURL(/drawings(\/|%2F)[0-9a-f-]{36}(\/|%2F)edit/);
+  await editor;
   const stored = store.document!;
   expect(stored).toMatchObject({ title: FILE_NAME, origin: { kind: "import", fileType: "svg", scale: 2 } });
   expect(stored.pieces.map((piece) => piece.name.en)).toEqual(["Front", "Back"]);

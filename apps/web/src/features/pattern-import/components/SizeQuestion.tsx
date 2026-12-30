@@ -1,5 +1,5 @@
 "use client";
-/** The true size: the width of the largest piece, and a tick when the file leaves the size or the pieces open. */
+/** The true size: the width of the largest piece, and the tick for a file that leaves the size or the pieces open. */
 import type { ImportedDrawing } from "@tafsila/pattern-document";
 import { Checkbox, FormField, Input } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
@@ -15,25 +15,17 @@ interface SizeQuestionProps {
   readonly answers: ImportAnswers;
   /** Takes another width. */
   readonly onWidth: (widthCm: string) => void;
-  /** Takes the confirmation. */
-  readonly onCheck: (isChecked: boolean) => void;
 }
 
 /**
- * Renders the warnings, the width and the confirmation. CSS that may hide or move something is never applied, so its
+ * Renders the warnings and the width. CSS that may hide or move something is never applied, so its
  * warning comes first: a piece her program does not show can be among the ones listed here.
  *
  * @param props - The drawing, the answers and the handlers.
  * @returns The question.
  */
-export function SizeQuestion({
-  drawing,
-  answers,
-  onWidth,
-  onCheck,
-}: Readonly<SizeQuestionProps>): ReactElement {
+export function SizeQuestion({ drawing, answers, onWidth }: Readonly<SizeQuestionProps>): ReactElement {
   const t = useTranslations("patternImport.size");
-  const checkId = useId();
   const hasStyles = drawing.leftOut.styles > 0;
   const isWrong = correctionOf(drawing, answers.widthCm) === null;
   return (
@@ -61,19 +53,37 @@ export function SizeQuestion({
           />
         )}
       </FormField>
-      {drawing.isSizeKnown ? null : (
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id={checkId}
-            checked={answers.isChecked}
-            onCheckedChange={(checked) => onCheck(checked === true)}
-            data-testid="import-check"
-          />
-          <label htmlFor={checkId} className="flex min-h-11 flex-1 cursor-pointer items-center">
-            {hasStyles ? t("checkStyles") : t("check")}
-          </label>
-        </div>
-      )}
+    </div>
+  );
+}
+
+/** Props of {@link SizeCheck}. */
+interface SizeCheckProps extends Pick<SizeQuestionProps, "drawing" | "answers"> {
+  /** Takes the confirmation. */
+  readonly onCheck: (isChecked: boolean) => void;
+}
+
+/**
+ * Renders the tick that confirms the size, and the pieces when styles may change them. It comes after the pieces.
+ *
+ * @param props - The drawing, the answers and the handler.
+ * @returns The tick, or nothing for a file that leaves nothing open.
+ */
+export function SizeCheck({ drawing, answers, onCheck }: Readonly<SizeCheckProps>): ReactElement | null {
+  const t = useTranslations("patternImport.size");
+  const id = useId();
+  if (drawing.isSizeKnown) return null;
+  return (
+    <div className="flex items-center gap-3">
+      <Checkbox
+        id={id}
+        checked={answers.isChecked}
+        onCheckedChange={(checked) => onCheck(checked === true)}
+        data-testid="import-check"
+      />
+      <label htmlFor={id} className="flex min-h-11 flex-1 cursor-pointer items-center">
+        {drawing.leftOut.styles > 0 ? t("checkStyles") : t("check")}
+      </label>
     </div>
   );
 }

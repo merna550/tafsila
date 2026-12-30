@@ -8,7 +8,7 @@ import { FileSummary } from "./FileSummary";
 import { LineQuestion } from "./LineQuestion";
 import { Notice } from "./Notice";
 import { PieceList } from "./PieceList";
-import { SizeQuestion } from "./SizeQuestion";
+import { SizeCheck, SizeQuestion } from "./SizeQuestion";
 
 /** Props of {@link ImportQuestions}. */
 interface ImportQuestionsProps {
@@ -44,13 +44,17 @@ export function ImportQuestions({
         drawing={drawing}
         answers={answers}
         onWidth={(widthCm) => onAnswer(withChange(answers, { widthCm }))}
-        onCheck={(isChecked) => onAnswer({ ...answers, isChecked })}
       />
       <PieceList
         pieces={drawing.pieces}
         correction={correctionOf(drawing, answers.widthCm) ?? 1}
         answers={answers}
         onChoose={(id, isChosen) => onAnswer(withPiece(answers, id, isChosen))}
+      />
+      <SizeCheck
+        drawing={drawing}
+        answers={answers}
+        onCheck={(isChecked) => onAnswer({ ...answers, isChecked })}
       />
       {drawing.isOwnFile ? (
         <p className="m-0 rounded-md bg-background p-3" data-testid="import-own-file">
