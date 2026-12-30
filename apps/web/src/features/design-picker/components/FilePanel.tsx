@@ -1,11 +1,14 @@
-/** Panel of the "from a photo or file" card: the live photo path and the formats that wait for the editor, shown disabled with "soon". */
+/** Panel of the "from a photo or file" card: the photo path, the imported SVG files, and the formats that wait for the editor, shown disabled with "soon". */
 import { Badge, Button, ButtonLink, Reveal } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { ImportedDrawings } from "@/features/pattern-import";
 import { Link } from "@/shared/i18n";
 
 /** Formats that are not built yet, shown disabled (never hidden). */
-const SOON_FORMATS = ["formatPdf", "formatDxf", "formatSvg", "formatTrace"] as const;
+const SOON_FORMATS = ["formatPdf", "formatDxf", "formatTrace"] as const;
+/** Formats that work today. */
+const LIVE_FORMATS = ["formatPhoto", "formatSvg"] as const;
 
 /** Message keys under `designPicker.start.filePanel`. */
 type FilePanelKey =
@@ -15,16 +18,16 @@ type FilePanelKey =
   | "choose"
   | "note"
   | "formats"
-  | "formatPhoto"
   | "afterTitle"
   | "step1"
   | "step2"
   | "step3"
   | "step4"
+  | (typeof LIVE_FORMATS)[number]
   | (typeof SOON_FORMATS)[number];
 
 /**
- * Renders the photo button, the supported formats and what happens after upload.
+ * Renders the photo button, the imported files, the supported formats and what happens after upload.
  *
  * @returns The panel.
  */
@@ -48,16 +51,19 @@ export function FilePanel(): ReactElement {
         </ButtonLink>
         <p className="text-sm text-muted">{f("note")}</p>
       </div>
+      <ImportedDrawings />
       <section aria-labelledby="formats-heading" className="flex flex-col gap-2">
         <h3 id="formats-heading" className="text-base font-semibold text-text">
           {f("formats")}
         </h3>
         <ul className="flex flex-wrap gap-2">
-          <li>
-            <Badge tone="info" className="min-h-8 px-3 text-sm">
-              {f("formatPhoto")}
-            </Badge>
-          </li>
+          {LIVE_FORMATS.map((key) => (
+            <li key={key}>
+              <Badge tone="info" className="min-h-8 px-3 text-sm">
+                {f(key)}
+              </Badge>
+            </li>
+          ))}
           {SOON_FORMATS.map((key) => (
             <li key={key}>
               <Button variant="secondary" disabled aria-label={`${f(key)}: ${t("soon")}`}>

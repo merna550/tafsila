@@ -149,3 +149,26 @@ export function MoreIcon({ className }: Readonly<IconProps>): ReactElement {
     </svg>
   );
 }
+
+/**
+ * Draws an arrow out of a tray: a file goes in.
+ *
+ * @param props - Icon props.
+ * @returns A decorative SVG.
+ */
+export function UploadIcon({ className }: Readonly<IconProps>): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" />
+    </svg>
+  );
+}

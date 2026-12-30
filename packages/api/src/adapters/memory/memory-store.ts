@@ -115,9 +115,9 @@ export interface VersionRow extends PatternVersion {
   readonly ownerId: string;
 }
 
-/** A pattern document row plus its owner; the repository changes it in place. */
+/** A pattern document row plus its owner; the repository changes it in place. The number of pieces is counted, not stored. */
 export type PatternDocumentRow = {
-  -readonly [K in keyof PatternDocumentDetail]: PatternDocumentDetail[K];
+  -readonly [K in Exclude<keyof PatternDocumentDetail, "pieceCount">]: PatternDocumentDetail[K];
 } & {
   readonly ownerId: string;
 };

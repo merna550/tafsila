@@ -3674,5 +3674,142 @@
       "close": "Close",
       "pickPiece": "Choose a piece first to see its nodes"
     }
+  },
+  "patternImport": {
+    "title": "Import an SVG file",
+    "description": "The file is read on your device and is not uploaded anywhere. Only the drawing made from it is saved.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "submit": "Import and open in the editor",
+    "saving": "Importing",
+    "reading": "Reading the file",
+    "tryAgain": "Change your answers and try again, or choose another file.",
+    "drop": {
+      "title": "Drop the file here",
+      "choose": "or choose it from your device",
+      "limit": "SVG up to {mb} MB"
+    },
+    "file": {
+      "size": "{kb} KB",
+      "noUnit": "Size not certain",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}"
+    },
+    "units": {
+      "mm": "Unit found: millimetres",
+      "cm": "Unit found: centimetres",
+      "in": "Unit found: inches",
+      "pt": "Unit found: points",
+      "pc": "Unit found: picas",
+      "q": "Unit found: quarter millimetres"
+    },
+    "leftOut": {
+      "title": "Not imported: {list}",
+      "lines": "{count, plural, one {# inner line} other {# inner lines}}",
+      "texts": "{count, plural, one {# text} other {# texts}}",
+      "images": "{count, plural, one {# picture} other {# pictures}}",
+      "copies": "{count, plural, one {# linked copy} other {# linked copies}}",
+      "unreadable": "{count, plural, one {# unreadable shape} other {# unreadable shapes}}"
+    },
+    "pieces": {
+      "title": "Pieces to import",
+      "unnamed": "Piece {number}",
+      "size": "{width} cm wide × {height} cm high",
+      "frame": "looks like a page frame",
+      "NO_STITCH_LINE": "There is no room for a stitch line inside this piece with this allowance.",
+      "CUT_LINE_MOVED": "The cut line would move away from the line in the file with this allowance."
+    },
+    "size": {
+      "width": "Width of the largest piece (cm)",
+      "widthHint": "The other pieces change with it.",
+      "widthError": "Enter the width in cm, from 1 to 2000.",
+      "unknownTitle": "The file does not say its real size.",
+      "unknownText": "The width shown is only an estimate. Measure the original piece and compare the width before you import.",
+      "stylesTitle": "The file has styles that may hide or move pieces.",
+      "stylesText": "We do not apply these styles, so a piece that your drawing program hides may show here, or a piece may be in another place or at another size. Compare the pieces and the size with your original drawing.",
+      "check": "I checked the width and it is right",
+      "checkStyles": "I checked the pieces and the width and they are right"
+    },
+    "line": {
+      "title": "The line in the file: with or without seam allowance?",
+      "note": "We do not guess here, because a mistake ruins the fabric.",
+      "with": "With seam allowance (this is the cut line)",
+      "without": "Without allowance (this is the stitch line, we add the allowance)",
+      "allowance": "Allowance inside the line (cm)",
+      "allowanceHint": "One allowance for all sides. You can change each side in the editor.",
+      "allowanceError": "Enter the allowance in cm, from 0.1 to 10.",
+      "ownFile": "This file was exported from Tafsila and its stitch line is marked, so we import it as the stitch line and add the allowance."
+    },
+    "open": {
+      "pieces": "Choose at least one piece.",
+      "width": "Correct the width first.",
+      "check": "Confirm that you checked it first.",
+      "line": "The button works after you choose an answer.",
+      "allowance": "Correct the allowance first."
+    },
+    "refused": {
+      "title": "Nothing is imported yet.",
+      "text": "{count, plural, one {# piece} other {# pieces}} cannot be imported with this allowance; the reason is next to each one. Press the button again to import the others without them."
+    },
+    "refusal": {
+      "another": "Choose another file",
+      "why": "Why?",
+      "reason": "XML definitions can make a small file fill the memory of your device, or ask for files from outside it. So we open no file that has them, even when the drawing itself is fine."
+    },
+    "problems": {
+      "IMPORT_HAS_ENTITIES": {
+        "title": "We did not open the file because it is not safe.",
+        "text": "It holds XML definitions that could be harmful. Nothing in it was run. Export it again from your drawing program as “Plain SVG”."
+      },
+      "IMPORT_TOO_LARGE": {
+        "title": "The file is too large.",
+        "text": "The limit is {mb} MB. Delete pictures from the drawing or split it into two files."
+      },
+      "IMPORT_TOO_COMPLEX": {
+        "title": "The file is too large or too detailed.",
+        "text": "The limit is {nodes} points in the whole pattern. Simplify the drawing in your program or split it into two files."
+      },
+      "IMPORT_COMPRESSED": {
+        "title": "The file is compressed.",
+        "text": "Save it from your drawing program as a plain SVG without compression."
+      },
+      "IMPORT_NOT_SVG": {
+        "title": "This is not a valid SVG drawing.",
+        "text": "Export it again from your drawing program as SVG."
+      },
+      "IMPORT_NO_PIECES": {
+        "title": "We found no piece in the file.",
+        "text": "The outline of a piece must be closed. Texts, pictures and linked copies are not imported."
+      },
+      "IMPORT_OUT_OF_RANGE": {
+        "title": "The size of the drawing is not possible.",
+        "text": "Check the size of the drawing in your drawing program."
+      },
+      "IMPORT_TIMEOUT": {
+        "title": "Reading the file took too long.",
+        "text": "Try a simpler file."
+      },
+      "READ_FAILED": {
+        "title": "The file could not be read.",
+        "text": "Choose the file again."
+      }
+    },
+    "list": {
+      "title": "Imported files",
+      "text": "They sit beside your saved patterns, and each one opens in the editor and can be changed.",
+      "import": "Import file",
+      "empty": "No imported files yet",
+      "emptyText": "Import a pattern drawn in another program as SVG.",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "open": "Open",
+      "openNamed": "Open {title}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {title}",
+      "more": "Show more"
+    },
+    "delete": {
+      "title": "Delete the imported file?",
+      "text": "“{title}” is deleted with all versions of its drawing. This cannot be undone.",
+      "confirm": "Delete"
+    }
   }
 }

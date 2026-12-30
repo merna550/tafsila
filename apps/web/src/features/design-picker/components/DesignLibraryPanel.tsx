@@ -4,6 +4,7 @@ import { Button, Input, Reveal, SearchIcon } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { EditorLink, toDesignRow, useDesigns, type DesignRow } from "@/entities/design";
+import { ImportedDrawings } from "@/features/pattern-import";
 import { DataState } from "@/shared/data-state";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { Link, type AppLocale } from "@/shared/i18n";
@@ -46,7 +47,7 @@ function DesignCard({ row }: Readonly<{ row: DesignRow }>): ReactElement {
 }
 
 /**
- * Loads the user's designs and shows them as selectable cards with a search.
+ * Loads the user's designs and shows them as selectable cards with a search, with the imported files below.
  *
  * @returns The panel.
  */
@@ -94,6 +95,7 @@ export function DesignLibraryPanel(): ReactElement {
           </Button>
         ) : null}
       </DataState>
+      <ImportedDrawings />
     </Reveal>
   );
 }

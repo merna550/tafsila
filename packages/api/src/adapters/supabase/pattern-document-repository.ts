@@ -9,7 +9,7 @@ import type {
   PatternDocumentVersion,
   SavePatternDocumentResult,
 } from "@tafsila/schemas";
-import { and, count, desc, eq, ilike, ne } from "drizzle-orm";
+import { and, count, desc, eq, ilike, ne, sql } from "drizzle-orm";
 import { AppError, NotFoundError } from "../../domain/errors";
 import { decideKeep, decideReplace, type DocumentReplacement } from "../../domain/pattern-document";
 import type { PatternDocumentRepository } from "../../ports/pattern-document-repository";
@@ -40,6 +40,7 @@ const listColumns = {
   title: patternDocuments.title,
   category: patternDocuments.category,
   originKind: patternDocuments.originKind,
+  pieceCount: sql<number>`jsonb_array_length(${patternDocuments.document} -> 'pieces')`,
   sourceVersionId: patternDocuments.sourceVersionId,
   revision: patternDocuments.revision,
   lastVersionNo: patternDocuments.lastVersionNo,
@@ -129,11 +130,12 @@ async function replaceIn(
  */
 async function listIn(
   tx: Tx,
-  { q, sourceVersionId, limit, offset }: ListPatternDocumentsQuery,
+  { q, sourceVersionId, originKind, limit, offset }: ListPatternDocumentsQuery,
 ): Promise<Page<PatternDocumentListItem>> {
   const where = and(
     q ? ilike(patternDocuments.title, `%${escapeLike(q)}%`) : undefined,
     sourceVersionId ? eq(patternDocuments.sourceVersionId, sourceVersionId) : undefined,
+    originKind ? eq(patternDocuments.originKind, originKind) : undefined,
   );
   const rows = await tx
     .select(listColumns)

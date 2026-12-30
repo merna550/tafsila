@@ -73,23 +73,36 @@ export function createDrawingStore(document: PatternDocument): DocumentStore {
 }
 
 /**
+ * What the list says about a drawing.
+ *
+ * @param document - The drawing; none is stored before the first visit.
+ * @returns The fields.
+ */
+function summaryOf(document: PatternDocument | null): object {
+  if (!document) return { category: null, originKind: "engine", pieceCount: 0 };
+  const { category = null, origin, pieces } = document;
+  return { category, originKind: origin.kind, pieceCount: pieces.length };
+}
+
+/**
  * The stored document as the API answers it.
  *
  * @param store - The store.
  * @returns The body, with the drawing.
  */
 function detail(store: DocumentStore): object {
+  const { document } = store;
+  const title = document?.title ?? store.title;
   return {
     id: DOCUMENT_ID,
-    title: store.title,
-    category: store.document?.category ?? null,
-    originKind: store.document?.origin.kind ?? "engine",
+    title,
+    ...summaryOf(document),
     sourceVersionId: store.versionId,
     revision: store.revision,
     lastVersionNo: store.versions[0]?.versionNo ?? 1,
     createdAt: NOW,
     updatedAt: NOW,
-    document: store.document,
+    document,
   };
 }
 
@@ -127,16 +140,22 @@ const ROUTES: Readonly<Record<string, (store: DocumentStore, call: Call) => obje
     const items = store.document ? [detail(store)] : [];
     return { items, total: items.length, limit: 1, offset: 0 };
   },
-  "POST /": (store) => {
+  "POST /": (store, { body }) => {
     const { title, versionId } = store;
-    store.document = fromPatternResult(generatePattern(seedDress, sizeM), {
-      title,
-      versionId: versionId!,
-    });
+    store.document =
+      body.document ??
+      fromPatternResult(generatePattern(seedDress, sizeM), {
+        title,
+        versionId: versionId!,
+      });
     keep(store, "start");
     return detail(store);
   },
   "GET /id": detail,
+  "DELETE /id": (store) => {
+    store.document = null;
+    return undefined;
+  },
   "PUT /id": (store, { body }) => replace(store, body.document!),
   "GET /id/versions": (store) => ({ items: store.versions }),
   "POST /id/versions": (store) => keep(store, "manual"),

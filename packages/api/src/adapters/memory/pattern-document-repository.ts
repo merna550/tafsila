@@ -44,6 +44,7 @@ function toListItem(store: MemoryStore, row: PatternDocumentRow): PatternDocumen
   // Parsing drops the owner and the document (unknown keys are stripped).
   return patternDocumentListItemSchema.parse({
     ...row,
+    pieceCount: (row.document as unknown as PatternDocument).pieces.length,
     sourceVersionId: exists ? row.sourceVersionId : null,
   });
 }
@@ -255,12 +256,13 @@ export function createMemoryPatternDocumentRepository(
       addVersion(row, "start", now);
       return Promise.resolve({ ...toListItem(store, row), document: row.document });
     },
-    list: (ctx, { q, sourceVersionId, limit, offset }) => {
+    list: (ctx, { q, sourceVersionId, originKind, limit, offset }) => {
       const all = store.patternDocuments
         .filter((d) => d.ownerId === ctx.userId)
         .filter((d) => !q || d.title.toLowerCase().includes(q.toLowerCase()))
         .map((d) => toListItem(store, d))
         .filter((d) => !sourceVersionId || d.sourceVersionId === sourceVersionId)
+        .filter((d) => !originKind || d.originKind === originKind)
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id));
       return Promise.resolve({ items: all.slice(offset, offset + limit), total: all.length, limit, offset });
     },

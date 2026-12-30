@@ -271,4 +271,19 @@ describe("pattern documents on local Supabase", () => {
     });
     expect(linked.items.map((d) => d.id)).toEqual([b.id]);
   });
+
+  it("lists the documents of one origin with their number of pieces", async () => {
+    const drawn = titled("DB origin a");
+    await make(drawn);
+    const imported = await make({
+      ...drawn,
+      title: "DB origin b",
+      origin: { kind: "import", fileType: "svg", scale: 1 },
+    });
+    const page = await repo.list(trial, { q: "DB origin", originKind: "import", limit: 10, offset: 0 });
+    expect(page).toMatchObject({
+      total: 1,
+      items: [{ id: imported.id, originKind: "import", pieceCount: drawn.pieces.length }],
+    });
+  });
 });

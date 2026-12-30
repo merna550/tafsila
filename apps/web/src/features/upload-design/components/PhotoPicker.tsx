@@ -1,9 +1,9 @@
 "use client";
 /** The photo area: the drop zone, then the thumbnails; drag-and-drop and the file picker (FR-DES-01). */
+import { Button, DropZone, useFileDrop } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type DragEvent, type ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 import type { PhotoErrorKey, PhotoItem } from "../model/photo-rules";
-import { DropZone } from "./DropZone";
 import { FileInput } from "./FileInput";
 import { PhotoGrid } from "./PhotoGrid";
 
@@ -34,34 +34,24 @@ export function PhotoPicker({
 }: Readonly<PhotoPickerProps>): ReactElement {
   const t = useTranslations("uploadDesign");
   const input = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
+  const [isDragging, dropProps] = useFileDrop(onAdd, disabled);
   /** Opens the file picker. */
   const choose = (): void => {
     input.current?.click();
   };
-  /**
-   * Adds the files dropped on the area.
-   *
-   * @param event - The drop event.
-   */
-  const drop = (event: DragEvent): void => {
-    event.preventDefault();
-    setDragging(false);
-    if (!disabled) onAdd([...event.dataTransfer.files]);
-  };
   return (
-    <div
-      className="flex flex-col gap-3"
-      onDragOver={(event) => {
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={drop}
-    >
+    <div className="flex flex-col gap-3" {...dropProps}>
       <FileInput inputRef={input} onFiles={onAdd} />
       {items.length === 0 ? (
-        <DropZone dragging={dragging} disabled={disabled} onChoose={choose} />
+        <DropZone
+          isDragging={isDragging}
+          title={<h2 className="m-0 text-xl font-semibold">{t("dropTitle")}</h2>}
+          hint={t("dropHint")}
+        >
+          <Button onClick={choose} disabled={disabled}>
+            {t("choose")}
+          </Button>
+        </DropZone>
       ) : (
         <PhotoGrid
           items={items}

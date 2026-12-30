@@ -145,6 +145,15 @@ export const FLOODS: readonly (readonly [content: string, code: string | undefin
 ];
 /** A drawing with a style sheet that moves something. */
 export const STYLED = svg(`<style>.a{transform:scale(2)}</style><g class="a">${SQUARE}</g>`);
+/** A group and two shapes that are read although no program shows them, and one that is only pale. */
+export const UNSEEN_BY_STYLE = svg(
+  [
+    SQUARE,
+    '<g visibility="hidden"><rect x="120" width="100" height="100"/></g>',
+    '<rect x="240" width="100" height="100" style="opacity:0"/>',
+    '<rect y="120" width="100" height="100" opacity="0.5"/>',
+  ].join(""),
+);
 /** Style sheets inside each other around much text: each one must be read once, not again on every level. */
 const SHEET_LEVELS = 60;
 const SHEET_TEXT = 1_900_000;

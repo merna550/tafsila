@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
 import { AnalysisPanel } from "./AnalysisPanel";
-import { DropZone } from "./DropZone";
+import { PhotoPicker } from "./PhotoPicker";
 import { PhotoFlowHeader } from "./PhotoFlowHeader";
 import { PhotoGrid } from "./PhotoGrid";
 import { StartPanel } from "./StartPanel";
@@ -56,11 +56,14 @@ describe("PhotoGrid", () => {
   });
 });
 
-describe("DropZone and StartPanel", () => {
+describe("PhotoPicker and StartPanel", () => {
   it("shows the drop zone title and disables start without photos", () => {
-    expect(renderWithIntl(<DropZone dragging={false} disabled={false} onChoose={noop} />, "ar")).toContain(
-      MESSAGES.ar.uploadDesign.dropTitle,
-    );
+    expect(
+      renderWithIntl(
+        <PhotoPicker items={[]} previews={{}} notice={null} disabled={false} onAdd={noop} onRemove={noop} />,
+        "ar",
+      ),
+    ).toContain(MESSAGES.ar.uploadDesign.dropTitle);
     const html = renderWithIntl(<StartPanel empty enabled={false} running={false} onStart={noop} />, "en");
     expect(html).toMatch(/<button[^>]*\sdisabled=""/);
     expect(html).toContain(MESSAGES.en.uploadDesign.needFront);

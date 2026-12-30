@@ -9,6 +9,8 @@ vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
 
+vi.mock("@/features/pattern-import", () => ({ ImportedDrawings: () => <p>imported files</p> }));
+
 const designs = vi.hoisted(() => ({ items: [] as unknown[] }));
 vi.mock("@/entities/design", async () => ({
   EditorLink: (await import("@/entities/design/EditorLink")).EditorLink,
@@ -43,11 +45,12 @@ describe("EntryCards", () => {
 });
 
 describe("FilePanel", () => {
-  it("links the photo path and shows the unbuilt formats disabled with Soon", () => {
+  it("links the photo path and lists the imported files, and shows the unbuilt formats disabled with Soon", () => {
     const html = renderWithIntl(<FilePanel />, "en");
     expect(html).toContain('href="/designs/new/photos"');
     for (const text of ["PDF file", "DXF file", "SVG file", "outline tracing"]) expect(html).toContain(text);
-    expect(html.match(/disabled=""/g)).toHaveLength(4);
+    expect(html).toContain("imported files");
+    expect(html.match(/disabled=""/g)).toHaveLength(3);
   });
 });
 

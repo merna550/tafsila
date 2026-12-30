@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hidesByStyle, movesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
+import { hidesByStyle, isUnseenElement, movesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
 
 describe("CSS of an imported file", () => {
   it.each<[string | null, boolean, boolean]>([
@@ -36,7 +36,23 @@ describe("CSS of an imported file", () => {
     ["@media print{.a{width:5px}}", true],
     ["@import url(a.css);", true],
     [".a{/* */fill:none}", true],
+    [".a{visibility:hidden}", true],
+    [".a{visibility:var(--x)}", true],
+    [".a{opacity:0}", true],
+    [".a{opacity:0.5}.b{visibility:visible}", false],
+    [".a{clip-path:url(#c)}", true],
   ])("sheet %j matters: %s", (css, matters) => {
     expect(sheetMatters(css)).toBe(matters);
+  });
+
+  it.each<[Partial<Record<"style" | "visibility" | "opacity", string>>, boolean]>([
+    [{}, false],
+    [{ opacity: "0.5", visibility: "visible", style: "opacity:1" }, false],
+    [{ visibility: " Hidden" }, true],
+    [{ opacity: "0" }, true],
+    [{ style: "visibility:collapse" }, true],
+    [{ style: "fill:red;opacity:0%" }, true],
+  ])("%j is unseen: %s", (attributes, isUnseen) => {
+    expect(isUnseenElement({ style: null, visibility: null, opacity: null, ...attributes })).toBe(isUnseen);
   });
 });

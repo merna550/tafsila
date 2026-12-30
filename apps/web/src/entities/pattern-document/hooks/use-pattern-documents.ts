@@ -6,11 +6,14 @@ import {
   patternDocumentPageSchema,
   patternDocumentVersionListSchema,
   patternDocumentVersionSchema,
+  type ListPatternDocumentsQuery,
   type PatternDocument,
   type PatternDocumentDetail,
+  type PatternDocumentListItem,
   type PatternDocumentVersion,
 } from "@tafsila/schemas";
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -19,10 +22,13 @@ import {
 } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiRequest } from "@/shared/api";
+import { nextOffset, pagedRows, type Paging } from "@/shared/query";
 import { patternDocumentKeys } from "../pattern-document-keys";
 
 /** Fail at once without a network instead of waiting for it: the page is locked while one of these runs. */
 const NETWORK_MODE = "always";
+/** Drawings per page of a list. */
+const DOCUMENTS_PAGE_SIZE = 20;
 
 /** A stored document, checked and brought to this app's format. */
 export type OpenedPatternDocument = Omit<PatternDocumentDetail, "document"> & {
@@ -50,6 +56,70 @@ export function openDetail(detail: PatternDocumentDetail): OpenedPatternDocument
  */
 export async function fetchPatternDocument(id: string): Promise<OpenedPatternDocument> {
   return openDetail(await apiRequest(`/pattern-documents/${id}`, { schema: patternDocumentDetailSchema }));
+}
+
+/** What a list of stored drawings reads. */
+export interface PatternDocumentsResult extends Paging {
+  /** The drawings loaded so far, last changed first. */
+  readonly documents: PatternDocumentListItem[];
+}
+
+/**
+ * Lists the stored drawings of one origin, a page at a time.
+ *
+ * @param originKind - What they were made from.
+ * @returns The drawings and the paging.
+ */
+export function usePatternDocuments(
+  originKind: NonNullable<ListPatternDocumentsQuery["originKind"]>,
+): PatternDocumentsResult {
+  const query = useInfiniteQuery({
+    queryKey: [...patternDocumentKeys.lists, originKind],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      apiRequest("/pattern-documents", {
+        query: { originKind, limit: DOCUMENTS_PAGE_SIZE, offset: pageParam },
+        schema: patternDocumentPageSchema,
+        signal,
+      }),
+    getNextPageParam: nextOffset,
+  });
+  const { rows, ...paging } = pagedRows(query);
+  return { documents: rows, ...paging };
+}
+
+/**
+ * Stores a new drawing.
+ *
+ * @returns The mutation; its variable is the document.
+ */
+export function useCreatePatternDocument(): UseMutationResult<PatternDocumentDetail, Error, PatternDocument> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: NETWORK_MODE,
+    mutationFn: (document: PatternDocument) =>
+      apiRequest("/pattern-documents", {
+        method: "POST",
+        body: { document },
+        schema: patternDocumentDetailSchema,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: patternDocumentKeys.lists }),
+  });
+}
+
+/**
+ * Deletes a stored drawing with its versions.
+ *
+ * @returns The mutation; its variable is the document id.
+ */
+export function useDeletePatternDocument(): UseMutationResult<undefined, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: NETWORK_MODE,
+    mutationFn: (id: string) =>
+      apiRequest(`/pattern-documents/${id}`, { method: "DELETE", schema: z.undefined() }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: patternDocumentKeys.lists }),
+  });
 }
 
 /**

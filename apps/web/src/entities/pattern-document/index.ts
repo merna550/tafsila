@@ -3,10 +3,13 @@ export { isDocumentConflict, type AutosaveState } from "./autosave";
 export { useAutosave } from "./hooks/use-autosave";
 export {
   fetchPatternDocument,
+  useCreatePatternDocument,
+  useDeletePatternDocument,
   useDeletePatternDocumentVersion,
   useKeepPatternDocumentVersion,
   useNewerSavedAt,
   usePatternDocument,
+  usePatternDocuments,
   usePatternDocumentVersions,
   useRestorePatternDocumentVersion,
   useVersionDocument,

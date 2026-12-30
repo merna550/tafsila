@@ -17,6 +17,9 @@ const SHAPING: ReadonlySet<string> = new Set([
   ...["d", "x", "y", "cx", "cy", "r", "rx", "ry", "width", "height"],
 ]);
 
+/** Properties of a sheet that can cut a part of a shape away. */
+const CLIPPING: ReadonlySet<string> = new Set(["clip-path", "clip", "mask", "mask-image"]);
+
 /** The name of a property and its value. */
 type Declaration = readonly [property: string, value: string];
 
@@ -56,6 +59,39 @@ export function hidesByStyle(style: string | null): boolean {
 }
 
 /**
+ * Whether a declaration makes something invisible that still takes its place. A value that is worked out (`var()`,
+ * `calc()`) could.
+ *
+ * @param declaration - The declaration.
+ * @returns True for a hidden visibility or no opacity.
+ */
+function isUnseen([property, value]: Declaration): boolean {
+  if (property !== "visibility" && property !== "opacity") return false;
+  return value.includes("(") || /^(?:hidden|collapse)/.test(value) || Number.parseFloat(value) <= 0;
+}
+
+/**
+ * Whether an element is invisible although its lines are read: a drawing program does not show them, or shows only some.
+ *
+ * @param element - Its attributes.
+ * @param element.style - `style`.
+ * @param element.visibility - `visibility`.
+ * @param element.opacity - `opacity`.
+ * @returns True when the user must be told.
+ */
+export function isUnseenElement({
+  style,
+  visibility,
+  opacity,
+}: Readonly<Record<"style" | "visibility" | "opacity", string | null>>): boolean {
+  const attributes: Declaration[] = [
+    ["visibility", (visibility ?? "").trim().toLowerCase()],
+    ["opacity", (opacity ?? "").trim().toLowerCase()],
+  ];
+  return [...attributes, ...(declarationsOf(style ?? "") ?? [])].some(isUnseen);
+}
+
+/**
  * Whether a `style` attribute moves or reshapes its element, or cannot be read.
  *
  * @param style - The attribute.
@@ -85,5 +121,11 @@ export function movesByStyle(style: string | null): boolean {
 export function sheetMatters(css: string): boolean {
   const declarations = declarationsOf(css);
   if (!declarations || /@import/i.test(css)) return true;
-  return declarations.some(([property]) => property === "display" || SHAPING.has(property));
+  return declarations.some(
+    (declaration) =>
+      declaration[0] === "display" ||
+      SHAPING.has(declaration[0]) ||
+      CLIPPING.has(declaration[0]) ||
+      isUnseen(declaration),
+  );
 }

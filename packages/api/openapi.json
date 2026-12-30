@@ -98441,6 +98441,12 @@
                       ],
                       "example": "engine"
                     },
+                    "pieceCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "example": 1,
+                      "description": "Number of pieces in the drawing"
+                    },
                     "sourceVersionId": {
                       "type": [
                         "string",
@@ -98537,6 +98543,7 @@
                     "title",
                     "category",
                     "originKind",
+                    "pieceCount",
                     "sourceVersionId",
                     "revision",
                     "lastVersionNo",
@@ -100190,6 +100197,23 @@
             "description": "Only documents made from this pattern version",
             "name": "sourceVersionId",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "blank",
+                "engine",
+                "import",
+                "photo"
+              ],
+              "example": "import",
+              "description": "Only documents of this origin, such as imported files"
+            },
+            "required": false,
+            "description": "Only documents of this origin, such as imported files",
+            "name": "originKind",
+            "in": "query"
           }
         ],
         "responses": {
@@ -100240,6 +100264,12 @@
                             ],
                             "example": "engine"
                           },
+                          "pieceCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "example": 1,
+                            "description": "Number of pieces in the drawing"
+                          },
                           "sourceVersionId": {
                             "type": [
                               "string",
@@ -100275,6 +100305,7 @@
                           "title",
                           "category",
                           "originKind",
+                          "pieceCount",
                           "sourceVersionId",
                           "revision",
                           "lastVersionNo",
@@ -100968,6 +100999,12 @@
                       ],
                       "example": "engine"
                     },
+                    "pieceCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "example": 1,
+                      "description": "Number of pieces in the drawing"
+                    },
                     "sourceVersionId": {
                       "type": [
                         "string",
@@ -101064,6 +101101,7 @@
                     "title",
                     "category",
                     "originKind",
+                    "pieceCount",
                     "sourceVersionId",
                     "revision",
                     "lastVersionNo",
@@ -109370,6 +109408,12 @@
                       ],
                       "example": "engine"
                     },
+                    "pieceCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "example": 1,
+                      "description": "Number of pieces in the drawing"
+                    },
                     "sourceVersionId": {
                       "type": [
                         "string",
@@ -109466,6 +109510,7 @@
                     "title",
                     "category",
                     "originKind",
+                    "pieceCount",
                     "sourceVersionId",
                     "revision",
                     "lastVersionNo",

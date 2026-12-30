@@ -46,12 +46,16 @@ export type StoredPatternDocument = z.infer<typeof storedPatternDocumentSchema>;
 /** Counts the saves that changed the document; a save names the one it was based on. */
 const revisionSchema = z.number().int().min(1).meta({ example: 1 });
 
+/** What a document was made from. */
+const originKindSchema = z.enum(documentOriginSchema.options.map((o) => o.shape.kind.value));
+
 /** A saved document without its content, as the list shows it. */
 export const patternDocumentListItemSchema = z.object({
   id: z.uuid().meta({ example: EXAMPLE_DOCUMENT_ID }),
   title: titleSchema,
   category: patternCategorySchema.nullable().meta({ example: "dress" }),
-  originKind: z.enum(documentOriginSchema.options.map((o) => o.shape.kind.value)).meta({ example: "engine" }),
+  originKind: originKindSchema.meta({ example: "engine" }),
+  pieceCount: z.number().int().min(0).meta({ example: 1, description: "Number of pieces in the drawing" }),
   sourceVersionId: z.uuid().nullable().meta({
     example: EXAMPLE_PATTERN_VERSION_ID,
     description: "The pattern version it was made from; null for a drawing, or when the design was deleted",
@@ -100,6 +104,9 @@ export const listPatternDocumentsQuerySchema = pageQuerySchema.extend({
     example: EXAMPLE_PATTERN_VERSION_ID,
     description: "Only documents made from this pattern version",
   }),
+  originKind: originKindSchema
+    .optional()
+    .meta({ example: "import", description: "Only documents of this origin, such as imported files" }),
 });
 
 /** Parsed list query. */

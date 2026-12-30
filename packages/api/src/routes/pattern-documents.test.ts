@@ -234,7 +234,10 @@ describe("listing and deleting pattern documents", () => {
     const { id } = await make(titled("Blue shirt"));
     await make(titled("Skirt"));
     const page = await ok<{ total: number; items: object[] }>(200, "GET", `${BASE}?q=shirt`);
-    expect(page).toMatchObject({ total: 1, items: [{ id, title: "Blue shirt", originKind: "blank" }] });
+    expect(page).toMatchObject({
+      total: 1,
+      items: [{ id, title: "Blue shirt", originKind: "blank", pieceCount: 1 }],
+    });
     expect(page.items[0]).not.toHaveProperty("document");
     expect((await api.call(USER_A, "DELETE", `${BASE}/${id}`)).status).toBe(204);
     expect(await refused("GET", `${BASE}/${id}`)).toEqual([404, "NOT_FOUND"]);

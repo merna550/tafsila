@@ -22,6 +22,7 @@ export * from "./badge";
 export * from "./breadcrumb";
 export * from "./card";
 export * from "./dialog";
+export * from "./drop-zone";
 export * from "./empty-state";
 export * from "./icons";
 export * from "./error-state";

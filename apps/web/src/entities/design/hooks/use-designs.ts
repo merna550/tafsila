@@ -3,6 +3,7 @@
 import { designPageSchema, type DesignListItem } from "@tafsila/schemas";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
+import { nextOffset, pagedRows, type Paging } from "@/shared/query";
 import { designKeys } from "../design-keys";
 
 /** Designs per page. */
@@ -19,23 +20,9 @@ export interface DesignsParams {
 }
 
 /** What the screens read. */
-export interface DesignsResult {
+export interface DesignsResult extends Paging {
   /** Designs loaded so far, in order. */
   readonly designs: DesignListItem[];
-  /** Designs matching the filters, over all pages. */
-  readonly total: number;
-  /** True while the first page loads. */
-  readonly isPending: boolean;
-  /** The load error, if any. */
-  readonly error: unknown;
-  /** True when more pages exist. */
-  readonly hasMore: boolean;
-  /** True while a further page loads. */
-  readonly isLoadingMore: boolean;
-  /** Loads the next page. */
-  readonly loadMore: () => void;
-  /** Loads again after an error. */
-  readonly refetch: () => void;
 }
 
 /**
@@ -56,19 +43,8 @@ export function useDesigns(params: DesignsParams = {}): DesignsResult {
         signal,
         query: { q: q || undefined, clientId, limit, offset: pageParam },
       }),
-    getNextPageParam: (last) => {
-      const next = last.offset + last.items.length;
-      return next < last.total && last.items.length > 0 ? next : undefined;
-    },
+    getNextPageParam: nextOffset,
   });
-  return {
-    designs: query.data?.pages.flatMap((page) => page.items) ?? [],
-    total: query.data?.pages[0]?.total ?? 0,
-    isPending: query.isPending,
-    error: query.error,
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMore: () => void query.fetchNextPage(),
-    refetch: () => void query.refetch(),
-  };
+  const { rows, ...paging } = pagedRows(query);
+  return { designs: rows, ...paging };
 }

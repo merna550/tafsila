@@ -12,7 +12,14 @@ import {
   type SvgShape,
   type SvgShapeTag,
 } from "@tafsila/pattern-document";
-import { CSS_TRANSFORM, hidesByStyle, movesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
+import {
+  CSS_TRANSFORM,
+  hidesByStyle,
+  isUnseenElement,
+  movesByStyle,
+  reshapesByStyle,
+  sheetMatters,
+} from "./svg-style";
 import { readSvgText, type ChosenFile } from "./svg-text";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -133,6 +140,31 @@ function isHidden(element: Element): boolean {
 }
 
 /**
+ * Whether an element is read although a drawing program does not show it, or shows only some of its content.
+ *
+ * @param element - The element.
+ * @returns True when the user must be told.
+ */
+function isUnseen(element: Element): boolean {
+  const [style, visibility, opacity] = ["style", "visibility", "opacity"].map((name) =>
+    element.getAttribute(name),
+  );
+  return isUnseenElement({ style: style!, visibility: visibility!, opacity: opacity! });
+}
+
+/**
+ * Counts an element whose lines are read although it is not, or not fully, seen.
+ *
+ * @param element - The element.
+ * @returns 1 for a shape or a group that is unseen.
+ */
+function unseenCount(element: Element): number {
+  const { localName } = element;
+  const isRead = Object.hasOwn(FORM_ATTRIBUTES, localName) || CONTAINERS.has(localName);
+  return isRead && isUnseen(element) ? 1 : 0;
+}
+
+/**
  * The transform of an element.
  *
  * @param element - The element.
@@ -194,8 +226,8 @@ function ownText(element: Element): string {
 }
 
 /**
- * Counts the CSS that may change what the drawing looks like: style sheets inside it and outside it, and a size in the
- * `style` of the root. Most files have a sheet that only sets colours; it does not count.
+ * Counts the CSS that may change what the drawing looks like: style sheets inside it and outside it, and a size or
+ * invisibility of the root. Most files have a sheet that only sets colours; it does not count.
  *
  * @param root - The root.
  * @returns Their number.
@@ -205,7 +237,8 @@ function countStyles(root: Element): number {
     sheetMatters(ownText(sheet)),
   );
   const outside = [...root.ownerDocument.childNodes].filter(({ nodeName }) => nodeName === "xml-stylesheet");
-  return inside.length + outside.length + (reshapesByStyle(root.getAttribute("style")) ? 1 : 0);
+  const own = reshapesByStyle(root.getAttribute("style")) || isUnseen(root) || isHidden(root);
+  return inside.length + outside.length + (own ? 1 : 0);
 }
 
 /**
@@ -235,6 +268,7 @@ function collect(root: Element): SvgFileData {
     const { element, group, groupName } = todo;
     const tag = element.localName;
     if (element.namespaceURI !== SVG_NAMESPACE || isHidden(element)) continue;
+    leftOut.styles += unseenCount(element);
     const counted = COUNTED.get(tag);
     if (counted) leftOut[counted] += 1;
     else if (Object.hasOwn(FORM_ATTRIBUTES, tag)) shapes.push(toShape(todo, tag as SvgShapeTag));
