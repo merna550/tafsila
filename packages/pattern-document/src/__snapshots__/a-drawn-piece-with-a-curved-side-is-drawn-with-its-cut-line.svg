@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="367.90mm" height="460.00mm" viewBox="0 0 367.90 460.00">
+<title>Tafsila pattern - other - M</title>
+<g id="layer-grid">
+<path id="grid-minor" d="M 10.00 0 V 460.00 M 20.00 0 V 460.00 M 30.00 0 V 460.00 M 40.00 0 V 460.00 M 50.00 0 V 460.00 M 60.00 0 V 460.00 M 70.00 0 V 460.00 M 80.00 0 V 460.00 M 90.00 0 V 460.00 M 110.00 0 V 460.00 M 120.00 0 V 460.00 M 130.00 0 V 460.00 M 140.00 0 V 460.00 M 150.00 0 V 460.00 M 160.00 0 V 460.00 M 170.00 0 V 460.00 M 180.00 0 V 460.00 M 190.00 0 V 460.00 M 210.00 0 V 460.00 M 220.00 0 V 460.00 M 230.00 0 V 460.00 M 240.00 0 V 460.00 M 250.00 0 V 460.00 M 260.00 0 V 460.00 M 270.00 0 V 460.00 M 280.00 0 V 460.00 M 290.00 0 V 460.00 M 310.00 0 V 460.00 M 320.00 0 V 460.00 M 330.00 0 V 460.00 M 340.00 0 V 460.00 M 350.00 0 V 460.00 M 360.00 0 V 460.00 M 0 10.00 H 367.90 M 0 20.00 H 367.90 M 0 30.00 H 367.90 M 0 40.00 H 367.90 M 0 50.00 H 367.90 M 0 60.00 H 367.90 M 0 70.00 H 367.90 M 0 80.00 H 367.90 M 0 90.00 H 367.90 M 0 110.00 H 367.90 M 0 120.00 H 367.90 M 0 130.00 H 367.90 M 0 140.00 H 367.90 M 0 150.00 H 367.90 M 0 160.00 H 367.90 M 0 170.00 H 367.90 M 0 180.00 H 367.90 M 0 190.00 H 367.90 M 0 210.00 H 367.90 M 0 220.00 H 367.90 M 0 230.00 H 367.90 M 0 240.00 H 367.90 M 0 250.00 H 367.90 M 0 260.00 H 367.90 M 0 270.00 H 367.90 M 0 280.00 H 367.90 M 0 290.00 H 367.90 M 0 310.00 H 367.90 M 0 320.00 H 367.90 M 0 330.00 H 367.90 M 0 340.00 H 367.90 M 0 350.00 H 367.90 M 0 360.00 H 367.90 M 0 370.00 H 367.90 M 0 380.00 H 367.90 M 0 390.00 H 367.90 M 0 410.00 H 367.90 M 0 420.00 H 367.90 M 0 430.00 H 367.90 M 0 440.00 H 367.90 M 0 450.00 H 367.90 M 0 460.00 H 367.90" fill="none" stroke="#d0d0d0" stroke-width="0.1"/>
+<path id="grid-major" d="M 0.00 0 V 460.00 M 100.00 0 V 460.00 M 200.00 0 V 460.00 M 300.00 0 V 460.00 M 0 0.00 H 367.90 M 0 100.00 H 367.90 M 0 200.00 H 367.90 M 0 300.00 H 367.90 M 0 400.00 H 367.90" fill="none" stroke="#a0a0a0" stroke-width="0.2"/>
+</g>
+<g id="layer-cut">
+<path id="piece-piece-1-cut" d="M 30.00 20.00 L 330.00 20.00 L 347.90 20.00 L 338.52 35.24 C 328.68 51.23 320.22 67.08 312.86 83.31 C 305.49 99.53 299.48 115.54 294.58 131.93 C 289.68 148.31 286.09 164.40 283.64 180.88 C 281.20 197.36 280.00 213.49 280.00 230.00 C 280.00 246.51 281.20 262.64 283.64 279.12 C 286.09 295.60 289.68 311.69 294.58 328.07 C 299.48 344.46 305.49 360.47 312.86 376.69 C 320.22 392.92 328.68 408.77 338.52 424.76 L 347.90 440.00 L 330.00 440.00 L 30.00 440.00 L 20.00 440.00 L 20.00 430.00 L 20.00 30.00 L 20.00 20.00 L 30.00 20.00 Z" fill="none" stroke="#000000" stroke-width="0.36"/>
+</g>
+<g id="layer-stitch">
+<path id="piece-piece-1-stitch" d="M 30.00 30.00 L 330.00 30.00 C 250.00 160.00 250.00 300.00 330.00 430.00 L 30.00 430.00 L 30.00 30.00 Z" fill="none" stroke="#000000" stroke-width="0.18" stroke-dasharray="1.05 0.60"/>
+</g>
+<g id="layer-notches">
+
+</g>
+<g id="layer-grain">
+<path id="piece-piece-1-grain" d="M 180.00 110.00 L 180.00 350.00 M 178.00 344.00 L 180.00 350.00 L 182.00 344.00 M 182.00 116.00 L 180.00 110.00 L 178.00 116.00" fill="none" stroke="#000000" stroke-width="0.24"/>
+</g>
+<g id="layer-darts">
+
+</g>
+<g id="layer-marks">
+
+</g>
+<g id="layer-labels">
+<text id="piece-piece-1-label-name" x="133.33" y="124.93" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">قطعة 1</text>
+<text id="piece-piece-1-label-cut" x="133.33" y="136.13" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">اقصّي 1</text>
+<text id="piece-piece-1-label-size" x="133.33" y="147.33" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="8.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">المقاس M - v0.16.0</text>
+</g>
+<g id="layer-scale">
+<rect id="piece-piece-1-scale-square" x="182.00" y="32.00" width="100.00" height="100.00" fill="none" stroke="#000000" stroke-width="0.36"/>
+<path id="piece-piece-1-scale-ticks" d="M 192.00 32.00 v 3.00 M 182.00 42.00 h 3.00 M 202.00 32.00 v 3.00 M 182.00 52.00 h 3.00 M 212.00 32.00 v 3.00 M 182.00 62.00 h 3.00 M 222.00 32.00 v 3.00 M 182.00 72.00 h 3.00 M 232.00 32.00 v 3.00 M 182.00 82.00 h 3.00 M 242.00 32.00 v 3.00 M 182.00 92.00 h 3.00 M 252.00 32.00 v 3.00 M 182.00 102.00 h 3.00 M 262.00 32.00 v 3.00 M 182.00 112.00 h 3.00 M 272.00 32.00 v 3.00 M 182.00 122.00 h 3.00" fill="none" stroke="#000000" stroke-width="0.18"/>
+<text id="piece-piece-1-scale-caption-ar" x="232.00" y="79.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="rtl" unicode-bidi="plaintext" text-anchor="middle">10 سم</text>
+<text id="piece-piece-1-scale-caption-en" x="232.00" y="88.00" font-family='"IBM Plex Sans Arabic", "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif' font-size="6.00" direction="ltr" unicode-bidi="plaintext" text-anchor="middle">10 cm</text>
+</g>
+</svg>

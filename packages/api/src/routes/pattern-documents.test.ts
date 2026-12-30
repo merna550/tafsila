@@ -34,6 +34,18 @@ interface ErrorBody {
 const titled = (title: string): PatternDocument => ({ ...squareDocument, title });
 
 /**
+ * The square as a release before #552 stored it: no lines, no guides, one layer.
+ *
+ * @param title - The title.
+ * @returns The document in format version 1.
+ */
+function versionOne(title: string) {
+  const { format, unit, sizeLabel, origin, settings, variables, references, pieces, layers } = titled(title);
+  const old = { format, unit, title, sizeLabel, origin, settings, variables, references, pieces };
+  return { ...old, schemaVersion: 1, layers: layers.slice(0, 1) };
+}
+
+/**
  * Calls the API as user A, checks the status and returns the body.
  *
  * @param status - Expected status.
@@ -165,7 +177,7 @@ describe("making a pattern document", () => {
     const error = (await res.json()) as ErrorBody;
     expect(error.code).toBe("PATTERN_DOCUMENT_INVALID");
     expect(error.details?.fields).toEqual({ "pieces.0.nodes": "DUPLICATE_NODE_ID" });
-    expect(await refused("POST", BASE, { document: { ...squareDocument, schemaVersion: 2 } })).toEqual([
+    expect(await refused("POST", BASE, { document: { ...squareDocument, schemaVersion: 3 } })).toEqual([
       409,
       "PATTERN_DOCUMENT_TOO_NEW",
     ]);
@@ -252,6 +264,36 @@ describe("versions of a pattern document", () => {
     expect(await refused("DELETE", `${path}/${kept.id}`)).toEqual([404, "NOT_FOUND"]);
     const start = (await versionsOf(id)).at(-1)!;
     expect(await refused("DELETE", `${path}/${start.id}`)).toEqual([409, "PATTERN_DOCUMENT_START_LOCKED"]);
+  });
+
+  it("upgrades a document stored in format version 1 when it is read, saved and restored", async () => {
+    const { id } = await make(titled("old"));
+    const old = versionOne("old");
+    const { patternDocuments, patternDocumentVersions } = api.store;
+    patternDocuments[0] = { ...patternDocuments[0]!, document: old };
+    patternDocumentVersions[0] = { ...patternDocumentVersions[0]!, document: old };
+    const read = await ok<Detail>(200, "GET", `${BASE}/${id}`);
+    expect(read.document).toMatchObject({ schemaVersion: 2, lines: [], guides: [] });
+    expect(read.document.pieces).toEqual(squareDocument.pieces);
+    expect(read.document.layers.map((l) => l.kind)).toEqual(["pieces", "construction"]);
+    const guides = [{ id: "g1", axis: "x" as const, atMm: 200 }];
+    await ok(200, "PUT", `${BASE}/${id}`, { document: { ...read.document, guides }, baseRevision: 1 });
+    expect(api.store.patternDocuments[0]!.document).toMatchObject({ schemaVersion: 2, guides });
+    const [first] = (await versionsOf(id)).slice(-1);
+    const restore = `${BASE}/${id}/versions/${first!.id}/restore`;
+    expect((await api.call(USER_B, "POST", restore, { baseRevision: 2 })).status).toBe(404);
+    expect((await api.call(USER_B, "GET", `${BASE}/${id}`)).status).toBe(404);
+    const restored = await ok<Detail>(200, "POST", restore, { baseRevision: 2 });
+    expect(restored.document).toEqual(read.document);
+  });
+
+  it("still accepts a save in format version 1 from a page opened before the release", async () => {
+    const { id } = await make();
+    const document = versionOne("late");
+    await ok(200, "PUT", `${BASE}/${id}`, { document, baseRevision: 1 });
+    expect(await ok(200, "GET", `${BASE}/${id}`)).toMatchObject({
+      document: { schemaVersion: 2, lines: [] },
+    });
   });
 
   it("refuses the 51st manual version", async () => {

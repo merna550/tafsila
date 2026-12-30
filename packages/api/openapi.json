@@ -98341,7 +98341,7 @@
                         "additionalProperties": {},
                         "example": {
                           "format": "tafsila.pattern-document",
-                          "schemaVersion": 1,
+                          "schemaVersion": 2,
                           "unit": "mm",
                           "title": "Square",
                           "sizeLabel": "M",
@@ -98365,10 +98365,19 @@
                               "visible": true,
                               "locked": false,
                               "kind": "pieces"
+                            },
+                            {
+                              "id": "construction",
+                              "name": "Construction",
+                              "visible": true,
+                              "locked": false,
+                              "kind": "construction"
                             }
                           ],
                           "references": [],
-                          "pieces": []
+                          "pieces": [],
+                          "lines": [],
+                          "guides": []
                         },
                         "description": "A pattern document (docs/engine/pattern-document.md)"
                       },
@@ -98482,7 +98491,7 @@
                       "additionalProperties": {},
                       "example": {
                         "format": "tafsila.pattern-document",
-                        "schemaVersion": 1,
+                        "schemaVersion": 2,
                         "unit": "mm",
                         "title": "Square",
                         "sizeLabel": "M",
@@ -98506,10 +98515,19 @@
                             "visible": true,
                             "locked": false,
                             "kind": "pieces"
+                          },
+                          {
+                            "id": "construction",
+                            "name": "Construction",
+                            "visible": true,
+                            "locked": false,
+                            "kind": "construction"
                           }
                         ],
                         "references": [],
-                        "pieces": []
+                        "pieces": [],
+                        "lines": [],
+                        "guides": []
                       },
                       "description": "A pattern document (docs/engine/pattern-document.md)"
                     }
@@ -101000,7 +101018,7 @@
                       "additionalProperties": {},
                       "example": {
                         "format": "tafsila.pattern-document",
-                        "schemaVersion": 1,
+                        "schemaVersion": 2,
                         "unit": "mm",
                         "title": "Square",
                         "sizeLabel": "M",
@@ -101024,10 +101042,19 @@
                             "visible": true,
                             "locked": false,
                             "kind": "pieces"
+                          },
+                          {
+                            "id": "construction",
+                            "name": "Construction",
+                            "visible": true,
+                            "locked": false,
+                            "kind": "construction"
                           }
                         ],
                         "references": [],
-                        "pieces": []
+                        "pieces": [],
+                        "lines": [],
+                        "guides": []
                       },
                       "description": "A pattern document (docs/engine/pattern-document.md)"
                     }
@@ -103103,7 +103130,7 @@
                     "additionalProperties": {},
                     "example": {
                       "format": "tafsila.pattern-document",
-                      "schemaVersion": 1,
+                      "schemaVersion": 2,
                       "unit": "mm",
                       "title": "Square",
                       "sizeLabel": "M",
@@ -103127,10 +103154,19 @@
                           "visible": true,
                           "locked": false,
                           "kind": "pieces"
+                        },
+                        {
+                          "id": "construction",
+                          "name": "Construction",
+                          "visible": true,
+                          "locked": false,
+                          "kind": "construction"
                         }
                       ],
                       "references": [],
-                      "pieces": []
+                      "pieces": [],
+                      "lines": [],
+                      "guides": []
                     },
                     "description": "A pattern document (docs/engine/pattern-document.md)"
                   }
@@ -106978,7 +107014,7 @@
                       "additionalProperties": {},
                       "example": {
                         "format": "tafsila.pattern-document",
-                        "schemaVersion": 1,
+                        "schemaVersion": 2,
                         "unit": "mm",
                         "title": "Square",
                         "sizeLabel": "M",
@@ -107002,10 +107038,19 @@
                             "visible": true,
                             "locked": false,
                             "kind": "pieces"
+                          },
+                          {
+                            "id": "construction",
+                            "name": "Construction",
+                            "visible": true,
+                            "locked": false,
+                            "kind": "construction"
                           }
                         ],
                         "references": [],
-                        "pieces": []
+                        "pieces": [],
+                        "lines": [],
+                        "guides": []
                       },
                       "description": "A pattern document (docs/engine/pattern-document.md)"
                     }
@@ -109375,7 +109420,7 @@
                       "additionalProperties": {},
                       "example": {
                         "format": "tafsila.pattern-document",
-                        "schemaVersion": 1,
+                        "schemaVersion": 2,
                         "unit": "mm",
                         "title": "Square",
                         "sizeLabel": "M",
@@ -109399,10 +109444,19 @@
                             "visible": true,
                             "locked": false,
                             "kind": "pieces"
+                          },
+                          {
+                            "id": "construction",
+                            "name": "Construction",
+                            "visible": true,
+                            "locked": false,
+                            "kind": "construction"
                           }
                         ],
                         "references": [],
-                        "pieces": []
+                        "pieces": [],
+                        "lines": [],
+                        "guides": []
                       },
                       "description": "A pattern document (docs/engine/pattern-document.md)"
                     }

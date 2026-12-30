@@ -1,6 +1,6 @@
 /** Test-only module: a front and a back panel sharing a side seam, with every mark (notches, dart, grain). */
 import type { Piece } from "@tafsila/schemas";
-import { defaultGrainLine } from "../../finishing/grain";
+import { defaultGrainLine } from "../../finishing/default-grain-line";
 import { withPiece } from "../draft-context";
 import type { FeatureModule } from "../feature-module";
 import { createRegistry } from "../registry";

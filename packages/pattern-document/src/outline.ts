@@ -27,6 +27,16 @@ export function nodesToPath(nodes: readonly DocumentNode[]): Path {
 }
 
 /**
+ * The path of an open line, from its first node to its last one.
+ *
+ * @param nodes - Nodes in drawing order.
+ * @returns One segment less than there are nodes.
+ */
+export function nodesToOpenPath(nodes: readonly DocumentNode[]): Path {
+  return nodes.slice(1).map((node, i) => segmentBetween(nodes[i]!, node));
+}
+
+/**
  * Whether the two handles of a node lie on one straight line on opposite sides of it.
  *
  * @param at - The node.

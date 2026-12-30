@@ -30,7 +30,7 @@ describe("nearestSide", () => {
     const place = nearestSide(piece, { x: 250, y: 50 });
     expect(place.afterNodeId).toBe("b");
     expect(place.t).toBeCloseTo(0.5, 3);
-    const node = insertNode(piece, { ...place, newId: "new" }).nodes.find((n) => n.id === "new")!;
+    const node = insertNode(piece, { ...place, newId: "new" }, "closed").nodes.find((n) => n.id === "new")!;
     expect(node.at.x).toBeCloseTo(245, 1);
   });
 });

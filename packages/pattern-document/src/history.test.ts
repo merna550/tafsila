@@ -6,7 +6,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { fromPatternResult } from "./adapter";
 import { createHistory, execute, HISTORY_LIMIT, redo, undo } from "./history";
-import { arbCommand } from "./test-support/arb-command";
+import { arbCommand, arbDrawingCommand } from "./test-support/arb-command";
 
 const dress = fromPatternResult(generatePattern(seedDress, sizeM), { title: "dress" });
 const piece = squareDocument.pieces[0]!;
@@ -43,6 +43,31 @@ describe("history", () => {
       ),
       { numRuns: 40 },
     );
+  });
+
+  it("does the same for 500 lists with lines, guides, layers and whole pieces", () => {
+    const coordinate = fc.integer({ min: -500, max: 1500 });
+    const any = fc.oneof(arbCommand(squareDocument, coordinate), {
+      arbitrary: arbDrawingCommand(squareDocument, coordinate),
+      weight: 3,
+    });
+    const before = structuredClone(squareDocument);
+    fc.assert(
+      fc.property(fc.array(any, { minLength: 20, maxLength: 20 }), (commands) => {
+        const history = commands.reduce((current, command) => {
+          const next = execute(current, command);
+          if (next !== current) {
+            expect(patternDocumentSchema.safeParse(next.present).error?.issues).toBeUndefined();
+          }
+          return next;
+        }, createHistory(squareDocument));
+        const start = history.past.reduce((current) => undo(current), history);
+        expect(start.present).toBe(squareDocument);
+        expect(start.future.reduce((current) => redo(current), start).present).toBe(history.present);
+      }),
+      { numRuns: 500 },
+    );
+    expect(squareDocument).toEqual(before);
   });
 
   it("keeps the last 200 steps", () => {

@@ -12,6 +12,7 @@ import {
   type Piece,
   type Point,
 } from "@tafsila/schemas";
+import { CONSTRUCTION_LAYER } from "../layers";
 import { pathToNodes } from "../outline";
 
 /** Id of the layer the pieces open on. */
@@ -145,8 +146,13 @@ export function fromPatternResult(result: PatternResult, options: OpenOptions): 
     },
     settings: { seamAllowanceMm },
     variables: [],
-    layers: [{ id: PIECES_LAYER_ID, name: "pieces", visible: true, locked: false, kind: "pieces" }],
+    layers: [
+      { id: PIECES_LAYER_ID, name: "pieces", visible: true, locked: false, kind: "pieces" },
+      CONSTRUCTION_LAYER,
+    ],
     references: [],
     pieces,
+    lines: [],
+    guides: [],
   };
 }

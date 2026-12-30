@@ -8,7 +8,8 @@ import { createContext, type DraftContext, type PieceDraft } from "../pipeline/d
 import { marksRegistry } from "../pipeline/test-support/marks-module";
 import { polygonPiece, rectanglePoints } from "../pipeline/test-support/shapes";
 import { dartStep } from "./darts";
-import { defaultGrainLine, grainStep } from "./grain";
+import { defaultGrainLine } from "./default-grain-line";
+import { grainStep } from "./grain";
 import { completeNotches, edgeLengthMm, notchStep, partnerAtMm } from "./notches";
 import { PIECE_NAMES } from "../i18n/pieces";
 

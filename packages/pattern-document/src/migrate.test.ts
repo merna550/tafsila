@@ -2,12 +2,19 @@
 import { readFileSync } from "node:fs";
 import { squareDocument } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
+import { toPatternResult } from "./adapter";
 import { openPatternDocument, PatternDocumentError } from "./migrate";
 
-/** A stored version 1 document. Never edit the file: it proves that old documents still open. */
-const stored: unknown = JSON.parse(
-  readFileSync(new URL("./test-support/document-v1.json", import.meta.url), "utf8"),
-);
+/**
+ * Reads a frozen stored document. Never edit these files: they prove that old documents still open.
+ *
+ * @param version - Its format version.
+ * @returns The parsed JSON.
+ */
+const stored = (version: 1 | 2): Record<string, unknown> =>
+  JSON.parse(
+    readFileSync(new URL(`./test-support/document-v${version}.json`, import.meta.url), "utf8"),
+  ) as Record<string, unknown>;
 
 /**
  * Freezes a JSON value and everything in it.
@@ -37,15 +44,54 @@ function refusal(raw: unknown): PatternDocumentError {
 }
 
 describe("openPatternDocument", () => {
-  it("opens the frozen version 1 document as it is, without changing the input", () => {
-    const before = JSON.stringify(stored);
-    expect(openPatternDocument(deepFreeze(stored))).toEqual(JSON.parse(before));
+  it("opens the frozen version 1 document with the same pieces and a construction layer, without changing the input", () => {
+    const old = deepFreeze(stored(1));
+    const opened = openPatternDocument(old);
+    expect(opened).toEqual({
+      ...old,
+      schemaVersion: 2,
+      layers: [
+        ...(old["layers"] as object[]),
+        { id: "construction", name: "construction", visible: true, locked: false, kind: "construction" },
+      ],
+      lines: [],
+      guides: [],
+    });
+    expect(old).toEqual(stored(1));
+    expect(toPatternResult(opened).validation.status).not.toBe("fail");
+  });
+
+  it("opens the frozen version 2 document as it is", () => {
+    expect(openPatternDocument(deepFreeze(stored(2)))).toEqual(stored(2));
+  });
+
+  it("adds no second construction layer, and takes a free id when the usual one is used", () => {
+    const layer = { id: "pieces", name: "Pieces", visible: true, locked: false, kind: "pieces" as const };
+    const upgrade = (layers: readonly object[]): object[] =>
+      openPatternDocument({ ...stored(1), layers }).layers.map(({ id, kind }) => ({ id, kind }));
+    const pieces = { id: "pieces", kind: "pieces" };
+    expect(upgrade([layer, { ...layer, id: "own", kind: "construction" }])).toEqual([
+      pieces,
+      { id: "own", kind: "construction" },
+    ]);
+    expect(
+      upgrade([layer, { ...layer, id: "construction" }, { ...layer, id: "construction-2" }]).at(-1),
+    ).toEqual({ id: "construction-3", kind: "construction" });
+  });
+
+  it.each([
+    ["none", undefined],
+    ["a text", "x"],
+    ["an empty list", []],
+    ["empty items", [null, 1]],
+  ])("leaves broken layers of version 1 (%s) to the schema", (_name, layers) => {
+    expect(refusal({ ...stored(1), layers }).code).toBe("DOCUMENT_INVALID");
   });
 
   it("refuses a newer document and leaves it as it is", () => {
-    const newer = deepFreeze({ ...squareDocument, schemaVersion: 2, future: { a: 1 } });
+    const newer = deepFreeze({ ...squareDocument, schemaVersion: 3, future: { a: 1 } });
     expect(refusal(newer).code).toBe("DOCUMENT_TOO_NEW");
-    expect(newer).toEqual({ ...squareDocument, schemaVersion: 2, future: { a: 1 } });
+    expect(newer).toEqual({ ...squareDocument, schemaVersion: 3, future: { a: 1 } });
   });
 
   it.each([
@@ -74,19 +120,19 @@ describe("openPatternDocument", () => {
 
   it("upgrades an older document step by step", () => {
     const { title, ...rest } = squareDocument;
-    const old = deepFreeze({ ...rest, schemaVersion: -1, heading: title });
+    const old = deepFreeze({ ...rest, schemaVersion: 0, heading: title });
     const steps: number[] = [];
     const opened = openPatternDocument(old, {
-      [-1]: ({ heading, ...doc }) => {
-        steps.push(-1);
+      0: ({ heading, ...doc }) => {
+        steps.push(0);
         return { ...doc, name: heading };
       },
-      0: ({ name, ...doc }) => {
-        steps.push(0);
+      1: ({ name, ...doc }) => {
+        steps.push(1);
         return { ...doc, title: name };
       },
     });
-    expect(steps).toEqual([-1, 0]);
+    expect(steps).toEqual([0, 1]);
     expect(opened).toEqual(squareDocument);
   });
 });

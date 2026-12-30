@@ -10,10 +10,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Strings that exist only in the engine's drafting code: the messages thrown by the geometry kit and the sleeve block.
+ * Strings that exist only in the engine's drafting code: the messages thrown by the outline offset and the sleeve block.
+ * The editor page loads the curve and crossing part of the geometry kit (`@tafsila/engine/drawing`, issue #552), so
+ * its messages are no markers.
  * Not the error codes: the picker rules (`@tafsila/engine/spec-rules`, issue #244) legitimately carry the code names.
  */
-export const ENGINE_MARKERS = ["Segment has zero length", "No cap height fits a"];
+export const ENGINE_MARKERS = ["Need one finite offset distance per segment", "No cap height fits a"];
 
 /**
  * Strings that exist only in `pdf-lib` and in the font reader it uses (`@pdf-lib/fontkit`): one error message of each.
