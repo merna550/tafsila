@@ -1,2 +1,2 @@
 /** Public entry of the pattern editor. */
-export { PatternEditorScreen } from "./PatternEditorScreen";
+export { DrawingEditorScreen, PatternEditorScreen } from "./PatternEditorScreen";

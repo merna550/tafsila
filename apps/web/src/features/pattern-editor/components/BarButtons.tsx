@@ -8,7 +8,7 @@ import type { HistoryControls } from "../model/types";
 import { EditorIcon } from "./tool-icons";
 
 /**
- * The way back to the version.
+ * The way out: back to the version, or to the start screen for a drawing without one.
  *
  * @param props - Component props.
  * @param props.onLeave - Saves and goes back.

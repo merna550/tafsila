@@ -30,6 +30,7 @@ describe("unsaved and edited", () => {
     const doc: PatternDocument = { ...squareDocument, origin };
     expect(isEditedByHand(doc)).toBe(false);
     expect(isEditedByHand({ ...doc, origin: { ...origin, detached: true } })).toBe(true);
+    expect(isEditedByHand({ ...doc, origin: { kind: "import", fileType: "svg", scale: 1 } })).toBe(false);
   });
 
   it("knows a drawing made by another engine than its version", () => {

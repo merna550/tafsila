@@ -6,6 +6,7 @@ export {
   useDeletePatternDocumentVersion,
   useKeepPatternDocumentVersion,
   useNewerSavedAt,
+  usePatternDocument,
   usePatternDocumentVersions,
   useRestorePatternDocumentVersion,
   useVersionDocument,

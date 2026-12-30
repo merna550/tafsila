@@ -8,7 +8,8 @@ import type { ExportKind, ExportState } from "@/shared/pattern-export";
 import { ExportDialogBody, type ExportDialogBodyProps } from "./components/ExportDialogBody";
 import { ExportButton } from "./components/ExportButton";
 import { EXPORT_OPTIONS } from "./model/export-options";
-import { documentExportSource, exportSourceOf } from "./model/export-source";
+import { ENGINE_VERSION } from "@tafsila/engine/version";
+import { documentExportSource, exportSourceOf, storedDocumentMeta } from "./model/export-source";
 
 vi.mock("@/shared/i18n", () => ({ DIRECTION: { ar: "rtl", en: "ltr" } }));
 vi.mock("@/shared/error-display", () => ({ useApiErrorHandler: () => () => undefined }));
@@ -188,5 +189,19 @@ describe("exportSourceOf and EXPORT_OPTIONS", () => {
 
   it("lists A4, A0, then SVG", () => {
     expect(EXPORT_OPTIONS.map((o) => o.kind)).toEqual(["a4", "a0", "svg"]);
+  });
+});
+
+describe("storedDocumentMeta", () => {
+  it("prints the title, the newest version number, this engine and the creation time of the drawing", () => {
+    const stored = { title: "جيب", lastVersionNo: 2, createdAt: "2026-12-30T10:00:00.000Z" };
+    expect(storedDocumentMeta(stored)).toEqual({
+      title: "جيب",
+      versionNo: 2,
+      clientLabel: "",
+      engineVersion: ENGINE_VERSION,
+      createdAt: "2026-12-30T10:00:00.000Z",
+    });
+    expect(storedDocumentMeta(stored, 5).versionNo).toBe(5);
   });
 });
