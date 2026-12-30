@@ -4,6 +4,7 @@
  */
 export * from "./commands";
 export * from "./history";
+export * from "./import/contract";
 export * from "./migrate";
 export * from "./nearest-side";
 export type { HandleSide } from "./node-edits";

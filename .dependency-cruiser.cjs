@@ -71,26 +71,33 @@ module.exports = {
       name: "pattern-document-entry-has-no-engine",
       severity: "error",
       comment:
-        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ it may import only the curve split of the engine, `@tafsila/engine/subdivide`, and never the adapter (decision 548).",
-      from: { path: "^packages/pattern-document/src/(?!adapter/)", pathNot: "\\.test\\.ts$" },
+        "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ and src/import/ it may import only the curve split of the engine, `@tafsila/engine/subdivide`, and never the adapter (decision 548); of the import it may load only the contract: limits, codes, names and types (decision 551).",
+      from: { path: "^packages/pattern-document/src/(?!adapter/|import/)", pathNot: "\\.test\\.ts$" },
       to: {
-        path: [
-          "^packages/engine/src/(?!geometry/subdivide\\.ts$)",
-          "^packages/pattern-document/src/adapter/",
-        ],
+        path: "^packages/(engine/src/(?!geometry/subdivide\\.ts$)|pattern-document/src/(adapter/|import/(?!contract\\.ts$)))",
+      },
+    },
+    {
+      name: "pattern-document-import-contract-is-light",
+      severity: "error",
+      comment:
+        "Pages load the import contract, so it and what it names never import geometry, `svgpath` or the rest of the import (decision 551).",
+      from: { path: "^packages/pattern-document/src/import/(contract|errors|limits|names|types)\\.ts$" },
+      to: {
+        path: "svgpath|^packages/(engine|pattern-document/src/(?!import/(errors|limits|names|types)\\.ts$))",
       },
     },
     {
       name: "pattern-document-adapter-only-in-worker",
       severity: "error",
       comment:
-        "The web app imports @tafsila/pattern-document/adapter only in worker files and the two handlers they run, because it loads the engine (ADR-541); the main entry is free to import.",
+        "The web app imports @tafsila/pattern-document/adapter and /import only in worker files and the two handlers they run, because they load the engine and `svgpath` (ADR-541, decision 551); the main entry is free to import.",
       from: {
         path: "^apps/web/src",
         pathNot:
           "(\\.worker|/shared/pattern-editor/editor-handler|/shared/pattern-export/export-handler)(\\.test)?\\.ts$",
       },
-      to: { path: "^packages/pattern-document/src/adapter/" },
+      to: { path: "^packages/pattern-document/src/(adapter|import)/" },
     },
     {
       name: "export-is-pure",

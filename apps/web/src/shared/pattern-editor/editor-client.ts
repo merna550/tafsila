@@ -1,7 +1,9 @@
 /**
  * Talks to the editor worker. Requests with the same key (a piece, or a check) wait for each other and only the newest
- * waits, so a drag never fills the queue and still sees its cut line follow (issue #550).
+ * waits, so a drag never fills the queue and still sees its cut line follow (issue #550). An import works on a file
+ * nobody has checked yet, so it has a time limit: the worker is stopped and the next request gets a new one (issue #551).
  */
+import { IMPORT_TIME_LIMIT_MS, type ImportErrorCode } from "@tafsila/pattern-document";
 import type { EditorJobs, EditorKind, EditorOutcome, EditorRequest, EditorResponse } from "./protocol";
 
 /** The part of a Web Worker the client uses; tests pass a fake one. */
@@ -33,10 +35,31 @@ interface Waiting {
   readonly resolve: (outcome: EditorOutcome<EditorKind>) => void;
 }
 
+/** How long the requests that read a file may take, in ms. */
+const TIME_LIMITS_MS: Readonly<Partial<Record<EditorKind, number>>> = {
+  "read-svg": IMPORT_TIME_LIMIT_MS,
+  "make-import": IMPORT_TIME_LIMIT_MS,
+};
+
+/**
+ * The outcome of a request without an answer.
+ *
+ * @param code - `WORKER_FAILED`, or `IMPORT_TIMEOUT` for the request that took too long.
+ * @param message - For the log.
+ * @returns The outcome.
+ */
+function failed(code: "WORKER_FAILED" | ImportErrorCode, message: string): EditorOutcome<EditorKind> {
+  return { ok: false, error: { code, message } };
+}
+/** What everything gets that waits for a worker that crashed or was stopped. */
+const WORKER_FAILED = failed("WORKER_FAILED", "The editor worker failed");
+
 /** One key: the request the worker has, and the newest one after it. */
 interface Lane {
   readonly sent: Waiting;
   readonly next: Waiting | null;
+  /** Stops the worker when the request takes too long. */
+  readonly timer?: ReturnType<typeof setTimeout>;
 }
 
 /**
@@ -56,7 +79,7 @@ function laneKey(request: EditorRequest): string {
  * @returns The client.
  */
 export function createEditorClient(factory: EditorWorkerFactory): EditorClient {
-  const worker = factory();
+  let worker = connect();
   const lanes = new Map<string, Lane>();
   let lastId = 0;
 
@@ -67,7 +90,9 @@ export function createEditorClient(factory: EditorWorkerFactory): EditorClient {
    * @param waiting - The request.
    */
   function send(key: string, waiting: Waiting): void {
-    lanes.set(key, { sent: waiting, next: null });
+    const limit = TIME_LIMITS_MS[waiting.request.kind];
+    const timer = limit === undefined ? undefined : setTimeout(() => stopAt(key), limit);
+    lanes.set(key, { sent: waiting, next: null, ...(timer === undefined ? {} : { timer }) });
     worker.postMessage(waiting.request);
   }
 
@@ -79,21 +104,51 @@ export function createEditorClient(factory: EditorWorkerFactory): EditorClient {
   function settleAll(outcome: EditorOutcome<EditorKind>): void {
     const all = [...lanes.values()];
     lanes.clear();
-    for (const { sent, next } of all) {
+    for (const { sent, next, timer } of all) {
+      clearTimeout(timer);
       sent.resolve(outcome);
       next?.resolve(outcome);
     }
   }
 
-  worker.onmessage = ({ data: { id, ...result } }): void => {
+  /**
+   * Starts a worker and listens to it.
+   *
+   * @returns The worker.
+   */
+  function connect(): EditorWorker {
+    const started = factory();
+    started.onmessage = ({ data }): void => receive(data);
+    started.onerror = (): void => settleAll(WORKER_FAILED);
+    return started;
+  }
+
+  /**
+   * Hands an answer to who waits for it and sends the next request of its lane.
+   *
+   * @param response - The answer.
+   */
+  function receive({ id, ...result }: EditorResponse): void {
     const [key, lane] = [...lanes].find(([, { sent }]) => sent.request.id === id) ?? [];
     if (key === undefined || !lane) return;
+    clearTimeout(lane.timer);
     lanes.delete(key);
     if (lane.next) send(key, lane.next);
     lane.sent.resolve(result);
-  };
-  worker.onerror = (): void =>
-    settleAll({ ok: false, error: { code: "WORKER_FAILED", message: "The editor worker failed" } });
+  }
+
+  /**
+   * Stops a worker that does not answer in time and starts a new one. A worker does one thing at a time, so what else
+   * waits is lost with it.
+   *
+   * @param key - The lane of the request that took too long.
+   */
+  function stopAt(key: string): void {
+    worker.terminate();
+    lanes.get(key)?.sent.resolve(failed("IMPORT_TIMEOUT", "The import took too long"));
+    settleAll(WORKER_FAILED);
+    worker = connect();
+  }
 
   return {
     run<Kind extends EditorKind>(kind: Kind, job: EditorJobs[Kind]) {

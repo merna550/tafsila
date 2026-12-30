@@ -7,6 +7,7 @@ import {
   NESTING_MARKERS,
   PDF_MARKERS,
   problemsOf,
+  SVG_MARKERS,
   scanEngineChunks,
 } from "./check-engine-chunk.mjs";
 
@@ -21,7 +22,9 @@ function fakeBuild(chunks, manifest) {
   const dir = mkdtempSync(join(tmpdir(), "engine-chunk-"));
   mkdirSync(join(dir, "static", "chunks"), { recursive: true });
   mkdirSync(join(dir, "server", "app", "page"), { recursive: true });
-  for (const [name, text] of Object.entries(chunks)) writeFileSync(join(dir, "static", "chunks", name), text);
+  // The tests about the other groups take the svg one for granted.
+  const all = { "s.js": SVG, ...chunks };
+  for (const [name, text] of Object.entries(all)) writeFileSync(join(dir, "static", "chunks", name), text);
   writeFileSync(join(dir, "server", "app", "page", "page_client-reference-manifest.js"), manifest);
   return dir;
 }
@@ -29,6 +32,7 @@ function fakeBuild(chunks, manifest) {
 const ENGINE = ENGINE_MARKERS[0];
 const PDF = PDF_MARKERS[0];
 const NESTING = NESTING_MARKERS[0];
+const SVG = SVG_MARKERS[0];
 
 it("code that only a worker chunk holds is fine, for both groups", () => {
   const dir = fakeBuild(
@@ -77,5 +81,15 @@ it("a nesting group that no chunk holds fails, because the nesting worker was no
   const dir = fakeBuild({ "a.js": ENGINE, "w.js": PDF }, '["x.js"]');
   expect(problemsOf(scanEngineChunks(dir))).toEqual([
     "no chunk holds the nesting code, so its worker was not bundled.",
+  ]);
+});
+
+it("an svg reader that a page loads, or that no chunk holds, is reported", () => {
+  const others = { "a.js": ENGINE, "w.js": PDF, "n.js": NESTING };
+  expect(problemsOf(scanEngineChunks(fakeBuild(others, '["s.js"]')))).toEqual([
+    "svg code is loaded by a page bundle: s.js",
+  ]);
+  expect(problemsOf(scanEngineChunks(fakeBuild({ ...others, "s.js": "" }, "[]")))).toEqual([
+    "no chunk holds the svg code, so its worker was not bundled.",
   ]);
 });

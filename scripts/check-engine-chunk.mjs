@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build-output guard (issues #239, #289 and #318): heavy code must load only in a Web Worker, never in a page bundle. There
+ * Build-output guard (issues #239, #289, #318 and #551): heavy code must load only in a Web Worker, never in a page bundle. There
  * is one marker group per kind of code: the engine geometry (preview worker), `pdf-lib` with its font reader
- * (export worker) and the fabric nesting (nesting worker). After `next build`, finds the chunks that contain each group and fails when a group is in no chunk
+ * (export worker), the fabric nesting (nesting worker) and `svgpath` (editor worker). After `next build`, finds the chunks that contain each group and fails when a group is in no chunk
  * (the worker did not bundle it) or when any page's client manifest loads a chunk that holds it.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -30,8 +30,16 @@ export const PDF_MARKERS = [
  */
 export const NESTING_MARKERS = ['["area","width","length"]'];
 
+/** An error message of `svgpath`, which reads the paths of an imported file in the editor worker (issue #551). */
+export const SVG_MARKERS = ["SvgPath: string should start with"];
+
 /** The marker groups the guard checks, by name. */
-export const MARKER_GROUPS = { engine: ENGINE_MARKERS, pdf: PDF_MARKERS, nesting: NESTING_MARKERS };
+export const MARKER_GROUPS = {
+  engine: ENGINE_MARKERS,
+  pdf: PDF_MARKERS,
+  nesting: NESTING_MARKERS,
+  svg: SVG_MARKERS,
+};
 
 /**
  * Lists files below a folder that match a name test.

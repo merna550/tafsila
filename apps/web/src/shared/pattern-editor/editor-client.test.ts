@@ -61,4 +61,29 @@ describe("createEditorClient", () => {
     await expect(waiting).resolves.toEqual({ stale: true });
     expect(second.terminate).toHaveBeenCalledOnce();
   });
+
+  it("stops the worker of an import after 10 s and goes on with a new one", async () => {
+    vi.useFakeTimers();
+    try {
+      const { sent, terminate, client, answer } = setup();
+      const data = { root: {}, groups: [], shapes: [], leftOut: { texts: 0, images: 0, copies: 0 } };
+      const late = client.run("read-svg", { data });
+      const other = client.run("check", { doc: squareDocument });
+      vi.advanceTimersByTime(9_999);
+      expect(terminate).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(terminate).toHaveBeenCalledOnce();
+      await expect(late).resolves.toMatchObject({ error: { code: "IMPORT_TIMEOUT" } });
+      await expect(other).resolves.toMatchObject({ error: { code: "WORKER_FAILED" } });
+
+      const inTime = client.run("read-svg", { data });
+      expect(sent.at(-1)!.id).toBe(3);
+      answer(3);
+      await expect(inTime).resolves.toEqual({ ok: false, error });
+      vi.advanceTimersByTime(20_000);
+      expect(terminate).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
