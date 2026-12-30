@@ -8,7 +8,6 @@ export {
   type FinishedOutline,
   finishOutline,
 } from "../pipeline/finish-drawing";
-export { defaultGrainLine } from "./grain";
 export type { PieceDraft } from "../pipeline/draft-context";
 export { layoutSheet } from "../render/sheet-layout";
 export { rawInputHash } from "../pipeline/input-hash";

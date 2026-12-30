@@ -1,9 +1,10 @@
 /**
- * Pure edits of the outline of one piece. Each returns the same object when it changes nothing or is not possible,
+ * Pure edits of the nodes of one outline or open line. Each returns the same object when it changes nothing or is not possible,
  * which is how the history knows that there is nothing to record (decision 548).
  */
 import { add, distance, lerp, samePoint, scale, sub, subdivideCubic } from "@tafsila/engine/subdivide";
 import {
+  MIN_LINE_NODES,
   PATH_JOIN_TOLERANCE_MM,
   type Dart,
   type DocumentNode,
@@ -13,8 +14,17 @@ import {
 } from "@tafsila/schemas";
 import { segmentBetween } from "./outline";
 
-/** Fewest nodes left after a removal: two would leave most pieces without an area. */
-const MIN_NODES_AFTER_REMOVAL = 3;
+/** Fewest nodes of an outline after a removal: two would leave most pieces without an area. */
+const MIN_OUTLINE_NODES = 3;
+
+/** Whether the last node joins the first one. */
+export type PathShape = "closed" | "open";
+
+/** Anything made of nodes in drawing order: a piece (closed) or an internal or construction line (open). */
+export interface NodePath {
+  /** The nodes. */
+  readonly nodes: readonly DocumentNode[];
+}
 
 /** One of the two handles of a node. */
 export type HandleSide = "in" | "out";
@@ -25,7 +35,7 @@ export interface NodeInsertion {
   readonly afterNodeId: string;
   /** Place on the side, from 0 (that node) to 1 (the next one), both excluded. */
   readonly t: number;
-  /** Id of the new node; must be new in the piece. */
+  /** Id of the new node; must be new in the piece or line. */
   readonly newId: string;
 }
 
@@ -43,26 +53,26 @@ function equalPoints(a: Point | undefined, b: Point | undefined): boolean {
 /**
  * Replaces one node by what a function makes of it.
  *
- * @param piece - The piece.
+ * @param path - The piece or line.
  * @param nodeId - The node.
  * @param change - Returns the new node.
- * @returns The new piece, or the same one when the node is unknown or did not change.
+ * @returns The new piece or line, or the same one when the node is unknown or did not change.
  */
-function withNode(
-  piece: DocumentPiece,
+function withNode<T extends NodePath>(
+  path: T,
   nodeId: string,
   change: (node: DocumentNode) => DocumentNode,
-): DocumentPiece {
-  const index = piece.nodes.findIndex((n) => n.id === nodeId);
-  const before = piece.nodes[index];
-  if (!before) return piece;
+): T {
+  const index = path.nodes.findIndex((n) => n.id === nodeId);
+  const before = path.nodes[index];
+  if (!before) return path;
   const after = change(before);
   const isSame =
     after.type === before.type &&
     equalPoints(after.at, before.at) &&
     equalPoints(after.in, before.in) &&
     equalPoints(after.out, before.out);
-  return isSame ? piece : { ...piece, nodes: piece.nodes.with(index, after) };
+  return isSame ? path : { ...path, nodes: path.nodes.with(index, after) };
 }
 
 /**
@@ -81,25 +91,46 @@ function withLegsOn(dart: Dart, at: Point, delta: Point): Dart {
 }
 
 /**
- * Moves a node with its two handles, and with it every dart leg that starts on it.
+ * A node moved with its two handles.
  *
- * @param piece - The piece.
+ * @param node - The node.
+ * @param delta - How far, in mm.
+ * @returns The new node.
+ */
+export function shiftedNode(node: DocumentNode, delta: Point): DocumentNode {
+  return {
+    ...node,
+    at: add(node.at, delta),
+    ...(node.in ? { in: add(node.in, delta) } : {}),
+    ...(node.out ? { out: add(node.out, delta) } : {}),
+  };
+}
+
+/**
+ * Moves a node with its two handles.
+ *
+ * @param path - The piece or line.
  * @param nodeId - The node.
  * @param to - New position, in mm.
- * @returns The new piece.
+ * @returns The new piece or line.
  */
-export function moveNode(piece: DocumentPiece, nodeId: string, to: Point): DocumentPiece {
-  const node = piece.nodes.find((n) => n.id === nodeId);
-  if (!node) return piece;
-  const delta = sub(to, node.at);
-  const moved = withNode(piece, nodeId, (n) => ({
-    ...n,
-    at: to,
-    ...(n.in ? { in: add(n.in, delta) } : {}),
-    ...(n.out ? { out: add(n.out, delta) } : {}),
-  }));
-  if (moved === piece) return piece;
-  return { ...moved, darts: piece.darts.map((dart) => withLegsOn(dart, node.at, delta)) };
+export function moveNode<T extends NodePath>(path: T, nodeId: string, to: Point): T {
+  return withNode(path, nodeId, (node) => ({ ...shiftedNode(node, sub(to, node.at)), at: to }));
+}
+
+/**
+ * Moves every dart leg that starts on a node with that node.
+ *
+ * @param before - The piece before the node moved.
+ * @param after - The piece after it.
+ * @param nodeId - The node.
+ * @returns The new piece; the same one when the node did not move.
+ */
+export function withDartsMoved(before: DocumentPiece, after: DocumentPiece, nodeId: string): DocumentPiece {
+  if (after === before) return after;
+  const from = before.nodes.find((n) => n.id === nodeId)!.at;
+  const delta = sub(after.nodes.find((n) => n.id === nodeId)!.at, from);
+  return { ...after, darts: after.darts.map((dart) => withLegsOn(dart, from, delta)) };
 }
 
 /**
@@ -118,14 +149,14 @@ function oppositeOf(at: Point, from: Point, lengthMm: number): Point {
  * Moves one handle, or creates it on a straight side. The other handle turns with it on a smooth node and mirrors it
  * on a symmetric one.
  *
- * @param piece - The piece.
+ * @param path - The piece or line.
  * @param nodeId - The node.
  * @param side - Which handle.
  * @param to - New position, in mm.
- * @returns The new piece.
+ * @returns The new piece or line.
  */
-export function moveHandle(piece: DocumentPiece, nodeId: string, side: HandleSide, to: Point): DocumentPiece {
-  return withNode(piece, nodeId, (node) => {
+export function moveHandle<T extends NodePath>(path: T, nodeId: string, side: HandleSide, to: Point): T {
+  return withNode(path, nodeId, (node) => {
     const other: HandleSide = side === "in" ? "out" : "in";
     const opposite = node[other];
     const moved = { ...node, [side]: to };
@@ -181,13 +212,13 @@ function linedUp(node: DocumentNode, type: "smooth" | "symmetric"): DocumentNode
 /**
  * Changes how the handles of a node move together, and makes it true at once (decision 548, 7).
  *
- * @param piece - The piece.
+ * @param path - The piece or line.
  * @param nodeId - The node.
  * @param type - The new type.
- * @returns The new piece; the same one for a smooth type on a node without two handles.
+ * @returns The new piece or line; the same one for a smooth type on a node without two handles.
  */
-export function setNodeType(piece: DocumentPiece, nodeId: string, type: DocumentNodeType): DocumentPiece {
-  return withNode(piece, nodeId, (node) => {
+export function setNodeType<T extends NodePath>(path: T, nodeId: string, type: DocumentNodeType): T {
+  return withNode(path, nodeId, (node) => {
     if (node.type === type) return node;
     return type === "corner" ? { ...node, type } : linedUp(node, type);
   });
@@ -210,41 +241,44 @@ function shortened(node: DocumentNode, side: HandleSide, to: Point): DocumentNod
  * Inserts a node on the side after a node without changing the drawn line. Edges and notches point at ids, so they
  * stay where they are.
  *
- * @param piece - The piece.
+ * @param path - The piece or line.
  * @param insertion - Where, and the new id.
- * @returns The new piece; the same one for an unknown node, a used or empty id, or a place on a node.
+ * @param shape - Whether the last node has a side after it.
+ * @returns The new piece or line; the same one for an unknown node, a used or empty id, a place on a node, or after the
+ * end of an open line.
  */
-export function insertNode(piece: DocumentPiece, insertion: NodeInsertion): DocumentPiece {
+export function insertNode<T extends NodePath>(path: T, insertion: NodeInsertion, shape: PathShape): T {
   const { afterNodeId, t, newId } = insertion;
-  const index = piece.nodes.findIndex((n) => n.id === afterNodeId);
-  const before = piece.nodes[index];
-  const isUsable = newId !== "" && t > 0 && t < 1 && !piece.nodes.some((n) => n.id === newId);
-  if (!before || !isUsable) return piece;
-  const nextIndex = (index + 1) % piece.nodes.length;
-  const next = piece.nodes[nextIndex]!;
+  const { nodes } = path;
+  const index = nodes.findIndex((n) => n.id === afterNodeId);
+  const before = nodes[index];
+  const isUsable = newId !== "" && t > 0 && t < 1 && !nodes.some((n) => n.id === newId);
+  if (!before || !isUsable || (shape === "open" && index === nodes.length - 1)) return path;
+  const nextIndex = (index + 1) % nodes.length;
+  const next = nodes[nextIndex]!;
   const side = segmentBetween(before, next);
   if (side.kind === "line") {
     const at = lerp(side.from, side.to, t);
-    return { ...piece, nodes: piece.nodes.toSpliced(index + 1, 0, { id: newId, at, type: "corner" }) };
+    return { ...path, nodes: nodes.toSpliced(index + 1, 0, { id: newId, at, type: "corner" }) };
   }
   const { ab, abc, mid, bcd, cd } = subdivideCubic(side, t);
-  const nodes = piece.nodes
+  const split = nodes
     .with(index, shortened(before, "out", ab))
     .with(nextIndex, shortened(next, "in", cd))
     .toSpliced(index + 1, 0, { id: newId, at: mid, in: abc, out: bcd, type: "smooth" });
-  return { ...piece, nodes };
+  return { ...path, nodes: split };
 }
 
 /**
  * Removes a node; the line then runs between its neighbours with the handles they have.
  *
- * @param piece - The piece.
+ * @param path - The piece or line.
  * @param nodeId - The node.
- * @returns The new piece; the same one when an edge starts or ends at the node or too few nodes would be left.
+ * @param shape - An outline keeps at least 3 nodes, an open line 2.
+ * @returns The new piece or line; the same one when the node is unknown or too few would be left.
  */
-export function removeNode(piece: DocumentPiece, nodeId: string): DocumentPiece {
-  const isUsed = piece.edges.some((e) => e.fromNode === nodeId || e.toNode === nodeId);
-  const nodes = piece.nodes.filter((n) => n.id !== nodeId);
-  if (isUsed || nodes.length === piece.nodes.length || nodes.length < MIN_NODES_AFTER_REMOVAL) return piece;
-  return { ...piece, nodes };
+export function removeNode<T extends NodePath>(path: T, nodeId: string, shape: PathShape): T {
+  const nodes = path.nodes.filter((n) => n.id !== nodeId);
+  const fewest = shape === "closed" ? MIN_OUTLINE_NODES : MIN_LINE_NODES;
+  return nodes.length === path.nodes.length || nodes.length < fewest ? path : { ...path, nodes };
 }

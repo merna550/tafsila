@@ -208,5 +208,7 @@ PDF and DXF (P2d), darts and notches from a file, `<use>` and `<style>`, simplif
 - **The "Edited by hand" badge** is shown for engine patterns only, and leaving is called "Leave the editor", because a drawing of its own has no design to return to.
 - **A CSS transform** (`style` or `transform-origin`) makes a shape unreadable and counted. A guess would misplace it.
 - **Two document types, or one that is not `svg`,** are refused like entities.
+- **Format 2** (#552) was merged meanwhile: an imported document has its empty lists of lines and guides and the construction layer. Inner lines are still only counted.
+- **A `<style>` sheet** that hides, moves or reshapes something is counted (`leftOut.styles`), and the size is then not taken as known.
 - **A tower of 30,000 levels** is refused by Chromium's own parser first, so its code is `IMPORT_NOT_SVG`.
 - **The hostile files run in a dev-only page** (`/dev/pattern-import`, 404 in production), because the dialog does not exist yet. Slice C can point the same spec at the dialog.

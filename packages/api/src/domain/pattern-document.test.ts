@@ -79,7 +79,7 @@ describe("prepareDocument", () => {
   });
 
   it("tells a newer format apart", () => {
-    expect(refusal(() => prepareDocument({ ...squareDocument, schemaVersion: 2 })).code).toBe(
+    expect(refusal(() => prepareDocument({ ...squareDocument, schemaVersion: 3 })).code).toBe(
       "PATTERN_DOCUMENT_TOO_NEW",
     );
   });

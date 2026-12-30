@@ -9,7 +9,7 @@ curl -X POST "$API/api/pattern-documents" -H "Authorization: Bearer $TOKEN" -H "
   -d '{"versionId":"'$VERSION'"}'
 ```
 
-`{"versionId"}` opens a saved pattern: the server draws it. `{"document"}` stores a drawing (`origin.kind` `blank` or `import`). `{"document", "copyOf"}` stores a copy, and is the only way to post an `engine` document. The answer has the document, `revision` 1 and `lastVersionNo` 1.
+`{"versionId"}` opens a saved pattern: the server draws it. `{"document"}` stores a drawing (`origin.kind` `blank` or `import`). `{"document", "copyOf"}` stores a copy, and is the only way to post an `engine` document. Format version 1 is still accepted and is stored as version 2 ([versions](../../engine/pattern-document.md#versions)). The answer has the document, `revision` 1 and `lastVersionNo` 1.
 
 ## Save
 

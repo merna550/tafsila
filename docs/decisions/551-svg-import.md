@@ -6,7 +6,7 @@
 2. **The user says which line the file holds.** "Without allowance" takes it as the stitch line, "with allowance" as the cut line. There is no preset answer. A piece whose cut line would move by more than 0.1 mm is refused with its reason, never changed.
 3. **A file without a real unit must have its size confirmed.** `isSizeKnown` is false then, and 96 pixels are one inch until she corrects it.
 4. **Not supported, but counted:** entities and compression are refused; `<use>`, pictures, texts and inner drawings are left out and counted; a shape with an unreadable number, or a transform written in CSS, is counted as unreadable and never read by half. A `<style>` sheet that hides, moves or reshapes something is not applied: it is counted, and the size is then not taken as known.
-5. **Inner lines are not imported.** The format has no place for a free line yet.
+5. **Inner lines are not imported yet.** They are counted. Format 2 (#552) has a place for them since this was planned, so the import can fill it later.
 6. **Imported drawings will be listed under the "file" card**, not between designs. This comes with the dialog (slice C).
 
 Found while building:
@@ -23,4 +23,4 @@ Found while building:
 
 **Known limits:** the 10 s start when the request is sent, so they include loading the worker on a very slow first visit. Firefox and Safari were not measured; our own checks run before their parser. The app has no Content-Security-Policy, which would be a second wall.
 
-**Revisit when:** the format gets free lines (#552), or PDF and DXF import is built (P2d): `outlines.ts` knows no SVG and serves them too.
+**Revisit when:** inner lines are wanted as internal lines of format 2, or PDF and DXF import is built (P2d): `outlines.ts` knows no SVG and serves them too.

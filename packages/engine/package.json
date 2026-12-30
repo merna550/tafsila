@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./geometry": "./src/geometry/index.ts",
     "./subdivide": "./src/geometry/subdivide.ts",
+    "./drawing": "./src/drawing.ts",
     "./finishing": "./src/finishing/public.ts",
     "./measurements": "./src/measurements/index.ts",
     "./spec-rules": "./src/spec-rules/index.ts",

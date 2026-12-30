@@ -1,5 +1,5 @@
 /** Makes a pattern document from the chosen lines of an imported file (FR-EDIT-10, issue #551). */
-import { defaultGrainLine } from "@tafsila/engine/finishing";
+import { defaultGrainLine } from "@tafsila/engine/drawing";
 import { samePoint, splitSegmentAt } from "@tafsila/engine/geometry";
 import {
   DEFAULT_SEAM_ALLOWANCE_MM,
@@ -15,6 +15,7 @@ import {
   type Segment,
 } from "@tafsila/schemas";
 import { finishPiece } from "../adapter";
+import { CONSTRUCTION_LAYER } from "../layers";
 import { openPatternDocument, PatternDocumentError } from "../migrate";
 import { nodesToPath, pathToNodes } from "../outline";
 import { ImportError } from "./errors";
@@ -203,9 +204,14 @@ function documentOf(
     origin: { kind: "import", fileType: "svg", scale: unitMm * correction },
     settings: { seamAllowanceMm: { ...DEFAULT_SEAM_ALLOWANCE_MM, ...own } },
     variables: [],
-    layers: [{ id: PIECES_LAYER_ID, name: "pieces", visible: true, locked: false, kind: "pieces" }],
+    layers: [
+      { id: PIECES_LAYER_ID, name: "pieces", visible: true, locked: false, kind: "pieces" },
+      CONSTRUCTION_LAYER,
+    ],
     references: [],
     pieces: fromCanvasCorner(pieces),
+    lines: [],
+    guides: [],
   };
 }
 

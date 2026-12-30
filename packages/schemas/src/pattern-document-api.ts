@@ -21,16 +21,21 @@ export const storedPatternDocumentSchema = z
   .meta({
     example: {
       format: "tafsila.pattern-document",
-      schemaVersion: 1,
+      schemaVersion: 2,
       unit: "mm",
       title: "Square",
       sizeLabel: "M",
       origin: { kind: "blank" },
       settings: { seamAllowanceMm: { side: 15, neckline: 10, armhole: 10, hem: 30, other: 15 } },
       variables: [],
-      layers: [{ id: "pieces", name: "Pieces", visible: true, locked: false, kind: "pieces" }],
+      layers: [
+        { id: "pieces", name: "Pieces", visible: true, locked: false, kind: "pieces" },
+        { id: "construction", name: "Construction", visible: true, locked: false, kind: "construction" },
+      ],
       references: [],
       pieces: [],
+      lines: [],
+      guides: [],
     },
     description: "A pattern document (docs/engine/pattern-document.md)",
   });

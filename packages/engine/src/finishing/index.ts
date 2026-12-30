@@ -6,7 +6,8 @@ import { notchStep } from "./notches";
 import { seamAllowanceStep } from "./seam-allowance";
 
 export { dartProblem, dartStep } from "./darts";
-export { defaultGrainLine, grainStep } from "./grain";
+export { defaultGrainLine } from "./default-grain-line";
+export { grainStep } from "./grain";
 export { completeNotches, notchStep, partnerAtMm } from "./notches";
 export { allowanceFor, seamAllowanceStep, segmentAllowances } from "./seam-allowance";
 

@@ -924,7 +924,7 @@
     "body": {
       "document": {
         "format": "tafsila.pattern-document",
-        "schemaVersion": 2,
+        "schemaVersion": 999,
         "unit": "mm",
         "title": "Postman error",
         "sizeLabel": "M",

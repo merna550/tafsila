@@ -1,6 +1,6 @@
 /** Test-only builders for pieces with simple outlines (rectangle, L-shape, trapezoid). */
 import type { Piece, Point } from "@tafsila/schemas";
-import { defaultGrainLine } from "../../finishing/grain";
+import { defaultGrainLine } from "../../finishing/default-grain-line";
 import { lineSeg } from "../../geometry";
 import type { PieceDraft } from "../draft-context";
 
