@@ -9,5 +9,6 @@ export type {
   ExportProgress,
   VersionContent,
 } from "./protocol";
-export { exportFileName } from "./file-name";
+export { downloadBytes } from "./download";
+export { documentFileName, exportFileName } from "./file-name";
 export { exportErrorToApiError } from "./export-error";

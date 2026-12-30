@@ -90,6 +90,23 @@ export function useVersionDocument(versionId: string): UseQueryResult<OpenedPatt
 }
 
 /**
+ * Tells when another page saved the document, for the question about the two drawings.
+ *
+ * @param id - Document id.
+ * @param isConflict - Whether there is a conflict now; nothing is read without one.
+ * @returns The time, or undefined until it is known.
+ */
+export function useNewerSavedAt(id: string, isConflict: boolean): string | undefined {
+  const { data, isFetching } = useQuery({
+    queryKey: patternDocumentKeys.newer(id),
+    queryFn: async () => (await fetchPatternDocument(id)).updatedAt,
+    enabled: isConflict,
+    staleTime: 0,
+  });
+  return isConflict && !isFetching ? data : undefined;
+}
+
+/**
  * Lists the versions of a document, newest first.
  *
  * @param id - Document id.

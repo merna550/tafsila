@@ -201,6 +201,19 @@ describe("when a save fails", () => {
     expect(t.sent).toEqual(["a", "a", "a", "b"]);
   });
 
+  it("tries every 30 seconds after the session ended, in case the user signs in elsewhere", async () => {
+    const t = setup();
+    t.autosave.change("a");
+    await pass(2_000);
+    await t.fail(refusal(401, "UNAUTHENTICATED"));
+    await pass(29_999);
+    expect(t.sent).toEqual(["a"]);
+    await pass(1);
+    await t.ok();
+    expect(t.sent).toEqual(["a", "a"]);
+    expect(t.last()).toEqual({ status: "saved" });
+  });
+
   it("reports a failure that is not an API error", async () => {
     const t = setup();
     t.autosave.change("a");

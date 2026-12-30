@@ -1,21 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { projectLocale } from "./support/app";
 import { createEditorStore, cutLine, expectStatus, nudgeNode, openEditor } from "./support/editor";
+import { shoot } from "./support/shoot";
 
 /** Issue #575: the editor saves by itself, keeps versions and never overwrites another page (FR-EDIT-04). */
 const PIECE = "bodice-front";
-/** Folder for the screenshots of the PR; without it none are taken. */
-const SHOT_DIR = process.env.SHOT_DIR;
-
-/**
- * Takes a screenshot for the PR.
- *
- * @param page - The page.
- * @param name - The file name.
- */
-async function shoot(page: Page, name: string): Promise<void> {
-  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${name}.png`, animations: "disabled" });
-}
 
 test("saves an edit by itself and opens it again", async ({ page }, testInfo) => {
   const { locale } = projectLocale(testInfo);
@@ -23,7 +12,7 @@ test("saves an edit by itself and opens it again", async ({ page }, testInfo) =>
   await openEditor(page, locale, store);
   const start = await cutLine(page, PIECE);
   await nudgeNode(page, PIECE);
-  await expectStatus(page, "saving");
+  await expectStatus(page, "unsaved");
   await expectStatus(page, "saved");
   expect(store.revision).toBe(2);
   await expect.poll(() => cutLine(page, PIECE)).not.toBe(start);
@@ -76,7 +65,7 @@ test("keeps, restores and deletes versions", async ({ page }, testInfo) => {
 
   // Edits go on from the restored state.
   await nudgeNode(page, PIECE);
-  await expectStatus(page, "saving");
+  await expectStatus(page, "unsaved");
   await expectStatus(page, "saved");
 });
 
@@ -87,7 +76,7 @@ test("asks which drawing to go on with when another tab saved first", async ({ p
   await openEditor(page, locale, store);
   await openEditor(other, locale, store);
   await nudgeNode(other, PIECE);
-  await expectStatus(other, "saving");
+  await expectStatus(other, "unsaved");
   await expectStatus(other, "saved");
   const theirs = store.document;
 
@@ -95,7 +84,7 @@ test("asks which drawing to go on with when another tab saved first", async ({ p
   await expectStatus(page, "conflict");
   expect(store.document).toBe(theirs);
   await shoot(page, `conflict-${locale}`);
-  await page.keyboard.press("Escape");
+  await page.getByTestId("conflict-later").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByTestId("editor-banner-action").click();
   await page.getByTestId("conflict-keep-mine").click();
@@ -122,13 +111,19 @@ test("tries again when a save fails and asks before leaving without it", async (
   await openEditor(page, locale, store);
   store.isOffline = true;
   await nudgeNode(page, PIECE);
-  await expectStatus(page, "retrying");
-  await expect(page.getByTestId("editor-banner")).toContainText(t.patternEditor.save.retryingText);
-  await shoot(page, `retrying-${locale}`);
+  await expectStatus(page, "offline");
+  await expect(page.getByTestId("editor-banner")).toContainText(t.patternEditor.save.retryText);
+  await shoot(page, `offline-${locale}`);
+  // The file needs no server.
+  const download = page.waitForEvent("download");
+  await page.getByTestId("editor-banner-download").click();
+  expect((await download).suggestedFilename()).toBe("Summer-dress-v1.tafsila.json");
   await page.getByTestId("editor-leave").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText(t.patternEditor.leave.text);
-  await dialog.getByRole("button", { name: t.patternEditor.leave.stay }).click();
+  await shoot(page, `leave-${locale}`);
+  await page.getByTestId("leave-stay").click();
+  await expect(dialog).toHaveCount(0);
 
   let asked = 0;
   page.on("dialog", (native) => {
@@ -143,6 +138,20 @@ test("tries again when a save fails and asks before leaving without it", async (
   await expectStatus(page, "saved");
   expect(store.revision).toBe(2);
   await expect(page.getByTestId("editor-banner")).toHaveCount(0);
+});
+
+test("says so when the versions cannot be read, and reads them again", async ({ page }, testInfo) => {
+  const { locale, t } = projectLocale(testInfo);
+  const store = createEditorStore();
+  store.isListBroken = true;
+  await openEditor(page, locale, store);
+  await page.getByTestId("editor-versions").click();
+  const error = page.getByTestId("versions-error");
+  await expect(error).toBeVisible({ timeout: 30_000 });
+  store.isListBroken = false;
+  await error.getByRole("button", { name: t.patternEditor.versions.retry }).click();
+  await expect(page.getByTestId("document-version")).toHaveCount(1);
+  await expect(page.getByTestId("current-drawing")).toBeVisible();
 });
 
 test("shows an error and tries again when the drawing cannot be opened", async ({ page }, testInfo) => {

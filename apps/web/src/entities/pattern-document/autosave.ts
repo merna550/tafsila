@@ -8,12 +8,14 @@ import { ApiError, clientApiError } from "@/shared/api";
 export const AUTOSAVE_DELAY_MS = 2_000;
 /** Longest wait after the first unsaved edit, in milliseconds. */
 export const AUTOSAVE_MAX_WAIT_MS = 15_000;
+/** Longest wait before a try again, in milliseconds; it repeats until a save works. */
+export const AUTOSAVE_RETRY_MS = 30_000;
 /** Waits before each try again, in milliseconds; the last one repeats. */
 const RETRY_DELAYS_MS = [
   AUTOSAVE_DELAY_MS,
   AUTOSAVE_DELAY_MS * 2,
   AUTOSAVE_DELAY_MS * 2 * 2,
-  AUTOSAVE_MAX_WAIT_MS * 2,
+  AUTOSAVE_RETRY_MS,
 ] as const;
 const MS_PER_SECOND = 1_000;
 const RATE_LIMITED_STATUS = 429;
@@ -44,7 +46,7 @@ export type AutosaveState =
   | { readonly status: "retrying"; readonly code: string }
   /** Another page changed the document. Nothing is sent until `reset`. */
   | { readonly status: "conflict" }
-  /** The server refused the document. The next edit or `flush` tries again. */
+  /** The server refused the document. The next edit or `flush` tries again; without a session it is also sent again later. */
   | { readonly status: "failed"; readonly error: ApiError };
 
 /** What {@link createAutosave} needs. */
@@ -256,8 +258,10 @@ class AutosaveController<T> implements Autosave<T> {
       this.waiting ??= { document, since: this.now() };
     }
     this.show({ status: "failed", error: failure.error });
+    // The user may sign in again in another tab.
+    if (failure.sendSameFirst) this.sendAfter(AUTOSAVE_RETRY_MS);
     // The newer document may be the one that corrects what was refused.
-    if (newer && !failure.sendSameFirst) this.schedule();
+    else if (newer) this.schedule();
   }
 }
 

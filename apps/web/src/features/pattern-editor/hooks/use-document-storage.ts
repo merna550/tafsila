@@ -10,6 +10,7 @@ import {
   useAutosave,
   useDeletePatternDocumentVersion,
   useKeepPatternDocumentVersion,
+  useNewerSavedAt,
   usePatternDocumentVersions,
   useRestorePatternDocumentVersion,
   type OpenedPatternDocument,
@@ -17,7 +18,7 @@ import {
 import { useApiErrorHandler } from "@/shared/error-display";
 import type { EditorClient } from "@/shared/pattern-editor";
 import type { DocumentStorage, VersionActions } from "../model/document-storage";
-import { saveStatusOf } from "../model/save-status";
+import { nextProblem, saveStatusOf, type SaveProblem } from "../model/save-status";
 import { useEditorStore } from "./use-editor-store";
 import { drawDocument } from "./use-open-document";
 
@@ -120,6 +121,11 @@ export function useDocumentStorage(stored: OpenedPatternDocument, run: EditorCli
     onError: (error) => (isDocumentConflict(error) ? setIsRefused(true) : handleError(error)),
   });
   useSaveEdits(change);
+  const status = saveStatusOf(state, isRefused);
+  const newerSavedAt = useNewerSavedAt(id, status === "conflict");
+  const [problem, setProblem] = useState<SaveProblem | null>(null);
+  const next = nextProblem(problem, state);
+  if (next !== problem) setProblem(next);
 
   /**
    * Goes on from a stored state.
@@ -143,8 +149,9 @@ export function useDocumentStorage(stored: OpenedPatternDocument, run: EditorCli
   };
   return {
     ...useVersionActions({ id, autosave, act, show }),
-    status: saveStatusOf(state, isRefused),
-    error: state.status === "failed" ? state.error : null,
+    status,
+    problem: next,
+    newerSavedAt,
     save: flush,
     versions,
     isBusy,

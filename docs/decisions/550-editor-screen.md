@@ -14,7 +14,7 @@
 5. **Shortcuts read the physical key** (`event.code`), because V and A type other letters on an Arabic keyboard. Undo is Ctrl or Cmd+Z; redo is Ctrl or Cmd+Shift+Z, or Ctrl+Y. Arrows move the selection 1 mm, with Shift 10 mm.
 6. **Dark is the first look,** as on the board. The choice is kept on the device.
 7. **No plan check now.** The tool id for the plans is `pattern_editing` ([ADR-535](535-workshop-subscriptions.md)); #566 and #567 add the check.
-8. **Below 1024 px the page only shows, zooms and exports.** The phone screen has no board yet.
+8. _(Replaced by [decision 550a](550a-editor-phone.md): a phone edits too.)_ **Below 1024 px the page only shows, zooms and exports.** The phone screen has no board yet.
 9. **Tools of later phases stay visible** and can be reached with the keyboard; they are marked as disabled and their hint says "Soon". A tool that cannot be found looks missing, not planned.
 10. **One table holds the line style.** `LINE_STYLES` in `@tafsila/engine/viewer` gives the weight and dash of every line for the editor, the viewer, SVG and PDF; print uses 0.15 mm for each screen unit. Lines on paper changed a little (cut line 0.36 mm); no geometry did, so `ENGINE_VERSION` stays.
 11. **Colours differ from the boards where contrast was too low:** a lighter indigo for text and buttons on dark, a darker construction line on light, and lighter dart and middle signs on dark. `scripts/design-tokens-contrast.test.mjs` guards the pairs.
@@ -24,4 +24,4 @@
 
 **Alternatives rejected:** hiding the tools that are not built (the board shows the full program and Merna approved it); saving to the browser until #549 (two stores to keep in step, for days); moving nodes on the cut line as the board draws them (the cut line is worked out from the stitch line, so the nodes lie on the stitch line).
 
-**Revisit when:** the screen is connected to the storage (item 2), the phone board is approved, or P2b repairs crossing cut lines.
+**Revisit when:** P2b repairs crossing cut lines.

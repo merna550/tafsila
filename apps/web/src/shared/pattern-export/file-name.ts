@@ -39,6 +39,17 @@ function cleanTitle(title: string): string {
 }
 
 /**
+ * Builds `<title>-v<N>.tafsila.json`: the whole drawing, kept on the device when it cannot be saved.
+ *
+ * @param title - The design title.
+ * @param versionNo - The version number.
+ * @returns The file name.
+ */
+export function documentFileName(title: string, versionNo: number): string {
+  return `${cleanTitle(title)}-v${versionNo}.tafsila.json`;
+}
+
+/**
  * Builds `<title>-v<N>-A4.pdf`, `<title>-v<N>-A0.pdf` or `<title>-v<N>.svg`.
  *
  * @param input - Design title, version number and file kind.

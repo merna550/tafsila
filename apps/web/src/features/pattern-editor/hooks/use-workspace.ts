@@ -10,10 +10,11 @@ import { useEditorStore } from "./use-editor-store";
 import { useNodeActions } from "./use-node-actions";
 
 /** The dialogs of the editor. */
-type DialogName = "export" | "leave" | "problems" | "shortcuts" | "versions";
+type DialogName =
+  "export" | "leave" | "more" | "pieces" | "problems" | "properties" | "shortcuts" | "versions";
 
 /** The open state of one dialog. */
-interface DialogState {
+export interface DialogState {
   /** Whether it is open. */
   readonly open: boolean;
   /** Opens or closes it. */
@@ -64,7 +65,11 @@ export function useWorkspace(input: {
   const isAsking = isConflict && !isPutOff;
   // Saved after all, or the question about the two drawings comes first.
   if (dialog === "leave" && (isAsking || status === "saved")) setDialog(null);
-  const saveNow = useCallback(() => void save(), [save]);
+  const saveNow = useCallback(() => {
+    // During a conflict nothing can be saved before the question is answered, so it is asked again.
+    setIsPutOff(false);
+    void save();
+  }, [save]);
   const nodeActions = useNodeActions();
   /**
    * Goes back to the version.
