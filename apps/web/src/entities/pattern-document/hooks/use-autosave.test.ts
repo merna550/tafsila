@@ -1,6 +1,6 @@
 import { squareDocument } from "@tafsila/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createDocumentSave, flushWhenHidden } from "./use-autosave";
+import { createDocumentSave, flushWhenHidden, flushWhenOnline } from "./use-autosave";
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("@/shared/api", () => ({ apiRequest, ApiError: class extends Error {} }));
@@ -77,6 +77,19 @@ describe("flushWhenHidden", () => {
     expect(flush).toHaveBeenCalledTimes(1);
     stop();
     page.dispatchEvent(new Event("visibilitychange"));
+    expect(flush).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("flushWhenOnline", () => {
+  it("saves when the internet is back, and stops when asked", () => {
+    const page = new EventTarget();
+    vi.stubGlobal("window", page);
+    const flush = vi.fn().mockResolvedValue(true);
+    const stop = flushWhenOnline(flush);
+    page.dispatchEvent(new Event("online"));
+    stop();
+    page.dispatchEvent(new Event("online"));
     expect(flush).toHaveBeenCalledTimes(1);
   });
 });

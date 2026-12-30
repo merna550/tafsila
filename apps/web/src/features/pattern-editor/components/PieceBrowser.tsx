@@ -1,5 +1,5 @@
 "use client";
-/** The start panel: the pieces with their show and hide buttons, and the version's measurements (issue #550). */
+/** The start panel, or a sheet on a phone: the pieces with their show and hide buttons, and the version's measurements (issue #550). */
 import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
 import { IconButton, Tabs, Tooltip } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
@@ -108,7 +108,7 @@ interface PieceBrowserProps extends PieceListProps {
  * Renders the panel. Layers and images only say that they are coming.
  *
  * @param props - The document, the measurements and the reveal action.
- * @returns The panel; hidden on narrow screens.
+ * @returns The content of the panel.
  */
 export function PieceBrowser({
   doc,
@@ -142,17 +142,15 @@ export function PieceBrowser({
     </div>
   );
   return (
-    <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-e border-line bg-surface lg:flex">
-      <Tabs
-        label={t("pieces.tabs")}
-        dir={dir}
-        items={[
-          { value: "pieces", label: t("pieces.pieces"), content: list },
-          { value: "layers", label: t("pieces.layers"), content: <SoonText text={t("pieces.layersSoon")} /> },
-          { value: "images", label: t("pieces.images"), content: <SoonText text={t("pieces.imagesSoon")} /> },
-        ]}
-      />
-    </aside>
+    <Tabs
+      label={t("pieces.tabs")}
+      dir={dir}
+      items={[
+        { value: "pieces", label: t("pieces.pieces"), content: list },
+        { value: "layers", label: t("pieces.layers"), content: <SoonText text={t("pieces.layersSoon")} /> },
+        { value: "images", label: t("pieces.images"), content: <SoonText text={t("pieces.imagesSoon")} /> },
+      ]}
+    />
   );
 }
 

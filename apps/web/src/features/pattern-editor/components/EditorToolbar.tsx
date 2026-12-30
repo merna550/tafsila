@@ -132,7 +132,7 @@ export function EditorToolbar({ tool, setTool, ...switches }: Readonly<EditorToo
     <div
       role="group"
       aria-label={t("toolbar")}
-      className="hidden shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-surface px-3 py-1 lg:flex"
+      className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-surface px-3 py-1"
     >
       {groups}
       <ViewSwitches {...switches} />

@@ -60,16 +60,14 @@ function runOnCanvas(action: ShortcutAction, removeNode: () => void): boolean {
 /**
  * Listens for the shortcuts.
  *
- * @param canEdit - False while the screen only shows.
  * @param actions - The shared edits and saving.
  * @returns The key handler of the canvas; it returns true when it used the key.
  */
-export function useEditorKeys(
-  canEdit: boolean,
-  { removeNode, save }: Pick<MenuActions, "removeNode" | "save">,
-): (e: ReactKeyboardEvent<HTMLElement>) => boolean {
+export function useEditorKeys({
+  removeNode,
+  save,
+}: Pick<MenuActions, "removeNode" | "save">): (e: ReactKeyboardEvent<HTMLElement>) => boolean {
   useEffect(() => {
-    if (!canEdit) return;
     /**
      * Runs the actions that work everywhere.
      *
@@ -81,14 +79,14 @@ export function useEditorKeys(
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
-  }, [canEdit, save]);
+  }, [save]);
   return useCallback(
     (e) => {
-      const action = canEdit ? shortcutOf(e.nativeEvent) : null;
+      const action = shortcutOf(e.nativeEvent);
       if (!action || !runOnCanvas(action, removeNode)) return false;
       e.preventDefault();
       return true;
     },
-    [canEdit, removeNode],
+    [removeNode],
   );
 }

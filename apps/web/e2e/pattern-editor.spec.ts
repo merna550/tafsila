@@ -160,17 +160,6 @@ test("names the coming tools and keeps the look", async ({ page }, testInfo) => 
   await expect(page.getByTestId("pattern-editor")).toHaveAttribute("data-editor-theme", "light");
 });
 
-/** Below 1024 px the editor only shows and exports. */
-test("only shows the pattern on a narrow screen", async ({ page }, testInfo) => {
-  const { locale } = projectLocale(testInfo);
-  await page.setViewportSize({ width: 768, height: 1000 });
-  await openEditor(page, locale);
-  await expect(page.getByTestId("editor-view-only")).toBeVisible();
-  await expect(page.getByTestId("tool-nodes")).toBeHidden();
-  await expect(page.getByTestId("editor-export")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
-});
-
 /** The way in from a saved version, saving and coming back, with the real API. */
 test("opens from a saved version, saves on the way out and opens the edited drawing again", async ({
   page,

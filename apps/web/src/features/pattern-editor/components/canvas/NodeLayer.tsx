@@ -13,6 +13,9 @@ const NODE_PX = 9;
 /** Radius of a handle, in pixels. */
 const HANDLE_RADIUS_PX = 4;
 
+/** Signs are larger under a finger, as on the phone board. */
+const TOUCH_CLASSES = "pointer-coarse:scale-150";
+
 /** Props of {@link NodeLayer}. */
 interface NodeLayerProps {
   /** The chosen piece as it is now. */
@@ -51,7 +54,9 @@ function HandleLayer({
         return (
           <g key={side} data-handle={side}>
             <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} strokeWidth={1.2} />
-            <circle cx={to.x} cy={to.y} r={HANDLE_RADIUS_PX} strokeWidth={1.6} className="fill-surface" />
+            <g transform={`translate(${to.x} ${to.y})`}>
+              <circle r={HANDLE_RADIUS_PX} strokeWidth={1.6} className={`fill-surface ${TOUCH_CLASSES}`} />
+            </g>
           </g>
         );
       })}
@@ -71,7 +76,7 @@ function NodeSign({
   isRound,
   isSelected,
 }: Readonly<{ isRound: boolean; isSelected: boolean }>): ReactElement {
-  const colour = isSelected ? "fill-primary stroke-primary" : "fill-surface stroke-draw-cut";
+  const colour = `${TOUCH_CLASSES} ${isSelected ? "fill-primary stroke-primary" : "fill-surface stroke-draw-cut"}`;
   return isRound ? (
     <circle r={NODE_PX / 2} strokeWidth={1.6} className={colour} />
   ) : (

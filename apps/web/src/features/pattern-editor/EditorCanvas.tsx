@@ -34,8 +34,8 @@ const PAN_DIGITS = 1;
 interface EditorCanvasProps {
   /** The document. */
   readonly doc: PatternDocument;
-  /** Whether the drawing can be changed. */
-  readonly canEdit: boolean;
+  /** Whether there is room for the rulers. */
+  readonly hasRulers: boolean;
   /** Handles a key; returns true when it used it, else the key moves the view. */
   readonly onKey: (e: KeyboardEvent<HTMLElement>) => boolean;
 }
@@ -56,28 +56,24 @@ function useShownPieces(doc: PatternDocument): readonly DocumentPiece[] {
  * The view, its gestures and the presses that edit.
  *
  * @param doc - The document.
- * @param canEdit - Whether the drawing can be changed.
  * @returns The gestures, and the handler of a double click.
  */
-function useCanvasGestures(
-  doc: PatternDocument,
-  canEdit: boolean,
-): {
+function useCanvasGestures(doc: PatternDocument): {
   readonly gestures: ReturnType<typeof useViewportGestures>;
   readonly onDoubleClick: (e: MouseEvent<HTMLElement>) => void;
 } {
   // The first box stays, so the view does not jump while pieces move.
   const [firstBox] = useState(() => boxOf(doc.pieces, useEditorStore.getState().drawings));
   const viewport = useRef<Viewport>({ zoom: 1, tx: 0, ty: 0 });
-  const claim = useCanvasDrag(viewport, canEdit);
+  const claim = useCanvasDrag(viewport);
   const { onTap, insertAt } = useCanvasTap(viewport);
-  const gestures = useViewportGestures(firstBox, onTap, { panWith: canEdit ? "aux" : "any", claim });
+  const gestures = useViewportGestures(firstBox, onTap, { panWith: "aux", claim });
   viewport.current = gestures.viewport;
   return {
     gestures,
     onDoubleClick(e) {
       const { left, top } = e.currentTarget.getBoundingClientRect();
-      if (canEdit) insertAt({ x: e.clientX - left, y: e.clientY - top });
+      insertAt({ x: e.clientX - left, y: e.clientY - top });
     },
   };
 }
@@ -109,11 +105,11 @@ function canvasHandle(g: ReturnType<typeof useViewportGestures>, doc: PatternDoc
 /**
  * The signs over the pieces, joined with the state of the editor.
  *
- * @param props - The pieces, the view and what is allowed.
+ * @param props - The pieces, and the view.
  * @returns The signs.
  */
 function Overlay(
-  props: Readonly<Pick<ComponentProps<typeof CanvasOverlay>, "pieces" | "viewport" | "canEdit">>,
+  props: Readonly<Pick<ComponentProps<typeof CanvasOverlay>, "pieces" | "viewport">>,
 ): ReactElement {
   const { selection, drawings, tool, draft, select } = useEditorStore();
   const pieceId = selection?.pieceId;
@@ -163,16 +159,16 @@ function PieceLayer({ pieces }: Readonly<{ pieces: readonly DocumentPiece[] }>):
 /**
  * Draws the document. The board is `dir="ltr"` and never mirrors, so a pattern reads the same in Arabic and English.
  *
- * @param props - The document and what is allowed.
+ * @param props - The document and the room there is.
  * @param ref - Gives {@link CanvasHandle}.
  * @returns The board.
  */
 export const EditorCanvas = forwardRef<CanvasHandle, EditorCanvasProps>(function EditorCanvas(
-  { doc, canEdit, onKey },
+  { doc, hasRulers, onKey },
   ref,
 ): ReactElement {
   const t = useTranslations("patternEditor.canvas");
-  const { gestures: g, onDoubleClick } = useCanvasGestures(doc, canEdit);
+  const { gestures: g, onDoubleClick } = useCanvasGestures(doc);
   const pieces = useShownPieces(doc);
   const isGridOn = useEditorStore((state) => state.isGridOn);
   const selection = useEditorStore((state) => state.selection);
@@ -190,7 +186,7 @@ export const EditorCanvas = forwardRef<CanvasHandle, EditorCanvasProps>(function
         data-zoom={viewport.zoom.toFixed(ZOOM_DIGITS)}
         data-tx={viewport.tx.toFixed(PAN_DIGITS)}
         data-ty={viewport.ty.toFixed(PAN_DIGITS)}
-        className="absolute inset-0 start-5 top-5 touch-none select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className={`absolute inset-0 touch-none select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${hasRulers ? "start-5 top-5" : ""}`}
         {...g.handlers}
         onKeyDown={(e) => {
           if (onKey(e)) return;
@@ -208,10 +204,10 @@ export const EditorCanvas = forwardRef<CanvasHandle, EditorCanvasProps>(function
           >
             <PieceLayer pieces={pieces} />
           </g>
-          <Overlay pieces={pieces} viewport={viewport} canEdit={canEdit} />
+          <Overlay pieces={pieces} viewport={viewport} />
         </svg>
       </div>
-      <Rulers viewport={viewport} size={size} />
+      {hasRulers ? <Rulers viewport={viewport} size={size} /> : null}
       <p id="editor-canvas-hint" className="sr-only">
         {t("hint")}
       </p>

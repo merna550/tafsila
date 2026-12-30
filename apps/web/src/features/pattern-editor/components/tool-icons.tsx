@@ -76,3 +76,64 @@ export function EditorIcon({ children }: Readonly<{ children: ReactNode }>): Rea
     </svg>
   );
 }
+
+/**
+ * Three sheets above each other: the pieces and layers.
+ *
+ * @returns A decorative SVG.
+ */
+export function LayersIcon(): ReactElement {
+  return (
+    <EditorIcon>
+      <path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5" />
+    </EditorIcon>
+  );
+}
+
+/**
+ * An exclamation mark.
+ *
+ * @param props - Component props.
+ * @param props.className - Its size and colour.
+ * @returns A decorative SVG.
+ */
+export function AlertMark({ className }: Readonly<{ className: string }>): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M8 3v6M8 12v.5" />
+    </svg>
+  );
+}
+
+/** Colours of the circle of {@link MarkedTitle}. */
+const MARK_TONES = { warning: "bg-warning-soft text-warning", danger: "bg-danger-soft text-danger" } as const;
+
+/**
+ * The title of a question with an exclamation mark in a circle before it.
+ *
+ * @param props - Component props.
+ * @param props.tone - How bad it is.
+ * @param props.children - The title.
+ * @returns The title.
+ */
+export function MarkedTitle({
+  tone,
+  children,
+}: Readonly<{ tone: keyof typeof MARK_TONES; children: ReactNode }>): ReactElement {
+  return (
+    <span className="flex items-center gap-3">
+      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${MARK_TONES[tone]}`}>
+        <AlertMark className="size-6" />
+      </span>
+      {children}
+    </span>
+  );
+}

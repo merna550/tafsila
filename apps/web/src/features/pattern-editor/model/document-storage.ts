@@ -1,7 +1,6 @@
 /** What the screen knows about the stored document and can do with it (issue #575); the hook `useDocumentStorage` builds it. */
 import type { PatternDocumentVersion } from "@tafsila/schemas";
-import type { ApiError } from "@/shared/api";
-import type { SaveStatus } from "./save-status";
+import type { SaveProblem, SaveStatus } from "./save-status";
 import type { VersionRow } from "./version-rows";
 
 /** The kept versions while they load, once loaded, or with the reason why not. */
@@ -30,8 +29,10 @@ export interface VersionActions {
 export interface DocumentStorage extends VersionActions {
   /** What to say about saving. */
   readonly status: SaveStatus;
-  /** Why the server refused the drawing, while the status is `failed`. */
-  readonly error: ApiError | null;
+  /** Why edits are not saved; it stays until a save works. */
+  readonly problem: SaveProblem | null;
+  /** When another page saved the document, during a conflict and once known. */
+  readonly newerSavedAt: string | undefined;
   /** Sends unsaved edits now; true when the server has everything. */
   readonly save: () => Promise<boolean>;
   /** The kept versions, newest first. */

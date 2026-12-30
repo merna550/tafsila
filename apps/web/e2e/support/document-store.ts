@@ -29,6 +29,8 @@ export interface DocumentStore {
   versions: StoredVersion[];
   /** While true, saves do not reach the server. */
   isOffline: boolean;
+  /** While true, the list of versions cannot be read. */
+  isListBroken: boolean;
 }
 
 /** The parts of a request that are read. */
@@ -47,7 +49,15 @@ interface Call {
  * @returns The store.
  */
 export function createDocumentStore(versionId: string, title: string): DocumentStore {
-  return { versionId, title, document: null, revision: 1, versions: [], isOffline: false };
+  return {
+    versionId,
+    title,
+    document: null,
+    revision: 1,
+    versions: [],
+    isOffline: false,
+    isListBroken: false,
+  };
 }
 
 /**
@@ -138,6 +148,7 @@ export async function answerDocuments(store: DocumentStore, route: Route): Promi
   const [, , , ...path] = new URL(request.url()).pathname.split("/");
   const shape = path.map((part) => (/^[0-9a-f-]{36}$/.test(part) ? "id" : part)).join("/");
   if (store.isOffline && request.method() === "PUT") return route.abort();
+  if (store.isListBroken && shape === "id/versions") return route.fulfill({ status: 500, json: {} });
   const body = (request.postDataJSON() ?? {}) as Call["body"];
   const isSame = JSON.stringify(body.document) === JSON.stringify(store.document);
   if ((body.baseRevision ?? store.revision) !== store.revision && !isSame)

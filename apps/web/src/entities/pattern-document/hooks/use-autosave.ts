@@ -100,6 +100,23 @@ export function flushWhenHidden(flush: () => Promise<boolean>): () => void {
   return () => document.removeEventListener("visibilitychange", onChange);
 }
 
+/**
+ * Saves at once when the internet is back, instead of waiting for the next try.
+ *
+ * @param flush - Sends what is unsaved.
+ * @returns Stops listening.
+ */
+export function flushWhenOnline(flush: () => Promise<boolean>): () => void {
+  /**
+   * Sends unsaved work.
+   *
+   * @returns Nothing.
+   */
+  const onOnline = (): void => void flush();
+  window.addEventListener("online", onOnline);
+  return () => window.removeEventListener("online", onOnline);
+}
+
 /** What the editor page uses. */
 export interface AutosaveResult {
   /** How saving goes. */
@@ -137,9 +154,9 @@ export function useAutosave({ id, ...opened }: StoredDocument & { readonly id: s
     });
     const autosave = createAutosave({ save, onState: setState });
     controller.current = autosave;
-    const stopListening = flushWhenHidden(autosave.flush);
+    const stops = [flushWhenHidden(autosave.flush), flushWhenOnline(autosave.flush)];
     return () => {
-      stopListening();
+      for (const stop of stops) stop();
       void autosave.flush().finally(autosave.dispose);
     };
   }, [id, queryClient]);

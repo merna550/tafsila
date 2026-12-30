@@ -4,12 +4,17 @@ import { ToastProvider } from "@tafsila/ui";
 import type { AnchorHTMLAttributes, ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
+import { clientApiError } from "@/shared/api";
+import type { SaveProblem } from "../model/save-status";
 import type { Selection } from "../model/types";
+import type { DocumentStorage } from "../model/document-storage";
 import { EditorMenuBar } from "./EditorMenuBar";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { EditorToolbar } from "./EditorToolbar";
 import { PieceBrowser } from "./PieceBrowser";
 import { PropertiesPanel } from "./PropertiesPanel";
+import { SaveBadge, SaveNotice } from "./SaveStatus";
+import { VersionList } from "./VersionsSheet";
 
 vi.mock("@/shared/i18n", () => ({
   DIRECTION: { ar: "rtl", en: "ltr" },
@@ -168,13 +173,83 @@ describe("EditorStatusBar", () => {
         pieceId={undefined}
         problems={2}
         isEngineOther
-        saveStatus="retrying"
+        saveStatus="offline"
         onOpenProblems={noop}
       />,
     );
     expect(html).toContain("2 problems");
-    expect(html).toContain(en.save.retrying);
+    expect(html).toContain(en.save.offline);
     expect(html).toContain(en.status.engineOther);
     expect(html).toContain(en.status.none);
+  });
+});
+
+describe("SaveBadge", () => {
+  it.each(["saved", "saving", "unsaved", "failed", "offline"] as const)("says %s", (status) => {
+    expect(render(<SaveBadge status={status} />)).toContain(en.save[status]);
+  });
+
+  it("calls a drawing that was changed elsewhere unsaved; the question says the rest", () => {
+    expect(render(<SaveBadge status="conflict" />)).toContain(en.save.unsaved);
+  });
+});
+
+describe("SaveNotice", () => {
+  const notice = (problem: SaveProblem | null, isConflict = false): string =>
+    render(
+      <SaveNotice
+        problem={problem}
+        isConflict={isConflict}
+        onSave={noop}
+        onDownload={noop}
+        onSettle={noop}
+      />,
+    );
+
+  it("is silent when all is well", () => {
+    expect(notice(null)).not.toContain("editor-banner");
+  });
+
+  it("promises to try again only when that happens, and offers a copy both times", () => {
+    expect(notice("retry")).toContain(en.save.retryText);
+    const refused = notice(clientApiError("unknown"));
+    expect(refused).not.toContain(en.save.retryText);
+    expect(refused).toContain(en.save.keptText);
+    for (const html of [notice("retry"), refused]) expect(html).toContain(en.save.download);
+  });
+
+  it("asks for a choice during a conflict", () => {
+    expect(notice(null, true)).toContain(en.save.settle);
+  });
+});
+
+describe("VersionList", () => {
+  const list = (versions: Partial<DocumentStorage["versions"]>): string =>
+    render(
+      <VersionList
+        storage={{
+          versions: { data: undefined, error: null, isPending: false, refetch: noop, ...versions },
+          isBusy: false,
+          restoreVersion: noop,
+          status: "saved",
+        }}
+        onDelete={noop}
+      />,
+    );
+
+  it("shows the drawing as it is now above the versions, without actions", () => {
+    const createdAt = "2026-12-15T07:40:00.000Z";
+    const html = list({ data: [{ id: "a", versionNo: 1, kind: "start", createdAt }] });
+    expect(html).toContain(en.versions.current);
+    expect(html.match(/restore-document-version/g)).toHaveLength(1);
+    expect(html).not.toContain("delete-document-version");
+  });
+
+  it("has loading, empty and error states", () => {
+    expect(list({ isPending: true })).toContain("versions-loading");
+    expect(list({ data: [] })).toContain(en.versions.empty);
+    const failed = list({ error: new Error("x") });
+    expect(failed).toContain(en.versions.loadError);
+    expect(failed).toContain(en.versions.retry);
   });
 });

@@ -134,17 +134,13 @@ function pieceStep(
  * Gives the function that decides whether a press starts a drag.
  *
  * @param viewport - The current view.
- * @param canEdit - False while the screen only shows.
  * @returns The function for the gesture hook; null means that the press is not a drag.
  */
-export function useCanvasDrag(
-  viewport: RefObject<Viewport>,
-  canEdit: boolean,
-): (press: PressStart) => DragSession | null {
+export function useCanvasDrag(viewport: RefObject<Viewport>): (press: PressStart) => DragSession | null {
   return useCallback(
     (press) => {
       const { history, selection, tool, select } = useEditorStore.getState();
-      if (!canEdit || !history) return null;
+      if (!history) return null;
       const doc = history.present;
       const view = { viewport, from: toCanvas(viewport.current, press.at) };
       const id = tool === "nodes" ? selection?.pieceId : pieceIdAt(press.target);
@@ -158,6 +154,6 @@ export function useCanvasDrag(
         select({ pieceId: piece.id, nodeId: hit.node.id }),
       );
     },
-    [viewport, canEdit],
+    [viewport],
   );
 }

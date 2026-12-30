@@ -21,5 +21,15 @@ function versions(id: string): readonly ["pattern-document-versions", string] {
   return ["pattern-document-versions", id] as const;
 }
 
+/**
+ * Key of the state of a document that another page saved.
+ *
+ * @param id - Document id.
+ * @returns The query key.
+ */
+function newer(id: string): readonly ["pattern-document-newer", string] {
+  return ["pattern-document-newer", id] as const;
+}
+
 /** All query keys of pattern documents. */
-export const patternDocumentKeys = { lists: ["pattern-documents"] as const, ofVersion, versions };
+export const patternDocumentKeys = { lists: ["pattern-documents"] as const, ofVersion, versions, newer };

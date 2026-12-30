@@ -447,6 +447,10 @@
   animation: grow var(--duration-slow) var(--ease-standard) both;
   animation-delay: var(--duration-slow);
 }
+/* A screen with its own bar at the bottom sets --toast-inset on <body>, so a notice never covers the bar. */
+@utility bottom-toast {
+  bottom: var(--toast-inset, 0px);
+}
 @utility origin-start {
   transform-origin: calc(50% - 50% * var(--dir-sign)) 50%;
 }

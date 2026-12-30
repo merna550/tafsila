@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportFileName } from "./file-name";
+import { documentFileName, exportFileName } from "./file-name";
 
 describe("exportFileName", () => {
   it("ends an A0 file with -A0.pdf", () => {
@@ -26,6 +26,10 @@ describe("exportFileName", () => {
     expect(exportFileName({ title: "a".repeat(100), versionNo: 1, kind: "svg" })).toBe(
       `${"a".repeat(60)}-v1.svg`,
     );
+  });
+
+  it("names a copy of the drawing the same way", () => {
+    expect(documentFileName("فستان / سهرة", 2)).toBe("فستان-سهرة-v2.tafsila.json");
   });
 
   it("trims dashes left by whitespace", () => {

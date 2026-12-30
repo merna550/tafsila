@@ -3403,19 +3403,23 @@
       "saved": "Saved",
       "savedAuto": "Saved automatically",
       "saving": "Saving…",
-      "retrying": "Not saved, trying again",
-      "failed": "Not saved",
+      "unsaved": "Unsaved edits",
+      "failed": "Could not save",
+      "offline": "Offline",
       "conflict": "Changed elsewhere",
-      "retryingText": "We could not save just now. We will try again by ourselves, so keep this page open.",
+      "problemTitle": "Your last edit is not saved.",
+      "retryText": "Your drawing is still here, nothing is lost, so keep this page open. We try again by ourselves every 30 seconds.",
+      "keptText": "Your drawing is still here.",
       "conflictText": "This pattern was changed in another page or device, so saving stopped here.",
       "again": "Try now",
+      "download": "Download a copy",
       "settle": "Choose a drawing"
     },
     "versions": {
       "button": "Versions",
       "buttonCount": "Versions ({count})",
-      "title": "Versions of the drawing",
-      "text": "We keep versions by ourselves while you work, the newest 20 of them. Restoring a version does not erase your drawing: we keep it as a version first.",
+      "title": "Versions",
+      "text": "We keep the newest 20 automatic versions and up to 50 kept by you. Restoring a version first keeps your drawing as a version.",
       "close": "Close",
       "keep": "Keep a version now",
       "version": "Version {n}",
@@ -3424,7 +3428,6 @@
         "auto": "Automatic",
         "manual": "Kept by you"
       },
-      "when": "{day} · {time}",
       "restore": "Restore",
       "restoreOne": "Restore version {n}",
       "delete": "Delete",
@@ -3441,15 +3444,29 @@
         "confirm": "Delete the version",
         "cancel": "Cancel",
         "close": "Close"
+      },
+      "loading": "Loading the versions…",
+      "loadError": "The versions could not be loaded. Your drawing is fine.",
+      "retry": "Try again",
+      "empty": "No versions yet",
+      "emptyText": "Automatic versions appear here after the first edit. You can keep one yourself at any time.",
+      "now": "Now",
+      "current": "Current",
+      "details": {
+        "start": "First drawing · version {n}",
+        "auto": "Automatic save · version {n}",
+        "manual": "Kept by you · version {n}"
       }
     },
     "conflict": {
-      "title": "The pattern was changed elsewhere",
-      "text": "Another drawing of this pattern was saved in another page or device. Choose the drawing to go on with.",
-      "keepMine": "Go on with mine",
-      "keepMineText": "Go on with mine: your drawing is saved here, and the other one stays in the list of versions.",
-      "openOther": "Open the other drawing",
-      "openOtherText": "Open the other drawing: your unsaved edits in this page are lost.",
+      "title": "This drawing was changed in another window",
+      "text": "A newer drawing was saved in another page or device.",
+      "textWhen": "A newer drawing was saved in another page or device {when}.",
+      "openOther": "Open the newer version",
+      "openOtherText": "Open the newer version: your unsaved edits in this page are lost.",
+      "keepMine": "Go on with mine · keep the other as a version",
+      "keepMineText": "Go on with mine: your drawing takes its place, and the other one stays in Versions.",
+      "later": "Cancel",
       "close": "Close"
     },
     "export": "Export",
@@ -3465,11 +3482,11 @@
       "text": "Changing measurements or options in the design will not reach this drawing."
     },
     "nodeKept": "This node cannot be deleted: an edge of the piece starts or ends at it.",
-    "viewOnly": "Here you can only view and export. To edit, open the editor on a tablet or a computer.",
     "leave": {
-      "title": "Leave before saving?",
-      "text": "We could not save your last edits. They are lost if you leave now.",
-      "stay": "Stay in the editor",
+      "title": "Your last edits are not saved yet",
+      "text": "They may be lost if you leave now.",
+      "stay": "Stay and try to save",
+      "download": "Download a file",
       "go": "Leave without saving",
       "close": "Close"
     },
@@ -3640,6 +3657,21 @@
       "shiftArrows": "Shift + arrow keys"
     },
     "open": "Open in the editor",
-    "openThis": "Open {title} in the editor"
+    "openThis": "Open {title} in the editor",
+    "copy": {
+      "done": "A file with your whole drawing is downloaded",
+      "text": "The file keeps your drawing with you. It cannot be opened in the editor yet."
+    },
+    "phone": {
+      "title": "{title} · {piece}",
+      "select": "Select",
+      "nodes": "Nodes",
+      "layers": "Layers",
+      "more": "More",
+      "piecesTitle": "Pieces and layers",
+      "properties": "Properties",
+      "close": "Close",
+      "pickPiece": "Choose a piece first to see its nodes"
+    }
   }
 }

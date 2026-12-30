@@ -16,8 +16,6 @@ interface CanvasOverlayProps {
   readonly pieces: readonly DocumentPiece[];
   /** The view. */
   readonly viewport: Viewport;
-  /** Whether the drawing can be changed. */
-  readonly canEdit: boolean;
   /** What is chosen. */
   readonly selection: Selection | null;
   /** The finished drawing of the chosen piece. */
@@ -33,13 +31,12 @@ interface CanvasOverlayProps {
 /**
  * Renders the signs of the chosen piece.
  *
- * @param props - The pieces, the view and what is allowed.
+ * @param props - The pieces, the view and what is chosen.
  * @returns The signs, or nothing when no piece is chosen.
  */
 export function CanvasOverlay({
   pieces,
   viewport,
-  canEdit,
   selection,
   drawing,
   tool,
@@ -50,15 +47,13 @@ export function CanvasOverlay({
   if (!piece || !drawing || !selection) return null;
   return (
     <>
-      {canEdit ? (
-        <NodeLayer
-          piece={piece}
-          nodeId={selection.nodeId}
-          viewport={viewport}
-          isActive={tool === "nodes"}
-          onFocusNode={onFocusNode}
-        />
-      ) : null}
+      <NodeLayer
+        piece={piece}
+        nodeId={selection.nodeId}
+        viewport={viewport}
+        isActive={tool === "nodes"}
+        onFocusNode={onFocusNode}
+      />
       <LengthLabels lengths={liveLengths(piece, drawing, selection)} viewport={viewport} />
       {snap ? <SnapIndicator snap={snap} viewport={viewport} /> : null}
     </>

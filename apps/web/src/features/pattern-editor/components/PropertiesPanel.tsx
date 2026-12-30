@@ -1,5 +1,5 @@
 "use client";
-/** The end panel: the chosen piece, edge and node, with the numbers that can be typed (FR-EDIT-01, FR-EDIT-03). */
+/** The end panel, or a sheet on a phone: the chosen piece, edge and node, with the numbers that can be typed (FR-EDIT-01, FR-EDIT-03). */
 import type { LoneScenePiece } from "@tafsila/engine/viewer";
 import type { EditorCommand } from "@tafsila/pattern-document";
 import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
@@ -82,16 +82,13 @@ function SelectionProperties({ doc, selection, drawing, run }: Readonly<Properti
  * Renders the panel. Fabric and grading only say that they are coming.
  *
  * @param props - The document and what is chosen.
- * @returns The panel; hidden on narrow screens.
+ * @returns The content of the panel.
  */
 export function PropertiesPanel(props: Readonly<PropertiesPanelProps>): ReactElement {
   const t = useTranslations("patternEditor.properties");
   const dir = DIRECTION[useLocale() as AppLocale];
   return (
-    <aside
-      data-testid="editor-properties"
-      className="hidden w-72 shrink-0 flex-col overflow-y-auto border-s border-line bg-surface lg:flex xl:w-80"
-    >
+    <div data-testid="editor-properties">
       <Tabs
         label={t("tabs")}
         dir={dir}
@@ -101,6 +98,6 @@ export function PropertiesPanel(props: Readonly<PropertiesPanelProps>): ReactEle
           { value: "grading", label: t("grading"), content: <SoonText text={t("gradingSoon")} /> },
         ]}
       />
-    </aside>
+    </div>
   );
 }

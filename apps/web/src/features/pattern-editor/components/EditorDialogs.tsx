@@ -6,6 +6,7 @@ import { useState, type ReactElement } from "react";
 import { ValidationReport, type ViewerTarget } from "@/features/pattern-viewer";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import type { EditorCheck } from "@/shared/pattern-editor";
+import { MarkedTitle } from "./tool-icons";
 
 /** Open state of a dialog. */
 interface OpenProps {
@@ -91,33 +92,55 @@ export function ShortcutsDialog(props: Readonly<OpenProps>): ReactElement {
   );
 }
 
+/** Props of {@link LeaveDialog}. */
+interface LeaveDialogProps extends OpenProps {
+  /** Leaves without saving. */
+  readonly onLeave: () => void;
+  /** Tries to save again. */
+  readonly onSave: () => void;
+  /** Keeps the drawing on the device. */
+  readonly onDownload: () => void;
+}
+
 /**
  * Asks before edits that could not be saved are lost.
  *
- * @param props - The open state and the action that leaves.
+ * @param props - The open state and the three answers.
  * @returns The dialog.
  */
 export function LeaveDialog({
   onLeave,
+  onSave,
+  onDownload,
   ...state
-}: Readonly<OpenProps & { onLeave: () => void }>): ReactElement {
+}: Readonly<LeaveDialogProps>): ReactElement {
   const t = useTranslations("patternEditor.leave");
   const dir = DIRECTION[useLocale() as AppLocale];
   return (
     <Dialog
       {...state}
       dir={dir}
-      title={t("title")}
+      title={<MarkedTitle tone="danger">{t("title")}</MarkedTitle>}
       description={t("text")}
       closeLabel={t("close")}
-      footer={
-        <>
-          <Button variant="danger" onClick={onLeave} data-testid="leave-anyway">
-            {t("go")}
-          </Button>
-          <Button onClick={() => state.onOpenChange(false)}>{t("stay")}</Button>
-        </>
-      }
-    />
+    >
+      <div className="flex flex-wrap gap-2">
+        <Button
+          onClick={() => {
+            state.onOpenChange(false);
+            onSave();
+          }}
+          data-testid="leave-stay"
+        >
+          {t("stay")}
+        </Button>
+        <Button variant="secondary" onClick={onDownload} data-testid="leave-download">
+          {t("download")}
+        </Button>
+        <Button variant="text" className="text-danger!" onClick={onLeave} data-testid="leave-anyway">
+          {t("go")}
+        </Button>
+      </div>
+    </Dialog>
   );
 }
