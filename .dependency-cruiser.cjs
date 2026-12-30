@@ -72,7 +72,10 @@ module.exports = {
       severity: "error",
       comment:
         "The main entry of @tafsila/pattern-document is loaded by pages, so outside src/adapter/ and src/import/ it may import only the curve split of the engine, `@tafsila/engine/subdivide`, and never the adapter (decision 548); of the import it may load only the contract: limits, codes, names and types (decision 551).",
-      from: { path: "^packages/pattern-document/src/(?!adapter/|import/)", pathNot: "\\.test\\.ts$" },
+      from: {
+        path: "^packages/pattern-document/src/(?!adapter/|import/|test-support/)",
+        pathNot: "\\.test\\.ts$",
+      },
       to: {
         path: "^packages/(engine/src/(?!geometry/subdivide\\.ts$)|pattern-document/src/(adapter/|import/(?!contract\\.ts$)))",
       },

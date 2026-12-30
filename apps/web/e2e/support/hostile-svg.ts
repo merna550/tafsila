@@ -15,6 +15,7 @@ export const MOST_ELEMENTS = 20_000;
 const MOST_BYTES = 2_000_000;
 /** Far above each limit, but in a file of an allowed size. */
 const BOMB_BYTES = 20_000_000;
+const LOW_TOWER_LEVELS = 1000;
 const TOWER_LEVELS = 30_000;
 const FLOOD_ELEMENTS = 460_000;
 const TEN = 10;
@@ -151,7 +152,9 @@ export const REFUSED: readonly (readonly [name: string, code: string, content: s
   ["a compressed bomb", "IMPORT_COMPRESSED", gzipSync(" ".repeat(BOMB_BYTES))],
   ["a file over 2 MB", "IMPORT_TOO_LARGE", " ".repeat(MOST_BYTES + 1)],
   ["one level too deep", "IMPORT_TOO_COMPLEX", nested(MOST_LEVELS + 1)],
-  ["a tower of 30,000 levels", "IMPORT_TOO_COMPLEX", nested(TOWER_LEVELS)],
+  ["a tower of 1,000 levels", "IMPORT_TOO_COMPLEX", nested(LOW_TOWER_LEVELS)],
+  // The parser of Chromium stops first and reports it as broken XML.
+  ["a tower of 30,000 levels", "IMPORT_NOT_SVG", nested(TOWER_LEVELS)],
   ["one element too many", "IMPORT_TOO_COMPLEX", crowded(MOST_ELEMENTS + 1)],
   ["half a million elements", "IMPORT_TOO_COMPLEX", crowded(FLOOD_ELEMENTS)],
   ["copies of copies", "IMPORT_NO_PIECES", USE_BOMB],
