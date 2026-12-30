@@ -48,7 +48,7 @@ describe("handleEditorRequest", () => {
       root: { width: "500mm", viewBox: "0 0 500 500" },
       groups: [],
       shapes: [{ tag: "rect", group: -1, attributes }],
-      leftOut: { texts: 0, images: 0, copies: 0 },
+      leftOut: { texts: 0, images: 0, copies: 0, styles: 0 },
     } as const;
     const read = handleEditorRequest({ id: 1, kind: "read-svg", job: { data } });
     const { drawing } = (read as { answer: EditorAnswers["read-svg"] }).answer;

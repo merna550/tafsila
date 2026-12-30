@@ -134,7 +134,8 @@ export function readSvgDrawing(data: SvgFileData): ImportedDrawing {
   if (pieces.length === 0) throw new ImportError("IMPORT_NO_PIECES");
   return {
     unitMm: scale.x,
-    isSizeKnown: scale.isKnown,
+    // A style sheet we do not apply may scale the drawing.
+    isSizeKnown: scale.isKnown && data.leftOut.styles === 0,
     isOwnFile: own !== null,
     pieces,
     leftOut: { ...data.leftOut, lines: otherLines, unreadable },

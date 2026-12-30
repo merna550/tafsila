@@ -11,8 +11,12 @@ test.skip(() => test.info().project.name !== "en-desktop", "the reader has no te
 /** What the probe prints. */
 interface Outcome {
   readonly code?: string;
-  readonly drawing?: { readonly pieces: readonly { readonly name?: string }[]; readonly leftOut: object };
-  readonly document?: { readonly pieces: readonly object[] } | null;
+  readonly drawing?: {
+    readonly isSizeKnown: boolean;
+    readonly pieces: readonly { readonly name?: string }[];
+    readonly leftOut: object;
+  };
+  readonly document?: { readonly pieces: readonly { readonly id: string }[] } | null;
 }
 
 /**
@@ -59,6 +63,10 @@ test("a file with every active element runs nothing, loads nothing and leaves no
   // A script or request of the file would have started by now: the next import is a round trip through the worker.
   await importFile(page, files.svg(files.SQUARE));
   expect(requests).toEqual([]);
+  // The listener does see a request that is made.
+  await page.route("https://evil.test/**", (route) => route.abort());
+  await page.evaluate(() => fetch("https://evil.test/control").catch(() => undefined));
+  expect(requests).toEqual(["https://evil.test/control"]);
   expect(await page.evaluate(() => (window as { hacked?: unknown }).hacked)).toBeUndefined();
   expect(await page.evaluate(() => document.querySelectorAll("*").length)).toBe(before);
   await expect(
@@ -76,7 +84,7 @@ test("names are text: no markup, no turned direction, no key of ours", async ({ 
     "Back",
     "Sleeve",
   ]);
-  expect(document!.pieces).toHaveLength(5);
+  expect(document!.pieces.map((piece) => piece.id)).toEqual(["p1", "p2", "p3", "p4", "p5"]);
   await expect(page.locator("main img")).toHaveCount(0);
 });
 
@@ -102,6 +110,23 @@ test("hidden, foreign and defined shapes are not read, and a CSS transform is no
   const { drawing } = await importFile(page, files.UNSEEN_SHAPES);
   expect(drawing!.pieces).toHaveLength(1);
   expect(drawing!.leftOut).toMatchObject({ unreadable: 2 });
+});
+
+test("floods of attributes and name spaces do not freeze the page", async ({ page }, testInfo) => {
+  await openProbe(page, testInfo);
+  for (const content of files.FLOODS) {
+    const start = Date.now();
+    expect((await importFile(page, content)).code).toBe("IMPORT_NOT_SVG");
+    expect(Date.now() - start).toBeLessThan(5000);
+  }
+});
+
+test("a style sheet that moves something is counted, and the size must be confirmed", async ({
+  page,
+}, testInfo) => {
+  await openProbe(page, testInfo);
+  const { drawing } = await importFile(page, files.STYLED);
+  expect(drawing).toMatchObject({ isSizeKnown: false, leftOut: { styles: 1 } });
 });
 
 test("a worker that never answers is stopped after 10 seconds, and the next file works", async ({

@@ -66,7 +66,12 @@ describe("createEditorClient", () => {
     vi.useFakeTimers();
     try {
       const { sent, terminate, client, answer } = setup();
-      const data = { root: {}, groups: [], shapes: [], leftOut: { texts: 0, images: 0, copies: 0 } };
+      const data = {
+        root: {},
+        groups: [],
+        shapes: [],
+        leftOut: { texts: 0, images: 0, copies: 0, styles: 0 },
+      };
       const late = client.run("read-svg", { data });
       const other = client.run("check", { doc: squareDocument });
       vi.advanceTimersByTime(9_999);

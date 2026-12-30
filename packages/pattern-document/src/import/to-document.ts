@@ -285,12 +285,12 @@ export function makeImportDocument(choice: ImportChoice): MadeImport {
       y: p.y * correction,
     })),
   );
+  const nodeCount = lines.reduce((sum, line) => sum + withoutNearPoints(line).length, 0);
+  if (nodeCount > IMPORT_GEOMETRY_LIMITS.nodes) throw new ImportError("IMPORT_TOO_COMPLEX");
   const box = boundsOf(lines.flatMap((line) => flattened(line, MEASURE_TOLERANCE_MM)));
   const size = Math.max(box.maxX - box.minX, box.maxY - box.minY);
   if (!Number.isFinite(size) || size > PATTERN_DOCUMENT_MAX_VALUE)
     throw new ImportError("IMPORT_OUT_OF_RANGE");
-  const nodeCount = lines.reduce((sum, line) => sum + withoutNearPoints(line).length, 0);
-  if (nodeCount > IMPORT_GEOMETRY_LIMITS.nodes) throw new ImportError("IMPORT_TOO_COMPLEX");
   const names = pieceNames(choice.pieces.map((piece) => piece.name));
   const made = lines.map((line, i) => makePiece(choice, line, { id: `p${i + 1}`, name: names[i]! }));
   const refused = made.flatMap((result, i): RefusedPiece[] =>

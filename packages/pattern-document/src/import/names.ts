@@ -6,8 +6,13 @@ const MAX_NAME_LENGTH = 60;
 const MAX_READ_LENGTH = 1000;
 /** Control characters, halves of surrogate pairs, line separators and the byte order mark. */
 const UNSAFE = /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\uFEFF]/gu;
-/** Marks that turn the direction of the text around them, so a name could read as another one. */
-const DIRECTION_MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+/**
+ * Characters that show nothing: marks that turn the direction of the text, so a name could read as another one, and
+ * other hidden ones. The two joiners stay, because Arabic script and emoji need them.
+ */
+const HIDDEN = /(?![\u200C\u200D])\p{Cf}/gu;
+/** Something that can be seen. */
+const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 
 /**
  * A name that is safe to store and show.
@@ -18,7 +23,7 @@ const DIRECTION_MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
  */
 export function cleanName(text: string | undefined, maxLength: number = MAX_NAME_LENGTH): string | undefined {
   if (text === undefined) return undefined;
-  const plain = text.slice(0, MAX_READ_LENGTH).replace(UNSAFE, " ").replace(DIRECTION_MARKS, "");
+  const plain = text.slice(0, MAX_READ_LENGTH).replace(UNSAFE, " ").replace(HIDDEN, "");
   const name = [...plain.split(/\s+/).filter(Boolean).join(" ")].slice(0, maxLength).join("").trim();
-  return name === "" ? undefined : name;
+  return VISIBLE.test(name) ? name : undefined;
 }

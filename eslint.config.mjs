@@ -149,7 +149,7 @@ export default tseslint.config(
   {
     // Imported files are hostile (decision 551): nothing of them may enter the page, so no way to add markup or load a file.
     files: [
-      "apps/web/src/shared/pattern-import/**/*.ts",
+      "apps/web/src/shared/pattern-import/**/*.{ts,tsx}",
       "apps/web/src/features/pattern-import/**/*.{ts,tsx}",
     ],
     ignores: ["**/*.test.{ts,tsx}"],

@@ -4,7 +4,7 @@ import type { Path, Point } from "@tafsila/schemas";
 import { ImportError } from "./errors";
 import { closedPath, joinLines } from "./join-lines";
 import { IMPORT_GEOMETRY_LIMITS } from "./limits";
-import { boundsOf, flattened } from "./lines";
+import { boundsOf, flattened, pointsAlong } from "./lines";
 import type { DrawnLine, PieceOutline } from "./types";
 
 /** Ends closer than this share of the drawing touch. */
@@ -93,20 +93,23 @@ function isPageFrame(path: Path, box: BBox, areaMm2: number, page: PageSize | un
 }
 
 /**
- * Measures a closed line.
+ * Measures closed lines.
  *
- * @param line - The line.
+ * @param lines - The lines.
  * @param page - The page.
- * @returns Its measures.
+ * @returns Their measures.
+ * @throws {ImportError} IMPORT_TOO_COMPLEX when all of them together need too many points.
  */
-function measured(line: DrawnLine, page: PageSize | undefined): Measured {
-  const points = flattened(
-    line.path,
-    Math.max(extentOf([line.path]) * SHAPE_TOLERANCE_SHARE, Number.MIN_VALUE),
-  );
-  const box = boundsOf(points);
-  const areaMm2 = Math.abs(signedArea(points));
-  return { line, points, box, areaMm2, isFrame: isPageFrame(line.path, box, areaMm2, page) };
+function measured(lines: readonly DrawnLine[], page: PageSize | undefined): Measured[] {
+  let left: number = IMPORT_GEOMETRY_LIMITS.measuredPoints;
+  return lines.map((line) => {
+    const tolerance = Math.max(extentOf([line.path]) * SHAPE_TOLERANCE_SHARE, Number.MIN_VALUE);
+    const points = flattened(line.path, tolerance, left);
+    left -= points.length;
+    const box = boundsOf(points);
+    const areaMm2 = Math.abs(signedArea(points));
+    return { line, points, box, areaMm2, isFrame: isPageFrame(line.path, box, areaMm2, page) };
+  });
 }
 
 /**
@@ -156,7 +159,7 @@ function isCopy(a: Measured, b: Measured, gap: number): boolean {
  */
 function toOutline(found: Measured, id: string, inner?: Measured): PieceOutline {
   const { line, isFrame } = found;
-  const box = boundsOf(flattened(line.path, SIZE_TOLERANCE_MM));
+  const box = boundsOf(pointsAlong(line.path, SIZE_TOLERANCE_MM));
   const name = line.name ?? inner?.line.name;
   return {
     id,
@@ -201,9 +204,8 @@ function groupPieces(lines: readonly Measured[]): FoundPieces {
  */
 export function allPieces(lines: readonly DrawnLine[]): PieceOutline[] {
   if (lines.length > IMPORT_GEOMETRY_LIMITS.closedLines) throw new ImportError("IMPORT_TOO_COMPLEX");
-  return lines
-    .map((line) => measured({ ...line, path: closedPath(line.path, 0) }, undefined))
-    .map((line, i) => toOutline(line, `o${i + 1}`));
+  const closed = lines.map((line) => ({ ...line, path: closedPath(line.path, 0) }));
+  return measured(closed, undefined).map((line, i) => toOutline(line, `o${i + 1}`));
 }
 
 /**
@@ -223,7 +225,7 @@ export function findPieces(lines: readonly DrawnLine[], page: PageSize | undefin
   );
   const drawn = lines.filter((line) => line.isClosed);
   const closed = drawn.map((line) => ({ ...line, path: closedPath(line.path, gap) }));
-  const all = [...closed, ...joined.filter((line) => line.isClosed)].map((line) => measured(line, page));
+  const all = measured([...closed, ...joined.filter((line) => line.isClosed)], page);
   const largest = all.reduce((most, line) => (line.isFrame ? most : Math.max(most, line.areaMm2)), 0);
   const large = all.filter((line) => line.areaMm2 > 0 && line.areaMm2 >= MIN_AREA_SHARE * largest);
   if (large.length > IMPORT_GEOMETRY_LIMITS.closedLines) throw new ImportError("IMPORT_TOO_COMPLEX");

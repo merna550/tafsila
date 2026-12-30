@@ -9,6 +9,9 @@ describe("cleanName", () => {
     ["  أمام \n\t البلوزة ", "أمام البلوزة"],
     ["fro\u202Etac\u2066.exe\u200F", "frotac.exe"],
     ["a\uD83Db", "a b"],
+    ["\u200B\u00AD\u2060", undefined],
+    ["\u200D\u200C", undefined],
+    ["آستين\u200Cها", "آستين\u200Cها"],
     ["ثوب 👗", "ثوب 👗"],
     ["<script>alert(1)</script>", "<script>alert(1)</script>"],
   ])("%j becomes %j", (text, name) => {

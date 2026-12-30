@@ -28,7 +28,7 @@ export function fileOf(
     root,
     groups,
     shapes: shapes.map(([tag, attributes, extra]) => ({ tag, attributes, group: -1, ...extra })),
-    leftOut: { texts: 0, images: 0, copies: 0 },
+    leftOut: { texts: 0, images: 0, copies: 0, styles: 0 },
   };
 }
 

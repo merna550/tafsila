@@ -49,7 +49,7 @@ export interface SvgFileData {
   /** The shapes in drawing order. */
   readonly shapes: readonly SvgShape[];
   /** Elements with content we do not read. */
-  readonly leftOut: Pick<LeftOut, "texts" | "images" | "copies">;
+  readonly leftOut: Pick<LeftOut, "texts" | "images" | "copies" | "styles">;
 }
 
 /** What of the file is not imported, so the page can say it. */
@@ -62,6 +62,8 @@ export interface LeftOut {
   readonly images: number;
   /** `use` elements and drawings inside the drawing: copies and embedded parts. */
   readonly copies: number;
+  /** Style sheets that may hide, move or reshape something. They are not applied, so the drawing may look different. */
+  readonly styles: number;
   /** Shapes whose numbers or transform cannot be read exactly. */
   readonly unreadable: number;
 }

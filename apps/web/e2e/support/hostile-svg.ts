@@ -119,7 +119,7 @@ export const UNSEEN_SHAPES = svg(
     '<clipPath id="c"><rect x="200" width="100" height="100"/></clipPath>',
     '<mask id="m"><rect x="200" width="100" height="100"/></mask>',
     '<rect xmlns="http://other.test" x="200" width="100" height="100"/>',
-    '<rect x="200" width="100" height="100" style="transform: scale(2)"/>',
+    '<rect x="200" width="100" height="100" style="/**/transform: scale(2)"/>',
     '<rect x="200" width="100" height="100" transform="rotate(5)" transform-origin="center"/>',
   ].join(""),
 );
@@ -135,6 +135,13 @@ const USE_BOMB = svg(
     "",
   ),
 );
+/** An element with as many attributes, or name spaces, as fit in the file. */
+const FLOOD_ATTRIBUTES = Array.from({ length: 150_000 }, (_, i) => `a${i}=""`).join(" ");
+const FLOOD_NAMESPACES = Array.from({ length: 90_000 }, (_, i) => `xmlns:a${i}="b"`).join(" ");
+/** The two floods. The parser of Chromium gives up on both by itself, quickly. */
+export const FLOODS = [FLOOD_ATTRIBUTES, FLOOD_NAMESPACES].map((flood) => svg(`<g ${flood}/>${SQUARE}`));
+/** A drawing with a style sheet that moves something. */
+export const STYLED = svg(`<style>.a{transform:scale(2)}</style><g class="a">${SQUARE}</g>`);
 /** A strip with more corners than the editor can work with. */
 const CORNERS = Array.from({ length: 2100 }, (_, i) => `${i / TEN} ${i % 2}`).join(" ");
 const TRACED = svg(`<polygon points="${CORNERS} 210 50 0 50"/>`);

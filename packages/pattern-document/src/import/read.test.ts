@@ -184,7 +184,7 @@ describe("joining and choosing", () => {
     const { pieces, leftOut } = read([front, pocket, button, ["path", { d: "M0 0L20 20" }]]);
     expect(pieces).toHaveLength(1);
     expect(pieces[0]!.inner).toBeUndefined();
-    expect(leftOut).toEqual({ lines: 3, texts: 0, images: 0, copies: 0, unreadable: 0 });
+    expect(leftOut).toEqual({ lines: 3, texts: 0, images: 0, copies: 0, styles: 0, unreadable: 0 });
   });
 
   it("takes a stitch line inside its cut line as one piece with two lines, also when they touch at a fold", () => {
@@ -292,10 +292,25 @@ describe("limits of the worker", () => {
     expect(codeOf(() => own(101))).toBe("IMPORT_TOO_COMPLEX");
   });
 
+  it("refuses curves that swing so far that measuring them would fill the memory", () => {
+    const curves = `M0 0${"C9e9 9e9-9e9 9e9 0 0".repeat(50_000)}Z`;
+    expect(codeOf(() => read([["path", { d: curves }]]))).toBe("IMPORT_TOO_COMPLEX");
+    expect(codeOf(() => read([["path", { d: curves }, { id: "piece-a-stitch" }]]))).toBe(
+      "IMPORT_TOO_COMPLEX",
+    );
+  });
+
+  it("does not call the size known when a style sheet may change it", () => {
+    const file = fileOf([small(0, 0, 100)]);
+    expect(readSvgDrawing(file).isSizeKnown).toBe(true);
+    const styled = readSvgDrawing({ ...file, leftOut: { ...file.leftOut, styles: 1 } });
+    expect(styled).toMatchObject({ isSizeKnown: false, leftOut: { styles: 1 } });
+  });
+
   it("answers in time for the worst joins and for long blank attributes", () => {
     const start = performance.now();
     // Every end near two clusters of ends that never touch.
-    const ends = Array.from({ length: 15_000 }, (_, i) => `M0 ${i % 2 ? 0 : 0.015}L100 100`).join("");
+    const ends = Array.from({ length: 29_000 }, (_, i) => `M0 ${i % 2 ? 0 : 0.015}L100 100`).join("");
     expect(codeOf(() => read([["path", { d: ends }]]))).toBe("IMPORT_NO_PIECES");
     const blank = " ".repeat(1_000_000);
     expect(

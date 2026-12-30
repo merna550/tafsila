@@ -16,6 +16,8 @@ export const IMPORT_FILE_LIMITS = {
 export const IMPORT_GEOMETRY_LIMITS = {
   /** Most path commands of the whole file. */
   commands: 60_000,
+  /** Most points the closed lines are measured with: curves that swing far need many, and all are held in memory. */
+  measuredPoints: 500_000,
   /** Most closed lines that are large enough to be a piece. */
   closedLines: 100,
   /** Most nodes of one imported piece. */

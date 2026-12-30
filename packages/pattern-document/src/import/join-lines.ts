@@ -37,16 +37,18 @@ function touchingEnds(places: readonly Point[], gap: number): (number | undefine
    * The cell of a coordinate.
    *
    * @param value - The coordinate.
-   * @returns Its index; two touching ends are at most one cell apart.
+   * @returns Its index. A cell is half a gap wide, so all ends in it touch each other: an end in a crowded cell is
+   *   settled by its own cell, and the search stays fast however many ends a file puts in one place.
    */
-  const cellOf = (value: number): number => Math.floor(value / gap);
+  const cellOf = (value: number): number => Math.floor((2 * value) / gap);
   places.forEach(({ x, y }, end) => {
     const key = `${cellOf(x)}:${cellOf(y)}`;
     const cell = cells.get(key);
     if (cell) cell.push(end);
     else cells.set(key, [end]);
   });
-  const around = [-1, 0, 1];
+  // The own cell first; touching ends are at most two cells apart.
+  const around = [0, 1, 2].flatMap((cells) => (cells ? [cells, -cells] : [cells]));
   /**
    * The ends near one end; the search stops at the second.
    *

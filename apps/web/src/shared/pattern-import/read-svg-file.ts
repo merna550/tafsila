@@ -12,6 +12,7 @@ import {
   type SvgShape,
   type SvgShapeTag,
 } from "@tafsila/pattern-document";
+import { CSS_TRANSFORM, hidesByStyle, reshapesByStyle, sheetMatters } from "./svg-style";
 import { readSvgText, type ChosenFile } from "./svg-text";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -42,12 +43,6 @@ const ROOT_ATTRIBUTES = ["width", "height", "viewBox", "preserveAspectRatio"] as
 
 /** Ids drawing programs make up: they are no name for a piece. */
 const MADE_UP_ID = /^(?:svg|path|rect|g|layer|polygon|polyline|line|circle|ellipse)?[\s_-]*\d*$/i;
-/** `display: none` in a `style` attribute. */
-const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none/i;
-/** A transform in a `style` attribute: it replaces or adds to the one of the attribute. */
-const TRANSFORM_STYLE = /(?:^|;)\s*(?:transform|translate|rotate|scale)/i;
-/** Stands for a transform that is written in CSS. The reader does not know it, so what it moves is counted as unreadable. */
-const CSS_TRANSFORM = "css";
 
 /** An element still to be read. */
 interface Todo {
@@ -134,10 +129,7 @@ function pick(element: Element, names: readonly string[]): Record<string, string
  * @returns True for `display: none`.
  */
 function isHidden(element: Element): boolean {
-  return (
-    element.getAttribute("display")?.trim() === "none" ||
-    HIDDEN_STYLE.test(element.getAttribute("style") ?? "")
-  );
+  return element.getAttribute("display")?.trim() === "none" || hidesByStyle(element.getAttribute("style"));
 }
 
 /**
@@ -147,8 +139,8 @@ function isHidden(element: Element): boolean {
  * @returns The attribute as an entry, a mark for one written in CSS, or nothing.
  */
 function transformOf(element: Element): Pick<SvgGroup, "transform"> {
-  const isStyled = TRANSFORM_STYLE.test(element.getAttribute("style") ?? "");
-  if (isStyled || element.hasAttribute("transform-origin")) return { transform: CSS_TRANSFORM };
+  if (reshapesByStyle(element.getAttribute("style")) || element.hasAttribute("transform-origin"))
+    return { transform: CSS_TRANSFORM };
   return pick(element, ["transform"]);
 }
 
@@ -188,6 +180,17 @@ function toShape({ element, group, groupName }: Todo, tag: SvgShapeTag): SvgShap
 }
 
 /**
+ * Counts the style sheets that may change what the drawing looks like. Most files have one that only sets colours.
+ *
+ * @param root - The root.
+ * @returns Their number.
+ */
+function countStyleSheets(root: Element): number {
+  const sheets = [...root.getElementsByTagNameNS("*", "style")];
+  return sheets.filter((sheet) => sheetMatters(sheet.textContent)).length;
+}
+
+/**
  * Walks the drawing and collects its shapes and groups.
  *
  * @param root - The root.
@@ -196,7 +199,7 @@ function toShape({ element, group, groupName }: Todo, tag: SvgShapeTag): SvgShap
 function collect(root: Element): SvgFileData {
   const groups: SvgGroup[] = [];
   const shapes: SvgShape[] = [];
-  const leftOut = { texts: 0, images: 0, copies: 0 };
+  const leftOut = { texts: 0, images: 0, copies: 0, styles: countStyleSheets(root) };
   const open: Todo[] = [];
   /**
    * Puts the children of an element on the list, so that the first one is read next.

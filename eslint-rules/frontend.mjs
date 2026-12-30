@@ -73,10 +73,17 @@ export const tableRules = entries(
   "Hand-written table. Use Table from @tafsila/ui; if it truly cannot, add the file with a one-line reason to eslint-rules/table-allowlist.mjs.",
 );
 
+/** Names that put markup into a page, copy elements into it or make a file loadable. */
+const PAGE_SINKS =
+  "/^(innerHTML|outerHTML|srcdoc|insertAdjacentHTML|setHTMLUnsafe|setHTML|write|writeln|createContextualFragment|parseHTMLUnsafe|importNode|adoptNode|cloneNode|append|appendChild|prepend|before|after|insertBefore|insertAdjacentElement|replaceWith|replaceChild|replaceChildren|createElement|createElementNS|setAttribute|setAttributeNS|createObjectURL|readAsDataURL)$/";
+
 /** Import rule: markup of an imported file never enters the page, not even for a preview (decision 551). */
 export const importedFileRules = entries(
   [
-    "MemberExpression[property.name=/^(innerHTML|outerHTML|srcdoc|insertAdjacentHTML|setHTMLUnsafe|setHTML|write|writeln|createContextualFragment|parseHTMLUnsafe|importNode|adoptNode|cloneNode|append|appendChild|prepend|before|after|insertBefore|insertAdjacentElement|replaceWith|replaceChild|replaceChildren|createObjectURL|readAsDataURL)$/]",
+    `MemberExpression[property.name=${PAGE_SINKS}]`,
+    `MemberExpression[computed=true][property.value=${PAGE_SINKS}]`,
+    `Property[key.name=${PAGE_SINKS}][parent.type='ObjectPattern']`,
+    "AssignmentExpression[left.property.name=/^(src|href|data|action|srcset)$/]",
     "JSXAttribute[name.name=/^(dangerouslySetInnerHTML|srcDoc)$/]",
     "JSXOpeningElement[name.name=/^(img|image|iframe|object|embed|use)$/]",
     "NewExpression[callee.name=/^(Image|FileReader|XMLHttpRequest)$/]",

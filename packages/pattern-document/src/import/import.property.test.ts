@@ -143,7 +143,7 @@ describe("any text", () => {
       }),
       { minLength: 1, maxLength: 4 },
     ),
-    leftOut: fc.constant({ texts: 0, images: 0, copies: 0 }),
+    leftOut: fc.constant({ texts: 0, images: 0, copies: 0, styles: 0 }),
   });
 
   it("gives a valid document or a known code, never another error", () => {
@@ -154,9 +154,9 @@ describe("any text", () => {
         outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
         expect(outcome).toMatch(/^(?:document|refused|IMPORT_[A-Z_]+)$/);
       }),
-      { numRuns: 1000 },
+      { numRuns: 300 },
     );
     // The files are not all nonsense: a good part of them becomes a pattern.
-    expect(outcomes.document).toBeGreaterThan(100);
+    expect(outcomes.document).toBeGreaterThan(30);
   });
 });

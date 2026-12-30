@@ -5,7 +5,7 @@
 1. **The page parses, the worker calculates.** `DOMParser` does not exist in a worker, so `shared/pattern-import/read-svg-file.ts` is the only code that sees elements of the file. It hands plain data (attributes as text, short clean names) to the editor worker, which does all geometry in `@tafsila/pattern-document/import`. The file is never uploaded, attached to the page, copied into it or used as a picture.
 2. **The user says which line the file holds.** "Without allowance" takes it as the stitch line, "with allowance" as the cut line. There is no preset answer. A piece whose cut line would move by more than 0.1 mm is refused with its reason, never changed.
 3. **A file without a real unit must have its size confirmed.** `isSizeKnown` is false then, and 96 pixels are one inch until she corrects it.
-4. **Not supported, but counted:** entities and compression are refused; `<use>`, pictures, texts and inner drawings are left out and counted; a shape with an unreadable number, or a transform written in CSS, is counted as unreadable and never read by half.
+4. **Not supported, but counted:** entities and compression are refused; `<use>`, pictures, texts and inner drawings are left out and counted; a shape with an unreadable number, or a transform written in CSS, is counted as unreadable and never read by half. A `<style>` sheet that hides, moves or reshapes something is not applied: it is counted, and the size is then not taken as known.
 5. **Inner lines are not imported.** The format has no place for a free line yet.
 6. **Imported drawings will be listed under the "file" card**, not between designs. This comes with the dialog (slice C).
 
