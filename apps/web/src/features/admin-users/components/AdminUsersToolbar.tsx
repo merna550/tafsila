@@ -1,8 +1,7 @@
 /** Search box and verified filter of the users list. */
-import { Input, SearchIcon, SegmentedControl } from "@tafsila/ui";
+import { Input, SearchIcon, Select } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { DensitySwitch } from "@/shared/data-table";
 import type { VerifiedFilter } from "../model/verified-filter";
 
 /** Props for {@link AdminUsersToolbar}. */
@@ -18,7 +17,7 @@ interface AdminUsersToolbarProps {
 }
 
 /**
- * Renders the labelled search input, the three-way filter and the density switch.
+ * Renders the labelled search input, and the three-way filter.
  *
  * @param props - Text, filter and their handlers.
  * @returns The toolbar.
@@ -39,19 +38,17 @@ export function AdminUsersToolbar(props: Readonly<AdminUsersToolbarProps>): Reac
           className="ps-10"
         />
       </div>
-      <SegmentedControl
-        label={t("filter.label")}
+      <Select
+        aria-label={t("filter.label")}
         value={filter}
-        onChange={onFilterChange}
+        onValueChange={(value) => onFilterChange(value as VerifiedFilter)}
+        className="w-44"
         options={[
           { value: "all", label: t("filter.all") },
           { value: "verified", label: t("filter.verified") },
           { value: "unverified", label: t("filter.unverified") },
         ]}
       />
-      <div className="ms-auto">
-        <DensitySwitch />
-      </div>
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { toAdminUserRow } from "./model/user-view";
  */
 export function AdminUsersScreen(): ReactElement {
   const t = useTranslations("admin.users");
+  const tAdmin = useTranslations("admin");
   const locale = useLocale() as AppLocale;
   const [text, setText] = useState("");
   const [filter, setFilter] = useState<VerifiedFilter>("all");
@@ -34,23 +35,24 @@ export function AdminUsersScreen(): ReactElement {
   const filtered = q !== "" || filter !== "all";
   return (
     <>
-      <AdminSectionHeader title={t("title")} />
+      <AdminSectionHeader title={tAdmin("heading")} description={t("privacy")} />
       <AdminStatTiles stats={stats.data} />
-      <AdminUsersToolbar text={text} onTextChange={setText} filter={filter} onFilterChange={setFilter} />
-      <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>
-        <AdminUsersTable
-          rows={rows}
-          filtered={filtered}
-          page={list.page}
-          total={list.total}
-          onPageChange={list.setPage}
-          onClear={() => {
-            setText("");
-            setFilter("all");
-          }}
-        />
-      </DataState>
-      <p className="text-sm text-muted">{t("privacy")}</p>
+      <section className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-card">
+        <AdminUsersToolbar text={text} onTextChange={setText} filter={filter} onFilterChange={setFilter} />
+        <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>
+          <AdminUsersTable
+            rows={rows}
+            filtered={filtered}
+            page={list.page}
+            total={list.total}
+            onPageChange={list.setPage}
+            onClear={() => {
+              setText("");
+              setFilter("all");
+            }}
+          />
+        </DataState>
+      </section>
     </>
   );
 }

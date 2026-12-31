@@ -1,11 +1,12 @@
 /** The fabric list: names, the four property meters, the review status and the edit and delete actions. */
 import type { AdminFabric } from "@tafsila/schemas";
-import { ActionMenu, Badge, Table, useTableSort, type TableColumn } from "@tafsila/ui";
+import { Badge, IconButton, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
-import { LevelDots, SHOWN_PROPERTIES, fabricAltName, fabricName, type TextLocale } from "@/features/fabric";
-import { DensitySwitch, useTableDensity } from "@/shared/data-table";
-import { Link, useDirection } from "@/shared/i18n";
+import { useMemo, useState, type ReactElement } from "react";
+import { SHOWN_PROPERTIES, fabricAltName, fabricName, type TextLocale } from "@/features/fabric";
+import { Link } from "@/shared/i18n";
+import { FabricsToolbar, type FabricStatusFilter } from "./FabricsToolbar";
+import { LevelBars } from "./LevelBars";
 
 /** Props of {@link FabricsTable}. */
 interface FabricsTableProps {
@@ -61,7 +62,6 @@ interface ActionsCellProps extends Pick<FabricsTableProps, "locale" | "onDelete"
  */
 function ActionsCell({ fabric: f, locale, onDelete }: Readonly<ActionsCellProps>): ReactElement {
   const t = useTranslations("admin.fabrics");
-  const dir = useDirection();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Link
@@ -70,19 +70,20 @@ function ActionsCell({ fabric: f, locale, onDelete }: Readonly<ActionsCellProps>
       >
         {t("edit")}
       </Link>
-      <ActionMenu
-        dir={dir}
-        label={t("moreFor", { name: fabricName(f, locale) })}
-        items={[
-          {
-            key: "delete",
-            label: t("deleteAction"),
-            ariaLabel: t("deleteNamed", { name: fabricName(f, locale) }),
-            onSelect: () => onDelete(f),
-            tone: "danger",
-          },
-        ]}
-      />
+      <IconButton label={t("deleteNamed", { name: fabricName(f, locale) })} onClick={() => onDelete(f)}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+        </svg>
+      </IconButton>
     </div>
   );
 }
@@ -104,7 +105,7 @@ function useFabricColumns({
     header: labels(name),
     cell: (f) => (
       <>
-        <LevelDots filled={f.properties[name] + 1} />
+        <LevelBars level={f.properties[name] + 1} />
         <span className="sr-only">{t("levelOf", { level: f.properties[name] + 1 })}</span>
       </>
     ),
@@ -147,22 +148,31 @@ function useFabricColumns({
 export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTableProps>): ReactElement {
   const t = useTranslations("admin.fabrics");
   const columns = useFabricColumns({ locale, onDelete });
-  const { sort, sortedRows } = useTableSort(columns, fabrics, locale);
-  const [density] = useTableDensity();
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState<FabricStatusFilter>("all");
+  const shown = useMemo(() => {
+    const needle = text.trim().toLowerCase();
+    return fabrics.filter(
+      (f) =>
+        (status === "all" || (status === "draft") === f.isDraft) &&
+        (needle === "" ||
+          `${fabricName(f, locale)} ${fabricAltName(f, locale)}`.toLowerCase().includes(needle)),
+    );
+  }, [fabrics, locale, text, status]);
+  const { sort, sortedRows } = useTableSort(columns, shown, locale);
   return (
-    <>
-      <div className="flex justify-end">
-        <DensitySwitch />
-      </div>
+    <section className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-card">
+      <FabricsToolbar text={text} onTextChange={setText} status={status} onStatusChange={setStatus} />
       <Table
         caption={t("caption")}
         columns={columns}
         rows={sortedRows}
         getRowKey={(f) => f.id}
+        look="plain"
         narrow="cards"
-        density={density}
         sort={sort}
+        className="-mx-4 -mb-4 [&_thead]:bg-background"
       />
-    </>
+    </section>
   );
 }

@@ -60,7 +60,7 @@ test("new pattern: entry cards, disabled scratch card and no horizontal scroll",
   await expect(
     page.getByRole("radio", { name: new RegExp(t.designPicker.start.library.title) }),
   ).toBeEnabled();
-  await expect(page.getByText(t.designPicker.start.filePanel.formatDxf).first()).toBeVisible();
+  await expect(page.getByText(t.designPicker.start.filePanel.dropTitle).first()).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["/designs", "/designs/new"]) {
     await page.goto(`${prefix}${path}`);

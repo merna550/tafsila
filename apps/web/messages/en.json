@@ -696,6 +696,7 @@
       "columns": {
         "name": "Name",
         "phone": "Phone",
+        "verified": "Verification",
         "joined": "Joined",
         "clients": "Clients",
         "lastSignIn": "Last sign-in"
@@ -792,6 +793,16 @@
       "subtitle": "The fabric catalogue · scale 1 to 5",
       "add": "New fabric",
       "caption": "Fabric catalogue",
+      "search": {
+        "label": "Search",
+        "placeholder": "Search fabrics"
+      },
+      "filter": {
+        "label": "Status",
+        "all": "All statuses",
+        "draft": "Draft",
+        "reviewed": "Reviewed"
+      },
       "levelOf": "{level} of 5",
       "edit": "Edit",
       "deleteAction": "Delete",
@@ -1229,14 +1240,8 @@
     "start": {
       "title": "New pattern",
       "subtitle": "Where do we start?",
-      "close": "Close",
       "soon": "Soon",
       "modeGroup": "How to start",
-      "plan": {
-        "free": "Free",
-        "pro": "Pro",
-        "workshop": "Workshop"
-      },
       "scratch": {
         "title": "From scratch",
         "text": "A blank sheet at the sizes you set, drawn with the editor tools.",
@@ -1260,26 +1265,17 @@
         "loadingMore": "Loading"
       },
       "filePanel": {
-        "title": "Upload a photo or file",
         "dropTitle": "Choose pattern photos",
         "dropText": "Up to 3 photos as JPG, PNG, WebP or HEIC, 10 MB each at most.",
         "choose": "Choose photos",
-        "formats": "Supported formats",
-        "formatPhoto": "Photo with AI",
-        "formatPdf": "PDF file",
-        "formatDxf": "DXF file",
-        "formatSvg": "SVG file",
-        "formatTrace": "Camera capture and outline tracing",
         "afterTitle": "What happens after upload",
         "step1": "The system analyses the photo and suggests the garment features.",
         "step2": "You review and edit the features before drawing.",
         "step3": "The engine draws the pattern to your measurements.",
-        "step4": "Outline tracing and sizing on the photo: soon with the editor.",
         "note": "Files do not travel between pages, so you choose the photos in the next step."
       },
       "engine": {
-        "title": "Start from an engine block",
-        "text": "Pick a garment type and the engine opens a ready design to edit."
+        "title": "Or start from a ready model"
       }
     }
   },

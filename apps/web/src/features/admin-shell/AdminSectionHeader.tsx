@@ -1,5 +1,6 @@
-/** The title row of one admin page: an h2 (the page's h1 is the "Admin" heading above the tabs), a line under it and actions. */
+/** The top of one admin page: the h1 title, a line under it, actions, and the admin tabs under them. */
 import type { ReactElement, ReactNode } from "react";
+import { AdminTabs } from "./AdminTabs";
 
 /** Props for {@link AdminSectionHeader}. */
 export interface AdminSectionHeaderProps {
@@ -12,10 +13,10 @@ export interface AdminSectionHeaderProps {
 }
 
 /**
- * Renders the section title row.
+ * Renders the title row and the tabs.
  *
  * @param props - Title, description and actions.
- * @returns The header element.
+ * @returns The header block.
  */
 export function AdminSectionHeader({
   title,
@@ -23,12 +24,15 @@ export function AdminSectionHeader({
   actions,
 }: Readonly<AdminSectionHeaderProps>): ReactElement {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-xl font-semibold text-text">{title}</h2>
-        {description ? <p className="text-base text-muted">{description}</p> : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-    </header>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-3xl font-bold text-text">{title}</h1>
+          {description ? <p className="text-base text-muted">{description}</p> : null}
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </header>
+      <AdminTabs />
+    </div>
   );
 }

@@ -35,7 +35,6 @@ test.describe("admin area", () => {
     await expect(page).toHaveURL(/\/admin\/users$/);
     await expect(page.getByTestId("workshop-shell")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: t.admin.heading })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: t.admin.users.title })).toBeVisible();
     await expect(page.getByText(t.admin.users.stats.users, { exact: true })).toBeVisible();
     await expect(page.locator(USER_LINK).first()).toBeVisible();
     await expect(page.getByText(t.admin.users.privacy)).toBeVisible();

@@ -38,16 +38,16 @@ describe("EntryCards", () => {
       "opens with the full editor",
     ])
       expect(html).toContain(text);
-    expect(html).toContain("Workshop");
   });
 });
 
 describe("FilePanel", () => {
-  it("links the photo path and shows the unbuilt formats disabled with Soon", () => {
+  it("links the photo path and lists the steps after the upload", () => {
     const html = renderWithIntl(<FilePanel />, "en");
     expect(html).toContain('href="/designs/new/photos"');
-    for (const text of ["PDF file", "DXF file", "SVG file", "outline tracing"]) expect(html).toContain(text);
-    expect(html.match(/disabled=""/g)).toHaveLength(4);
+    for (const text of ["Choose pattern photos", "What happens after upload", "The engine draws"])
+      expect(html).toContain(text);
+    expect(html.match(/<li /g)).toHaveLength(3);
   });
 });
 
