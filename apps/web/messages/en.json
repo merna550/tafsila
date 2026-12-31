@@ -2039,7 +2039,11 @@
       "late": "Late · {amount} left",
       "balance": "{amount} left",
       "paid": "Paid",
-      "number": "#{number}"
+      "number": "#{number}",
+      "today": "Today",
+      "remaining": "Remaining",
+      "total": "Total",
+      "lateShort": "Late"
     },
     "detail": {
       "breadcrumb": "Path",
@@ -2056,32 +2060,26 @@
       "notes": "Notes",
       "fitting": "Fitting date",
       "phone": "Phone",
-      "number": "Order number"
+      "number": "Order number",
+      "subtitle": "{client} · Due {date}",
+      "subtitleNoDue": "{client}",
+      "more": "More actions"
     },
     "account": {
       "title": "Account",
       "price": "Agreed price",
       "paid": "Paid",
       "balance": "Remaining",
-      "progress": "Share of the price paid",
       "record": "Record a payment",
       "history": {
         "title": "Payments",
         "caption": "Payments of this order",
         "empty": "No payments yet.",
         "loading": "Loading payments",
-        "receivedBy": "Received by {name}",
         "voided": "Voided",
         "voidReason": "Reason: {reason}",
         "void": "Void",
-        "voidFor": "Void the payment of {amount}",
-        "columns": {
-          "date": "Date",
-          "method": "Method",
-          "amount": "Amount",
-          "receivedBy": "Received by",
-          "action": "Action"
-        }
+        "voidFor": "Void the payment of {amount}"
       }
     },
     "form": {
@@ -2147,11 +2145,12 @@
       "overrideChartValue": "In the chart: {value} {unit}"
     },
     "stageDialog": {
-      "title": "Move to another stage",
-      "label": "Stage",
+      "title": "Move order",
       "close": "Close",
       "cancel": "Cancel",
-      "confirm": "Move"
+      "confirm": "Move to “{stage}”",
+      "currentTag": "Current stage",
+      "nextTag": "Next"
     },
     "paymentDialog": {
       "title": "Record a payment",
@@ -2200,9 +2199,8 @@
       "voided": "Payment voided"
     },
     "views": {
-      "label": "View",
-      "board": "Board",
-      "list": "List"
+      "showList": "Show list",
+      "showBoard": "Show board"
     },
     "list": {
       "search": "Search by order number, client or piece",
@@ -2213,7 +2211,14 @@
       "stage": "Stage",
       "due": "Due",
       "remaining": "Remaining",
-      "none": "No orders match your search"
+      "none": "No orders match your search",
+      "dueToday": "Today",
+      "dueIn": "{n, plural, one {in # day} other {in # days}}",
+      "dueLate": "{n, plural, one {# day late} other {# days late}}",
+      "ofTotal": "of {amount}",
+      "allStages": "All stages ({count})",
+      "stageFilter": "Filter by stage",
+      "showing": "Showing {count} of {total} orders"
     },
     "stageTrack": {
       "label": "Order stages",
@@ -2245,7 +2250,8 @@
       "title": "Client",
       "measurements": "Measurements used",
       "measurementsOn": "Measurements used ({date})",
-      "noPhone": "No phone number"
+      "noPhone": "No phone number",
+      "profile": "Profile"
     },
     "garments": {
       "dress": "Dress",
@@ -2276,6 +2282,9 @@
       "close": "Close",
       "cancel": "Keep it",
       "confirm": "Void the payment"
+    },
+    "board": {
+      "empty": "No orders"
     }
   },
   "whatsapp": {

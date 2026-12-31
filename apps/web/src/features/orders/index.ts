@@ -2,7 +2,7 @@
 export { OrderDetailScreen } from "./OrderDetailScreen";
 export { OrderEditAction, type OrderEditActionProps } from "./OrderEditAction";
 export { OrdersBoard } from "./components/OrdersBoard";
-export { OrdersView } from "./components/OrdersView";
+export { OrdersView, OrdersViewSwitch, useOrdersViewState } from "./components/OrdersView";
 export { OrdersScreen } from "./OrdersScreen";
 export { NewOrderAction } from "./NewOrderAction";
 export { useOrders } from "./hooks/use-orders";

@@ -1,5 +1,5 @@
 import type { Order } from "@tafsila/schemas";
-import type { AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/shared/i18n/testing";
 import { OrderAccountCard } from "./OrderAccountCard";
@@ -7,7 +7,7 @@ import { OrderClientCard } from "./OrderClientCard";
 import { OrderPatternCard } from "./OrderPatternCard";
 import { OrderPieceCard } from "./OrderPieceCard";
 import { OrderStageTrack } from "./OrderStageTrack";
-import { OrdersView } from "./OrdersView";
+import { OrdersView, OrdersViewSwitch, useOrdersViewState } from "./OrdersView";
 import { OrdersBoard } from "./OrdersBoard";
 import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => ({ get: (key: string) => (key === "q" ? queryParam : viewParam) }),
 }));
 vi.mock("@/shared/i18n", () => ({
+  DIRECTION: { ar: "rtl", en: "ltr" },
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
 
@@ -79,7 +80,7 @@ describe("OrdersBoard", () => {
 
   it("uses the stage tokens, never raw colours", () => {
     const html = renderWithIntl(<OrdersBoard orders={[order({})]} today="2026-12-12" />, "en");
-    expect(html).toContain("border-t-order-sewing");
+    expect(html).toContain("bg-order-sewing");
     expect(html).not.toMatch(/#[0-9a-f]{6}/i);
   });
 });
@@ -99,7 +100,6 @@ describe("OrderAccountCard", () => {
     expect(html).toContain("EGP 500");
     expect(html).toContain("EGP 1,500");
     expect(html).toContain("Record a payment");
-    expect(html).toContain('aria-valuenow="25"');
   });
 
   it("disables the payment button when nothing is owed", () => {
@@ -117,18 +117,22 @@ describe("order cards", () => {
     expect(html).toContain("#1042");
   });
 
-  it("shows a date under each reached stage and a dash under the others", () => {
+  it("shows a date after each reached stage (a dash when unknown) and nothing after the others", () => {
     const html = renderWithIntl(
       <OrderStageTrack stage="measuring" dates={{ measuring: "2026-11-03T10:00:00.000Z" }} />,
       "en",
     );
     expect(html).toContain("November 3");
-    expect(html).toMatch(/data-testid="stage-date-sewing"[^>]*>—/);
+    expect(html).toMatch(/data-testid="stage-date-waiting_deposit"[^>]*>—/);
+    expect(html).not.toContain("stage-date-sewing");
   });
 
   it("shows the piece facts and the notes", () => {
     const html = renderWithIntl(
-      <OrderPieceCard order={order({ garmentType: "فستان سهرة", fabricNote: "ساتان", notes: "كم طويل" })} />,
+      <OrderPieceCard
+        onEdit={noop}
+        order={order({ garmentType: "فستان سهرة", fabricNote: "ساتان", notes: "كم طويل" })}
+      />,
       "en",
     );
     expect(html).toContain("فستان سهرة");
@@ -167,13 +171,43 @@ describe("order cards", () => {
   });
 });
 
+/**
+ * Wires the header switch and the view the way the orders screen does.
+ *
+ * @param props - The orders to show.
+ * @param props.orders - Sample orders.
+ * @returns The switch and the view.
+ */
+function ViewHarness({ orders }: Readonly<{ orders: Order[] }>): ReactElement {
+  const state = useOrdersViewState();
+  return (
+    <>
+      <OrdersViewSwitch state={state} />
+      <OrdersView orders={orders} today="2026-12-12" state={state} />
+    </>
+  );
+}
+
+describe("order list rows", () => {
+  it("shows how far the due date is and the paid share", () => {
+    viewParam = "list";
+    const html = renderWithIntl(
+      <ViewHarness orders={[order({ dueDate: "2026-12-10", pricePiastres: 100000, paidPiastres: 25000 })]} />,
+      "en",
+    );
+    viewParam = null;
+    expect(html).toContain("2 days late");
+    expect(html).toContain("of EGP 1,000");
+  });
+});
+
 describe("OrdersView", () => {
   it("opens as a board by default and as the table with a search box for ?view=list", () => {
     const orders = [order({ number: 1042 })];
     viewParam = null;
-    expect(renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en")).not.toContain("<table");
+    expect(renderWithIntl(<ViewHarness orders={orders} />, "en")).not.toContain("<table");
     viewParam = "list";
-    const html = renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en");
+    const html = renderWithIntl(<ViewHarness orders={orders} />, "en");
     expect(html).toContain("<table");
     expect(html).toContain('type="search"');
     expect(html).toContain("#1042");
@@ -186,7 +220,7 @@ describe("OrdersView", () => {
     ];
     viewParam = null;
     queryParam = "suit";
-    const html = renderWithIntl(<OrdersView orders={orders} today="2026-12-12" />, "en");
+    const html = renderWithIntl(<ViewHarness orders={orders} />, "en");
     queryParam = null;
     expect(html).toContain("Suit");
     expect(html).not.toContain("Abaya");

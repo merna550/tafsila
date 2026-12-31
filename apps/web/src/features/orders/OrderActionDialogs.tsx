@@ -75,7 +75,7 @@ export function OrderActionDialogs({
         key={order.stage}
         open={dialog === "stage"}
         onOpenChange={change}
-        current={order.stage}
+        order={order}
         onConfirm={(stage) => void finish(() => actions.changeStage(stage))}
         pending={actions.pending}
         dir={dir}
