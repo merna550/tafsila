@@ -7,7 +7,7 @@ export interface ClientProfileSlots {
   readonly newOrder: ReactNode;
   /** Other actions of the header, such as the WhatsApp message button. */
   readonly actions: ReactNode;
-  /** The account card of the overview (paid, remaining, average). */
+  /** The account figures of the header (paid, remaining, average, order count). */
   readonly account: ReactNode;
   /** The latest orders card of the overview. */
   readonly recentOrders: ReactNode;

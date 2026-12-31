@@ -451,30 +451,27 @@
         "overview": "Overview",
         "measurements": "Measurements",
         "orders": "Orders ({count})",
-        "patterns": "Patterns",
+        "patterns": "Patterns ({count})",
         "payments": "Payments"
       },
       "keyMeasurements": {
         "title": "Key measurements",
         "empty": "No measurements saved for her yet.",
-        "last": "Last measured {when}: {label}",
-        "all": "All measurements ({count})"
+        "last": "Last measured {when} · {label}",
+        "all": "All measurements"
       },
       "account": {
-        "title": "Account with her",
-        "paid": "Total paid",
+        "paid": "Paid",
         "remaining": "Remaining now",
-        "average": "Average order"
+        "average": "Average order",
+        "orders": "Orders"
       },
       "recentOrders": {
         "title": "Orders",
         "empty": "No orders for her yet.",
         "caption": "Latest orders",
-        "columns": {
-          "piece": "Piece",
-          "due": "Due",
-          "stage": "Stage"
-        }
+        "due": "Due {date}",
+        "all": "All"
       },
       "payments": {
         "caption": "Her payments by order",
@@ -483,6 +480,13 @@
         "paid": "Paid",
         "remaining": "Remaining",
         "empty": "No payments yet."
+      },
+      "more": "More actions",
+      "patternsCard": {
+        "title": "Designs",
+        "new": "New pattern for her",
+        "empty": "No designs yet.",
+        "open": "Open"
       }
     },
     "sets": {
