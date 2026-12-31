@@ -3,8 +3,9 @@ import { stockItemLabel } from "@tafsila/utils";
 import type { StockItem } from "@tafsila/schemas";
 import { Button, Dialog, FormField, Input, Select } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import type { MovementForm, MovementKind } from "../model/form-state";
+import { LockedOrderCard, type LockedOrderCardProps } from "./LockedOrderCard";
 import type { StockOrderOption } from "./StockOrderOption";
 
 /** Props for {@link MovementDialogView}. */
@@ -35,6 +36,22 @@ interface PickersProps extends Pick<MovementDialogViewProps, "dir" | "kind" | "f
 }
 
 /**
+ * The fixed order when it carries enough to be shown as a card.
+ *
+ * @param orders - The orders the dialog was given.
+ * @param fixedOrderId - The id of the locked order, if any.
+ * @returns The order with its number, title and client, or null.
+ */
+function lockedOrderOf(
+  orders: readonly StockOrderOption[],
+  fixedOrderId: string | undefined,
+): LockedOrderCardProps["order"] | null {
+  const fixed = orders.find((order) => order.id === fixedOrderId);
+  if (!fixed?.number || !fixed.title || !fixed.client) return null;
+  return { ...fixed, number: fixed.number, title: fixed.title, client: fixed.client };
+}
+
+/**
  * The item picker (when no item is chosen yet) and the order picker of a use.
  *
  * @param props - Choices and the form state.
@@ -52,6 +69,7 @@ function Pickers({
   const t = useTranslations("stock.movement");
   const tErrors = useTranslations("stock.errors");
   const orderError = form.errors.orderId ? tErrors(form.errors.orderId) : undefined;
+  const lockedOrder = lockedOrderOf(orders, fixedOrderId);
   return (
     <>
       {itemFixed ? null : (
@@ -68,7 +86,8 @@ function Pickers({
           )}
         </FormField>
       )}
-      {kind === "use" ? (
+      {kind === "use" && lockedOrder ? <LockedOrderCard order={lockedOrder} /> : null}
+      {kind === "use" && !lockedOrder ? (
         <FormField label={t("order")} error={orderError}>
           {(control) => (
             <Select
@@ -100,10 +119,11 @@ function ValueField(
     error?: string;
     value: string;
     numeric: boolean;
+    placeholder?: string;
     onChange: (value: string) => void;
   }>,
 ): ReactElement {
-  const { label, hint, error, value, numeric, onChange } = props;
+  const { label, hint, error, value, numeric, placeholder, onChange } = props;
   return (
     <FormField label={label} hint={hint} error={error}>
       {(control) => (
@@ -111,6 +131,7 @@ function ValueField(
           autoComplete="off"
           inputMode={numeric ? "decimal" : undefined}
           dir={numeric ? "ltr" : undefined}
+          placeholder={placeholder}
           {...control}
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -144,6 +165,7 @@ function AmountFields({ kind, form }: Readonly<{ kind: MovementKind; form: Movem
         label={t(`quantity.${kind}.${unit}`)}
         hint={kind === "adjust" ? t("adjustHint") : undefined}
         error={error("quantity")}
+        placeholder={kind === "use" ? t("quantityExample") : undefined}
         value={form.values.quantity}
         numeric
         onChange={(quantity) => form.edit({ quantity })}
@@ -182,15 +204,29 @@ export function MovementDialogView(props: Readonly<MovementDialogViewProps>): Re
   const { kind, onClose, dir, item, items = [], orders = [], fixedOrderId, form } = props;
   const t = useTranslations("stock.movement");
   const title = t(`title.${kind}`);
+  const formId = useId();
   return (
     <Dialog
       open
+      sectioned
       onOpenChange={(open) => (open ? undefined : onClose())}
       dir={dir}
       title={item ? `${title} · ${stockItemLabel(item)}` : title}
+      description={kind === "use" && fixedOrderId ? t("useSubtitle") : undefined}
       closeLabel={t("close")}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button type="submit" form={formId} disabled={form.pending}>
+            {t(`confirm.${kind}`)}
+          </Button>
+        </>
+      }
     >
       <form
+        id={formId}
         noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
@@ -213,14 +249,6 @@ export function MovementDialogView(props: Readonly<MovementDialogViewProps>): Re
             {form.problem}
           </p>
         ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={form.pending}>
-            {t(`confirm.${kind}`)}
-          </Button>
-        </div>
       </form>
     </Dialog>
   );

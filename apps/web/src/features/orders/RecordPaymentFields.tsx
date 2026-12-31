@@ -2,7 +2,7 @@
 import { ORDER_PAYMENT_METHODS, type OrderPaymentMethod } from "@tafsila/schemas";
 import { Checkbox, FormField, Input, Select, SegmentedControl } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 
 import { balanceOf } from "./model/order-view";
@@ -52,7 +52,7 @@ export function OrderPicker({
 }
 
 /**
- * The amount field with the "full remaining / half / other" choices under it.
+ * The amount: a centred card with a big number, and the "full remaining / half / other" choices under it.
  *
  * @param props - The form.
  * @returns The field.
@@ -60,27 +60,34 @@ export function OrderPicker({
 export function AmountField({ form }: Readonly<Pick<FieldsProps, "form">>): ReactElement {
   const t = useTranslations("orders.paymentDialog");
   const money = useMoney();
-  const balance = balanceOf(form.order);
+  const id = useId();
+  const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-2">
-      <FormField
-        label={t("amount")}
-        hint={t("hint", { balance: money(balance) })}
-        error={form.amount.invalid ? t("invalid", { balance: money(balance) }) : undefined}
-      >
-        {(control) => (
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            {...control}
-            value={form.amount.text}
-            onChange={(event) => form.typeAmount(event.target.value)}
-          />
-        )}
-      </FormField>
+    <div className="flex flex-col gap-3">
+      <div className="rounded-lg bg-background px-4 py-4 text-center">
+        <label htmlFor={id} className="block text-sm text-muted">
+          {t("amount")}
+        </label>
+        <input
+          id={id}
+          inputMode="decimal"
+          autoComplete="off"
+          dir="ltr"
+          aria-invalid={form.amount.invalid}
+          aria-describedby={form.amount.invalid ? errorId : undefined}
+          className="w-full min-w-0 bg-transparent text-center text-2xl font-bold text-text outline-none focus-visible:outline-2 focus-visible:outline-focus"
+          value={form.amount.text}
+          onChange={(event) => form.typeAmount(event.target.value)}
+        />
+      </div>
+      {form.amount.invalid ? (
+        <p id={errorId} role="alert" className="m-0 text-sm text-danger">
+          {t("invalid", { balance: money(balanceOf(form.order)) })}
+        </p>
+      ) : null}
       <SegmentedControl
+        fill
         label={t("quickLabel")}
-        className="self-start"
         value={form.quick}
         onChange={form.setQuick}
         options={QUICK_AMOUNTS.map((value) => ({ value, label: t(`quick.${value}`) }))}
@@ -90,7 +97,7 @@ export function AmountField({ form }: Readonly<Pick<FieldsProps, "form">>): Reac
 }
 
 /**
- * The method, the day received and who received it.
+ * The method and the day received side by side, then who received it.
  *
  * @param props - The form and the direction.
  * @returns The three fields.
@@ -99,40 +106,52 @@ export function MethodDateReceiver({ form, dir }: Readonly<FieldsProps>): ReactE
   const t = useTranslations("orders.paymentDialog");
   return (
     <>
-      <FormField label={t("method")}>
-        {(control) => (
-          <Select
-            {...control}
-            dir={dir}
-            value={form.method}
-            onValueChange={(value) => form.setMethod(value as OrderPaymentMethod)}
-            options={ORDER_PAYMENT_METHODS.map((value) => ({ value, label: t(`methods.${value}`) }))}
-          />
-        )}
-      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t("paidOn")} hint={t("paidOnHint")}>
+        <FormField label={t("method")}>
           {(control) => (
-            <Input
-              type="date"
+            <Select
               {...control}
-              value={form.paidOn}
-              onChange={(event) => form.setPaidOn(event.target.value)}
+              dir={dir}
+              value={form.method}
+              onValueChange={(value) => form.setMethod(value as OrderPaymentMethod)}
+              options={ORDER_PAYMENT_METHODS.map((value) => ({ value, label: t(`methods.${value}`) }))}
             />
           )}
         </FormField>
-        <FormField label={t("receivedBy")} hint={t("receivedByHint")}>
+        <FormField label={t("paidOn")}>
           {(control) => (
-            <Input
-              autoComplete="off"
-              maxLength={120}
-              {...control}
-              value={form.receivedBy}
-              onChange={(event) => form.setReceivedBy(event.target.value)}
-            />
+            <span className="relative block">
+              <Input
+                type="date"
+                {...control}
+                className={form.paidOn === "" ? "text-transparent" : undefined}
+                value={form.paidOn}
+                onChange={(event) => form.setPaidOn(event.target.value)}
+              />
+              {form.paidOn === "" ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 start-10 flex items-center text-muted"
+                >
+                  {t("today")}
+                </span>
+              ) : null}
+            </span>
           )}
         </FormField>
       </div>
+      <FormField label={t("receivedBy")}>
+        {(control) => (
+          <Input
+            autoComplete="off"
+            maxLength={120}
+            placeholder={t("receivedByPlaceholder")}
+            {...control}
+            value={form.receivedBy}
+            onChange={(event) => form.setReceivedBy(event.target.value)}
+          />
+        )}
+      </FormField>
     </>
   );
 }
