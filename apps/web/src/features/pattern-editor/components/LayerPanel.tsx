@@ -7,7 +7,7 @@ import { Button, IconButton, MenuButton } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { useEditorStore } from "../hooks/use-editor-store";
+import type { HideableLine } from "../model/types";
 import { CommitField } from "./CommitField";
 import { useLayerName } from "./LayerSelect";
 import { EyeIcon, LockIcon } from "./tool-icons";
@@ -104,6 +104,34 @@ function LayerRow({
   );
 }
 
+/** What only this visit shows or locks, and what changes it. */
+export interface LayerView {
+  /** Lines of every piece that are not shown. */
+  readonly hiddenLines: ReadonlySet<HideableLine>;
+  /** Shows or hides one of them. */
+  readonly toggleLine: (line: HideableLine) => void;
+  /** Whether guides are shown. */
+  readonly areGuidesOn: boolean;
+  /** Whether guides stay where they are. */
+  readonly areGuidesLocked: boolean;
+  /** Turns a switch of the guides on or off. */
+  readonly toggle: (key: "areGuidesOn" | "areGuidesLocked") => void;
+}
+
+/** Props of {@link LayerPanel}. */
+interface LayerPanelProps {
+  /** The document. */
+  readonly doc: PatternDocument;
+  /** The chosen layer; the first one when it is gone. */
+  readonly activeId: string | undefined;
+  /** Chooses the layer to draw on. */
+  readonly onActive: (layerId: string) => void;
+  /** Runs an edit. */
+  readonly run: (command: EditorCommand) => void;
+  /** The rows that are not layers of the document. */
+  readonly view: LayerView;
+}
+
 /** Props of the parts that change layers. */
 interface LayerProps {
   /** The document. */
@@ -133,10 +161,14 @@ function isDrawn(layer: DocumentLayer): layer is DrawnLayer {
  * @param props - The document and the chosen layer.
  * @returns The rows.
  */
-function LayerRows({ doc, active, run }: Readonly<LayerProps>): ReactElement {
+function LayerRows({
+  doc,
+  active,
+  run,
+  onActive,
+}: Readonly<LayerProps & Pick<LayerPanelProps, "onActive">>): ReactElement {
   const t = useTranslations("patternEditor.layers");
   const nameOf = useLayerName();
-  const { setActiveLayer } = useEditorStore.getState();
   return (
     <>
       {doc.layers.filter(isDrawn).map((layer) => {
@@ -167,7 +199,7 @@ function LayerRows({ doc, active, run }: Readonly<LayerProps>): ReactElement {
             <Button
               variant="text"
               aria-pressed={isActive}
-              onClick={() => setActiveLayer(layer.id)}
+              onClick={() => onActive(layer.id)}
               className="w-full flex-col items-start! gap-0! px-2! text-start text-sm! text-text!"
             >
               <span className="max-w-full truncate">{name}</span>
@@ -186,11 +218,17 @@ function LayerRows({ doc, active, run }: Readonly<LayerProps>): ReactElement {
  * The rows that are not layers of the document: the two lines of every piece, and the guides. They change only what this
  * visit shows.
  *
+ * @param props - What is shown, and what changes it.
  * @returns The rows.
  */
-function ViewRows(): ReactElement {
+function ViewRows({
+  hiddenLines,
+  toggleLine,
+  areGuidesOn,
+  areGuidesLocked,
+  toggle,
+}: Readonly<LayerView>): ReactElement {
   const t = useTranslations("patternEditor.layers");
-  const { hiddenLines, toggleLine, areGuidesOn, areGuidesLocked, toggle } = useEditorStore();
   const text = "block px-2 text-sm font-medium text-text";
   return (
     <>
@@ -263,15 +301,12 @@ function LayerDetails({
 /**
  * Renders the tab.
  *
- * @param props - Component props.
- * @param props.doc - The document.
- * @param props.run - Runs an edit.
+ * @param props - The document, the chosen layer and what this visit shows.
  * @returns The rows, the button for a new layer, and the details of the chosen one.
  */
-export function LayerPanel({ doc, run }: Readonly<Pick<LayerProps, "doc" | "run">>): ReactElement {
+export function LayerPanel({ doc, activeId, onActive, run, view }: Readonly<LayerPanelProps>): ReactElement {
   const t = useTranslations("patternEditor.layers");
   const dir = DIRECTION[useLocale() as AppLocale];
-  const activeId = useEditorStore((state) => state.activeLayerId);
   const active = doc.layers.find((layer) => layer.id === activeId) ?? doc.layers[0];
   /**
    * Adds a layer and draws on it from now on.
@@ -288,15 +323,15 @@ export function LayerPanel({ doc, run }: Readonly<Pick<LayerProps, "doc" | "run"
       kind,
     };
     run({ type: "add-layer", payload: { layer } });
-    useEditorStore.getState().setActiveLayer(id);
+    onActive(id);
   }
   return (
     <div className="flex flex-col gap-3 px-2 pb-4" data-testid="layer-panel">
       <ul aria-label={t("listLabel")} className="flex flex-col gap-1">
-        <LayerRows doc={doc} active={active} run={run} />
+        <LayerRows doc={doc} active={active} run={run} onActive={onActive} />
       </ul>
       <ul aria-label={t("linesLabel")} className="flex flex-col gap-1 border-t border-line pt-3">
-        <ViewRows />
+        <ViewRows {...view} />
       </ul>
       <MenuButton
         label={t("new")}

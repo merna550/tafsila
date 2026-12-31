@@ -14,6 +14,13 @@
 8. **The snap order decides, not the distance:** node, crossing, middle, alignment or direction, guide, grid.
 9. **The editor page may load the crossing code of the engine** through `@tafsila/engine/drawing`, never drafting code. A dependency rule and the bundle guard check it.
 
+10. **Escape takes back one point,** as the board says, not the whole shape. With nothing drawn it puts the tool away. Undo does the same before it goes back an edit.
+11. **Changing the tool keeps a line of two points or more** as an open line, and drops anything shorter. A polygon is then a line too: closing it unasked could make a piece nobody wanted.
+12. **The cut and stitch lines have an eye but no lock in the Layers tab.** The board gives them a lock, but the cut line is computed and the stitch line is the piece, so locking the layer of the pieces is the same thing. Their eyes and the switches of the guides last for one visit, like the grid; guides themselves are saved.
+13. **An export prints hidden pieces and offers to leave them out.** Nothing is left out by itself.
+14. **The phone toolbar has a sixth button, "Draw",** which opens the tools in a sheet. The keys Enter and Escape become the buttons "Finish" and "Remove the last point" there and on a touch screen.
+15. **Directions are shown from 0 to 359 degrees,** 0 to the right and 90 down. A minus sign moves to the wrong side of the number between Arabic words.
+
 **Reason:** with optional fields an editor page that is still open during a release would delete the new lines in silence, because unknown fields are dropped. With a new version it refuses the document and the stored one stays whole.
 
 **Alternatives rejected:** optional fields in version 1 (above); converting all rows in the database (a mistake would touch every drawing at once, and reading does the same job); one edge for the whole outline of a drawn piece (no side could have its own allowance); crossing code of its own in the page (a second set of geometry to test).

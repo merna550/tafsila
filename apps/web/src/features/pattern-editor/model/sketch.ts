@@ -50,6 +50,8 @@ export type FinishedSketch =
 const DRAW_TOOLS: ReadonlySet<EditorTool> = new Set(["polygon", "rectangle", "circle", "curve", "line"]);
 /** Degrees in half a turn. */
 const HALF_TURN_DEG = 180;
+/** Degrees in a whole turn. */
+const FULL_TURN_DEG = 360;
 
 /**
  * Whether a tool draws something new.
@@ -120,6 +122,16 @@ export function sketchNodes(
 export function stepBetween(from: Point, to: Point): { readonly mm: number; readonly deg: number } {
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   return { mm: Math.hypot(dx, dy), deg: (Math.atan2(dy, dx) * HALF_TURN_DEG) / Math.PI };
+}
+
+/**
+ * A direction as it is shown: whole degrees from 0 to 359, because a minus sign is easy to misread between Arabic words.
+ *
+ * @param deg - The direction.
+ * @returns The degrees.
+ */
+export function shownDegrees(deg: number): number {
+  return ((Math.round(deg) % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG;
 }
 
 /**

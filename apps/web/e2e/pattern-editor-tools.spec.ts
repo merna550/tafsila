@@ -98,7 +98,11 @@ test("draws with numbers and with keys", async ({ page }, testInfo) => {
   await expect(page.getByTestId("sketch-points").locator("rect")).toHaveCount(3);
   await page.keyboard.press("Enter");
   await expectPieces(page, 2);
-  await expect(page.getByTestId("editor-properties")).toContainText("12.5");
+  // Two sides of exactly 12.5 cm; the size in the panel has the seam allowance too.
+  const stitch = page.locator(NEW_PIECE).locator('[data-line="stitch"]');
+  const size = await stitch.evaluate((path: SVGPathElement) => path.getBBox());
+  expect(size.width).toBeCloseTo(125, 1);
+  expect(size.height).toBeCloseTo(125, 1);
 });
 
 /** A guide is pulled out of each ruler; a point snaps where they cross; a double click asks for its place. */
@@ -126,7 +130,7 @@ test("pulls guides, snaps to their crossing and removes one", async ({ page }, t
   await page.keyboard.press("p");
   const crossing = await onScreen(canvas, 305, 330);
   await page.mouse.move(crossing.x + 4, crossing.y + 3, { steps: 3 });
-  await expect(page.locator('[data-snap="crossing"]')).toBeVisible();
+  await expect(page.locator('[data-snap="intersection"]')).toBeVisible();
   await shoot(page, `guides-${locale}`);
   await page.keyboard.press("v");
   // Back over its ruler it goes away.

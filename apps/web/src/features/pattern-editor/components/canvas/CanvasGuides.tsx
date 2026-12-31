@@ -2,7 +2,7 @@
 import type { DocumentGuide } from "@tafsila/schemas";
 import { memo, type ReactElement } from "react";
 import type { PxSize, Viewport } from "@/shared/viewport";
-import type { RulerHandlers } from "../../hooks/use-ruler-drag";
+import type { RulerHandlers } from "../../model/types";
 import { gridPaths, rulerMarks, type Axis } from "../../model/rulers";
 
 /** Thickness of a ruler, in pixels; the canvas starts after it. */

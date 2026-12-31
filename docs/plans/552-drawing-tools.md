@@ -1,6 +1,6 @@
 # Plan: #552 Editor P2a, drawing tools, snapping, guides, layers
 
-Status: **approved by Merna**. Slice A is built; B and C wait for the board `EditorDraw`; D (the blank sheet) becomes its own issue; internal lines are printed with the match marks in #553. What changed while building is in [Deviations](#deviations).
+Status: **approved by Merna**. Slices A, B and C are built (B and C after the approved board `EditorDraw`); D (the blank sheet) becomes its own issue; internal lines are printed with the match marks in #553. What changed while building is in [Deviations](#deviations).
 
 **References:** boards `EditorPro` (toolbar, browser tabs) and `DrawStyle` (lines, nodes, snap signs) in [`docs/design/pattern-editor/`](../design/pattern-editor/README.md); `EditorStart` for the blank sheet. [ADR-541](../decisions/541-pattern-editor.md), [ADR-548](../decisions/548-pattern-document-core.md), [ADR-549](../decisions/549-pattern-document-storage.md), [decision 550](../decisions/550-editor-screen.md), [decision 575](../decisions/575-editor-saving.md), [document format](../engine/pattern-document.md). Covers FR-EDIT-06 and the rest of FR-EDIT-03 (snapping).
 
@@ -234,3 +234,17 @@ Slice A:
 | `document-store.ts` of the e2e changes           | Unchanged                                                                                                                                    | It already uses `fromPatternResult`                                                                                                                    |
 | Snapping budget of 4 ms                          | 4 ms without coverage, 100 ms with coverage (as `pnpm test` and CI run it)                                                                   | No wall-clock limit below 100 ms in CI ([build procedure](../../.claude/procedures/build.md)). Measured p95: 0.9 ms, with coverage 1.7 ms              |
 | `docs/design/copy.md`, boards README             | Not changed                                                                                                                                  | No text or screen yet; they come with B and C                                                                                                          |
+
+Slices B and C:
+
+| Planned                                                       | Built                                                                                | Why                                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Esc gives the shape up                                        | Esc takes back one point; with nothing drawn it puts the tool away                   | The approved board says "Esc to go back"                                       |
+| Changing the tool drops a polygon                             | A polygon of two points or more stays as an open line                                | No work is lost, and one undo removes it                                       |
+| Guides shown or hidden "on this device"                       | For one visit, like the grid and snapping                                            | One rule for every switch of the view                                          |
+| Lock on every row of the board                                | The cut and stitch lines have only an eye; the row of the sheet picture is not there | The cut line is computed, the stitch line is the piece; pictures come with P3a |
+| Pink for guides, as on the board                              | The token `draw-snap-point`; alignment keeps its orange token                        | Tokens of decision 550 passed the contrast rules                               |
+| `model/pen.ts`, `use-pen.ts`, `use-shape-drag.ts`, `PenLayer` | `model/sketch.ts`, `sketch-place.ts`, `use-sketch-gestures.ts`, `SketchLayer`        | One state for every drawing tool; a rectangle is not drawn with a pen          |
+| `use-guide-drag.ts`                                           | `use-ruler-drag.ts` for a new guide; `use-canvas-drag.ts` moves it                   | A new guide starts on the ruler, outside the canvas                            |
+| Not foreseen                                                  | "Draw" on the phone toolbar, and buttons for Enter and Escape under a finger         | A phone has no keys                                                            |
+| Not foreseen                                                  | A checkbox that leaves hidden pieces out of the export                               | The board says hiding changes the print only when that is asked for            |

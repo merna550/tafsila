@@ -3,44 +3,63 @@
 import { Button, Chip } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { useEditorStore } from "../hooks/use-editor-store";
-import { isDrawTool, isShapeTool } from "../model/sketch";
+import { isShapeTool } from "../model/sketch";
+import type { DrawTool } from "../model/types";
 
 /** Shown on a phone and under a finger, where there are no keys. */
 const TOUCH_ONLY = "lg:hidden! pointer-coarse:inline-flex!";
 /** Shown where there are keys. */
 const KEYS_ONLY = "hidden lg:block pointer-coarse:hidden";
 
+/** The switches of the row. */
+type DrawSwitch = "isAutoClose" | "isSnapOn" | "isAngleStepOn";
+
+/** Props of {@link DrawBar}. */
+interface DrawBarProps extends Readonly<Record<DrawSwitch, boolean>> {
+  /** The tool in use. */
+  readonly tool: DrawTool;
+  /** Whether something is drawn. */
+  readonly hasPoints: boolean;
+  /** Turns a switch on or off. */
+  readonly toggle: (key: DrawSwitch) => void;
+  /** Makes the piece or line. */
+  readonly onFinish: () => void;
+  /** Takes the last point back. */
+  readonly onBack: () => void;
+  /** Puts the tool away. */
+  readonly onLeave: () => void;
+}
+
 /**
- * The buttons that replace Enter and Escape.
+ * The buttons that replace Enter and Escape. A rectangle or circle needs no end: its second point finishes it.
  *
- * @param props - Component props.
- * @param props.hasPoints - Whether something is drawn.
- * @param props.isShape - Whether two points finish the shape by themselves.
+ * @param props - The tool, whether something is drawn, and what the buttons call.
  * @returns The buttons.
  */
 function TouchActions({
+  tool,
   hasPoints,
-  isShape,
-}: Readonly<{ hasPoints: boolean; isShape: boolean }>): ReactElement {
+  onFinish,
+  onBack,
+  onLeave,
+}: Readonly<Omit<DrawBarProps, DrawSwitch | "toggle">>): ReactElement {
   const t = useTranslations("patternEditor.draw");
-  const { finishSketch, stepBack, setTool } = useEditorStore.getState();
   const size = "min-h-12! shrink-0 px-4! text-sm! whitespace-nowrap";
   return (
     <>
       <Button
         variant="secondary"
         className={`${size} ${TOUCH_ONLY}`}
-        onClick={() => (hasPoints ? stepBack() : setTool("select"))}
+        onClick={hasPoints ? onBack : onLeave}
         data-testid="draw-back"
       >
         {t(hasPoints ? "back" : "leave")}
       </Button>
-      {isShape ? null : (
+      {isShapeTool(tool) ? null : (
         <Button
           className={`${size} ${TOUCH_ONLY}`}
           disabled={!hasPoints}
-          onClick={() => finishSketch()}
+          onClick={onFinish}
           data-testid="draw-finish"
         >
           {t("finish")}
@@ -53,13 +72,19 @@ function TouchActions({
 /**
  * Renders the row.
  *
- * @returns The row, or nothing unless a drawing tool is on.
+ * @param props - The tool, its switches and what the buttons call.
+ * @returns The row.
  */
-export function DrawBar(): ReactElement | null {
+export function DrawBar({
+  isAutoClose,
+  isSnapOn,
+  isAngleStepOn,
+  toggle,
+  ...actions
+}: Readonly<DrawBarProps>): ReactElement {
   const t = useTranslations("patternEditor.draw");
   const names = useTranslations("patternEditor.tools");
-  const { tool, sketch, isAutoClose, isSnapOn, isAngleStepOn, toggle } = useEditorStore();
-  if (!isDrawTool(tool)) return null;
+  const { tool } = actions;
   const isShape = isShapeTool(tool);
   const chip = "shrink-0 px-3! text-sm! whitespace-nowrap max-lg:min-h-12!";
   return (
@@ -94,7 +119,7 @@ export function DrawBar(): ReactElement | null {
         </Chip>
       )}
       <span className={`ms-auto text-sm text-muted ${KEYS_ONLY}`}>{t(isShape ? "shapeHint" : "hint")}</span>
-      <TouchActions hasPoints={(sketch?.points.length ?? 0) > 0} isShape={isShape} />
+      <TouchActions {...actions} />
     </div>
   );
 }

@@ -24,7 +24,7 @@ import { EditorPanel, PhoneControls, PhoneTop } from "./EditorPhone";
 import { ConflictDialog } from "./components/ConflictDialog";
 import { DrawBar } from "./components/DrawBar";
 import { LeaveDialog, ProblemsSheet, ShortcutsDialog } from "./components/EditorDialogs";
-import { EditorExportDialog } from "./components/EditorExportDialog";
+import { EditorExportDialog } from "./EditorExportDialog";
 import { EditorMenuBar } from "./components/EditorMenuBar";
 import { EditorStatusBar } from "./components/EditorStatusBar";
 import { EditorToolbar } from "./components/EditorToolbar";
@@ -100,6 +100,27 @@ function EditorControls({
   );
 }
 
+/**
+ * The row of the drawing tools, joined with the state of the editor.
+ *
+ * @returns The row, or nothing unless a drawing tool is on.
+ */
+function DrawOptions(): ReactElement | null {
+  const { sketch, isAutoClose, isSnapOn, isAngleStepOn, toggle, finishSketch, stepBack, setTool } =
+    useEditorStore();
+  if (!sketch) return null;
+  return (
+    <DrawBar
+      tool={sketch.tool}
+      hasPoints={sketch.points.length > 0}
+      {...{ isAutoClose, isSnapOn, isAngleStepOn, toggle }}
+      onFinish={() => finishSketch()}
+      onBack={stepBack}
+      onLeave={() => setTool("select")}
+    />
+  );
+}
+
 /** Props of {@link EditorBody}. */
 interface EditorBodyProps
   extends
@@ -151,7 +172,7 @@ function EditorBody({
           onDownload={onDownload}
           onSettle={() => conflictState.onOpenChange(true)}
         />
-        <DrawBar />
+        <DrawOptions />
         <EditorCanvas ref={canvas} doc={doc} hasRulers={isWide} onKey={onKey} />
       </main>
       {isWide ? (

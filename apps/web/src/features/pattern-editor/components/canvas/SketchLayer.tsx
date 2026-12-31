@@ -8,7 +8,7 @@ import type { ReactElement } from "react";
 import type { PxPoint, Viewport } from "@/shared/viewport";
 import { cmText } from "../../model/cm-text";
 import { toScreen } from "../../model/hit-test";
-import { isShapeTool, sketchNodes, stepBetween, type Sketch } from "../../model/sketch";
+import { isShapeTool, shownDegrees, sketchNodes, stepBetween, type Sketch } from "../../model/sketch";
 import { SnapIndicator } from "./DragMarks";
 import { SCREEN_STROKE } from "./PieceDrawing";
 
@@ -70,8 +70,7 @@ function useBadgeText({ tool, points, hover }: Sketch): readonly [string, string
     return [t("sizeValue", { width: cmText(width), height: cmText(height) }), snap];
   }
   if (tool === "circle") return [t("radiusValue", { value: cmText(mm) }), snap];
-  // `+ 0` turns -0 into 0, which would print as "-0".
-  const angle = t("angleValue", { value: Math.round(deg) + 0 });
+  const angle = t("angleValue", { value: shownDegrees(deg) });
   return [t("lengthValue", { value: cmText(mm) }), snap ? t("angleAndSnap", { angle, snap }) : angle];
 }
 

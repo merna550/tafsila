@@ -114,7 +114,7 @@ describe("PieceBrowser", () => {
         onSelect={noop}
         onToggleHidden={noop}
         onReveal={noop}
-        run={noop}
+        layers={null}
         onNewPiece={noop}
       />,
     );

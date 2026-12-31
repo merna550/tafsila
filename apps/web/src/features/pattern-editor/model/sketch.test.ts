@@ -1,7 +1,16 @@
 import type { PatternDocument, Point } from "@tafsila/schemas";
 import { squareDocument } from "@tafsila/test-fixtures";
 import { describe, expect, it } from "vitest";
-import { canStart, drawnFrom, finishSketch, pointAfter, shapeOf, sketchNodes, stepBetween } from "./sketch";
+import {
+  canStart,
+  drawnFrom,
+  finishSketch,
+  pointAfter,
+  shapeOf,
+  shownDegrees,
+  sketchNodes,
+  stepBetween,
+} from "./sketch";
 import { placePoint, type PlaceOptions } from "./sketch-place";
 
 const at = (x: number, y: number): { at: Point } => ({ at: { x, y } });
@@ -18,6 +27,12 @@ describe("stepBetween and pointAfter", () => {
     const to = pointAfter(from, 50, 90);
     expect(to.x).toBeCloseTo(10);
     expect(to.y).toBeCloseTo(60);
+  });
+});
+
+describe("shownDegrees", () => {
+  it("has no minus sign and no minus zero", () => {
+    expect([-34, -0.2, 359.8, 90].map(shownDegrees)).toEqual([326, 0, 0, 90]);
   });
 });
 

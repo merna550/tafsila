@@ -1647,7 +1647,7 @@
     },
     "notes": {
       "internalLines": "{count, plural, one {# internal line is} other {# internal lines are}} not printed yet. They will be printed soon, together with the match marks.",
-      "hiddenPieces": "Hidden pieces are printed too: {names}.",
+      "hiddenPieces": "Hidden in the editor: {names}. They are printed too unless you choose otherwise.",
       "leaveOut": "Do not print hidden pieces",
       "nothing": "There is no piece to export. A piece is a closed line drawn in the editor."
     }

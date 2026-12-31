@@ -1,14 +1,12 @@
 "use client";
 /** The start panel, or a sheet on a phone: the pieces with their show and hide buttons, and the version's measurements (issue #550). */
-import type { EditorCommand } from "@tafsila/pattern-document";
 import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
 import { Button, IconButton, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement, RefObject } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { cmText } from "../model/cm-text";
 import type { VariableRow } from "../model/variables";
-import { LayerPanel } from "./LayerPanel";
 import { EyeIcon, ToolIcon } from "./tool-icons";
 
 /** What the list of pieces shows and changes. */
@@ -99,8 +97,8 @@ interface PieceBrowserProps extends PieceListProps {
   readonly doc: PatternDocument;
   /** The measurements of the version. */
   readonly variables: readonly VariableRow[];
-  /** Runs an edit of a layer. */
-  readonly run: (command: EditorCommand) => void;
+  /** The content of the Layers tab. */
+  readonly layers: ReactNode;
   /** Starts to draw a piece. */
   readonly onNewPiece: () => void;
   /** Attached to the measurements, so the menu can scroll to them. */
@@ -117,7 +115,7 @@ export function PieceBrowser({
   doc,
   variables,
   variablesRef,
-  run,
+  layers,
   onNewPiece,
   ...pieces
 }: Readonly<PieceBrowserProps>): ReactElement {
@@ -150,7 +148,7 @@ export function PieceBrowser({
       dir={dir}
       items={[
         { value: "pieces", label: t("pieces.pieces"), content: list },
-        { value: "layers", label: t("pieces.layers"), content: <LayerPanel doc={doc} run={run} /> },
+        { value: "layers", label: t("pieces.layers"), content: layers },
         { value: "images", label: t("pieces.images"), content: <SoonText text={t("pieces.imagesSoon")} /> },
       ]}
     />

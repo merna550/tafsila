@@ -1135,7 +1135,7 @@ Add new terms in alphabetical order with an explicit `<a id="..."></a>` anchor (
 ### Guide (canvas) and construction line
 
 **Plain words:** Helping lines that are not part of a piece. A guide is an endless level or upright line to line things up with; a construction line is any line drawn to find a point.  
-**In Tafsila:** `guides` and `lines` of the [pattern document](#pattern-document); a line with `pieceId` is internal and moves with its piece ([decision 552](../decisions/552-drawing-tools.md)). The screen for them comes with slices B and C of #552. **Level:** beginner  
+**In Tafsila:** `guides` and `lines` of the [pattern document](#pattern-document); a line with `pieceId` is internal and moves with its piece ([decision 552](../decisions/552-drawing-tools.md)). A guide is pulled out of a ruler of the [editor](../frontend/README.md#pattern-editor) and is never printed. **Level:** beginner  
 **Learn:** <https://en.wikipedia.org/wiki/Technical_drawing>
 
 <a id="guide-placeholder-art"></a>
@@ -1441,6 +1441,14 @@ A form field that people never see but bots fill in. When it arrives filled, the
 **Plain words:** A level of the code with one job (routes, services, domain, ports, adapters) and rules about who may call whom.  
 **In Tafsila:** Dependencies point inward ([CODING_STANDARDS section 1](../CODING_STANDARDS.md)). **Level:** intermediate  
 **Learn:** <https://martinfowler.com/bliki/PresentationDomainDataLayering.html>
+
+<a id="layer-drawing"></a>
+
+### Layer (drawing)
+
+**Plain words:** A see-through sheet of a drawing that can be hidden or locked together with everything on it.  
+**In Tafsila:** `layers` of the [pattern document](#pattern-document), for pieces or for construction lines; a locked one refuses every change ([decision 552](../decisions/552-drawing-tools.md)). **Level:** beginner  
+**Learn:** <https://en.wikipedia.org/wiki/Layers_(digital_image_editing)>
 
 <a id="layer"></a>
 

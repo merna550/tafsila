@@ -41,6 +41,9 @@ test("draws by touch", async ({ page }) => {
     const at = await onScreen(canvas, x, y);
     await page.touchscreen.tap(at.x, at.y);
   }
+  // Two fingers zoom in the middle of a shape and set no point.
+  await spreadFingers(client, await middleOf(canvas));
+  await expect(page.getByTestId("sketch-points").locator("rect")).toHaveCount(3);
   await page.getByTestId("draw-finish").tap();
   await expectPieces(page, 3);
 });

@@ -27,7 +27,7 @@ import { shortcutOf } from "./model/shortcuts";
 import type { CanvasHandle } from "./model/types";
 import { CanvasAnnouncer } from "./components/canvas/CanvasAnnouncer";
 import { CanvasControls, CursorReadout } from "./components/canvas/CanvasControls";
-import { CanvasOverlay } from "./components/canvas/CanvasOverlay";
+import { CanvasOverlay } from "./CanvasOverlay";
 import { GridLines, Rulers } from "./components/canvas/CanvasGuides";
 import { GuideInput } from "./components/canvas/GuideLayer";
 import { LineLayer } from "./components/canvas/LineLayer";

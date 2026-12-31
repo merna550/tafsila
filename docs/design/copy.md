@@ -82,6 +82,10 @@ Every user-facing string lives in `apps/web/messages/ar.json` and `en.json`. Bot
 | pattern editor / open in it        | المحرر / فتح في المحرر                             | the editor / open in the editor     |
 | node / corner / smooth             | نقطة / زاوية / ملساء                               | node / corner / smooth              |
 | snap / grid                        | التقاط / شبكة                                      | snap / grid                         |
+| polygon / rectangle / circle       | مضلع / مستطيل / دائرة                              | polygon / rectangle / circle        |
+| internal line / construction line  | خط داخلي / خط إنشاء                                | internal line / construction line   |
+| guide (upright / level)            | خط إرشاد (عمودي / أفقي)                            | guide (upright / level)             |
+| layer / lock / hide                | طبقة / قفل / إخفاء                                 | layer / lock / hide                 |
 | edited by hand                     | معدّل يدويًا                                       | edited by hand                      |
 | versions of the drawing (editor)   | نسخ الرسم                                          | versions of the drawing             |
 | kept by you / automatic (version)  | محفوظة يدويًا / تلقائية                            | kept by you / automatic             |

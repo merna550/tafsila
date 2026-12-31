@@ -1,10 +1,10 @@
 import { squareDocument } from "@tafsila/test-fixtures";
 import { ToastProvider } from "@tafsila/ui";
 import type { ReactElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MESSAGES, renderWithIntl } from "@/shared/i18n/testing";
-import { useEditorStore } from "../hooks/use-editor-store";
 import { emptySketch } from "../model/sketch";
+import type { DrawTool } from "../model/types";
 import { DrawBar } from "./DrawBar";
 import { LayerPanel } from "./LayerPanel";
 import { NextPointFields } from "./NextPointFields";
@@ -21,20 +21,23 @@ const render = (element: ReactElement, locale: "ar" | "en" = "en"): string =>
     locale,
   );
 
-beforeEach(() => useEditorStore.getState().reset());
-
 describe("DrawBar", () => {
-  // A server render reads the first state of the store, so the tool is put there and taken back.
-  const bar = (tool: "select" | "polygon" | "rectangle"): string => {
-    const first = useEditorStore.getInitialState();
-    Object.assign(first, { tool });
-    const html = render(<DrawBar />);
-    Object.assign(first, { tool: "select" });
-    return html;
-  };
+  const bar = (tool: DrawTool): string =>
+    render(
+      <DrawBar
+        tool={tool}
+        hasPoints
+        isAutoClose
+        isSnapOn
+        isAngleStepOn={false}
+        toggle={noop}
+        onFinish={noop}
+        onBack={noop}
+        onLeave={noop}
+      />,
+    );
 
-  it("shows only for a drawing tool, with the switches that count for it", () => {
-    expect(bar("select")).not.toContain("draw-bar");
+  it("has the switches and buttons that count for the tool", () => {
     expect(bar("polygon")).toContain(en.draw.autoClose);
     expect(bar("polygon")).toContain("draw-finish");
     const rectangle = bar("rectangle");
@@ -57,19 +60,30 @@ describe("NextPointFields", () => {
 });
 
 describe("LayerPanel", () => {
+  const view = {
+    hiddenLines: new Set<never>(),
+    toggleLine: noop,
+    areGuidesOn: true,
+    areGuidesLocked: false,
+    toggle: noop,
+  };
+  const panel = (
+    <LayerPanel doc={squareDocument} activeId={undefined} onActive={noop} run={noop} view={view} />
+  );
+
   it("names the first layers in the language of the page, and counts what is on them", () => {
-    const html = render(<LayerPanel doc={squareDocument} run={noop} />, "ar");
+    const html = render(panel, "ar");
     expect(html).toContain("القطع");
     expect(html).toContain("قطعة واحدة");
     expect(html).toContain("خطوط الإنشاء");
   });
 
   it("keeps the last layer of a kind", () => {
-    expect(render(<LayerPanel doc={squareDocument} run={noop} />)).toContain(en.layers.lastOne);
+    expect(render(panel)).toContain(en.layers.lastOne);
   });
 
   it("gives the cut line an eye and no lock", () => {
-    const html = render(<LayerPanel doc={squareDocument} run={noop} />);
+    const html = render(panel);
     expect(html).toContain("line-cut-eye");
     expect(html).not.toContain("line-cut-lock");
   });

@@ -5,20 +5,9 @@ import type { DocumentGuide } from "@tafsila/schemas";
 import { useRef, type PointerEvent, type RefObject } from "react";
 import type { DragSession, PxPoint, Viewport } from "@/shared/viewport";
 import { toCanvas } from "../model/hit-test";
+import type { RulerHandlers } from "../model/types";
 import { draftSession } from "./use-canvas-drag";
 import { useEditorStore } from "./use-editor-store";
-
-/** The handlers of one ruler. */
-export interface RulerHandlers {
-  /** Starts the guide. */
-  readonly onPointerDown: (e: PointerEvent<Element>) => void;
-  /** Moves it. */
-  readonly onPointerMove: (e: PointerEvent<Element>) => void;
-  /** Leaves it where it is; back on the ruler it is dropped. */
-  readonly onPointerUp: (e: PointerEvent<Element>) => void;
-  /** Drops it. */
-  readonly onPointerCancel: () => void;
-}
 
 /**
  * Gives the handlers of a ruler. The top ruler gives a level guide, the side ruler an upright one.

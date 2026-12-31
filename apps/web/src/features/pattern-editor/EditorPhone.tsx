@@ -17,6 +17,7 @@ import { DrawSheet } from "./components/phone/DrawSheet";
 import { MoreSheet } from "./components/phone/MoreSheet";
 import { PhoneBar } from "./components/phone/PhoneBar";
 import { PhoneToolbar } from "./components/phone/PhoneToolbar";
+import { LayerPanel } from "./components/LayerPanel";
 import { PieceBrowser } from "./components/PieceBrowser";
 import { PropertiesPanel } from "./components/PropertiesPanel";
 
@@ -30,6 +31,18 @@ interface PanelProps {
   readonly variablesRef: RefObject<HTMLDivElement | null>;
   /** The canvas, to show a piece on it. */
   readonly canvas: RefObject<CanvasHandle | null>;
+}
+
+/**
+ * The Layers tab, joined with the state of the editor.
+ *
+ * @param props - Component props.
+ * @param props.doc - The document.
+ * @returns The tab.
+ */
+function Layers({ doc }: Readonly<Pick<PanelProps, "doc">>): ReactElement {
+  const { run, activeLayerId, setActiveLayer, ...view } = useEditorStore();
+  return <LayerPanel {...{ doc, run, view }} activeId={activeLayerId} onActive={setActiveLayer} />;
 }
 
 /**
@@ -75,7 +88,7 @@ export function EditorPanel({
         reveal(pieceId);
         onPicked();
       }}
-      run={run}
+      layers={<Layers doc={doc} />}
       onNewPiece={() => {
         setTool("polygon");
         onPicked?.();

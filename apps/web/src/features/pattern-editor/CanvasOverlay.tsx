@@ -6,15 +6,16 @@ import type { DocumentPiece, PatternDocument } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { PxSize, Viewport } from "@/shared/viewport";
-import { useEditorStore } from "../../hooks/use-editor-store";
-import { toScreen } from "../../model/hit-test";
-import { edgeLength, sideLengths, type LiveLength } from "../../model/live-lengths";
-import { holderOf, type NodeHolder, selectionOf } from "../../model/node-holder";
-import type { Selection } from "../../model/types";
-import { CanvasText, LengthLabels, SnapIndicator } from "./DragMarks";
-import { GuideLayer } from "./GuideLayer";
-import { NodeLayer } from "./NodeLayer";
-import { SketchLayer } from "./SketchLayer";
+import { useEditorStore } from "./hooks/use-editor-store";
+import { toScreen } from "./model/hit-test";
+import { edgeLength, sideLengths, type LiveLength } from "./model/live-lengths";
+import { holderOf, type NodeHolder, selectionOf } from "./model/node-holder";
+import { shownDegrees } from "./model/sketch";
+import type { Selection } from "./model/types";
+import { CanvasText, LengthLabels, SnapIndicator } from "./components/canvas/DragMarks";
+import { GuideLayer } from "./components/canvas/GuideLayer";
+import { NodeLayer } from "./components/canvas/NodeLayer";
+import { SketchLayer } from "./components/canvas/SketchLayer";
 
 /** Props of {@link CanvasOverlay}. */
 interface CanvasOverlayProps {
@@ -62,7 +63,7 @@ function TurnLabel({
   viewport,
 }: Readonly<{ piece: DocumentPiece; viewport: Viewport }>): ReactElement {
   const t = useTranslations("patternEditor.draw");
-  const angle = t("angleValue", { value: Math.round(piece.placement.rotationDeg) });
+  const angle = t("angleValue", { value: shownDegrees(piece.placement.rotationDeg) });
   return (
     <g data-testid="turn-label">
       <CanvasText at={toScreen(viewport, pieceMiddle(piece))} text={angle} />

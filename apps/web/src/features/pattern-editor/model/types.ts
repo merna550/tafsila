@@ -1,4 +1,5 @@
 /** Small shapes shared by the parts of the pattern editor. */
+import type { PointerEvent } from "react";
 import type { MenuButtonItem } from "@tafsila/ui";
 
 /** A chosen piece, and maybe one node or one edge of it. */
@@ -79,4 +80,16 @@ export interface EditorMenu {
   readonly key: "file" | "edit" | "view" | "pattern" | "measurements" | "help";
   /** Its entries. */
   readonly items: readonly MenuButtonItem[];
+}
+
+/** The handlers of one ruler. */
+export interface RulerHandlers {
+  /** Starts the guide. */
+  readonly onPointerDown: (e: PointerEvent<Element>) => void;
+  /** Moves it. */
+  readonly onPointerMove: (e: PointerEvent<Element>) => void;
+  /** Leaves it where it is; back on the ruler it is dropped. */
+  readonly onPointerUp: (e: PointerEvent<Element>) => void;
+  /** Drops it. */
+  readonly onPointerCancel: () => void;
 }

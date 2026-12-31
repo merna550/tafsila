@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { documentExportSource, ExportDialog, type ExportSource } from "@/features/pattern-export";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { useEditorStore } from "../hooks/use-editor-store";
+import { useEditorStore } from "./hooks/use-editor-store";
 
 /** Props of {@link EditorExportDialog}. */
 interface EditorExportDialogProps {
