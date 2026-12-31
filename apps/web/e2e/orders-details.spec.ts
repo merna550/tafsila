@@ -42,9 +42,11 @@ test("create an order with a linked pattern, move its stage and find it in the l
 
   // Moving the stage puts a date under the new stage.
   await page.getByRole("button", { name: t.orders.detail.changeStage }).click();
-  await page.getByRole("combobox").last().click();
-  await page.getByRole("option", { name: t.orders.stages.sewing }).press("Enter");
-  await page.getByRole("button", { name: t.orders.stageDialog.confirm }).click();
+  await page.getByRole("radio", { name: t.orders.stages.sewing }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: t.orders.stageDialog.confirm.split("{stage}")[0] ?? "" })
+    .click();
   await expect(page.getByTestId("stage-date-sewing")).not.toHaveText(t.orders.stageTrack.noDate);
 
   // The list finds the order by number and by client name.

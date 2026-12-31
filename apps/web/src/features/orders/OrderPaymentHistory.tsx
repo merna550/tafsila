@@ -1,7 +1,7 @@
 "use client";
-/** The payments of one order, oldest first: date, method, amount and receiver, with a "void" button per live payment; a voided row is struck through with its reason. */
+/** The payments of one order, oldest first, as a compact list inside the account card: date and method, amount, and a "void" button per live payment; a voided row is struck through with its reason. */
 import type { OrderPayment } from "@tafsila/schemas";
-import { Badge, Button, Card, Table, type TableColumn } from "@tafsila/ui";
+import { Badge, Button } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -64,83 +64,52 @@ function ActionCell({
 }
 
 /**
- * Builds the columns: date, method, amount (struck through when voided), receiver and the action.
- *
- * @param options - Whether voiding is allowed and its handler.
- * @returns The columns.
- */
-function usePaymentColumns({ canVoid, onVoid }: ColumnOptions): TableColumn<OrderPayment>[] {
-  const t = useTranslations("orders.account.history");
-  const tMethod = useTranslations("orders.paymentDialog.methods");
-  const locale = useLocale() as DateLocale;
-  const money = useMoney();
-  return [
-    {
-      id: "date",
-      header: t("columns.date"),
-      rowHeader: true,
-      card: "title",
-      cell: (payment) => formatCairoDay(payment.paidOn, locale),
-    },
-    { id: "method", header: t("columns.method"), cell: (payment) => tMethod(payment.method) },
-    {
-      id: "amount",
-      header: t("columns.amount"),
-      numeric: true,
-      card: "badge",
-      cell: (payment) => (
-        <strong
-          className={payment.voidedAt === null ? "font-bold text-text" : "font-bold text-muted line-through"}
-        >
-          {money(payment.amountPiastres)}
-        </strong>
-      ),
-    },
-    {
-      id: "receivedBy",
-      header: t("columns.receivedBy"),
-      cell: (payment) => payment.receivedBy,
-    },
-    {
-      id: "action",
-      header: <span className="sr-only">{t("columns.action")}</span>,
-      card: "actions",
-      cell: (payment) => <ActionCell payment={payment} canVoid={canVoid} onVoid={onVoid} />,
-    },
-  ];
-}
-
-/**
- * Renders the history card with its void dialog.
+ * Renders the payments as a compact list for the account card, with its void dialog.
  *
  * @param props - The order id and whether voiding is allowed.
- * @returns The card.
+ * @returns The list (no card of its own).
  */
 export function OrderPaymentHistory({
   orderId,
   canVoid = true,
 }: Readonly<OrderPaymentHistoryProps>): ReactElement {
   const t = useTranslations("orders.account.history");
+  const tMethod = useTranslations("orders.paymentDialog.methods");
   const dir = DIRECTION[useLocale() as AppLocale];
+  const locale = useLocale() as DateLocale;
+  const money = useMoney();
   const payments = useOrderPayments(orderId);
   const action = useVoidPaymentAction();
   const [voiding, setVoiding] = useState<OrderPayment | null>(null);
   const items = payments.data ?? [];
-  const columns = usePaymentColumns({ canVoid, onVoid: setVoiding });
   return (
-    <Card title={t("title")}>
-      {payments.isPending ? <p className="text-sm text-muted">{t("loading")}</p> : null}
-      {!payments.isPending && items.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
+    <div className="flex flex-col gap-2 border-t border-line pt-3 text-sm">
+      {payments.isPending ? <p className="text-muted">{t("loading")}</p> : null}
+      {!payments.isPending && items.length === 0 ? <p className="text-muted">{t("empty")}</p> : null}
       {items.length > 0 ? (
-        <Table
-          columns={columns}
-          rows={items}
-          getRowKey={(payment) => payment.id}
-          caption={t("caption")}
-          look="plain"
-          narrow="cards"
-          rowProps={(payment) => (payment.voidedAt === null ? {} : { "data-voided": true })}
-        />
+        <ul aria-label={t("caption")} className="flex flex-col gap-2">
+          {items.map((payment) => (
+            <li
+              key={payment.id}
+              {...(payment.voidedAt === null ? {} : { "data-voided": true })}
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+            >
+              <span className="text-muted">
+                {formatCairoDay(payment.paidOn, locale)} · {tMethod(payment.method)}
+              </span>
+              <span className="flex items-center gap-2">
+                <strong
+                  className={
+                    payment.voidedAt === null ? "font-bold text-text" : "font-bold text-muted line-through"
+                  }
+                >
+                  {money(payment.amountPiastres)}
+                </strong>
+                <ActionCell payment={payment} canVoid={canVoid} onVoid={setVoiding} />
+              </span>
+            </li>
+          ))}
+        </ul>
       ) : null}
       <VoidPaymentDialog
         payment={voiding}
@@ -151,6 +120,6 @@ export function OrderPaymentHistory({
           if (voiding) void action.voidPayment(voiding, reason).then((done) => done && setVoiding(null));
         }}
       />
-    </Card>
+    </div>
   );
 }

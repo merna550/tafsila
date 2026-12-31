@@ -1,8 +1,8 @@
-/** The money card of an order: price, paid, a progress bar, what remains and the "record payment" button. */
+/** The money card of an order: price, paid, what remains (large), the "record payment" button and the payments list. */
 import type { Order } from "@tafsila/schemas";
 import { Button, Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useMoney } from "@/entities/order";
 import { balanceOf } from "../model/order-view";
 
@@ -12,22 +12,36 @@ interface OrderAccountCardProps {
   readonly order: Order;
   /** Opens the payment dialog. */
   readonly onRecordPayment: () => void;
+  /** A link beside the title (the pricing screen), or nothing. */
+  readonly titleAction?: ReactNode;
+  /** The payments list shown at the bottom of the card, wired to its data by the screen. */
+  readonly history?: ReactNode;
 }
 
 /**
  * Renders the account of an order.
  *
- * @param props - The order and the button handler.
+ * @param props - The order, the button handler and the slots.
  * @returns The card.
  */
-export function OrderAccountCard({ order, onRecordPayment }: Readonly<OrderAccountCardProps>): ReactElement {
+export function OrderAccountCard({
+  order,
+  onRecordPayment,
+  titleAction,
+  history,
+}: Readonly<OrderAccountCardProps>): ReactElement {
   const t = useTranslations("orders.account");
   const money = useMoney();
   const balance = balanceOf(order);
-  const percent =
-    order.pricePiastres === 0 ? 0 : Math.round((order.paidPiastres / order.pricePiastres) * 100);
   return (
-    <Card title={t("title")}>
+    <Card
+      title={
+        <span className="flex items-center justify-between gap-2">
+          {t("title")}
+          {titleAction}
+        </span>
+      }
+    >
       <dl className="flex flex-col gap-3 text-sm">
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t("price")}</dt>
@@ -37,26 +51,15 @@ export function OrderAccountCard({ order, onRecordPayment }: Readonly<OrderAccou
           <dt className="text-muted">{t("paid")}</dt>
           <dd className="font-bold text-success">{money(order.paidPiastres)}</dd>
         </div>
-        <div
-          role="progressbar"
-          aria-label={t("progress")}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="h-2 overflow-hidden rounded-full bg-line"
-        >
-          <div className="h-full bg-order-delivered" style={{ width: `${String(percent)}%` }} />
-        </div>
-        <div className="flex justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 border-t border-dashed border-line pt-3">
           <dt className="text-muted">{t("balance")}</dt>
-          <dd className="rounded-full bg-order-waiting-soft px-2 py-0.5 font-bold text-order-waiting-ink">
-            {money(balance)}
-          </dd>
+          <dd className="text-2xl font-bold text-text">{money(balance)}</dd>
         </div>
       </dl>
-      <Button variant="secondary" onClick={onRecordPayment} disabled={balance === 0}>
+      <Button className="w-full" onClick={onRecordPayment} disabled={balance === 0}>
         {t("record")}
       </Button>
+      {history}
     </Card>
   );
 }
