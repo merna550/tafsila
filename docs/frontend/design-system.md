@@ -10,7 +10,7 @@ Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tai
 
 | Need              | Use                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Page background   | `bg-background` (warm linen)                                                                                                                                 |
+| Page background   | `bg-background` (warm fabric)                                                                                                                                |
 | Card, field, menu | `bg-surface` + `shadow-card`; grouped areas `bg-surface-hover`                                                                                               |
 | Text              | `text-text` for reading, `text-muted` for hints and metadata                                                                                                 |
 | Actions, links    | `text-primary`, `bg-primary text-on-primary`, selected rows `bg-primary-soft`, focus `ring-focus`                                                            |
@@ -25,9 +25,11 @@ Style only with the classes the tokens generate. Raw colours, `bg-[...]` and Tai
 
 ## Themes
 
-The default theme is teal. Workshop pages sit inside an element with `data-brand="workshop"` and get the indigo theme ([ADR-407](../decisions/407-workshop-brand.md)); you write the same classes (`bg-primary`, `text-muted`) and never a colour. Do not add a second component for the workshop: if one needs to look different, the difference belongs in a token. Order stage and payment state colours are `order-*` / `late-*` tokens.
+There is one theme, indigo on warm fabric, for every page ([ADR-592](../decisions/592-theme-default.md)). You write classes (`bg-primary`, `text-muted`) and never a colour. Headings `h1` to `h4` are Alexandria by themselves; add `font-heading` to the app name or a key number. Order stage and payment state colours are `order-*` / `late-*` tokens.
 
-The pattern editor sets `data-editor-theme="dark"` or `"light"` inside `data-brand="workshop"`. The same classes work there; the lines of a drawing use the `draw-*` tokens (`stroke-draw-cut`, `bg-draw-canvas`), which exist only for the editor.
+Only the sizes in the table above exist: `rounded-xl` or `text-3xl` compile to nothing.
+
+The pattern editor sets `data-editor-theme="dark"` or `"light"` on its frame. The same classes work there; the lines of a drawing use the `draw-*` tokens (`stroke-draw-cut`, `bg-draw-canvas`), which exist only for the editor.
 
 The workshop frame is `AppShell variant="sidebar"` wrapped by `WorkshopShell` (`features/workshop-shell`); a new workshop section is one entry in `nav.ts` and one path in `WORKSHOP_PATHS`, with its pages under `app/[locale]/(workshop)/`.
 
@@ -64,7 +66,7 @@ Components take already-translated strings as props; none holds literal text. If
 
 ## Soft surfaces (issue #515)
 
-Cards, tables and the top bar have no outline: a `border-transparent` edge (kept for forced-colors mode) plus `shadow-card`. Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
+Cards and tables have a light `border-line` hairline plus a faint `shadow-card` (ADR-592). Dividers inside use `border-line`. `Card interactive` lifts 3px-ish (`-translate-y-0.5`) with `shadow-card-hover`, and not with reduced motion. Inputs keep a 1px `border-border` (3:1) and a soft focus halo (`ring-focus/20`). A `Select` with no options shows `emptyLabel` and an optional `emptyAction` slot in the open list.
 
 ## Entrance, count-up and skeletons (issue #521)
 

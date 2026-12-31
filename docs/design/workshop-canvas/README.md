@@ -39,12 +39,12 @@ shipped tokens stay in force everywhere outside the workshop theme until stage 2
 | body            | IBM Plex Sans Arabic                   | IBM Plex Sans Arabic |
 
 `pnpm tokens:check` and the ESLint rules reject raw hex in features, so a screen built
-literally from these files **fails CI**. Build against the tokens (issue #407 adds the
-indigo workshop theme as tokens), never against the hex values in a board.
+literally from these files **fails CI**. Build against the tokens (they hold the indigo
+brand since #592), never against the hex values in a board.
 
-Merna decided on the rebrand: stage 1 scopes the indigo theme to the workshop area
-(`data-brand="workshop"`); stage 2 makes it the default for the whole app and renews every
-visual snapshot. The pattern engine and its output are not touched by either stage.
+Merna decided on the rebrand: stage 1 (#407) scoped the indigo theme to the workshop area;
+stage 2 (#592) made it the default of the whole app. The pattern engine and its output were
+not touched by either stage.
 
 ## Stage and payment colours
 

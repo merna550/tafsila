@@ -17,14 +17,13 @@ vi.mock("@/shared/error-display", () => ({ ConnectionBanner: () => null }));
 vi.mock("@/features/incoming-requests", () => ({ RequestsNavBadge: () => <b data-testid="badge">3</b> }));
 
 describe("WorkshopShell", () => {
-  it("scopes the page to the workshop theme and shows the page inside the sidebar frame", () => {
+  it("shows the page inside the sidebar frame", () => {
     const html = renderWithIntl(
       <WorkshopShell initial="M">
         <p>محتوى</p>
       </WorkshopShell>,
       "ar",
     );
-    expect(html).toContain('data-brand="workshop"');
     expect(html).toContain("<aside");
     expect(html).toContain("محتوى");
   });

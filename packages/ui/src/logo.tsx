@@ -1,4 +1,4 @@
-/** Logo: the Tafsila mark (a teal square with a dashed cutting line and a pin head). */
+/** Logo: the Tafsila mark (an indigo square with a dashed cutting line and a pin head). */
 import type { ReactElement } from "react";
 import { cx } from "./styles";
 

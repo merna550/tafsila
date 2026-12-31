@@ -25,7 +25,7 @@ export function ApprovalPhonePreview({ snapshot }: Readonly<ApprovalPhonePreview
   return (
     <figure className="m-0 flex flex-col gap-3">
       <figcaption className="text-sm text-muted">{t("caption")}</figcaption>
-      <div className="mx-auto w-full max-w-sm rounded-3xl border-8 border-text bg-background p-4">
+      <div className="mx-auto w-full max-w-sm rounded-lg border-8 border-text bg-background p-4">
         <div className="flex flex-col gap-3" aria-hidden={false}>
           <p className="m-0 text-sm text-muted">{workshopName || t("workshop")}</p>
           <h2 className="m-0 text-xl font-bold text-text">{tClient("title")}</h2>

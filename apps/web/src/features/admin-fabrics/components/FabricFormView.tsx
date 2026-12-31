@@ -113,7 +113,7 @@ export function FabricFormView({
     <form
       onSubmit={onSubmit}
       noValidate
-      className="flex flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
+      className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 shadow-card"
     >
       <BilingualFields
         arLabel={t("nameAr")}

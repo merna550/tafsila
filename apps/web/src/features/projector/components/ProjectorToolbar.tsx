@@ -1,6 +1,6 @@
 "use client";
 /** The controls bar of the projector page: version line, fullscreen, recalibrate, exit, colour, line width, mirror and help (issue #286). */
-import { Button } from "@tafsila/ui";
+import { Button, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -13,7 +13,6 @@ import {
   type ProjectorColor,
 } from "../projector.schema";
 import { FullscreenButton } from "./FullscreenButton";
-import { LINK_BUTTON } from "./link-button";
 
 /** Props of {@link ProjectorToolbar}. */
 export interface ProjectorToolbarProps {
@@ -36,8 +35,6 @@ export interface ProjectorToolbarProps {
   /** Opens the keyboard help. */
   readonly onHelp: () => void;
 }
-
-const LINK_OUTLINE = `${LINK_BUTTON} bg-primary-soft text-primary-hover hover:bg-surface-hover`;
 
 /**
  * The two line colours as a pair of toggle buttons.
@@ -123,15 +120,15 @@ export function ProjectorToolbar(props: Readonly<ProjectorToolbarProps>): ReactE
           {t("mirror")}
         </Button>
         <FullscreenButton fullscreen={props.fullscreen} />
-        <Link href={props.recalibrateHref} className={LINK_OUTLINE}>
-          {t("recalibrate")}
-        </Link>
+        <ButtonLink asChild variant="secondary">
+          <Link href={props.recalibrateHref}>{t("recalibrate")}</Link>
+        </ButtonLink>
         <Button variant="secondary" onClick={props.onHelp}>
           {t("help")}
         </Button>
-        <Link href={props.exitHref} className={LINK_OUTLINE}>
-          {t("exit")}
-        </Link>
+        <ButtonLink asChild variant="secondary">
+          <Link href={props.exitHref}>{t("exit")}</Link>
+        </ButtonLink>
       </div>
     </div>
   );

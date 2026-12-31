@@ -12,17 +12,13 @@ vi.mock("@/shared/i18n", () => ({
 }));
 
 describe("auth screen pieces", () => {
-  it.each(["ar", "en"] as const)(
-    "frames the screen in the workshop theme with the logo and the terms line (%s)",
-    (locale) => {
-      const html = renderWithIntl(<AuthShell>page</AuthShell>, locale);
-      expect(html).toContain('data-brand="workshop"');
-      expect(html).toContain('data-testid="locale-switch"');
-      expect(html).toContain(locale === "ar" ? "تفصيلة" : "Tafsila");
-      expect(html).toContain(locale === "ar" ? "شروط الاستخدام" : "terms of use");
-      expect(html).not.toContain('<a href="#');
-    },
-  );
+  it.each(["ar", "en"] as const)("frames the screen with the logo and the terms line (%s)", (locale) => {
+    const html = renderWithIntl(<AuthShell>page</AuthShell>, locale);
+    expect(html).toContain('data-testid="locale-switch"');
+    expect(html).toContain(locale === "ar" ? "تفصيلة" : "Tafsila");
+    expect(html).toContain(locale === "ar" ? "شروط الاستخدام" : "terms of use");
+    expect(html).not.toContain('<a href="#');
+  });
 
   it("links sign-in to sign-up and sign-up back to sign-in", () => {
     const signIn = renderWithIntl(<AuthSwitchLink active="signIn" />, "en");

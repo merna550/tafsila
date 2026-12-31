@@ -25,7 +25,7 @@ export function DesignRow({ row, onDelete }: Readonly<DesignRowProps>): ReactEle
   const t = useTranslations("designs.row");
   const picker = useTranslations("designPicker.category");
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border border-transparent shadow-card bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-line shadow-card bg-surface">
       <Link
         href={`/designs/${row.id}`}
         className="flex flex-col hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"

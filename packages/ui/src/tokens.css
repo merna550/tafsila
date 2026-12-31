@@ -7,26 +7,26 @@
   /* Brand: colours, fonts, type scale, radii and shadows come from docs/design-system/tokens.json. */
   /* BEGIN GENERATED */
   --color-*: initial;
-  --color-background: #fbf7f1;
+  --color-background: #f5f3ef;
   --color-surface: #ffffff;
-  --color-surface-hover: #f3ece2;
-  --color-line: #d9ccbc;
-  --color-border: #8c7d72;
-  --color-text: #2a2220;
-  --color-muted: #625650;
-  --color-primary: #0e6b65;
-  --color-primary-hover: #0a5651;
+  --color-surface-hover: #ece9e2;
+  --color-line: #e3dfd7;
+  --color-border: #8a8896;
+  --color-text: #1c1f33;
+  --color-muted: #5e5c69;
+  --color-primary: #4338ca;
+  --color-primary-hover: #312e81;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #e1f0ed;
-  --color-accent: #a84a22;
-  --color-on-accent: #ffffff;
-  --color-accent-soft: #f9e6da;
-  --color-saffron: #eba83f;
-  --color-success: #2b7547;
-  --color-warning: #8a5a00;
-  --color-danger: #b42318;
-  --color-focus: #0e6b65;
-  --color-info: #0e6b65;
+  --color-primary-soft: #eef0ff;
+  --color-accent: #e4572e;
+  --color-on-accent: #12142b;
+  --color-accent-soft: #ffede6;
+  --color-saffron: #ff8a5b;
+  --color-success: #2b6229;
+  --color-warning: #7a4a00;
+  --color-danger: #a3271b;
+  --color-focus: #4338ca;
+  --color-info: #4338ca;
   --color-success-soft: #e4f1e2;
   --color-warning-soft: #fff2d6;
   --color-danger-soft: #fde8e6;
@@ -62,6 +62,7 @@
   --color-draw-snap-align: #d97706;
   --font-sans: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --font-latin: var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+  --font-heading: "Alexandria", var(--font-plex, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   --text-*: initial;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
@@ -80,10 +81,10 @@
   --radius-md: 10px;
   --radius-lg: 16px;
   --shadow-*: initial;
-  --shadow-card: 0 1px 2px rgba(42, 34, 32, 0.06), 0 2px 8px rgba(42, 34, 32, 0.06);
-  --shadow-card-hover: 0 2px 4px rgba(42, 34, 32, 0.06), 0 8px 20px rgba(42, 34, 32, 0.1);
-  --shadow-popover: 0 4px 16px rgba(42, 34, 32, 0.12);
-  --shadow-overlay: 0 8px 32px rgba(42, 34, 32, 0.18);
+  --shadow-card: 0 1px 2px rgba(28, 31, 51, 0.04);
+  --shadow-card-hover: 0 2px 4px rgba(28, 31, 51, 0.05), 0 8px 20px rgba(28, 31, 51, 0.09);
+  --shadow-popover: 0 4px 16px rgba(28, 31, 51, 0.12);
+  --shadow-overlay: 0 8px 32px rgba(28, 31, 51, 0.18);
   /* END GENERATED */
 
   /* The projector pages: a black stage that the beamer shows as no light (issue #285). */
@@ -110,39 +111,14 @@
   --z-toast: 1400;
 }
 
-/*
- * Workshop theme (stage 1 of the indigo rebrand): applies only inside data-brand="workshop".
- * Generated from the "workshop" group of tokens.json; Tailwind utilities read these variables, so bg-primary etc. follow the scope.
- */
-/* BEGIN GENERATED WORKSHOP */
-[data-brand="workshop"] {
-  --color-background: #f5f3ef;
-  --color-surface: #ffffff;
-  --color-surface-hover: #ece9e2;
-  --color-line: #e3dfd7;
-  --color-border: #8a8896;
-  --color-text: #1c1f33;
-  --color-muted: #5e5c69;
-  --color-primary: #4338ca;
-  --color-primary-hover: #312e81;
-  --color-on-primary: #ffffff;
-  --color-primary-soft: #eef0ff;
-  --color-accent: #e4572e;
-  --color-on-accent: #12142b;
-  --color-accent-soft: #ffede6;
-  --color-saffron: #ff8a5b;
-  --color-success: #2b6229;
-  --color-warning: #7a4a00;
-  --color-danger: #a3271b;
-  --color-focus: #4338ca;
-  --color-info: #4338ca;
-  background-color: var(--color-background);
-  color: var(--color-text);
+/* Headings use the heading font everywhere; other elements ask for it with `font-heading` (app name, key numbers). */
+/* BEGIN GENERATED HEADINGS */
+@layer base {
+  :is(h1, h2, h3, h4) {
+    font-family: var(--font-heading);
+  }
 }
-[data-brand="workshop"] :is(h1, h2, h3, h4) {
-  font-family: var(--font-alexandria, "Alexandria"), var(--font-sans);
-}
-/* END GENERATED WORKSHOP */
+/* END GENERATED HEADINGS */
 
 /*
  * Pattern editor themes (#550): apply only inside data-editor-theme="dark" or "light", also on <body> for its menus and dialogs.

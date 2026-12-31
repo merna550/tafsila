@@ -1,12 +1,12 @@
 "use client";
-/** The workshop frame: indigo theme scope, dark sidebar with sections, and the account block. */
+/** The workshop frame: dark sidebar with sections, and the account block. */
 import { Avatar, AppShell, Logo } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { RequestsNavBadge } from "@/features/incoming-requests";
 import { ConnectionBanner } from "@/shared/error-display";
 import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
-import { isActive, useBrandOnBody } from "@/shared/layout";
+import { isActive } from "@/shared/layout";
 import { workshopSections } from "./nav";
 import { sectionOf, useSectionTransitionClass } from "./use-section-transition";
 
@@ -39,7 +39,7 @@ function SectionContent({
 }
 
 /**
- * Frames a workshop page: `data-brand="workshop"` switches `packages/ui` to the indigo tokens (ADR-407).
+ * Frames a workshop page.
  *
  * @param props - The page, the visitor's initial and role.
  * @returns The page inside the sidebar shell.
@@ -53,16 +53,15 @@ export function WorkshopShell({
   const t = useTranslations("workshopShell");
   const nav = useTranslations("nav");
   const common = useTranslations("common");
-  useBrandOnBody();
   return (
-    <div data-brand="workshop" data-testid="workshop-shell">
+    <div data-testid="workshop-shell">
       <AppShell
         variant="sidebar"
         banner={<ConnectionBanner />}
         header={
           <span className="flex items-center gap-2">
             <Logo className="size-9" />
-            <strong className="text-xl">{common("appName")}</strong>
+            <strong className="font-heading text-xl">{common("appName")}</strong>
           </span>
         }
         navigationLabel={nav("label")}

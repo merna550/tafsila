@@ -83,6 +83,7 @@ export function TablePagination({
       <div className="flex items-center gap-1">
         <IconButton
           label={labels.previous}
+          variant="secondary"
           disabled={range.page === 1}
           onClick={() => onPageChange(range.page - 1)}
         >
@@ -91,7 +92,7 @@ export function TablePagination({
         {Array.from({ length: range.pages }, (_, index) => index + 1).map((number) => (
           <Button
             key={number}
-            variant={number === range.page ? "secondary" : "text"}
+            variant={number === range.page ? "primary" : "secondary"}
             aria-current={number === range.page ? "page" : undefined}
             aria-label={labels.page(number)}
             className={cx("w-11 px-0")}
@@ -102,6 +103,7 @@ export function TablePagination({
         ))}
         <IconButton
           label={labels.next}
+          variant="secondary"
           disabled={range.page === range.pages}
           onClick={() => onPageChange(range.page + 1)}
         >

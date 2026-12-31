@@ -42,7 +42,7 @@ export function ReportPrintScreen({ id }: Readonly<ReportPrintScreenProps>): Rea
   const report = useReport(id);
   useAutoPrint(report.data !== undefined);
   return (
-    <div data-brand="workshop" className="min-h-screen bg-background p-4 print:bg-transparent print:p-0">
+    <div className="min-h-screen bg-background p-4 print:bg-transparent print:p-0">
       <div className="report-page mx-auto flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
           <Link href="/reports" className="text-base font-semibold text-primary">
