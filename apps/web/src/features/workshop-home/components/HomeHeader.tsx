@@ -38,15 +38,15 @@ export function HomeHeader({ now }: Readonly<HomeHeaderProps>): ReactElement {
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted" data-testid="home-date" suppressHydrationWarning>
-          {formatToday(now, locale)}
-        </p>
         <h1 className="text-2xl font-bold text-text" suppressHydrationWarning>
           {t(`greeting.${greetingFor(now.getHours())}`)}
         </h1>
+        <p className="text-sm text-muted" data-testid="home-date" suppressHydrationWarning>
+          {formatToday(now, locale)}
+        </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <form role="search" onSubmit={search} className="relative sm:w-72">
+        <form role="search" onSubmit={search} className="relative sm:w-96">
           <SearchIcon className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-muted" />
           <Input
             type="search"
@@ -54,7 +54,7 @@ export function HomeHeader({ now }: Readonly<HomeHeaderProps>): ReactElement {
             placeholder={t("search")}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="ps-10"
+            className="border-line ps-10"
           />
         </form>
         <NewOrderAction />

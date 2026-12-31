@@ -17,9 +17,9 @@ export function RequestsNavBadge(): ReactElement | null {
     <span
       data-testid="requests-badge"
       aria-label={t("badgeLabel", { count })}
-      className="ms-2 rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-primary"
+      className="ms-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent"
     >
-      {count}
+      {t("badgeShort", { count })}
     </span>
   );
 }
