@@ -2167,13 +2167,11 @@
       "title": "تسجيل دفعة",
       "close": "إغلاق",
       "amount": "المبلغ المستلم (ج.م)",
-      "hint": "المتبقي: {balance}",
       "invalid": "اكتبي مبلغاً أكبر من صفر ولا يزيد عن {balance}",
       "cancel": "إلغاء",
       "confirm": "تسجيل",
       "method": "طريقة الدفع",
       "paidOn": "تاريخ الاستلام",
-      "paidOnHint": "اتركيه فارغاً ليكون اليوم",
       "methods": {
         "cash": "نقداً",
         "instapay": "إنستاباي",
@@ -2190,10 +2188,13 @@
         "other": "مبلغ آخر"
       },
       "receivedBy": "استلمتها",
-      "receivedByHint": "اتركيه فارغًا لاسمكِ",
       "receipt": "إرسال إيصال للعميلة على واتساب",
       "afterSaving": "بعد التسجيل",
-      "paidInFull": "الطلب مدفوع بالكامل"
+      "paidInFull": "الطلب مدفوع بالكامل",
+      "subtitle": "المتبقي {balance}",
+      "confirmAmount": "تسجيل {amount}",
+      "today": "اليوم",
+      "receivedByPlaceholder": "اسمك"
     },
     "delete": {
       "title": "حذف هذا الطلب؟",
@@ -2616,7 +2617,7 @@
       "pickOrder": "اختاري الطلب",
       "title": {
         "purchase": "تسجيل شراء",
-        "use": "استخدام في طلب",
+        "use": "استخدام من المخزن",
         "adjust": "تعديل الكمية"
       },
       "quantity": {
@@ -2650,7 +2651,9 @@
         "purchase": "تسجيل الشراء",
         "use": "خصم من المخزن",
         "adjust": "تعديل"
-      }
+      },
+      "useSubtitle": "خصم قماش لهذا الطلب",
+      "quantityExample": "مثال: 2.5"
     },
     "add": {
       "title": "إضافة صنف",
@@ -3012,7 +3015,7 @@
     "open": "التسعير",
     "title": "التسعير",
     "breadcrumb": "المسار",
-    "heading": "تسعير · {title}",
+    "heading": "تسعير القطعة",
     "fromCost": "سعّريها من التكلفة ←",
     "invalidAmount": "–",
     "quantityOf": "كمية {kind} بوحدة {unit}",
@@ -3038,11 +3041,18 @@
     "cost": {
       "title": "التكلفة الحقيقية",
       "fabricLink": "الأمتار جاية من حاسبة القماش ←",
-      "overheadOf": "{percent}٪ من السطور اللي فوق",
       "total": "إجمالي التكلفة",
       "addLine": "+ ضيفي سطر تكلفة",
       "settingsNote": "أجر الساعة ومصاريف الورشة بتتحسب من إعداداتك مرة واحدة، وتتطبّق على كل قطعة.",
-      "settingsLink": "افتحي الإعدادات"
+      "settingsLink": "افتحي الإعدادات",
+      "columns": {
+        "kind": "البند",
+        "note": "الوصف",
+        "quantity": "الكمية",
+        "unit": "سعر الوحدة",
+        "total": "الإجمالي"
+      },
+      "overhead": "مصاريف الورشة ({percent}٪): {amount}"
     },
     "margin": {
       "title": "هامش الربح",
