@@ -6,6 +6,7 @@ import { ClientDesignsSection } from "./ClientDesignsSection";
 import { ClientProfileHeader } from "./profile/ClientProfileHeader";
 
 vi.mock("@/shared/i18n", () => ({
+  DIRECTION: { ar: "rtl", en: "ltr" },
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
 
