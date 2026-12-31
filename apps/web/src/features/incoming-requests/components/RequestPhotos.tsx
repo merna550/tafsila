@@ -30,7 +30,7 @@ export function RequestPhotos({ request }: Readonly<RequestPhotosProps>): ReactE
             data-testid="request-photo"
           />
         ) : (
-          <span aria-hidden="true" className="text-3xl font-bold text-primary">
+          <span aria-hidden="true" className="text-2xl font-bold text-primary">
             {[...request.name][0]}
           </span>
         )}

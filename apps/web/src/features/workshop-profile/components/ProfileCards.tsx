@@ -20,7 +20,9 @@ export function ViewCard({
 }: Readonly<{ title: string; onEdit?: () => void; className?: string; children: ReactNode }>): ReactElement {
   const t = useTranslations("workshopProfile");
   return (
-    <section className={`flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-sm ${className ?? ""}`}>
+    <section
+      className={`flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 shadow-card ${className ?? ""}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold">{title}</h3>
         {onEdit ? (
@@ -78,7 +80,7 @@ export function RequestLinkView({
   };
   return (
     <section
-      className={`flex flex-col gap-3 rounded-xl border border-dashed p-5 ${on ? "border-saffron bg-accent-soft/40" : "border-line bg-surface"}`}
+      className={`flex flex-col gap-3 rounded-lg border border-dashed p-5 ${on ? "border-saffron bg-accent-soft/40" : "border-line bg-surface"}`}
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold">{t("title")}</h3>

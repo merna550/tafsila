@@ -21,6 +21,7 @@ describe("Card", () => {
     expect(html).toContain("<h3");
     expect(html).toContain("المحتوى");
     expect(html).toContain("تذييل");
+    expect(html).toContain("border-line");
     expect(html).toContain("shadow-card");
     expect(html).not.toContain("border-border");
     expect(html).not.toContain("hover:-translate-y-0.5");

@@ -2,15 +2,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { DERIVED, resolve } from "./gen-tokens.mjs";
+import { resolve } from "./gen-tokens.mjs";
 
 const json = JSON.parse(
   readFileSync(join(new URL("..", import.meta.url).pathname, "docs/design-system/tokens.json"), "utf8"),
 );
 const NEUTRALS = ["surface", "surface-raised", "surface-sunken"];
 
+/** The app's theme. The chalk coral accent is a fill colour: it is 3.7:1 on white, so never text. */
+const APP_THEME = {
+  tokens: json.color.tokens,
+  derived: { "primary-hover": json.color.primaryHover },
+  textBan: ["accent"],
+};
+
 /** The theme the helpers below read from; set per describe block. */
-let theme = { tokens: json.color.tokens, derived: DERIVED, textBan: [] };
+let theme = APP_THEME;
 
 /**
  * Looks up a colour by token name (or a derived one) as r, g, b.
@@ -74,7 +81,7 @@ const NON_TEXT_PAIRS = [
   ["focus-ring", "surface-raised"],
 ];
 
-/** Order stage pills (ink on soft) and the late-payment pill: semantic, shared by every theme. */
+/** Order stage pills (ink on soft) and the late-payment pill: semantic. */
 const STATUS_PAIRS = [
   ...["waiting", "measuring", "sewing", "fitting", "ready", "delivered"].map((stage) => [
     `order-${stage}-ink`,
@@ -103,20 +110,7 @@ const DRAWN = [
   "primary",
 ];
 
-const THEMES = [
-  ["base theme", { tokens: json.color.tokens, derived: DERIVED, textBan: [] }],
-  [
-    "workshop theme (indigo)",
-    // the workshop theme overrides brand roles and inherits the shared status tokens
-    {
-      tokens: [...json.workshop.color.tokens, ...json.color.tokens], // first match wins
-      derived: { "primary-hover": json.workshop.primaryHover },
-      // the indigo brand's chalk coral is a fill colour: it is 3.7:1 on white, so never text
-      textBan: ["accent"],
-    },
-  ],
-  ...EDITOR_THEMES,
-];
+const THEMES = [["app theme (indigo)", APP_THEME], ...EDITOR_THEMES];
 
 describe.each(EDITOR_THEMES)("drawing colour contrast: %s", (_name, scope) => {
   beforeAll(() => {
@@ -125,10 +119,6 @@ describe.each(EDITOR_THEMES)("drawing colour contrast: %s", (_name, scope) => {
 
   it.each(DRAWN)("%s on the sheet is at least 3:1", (name) => {
     expect(ratio(name, "draw-canvas")).toBeGreaterThanOrEqual(3);
-  });
-
-  it("secondary button text on its fill is at least 4.5:1", () => {
-    expect(ratio("primary-hover", "primary-soft")).toBeGreaterThanOrEqual(4.5);
   });
 });
 

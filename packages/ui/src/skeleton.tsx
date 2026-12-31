@@ -30,7 +30,10 @@ export function Skeleton({ variant = "line", rows = 4, className }: Readonly<Ske
   if (variant === "profile") return <SkeletonProfile className={className} />;
   if (variant === "table") {
     return (
-      <div aria-hidden="true" className={cx("overflow-hidden rounded-lg bg-surface shadow-card", className)}>
+      <div
+        aria-hidden="true"
+        className={cx("overflow-hidden rounded-lg border border-line bg-surface shadow-card", className)}
+      >
         <div className="h-10 border-b border-line bg-background" />
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="flex h-16 items-center gap-3 border-b border-line px-4 last:border-b-0">

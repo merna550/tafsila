@@ -114,7 +114,7 @@ export function ApprovalTimeline({ rows, now }: Readonly<ApprovalTimelineProps>)
       {rows.length === 0 ? (
         <p className="text-muted">{t("empty")}</p>
       ) : (
-        <ol className="m-0 flex list-none flex-col divide-y divide-border p-0">
+        <ol className="m-0 flex list-none flex-col divide-y divide-line p-0">
           {rows.map((row) => (
             <li key={row.key} className="flex items-start gap-3 py-3">
               <Dot kind={row.kind} />

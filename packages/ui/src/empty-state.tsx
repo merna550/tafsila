@@ -38,7 +38,7 @@ export function EmptyState({
           {icon}
         </div>
       ) : null}
-      <h2 className="text-lg font-semibold text-text">{title}</h2>
+      <h2 className="text-lg font-bold text-text">{title}</h2>
       {description ? <p className="max-w-prose text-base text-muted">{description}</p> : null}
       {action}
     </div>

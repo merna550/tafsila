@@ -25,7 +25,7 @@ export function ContinueBar({ remaining, busy, onContinue }: Readonly<ContinueBa
   const another = useTranslations("confirmDesign");
   const ready = remaining === 0;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <p role="status" className={`m-0 font-semibold ${ready ? "text-success" : "text-danger"}`}>
         {ready ? t("allDone") : t("left", { count: remaining })}
       </p>

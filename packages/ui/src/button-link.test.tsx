@@ -16,7 +16,7 @@ describe("ButtonLink", () => {
         x
       </ButtonLink>,
     );
-    expect(html).toContain("bg-primary-soft");
+    expect(html).toContain("border-line bg-surface text-text");
   });
 
   it("styles a child link with asChild instead of nesting anchors", () => {
