@@ -70,13 +70,15 @@ test.describe("clients", () => {
     await page.getByRole("link", { name: new RegExp(NAME) }).click();
 
     // Edit the name.
-    await page.getByRole("button", { name: t.clients.profile.edit }).click();
+    await page.getByRole("button", { name: t.clients.profile.more }).click();
+    await page.getByRole("menuitem", { name: t.clients.profile.edit }).click();
     await page.getByLabel(t.clients.form.name, { exact: true }).fill("سلمى أحمد");
     await page.getByRole("button", { name: t.clients.form.save }).click();
     await expect(page.getByRole("heading", { level: 1, name: "سلمى أحمد" })).toBeVisible();
 
     // Delete with confirmation; the list is empty again.
-    await page.getByRole("button", { name: t.clients.profile.delete }).click();
+    await page.getByRole("button", { name: t.clients.profile.more }).click();
+    await page.getByRole("menuitem", { name: t.clients.profile.delete }).click();
     await page.getByRole("button", { name: t.clients.delete.confirm }).click();
     await expect(page).toHaveURL(/\/clients$/);
     await expect(page.getByText(t.clients.delete.done, { exact: true })).toBeVisible();
