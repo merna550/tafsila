@@ -40,7 +40,7 @@ export function AnalysisPanel({
   const done = phase === "done";
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-5 shadow-card">
+      <div className="flex flex-col gap-3.5 rounded-lg border border-line bg-surface p-5 shadow-card">
         <h2 className="m-0 text-xl font-semibold">{done ? t("done") : t("heading")}</h2>
         {failed ? (
           <div

@@ -86,7 +86,7 @@ interface OverridesCardProps {
 function OverridesCard({ spec, paths, onOverride }: Readonly<OverridesCardProps>): ReactElement {
   const t = useTranslations("designPicker.overrides");
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-transparent shadow-card bg-surface p-4">
+    <section className="flex flex-col gap-4 rounded-lg border border-line shadow-card bg-surface p-4">
       <div className="flex flex-col gap-1">
         <h3 className="text-xl font-semibold">
           {t("title")} <span className="text-base font-normal text-muted">{t("optional")}</span>
@@ -118,7 +118,7 @@ export function SectionPanel({ title, onOverride, ...rest }: Readonly<SectionPan
   );
   return (
     <>
-      <section className="flex flex-col gap-6 rounded-lg border border-transparent shadow-card bg-surface p-4">
+      <section className="flex flex-col gap-6 rounded-lg border border-line shadow-card bg-surface p-4">
         <h2 className="text-xl font-semibold">{title}</h2>
         <ChoiceFields {...rest} />
       </section>

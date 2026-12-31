@@ -32,7 +32,7 @@ export function ClientDesignsSection({
         {t("title")}
       </h2>
       {designs.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-lg bg-surface p-4 shadow-card">
+        <div className="flex flex-col items-start gap-3 rounded-lg border border-line bg-surface p-4 shadow-card">
           <p className="text-base text-muted">{t("empty")}</p>
           <NewPatternLink clientId={clientId} variant="secondary" />
         </div>
@@ -43,7 +43,7 @@ export function ClientDesignsSection({
               <li key={design.id}>
                 <Link
                   href={`/designs/${design.id}`}
-                  className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-surface p-4 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 shadow-card hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <strong className="min-w-0 truncate text-base font-semibold text-text">
                     {design.title}

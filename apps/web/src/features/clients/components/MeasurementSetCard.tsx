@@ -39,7 +39,7 @@ interface CardShapeProps {
  */
 function SetRow({ href, set, description, slot }: Readonly<CardShapeProps>): ReactElement {
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-lg bg-surface shadow-card">
+    <li className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface shadow-card">
       <Link
         href={href}
         className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-lg p-4 hover:bg-surface-hover"
@@ -77,7 +77,7 @@ export function MeasurementSetCard({
     action === undefined ? null : <MeasurementSetProvider set={set}>{action}</MeasurementSetProvider>;
   if (!values) return <SetRow href={href} set={set} description={description} slot={slot} />;
   return (
-    <li className="flex flex-col gap-4 rounded-lg bg-surface p-5 shadow-card">
+    <li className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-lg font-semibold text-text">

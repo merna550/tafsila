@@ -46,7 +46,7 @@ export function StartModeTabs(props: Readonly<StartModeTabsProps>): ReactElement
   const errors = useTranslations("measurements.errors");
   const labelKey = form.formState.errors.label?.message;
   return (
-    <section className="flex flex-col gap-5 rounded-lg bg-surface p-4 shadow-card sm:p-5">
+    <section className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="set-label" className="text-sm font-semibold text-text">
           {t("setLabel.label")}

@@ -9,13 +9,10 @@ const TOKENS_JSON = "docs/design-system/tokens.json";
 const TOKENS_CSS = "packages/ui/src/tokens.css";
 export const BEGIN = "/* BEGIN GENERATED */";
 export const END = "/* END GENERATED */";
-export const WORKSHOP_BEGIN = "/* BEGIN GENERATED WORKSHOP */";
-export const WORKSHOP_END = "/* END GENERATED WORKSHOP */";
+export const HEADINGS_BEGIN = "/* BEGIN GENERATED HEADINGS */";
+export const HEADINGS_END = "/* END GENERATED HEADINGS */";
 export const EDITOR_BEGIN = "/* BEGIN GENERATED EDITOR */";
 export const EDITOR_END = "/* END GENERATED EDITOR */";
-
-/** Hover shade of primary: not in tokens.json, so it lives here and the contrast test covers it. */
-export const DERIVED = { "primary-hover": "#0A5651" };
 
 /** CSS colour role -> approved token name (the issue's mapping table). */
 export const COLOR_ROLES = {
@@ -85,8 +82,8 @@ export function resolve(list, name) {
  */
 function colorLines(json) {
   const list = json.color.tokens;
-  const lines = ["--color-*: initial;", ...brandColorLines(list, DERIVED["primary-hover"])];
-  // order stage, late-payment and soft status fills mean the same in every theme, so they are not themed
+  const lines = ["--color-*: initial;", ...brandColorLines(list, json.color.primaryHover)];
+  // order stage, late-payment and soft status fills are named after their token
   for (const { name } of list.filter((entry) =>
     /^(order|late|success-soft|warning-soft|danger-soft)/.test(entry.name),
   )) {
@@ -135,7 +132,12 @@ function shapeLines(json) {
   const fallback = family.replace(/^"IBM Plex Sans Arabic",\s*/, "");
   // --font-plex is optional: the web app declares the family by name in fonts.css, so the fallback applies.
   const stack = `var(--font-plex, "IBM Plex Sans Arabic"), ${fallback}`;
-  const lines = [`--font-sans: ${stack};`, `--font-latin: ${stack};`, "--text-*: initial;"];
+  const lines = [
+    `--font-sans: ${stack};`,
+    `--font-latin: ${stack};`,
+    `--font-heading: "${json.type.families.heading}", ${stack};`,
+    "--text-*: initial;",
+  ];
   const styles = json.type.groups.flatMap((group) => group.styles);
   for (const [style, size] of Object.entries(TEXT_SIZES)) {
     const found = styles.find((entry) => entry.name === style);
@@ -165,37 +167,26 @@ export function buildBlock(json) {
 }
 
 /**
- * Builds the scoped workshop theme block (markers included) from tokens.json.
+ * Builds the rule that sets the heading font (markers included).
  *
- * The scope overrides only the brand roles, so everything outside `data-brand="workshop"`
- * keeps the base theme. It also paints the scope itself, because a variable change alone
- * would leave the page background and text colour of the surrounding body.
+ * It sits in the base layer, so a font utility on one heading still wins.
  *
- * @param {object} json - Parsed tokens.json.
  * @returns {string} The block, at the top level of the stylesheet.
  */
-export function buildWorkshopBlock(json) {
-  const { selector, color, primaryHover, fontHeading } = json.workshop;
-  const body = brandColorLines(color.tokens, primaryHover).map((line) => `  ${line}`);
-  const heading = `var(--font-alexandria, "${fontHeading}"), var(--font-sans)`;
+export function buildHeadingsBlock() {
   return [
-    WORKSHOP_BEGIN,
-    `${selector} {`,
-    ...body,
-    "  background-color: var(--color-background);",
-    "  color: var(--color-text);",
+    HEADINGS_BEGIN,
+    "@layer base {",
+    "  :is(h1, h2, h3, h4) {",
+    "    font-family: var(--font-heading);",
+    "  }",
     "}",
-    `${selector} :is(h1, h2, h3, h4) {`,
-    `  font-family: ${heading};`,
-    "}",
-    WORKSHOP_END,
+    HEADINGS_END,
   ].join("\n");
 }
 
 /**
  * Builds the dark and light theme blocks of the pattern editor (markers included), issue #550.
- *
- * Comes after the workshop block, so it wins on an element that carries both attributes.
  *
  * @param {object} json - Parsed tokens.json.
  * @returns {string} The blocks, at the top level of the stylesheet.
@@ -234,7 +225,7 @@ function replaceBetween(css, begin, end, block) {
 }
 
 /**
- * Replaces the generated blocks (base, workshop and editor themes) inside a tokens.css text.
+ * Replaces the generated blocks (base theme, heading font and editor themes) inside a tokens.css text.
  *
  * @param {string} css - Current tokens.css.
  * @param {object} json - Parsed tokens.json.
@@ -242,8 +233,8 @@ function replaceBetween(css, begin, end, block) {
  */
 export function applyBlock(css, json) {
   const base = replaceBetween(css, BEGIN, END, buildBlock(json));
-  const workshop = replaceBetween(base, WORKSHOP_BEGIN, WORKSHOP_END, buildWorkshopBlock(json));
-  return replaceBetween(workshop, EDITOR_BEGIN, EDITOR_END, buildEditorBlock(json));
+  const headings = replaceBetween(base, HEADINGS_BEGIN, HEADINGS_END, buildHeadingsBlock());
+  return replaceBetween(headings, EDITOR_BEGIN, EDITOR_END, buildEditorBlock(json));
 }
 
 /**

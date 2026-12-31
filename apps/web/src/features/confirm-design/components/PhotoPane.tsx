@@ -61,7 +61,7 @@ export function PhotoPane({ designId }: Readonly<PhotoPaneProps>): ReactElement 
   return (
     <aside
       data-testid="photo-pane"
-      className="flex flex-col gap-3 rounded-xl border border-line bg-primary-soft p-4"
+      className="flex flex-col gap-3 rounded-lg border border-line bg-primary-soft p-4"
     >
       <p className="m-0 text-sm font-semibold text-muted">{t("caption")}</p>
       <PhotoImage photo={front} className="mx-auto max-h-80 w-full rounded-lg lg:max-h-screen" />

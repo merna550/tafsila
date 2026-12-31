@@ -68,7 +68,7 @@ export function StatTile({
       {...rest}
     >
       <dt className="text-base text-muted">{label}</dt>
-      <dd className="m-0 text-2xl font-semibold text-text">
+      <dd className="m-0 font-heading text-2xl font-bold text-text">
         {countUp === undefined ? value : <CountedValue target={countUp} format={format} />}
       </dd>
       {hint ? <dd className="m-0 text-sm text-muted">{hint}</dd> : null}

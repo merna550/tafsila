@@ -1,6 +1,6 @@
 "use client";
 /** The banner above an old version: view only, with "Back to the newest" and "Restore this version". */
-import { Button } from "@tafsila/ui";
+import { Button, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -30,20 +30,18 @@ export function ReadOnlyVersionBanner({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-4"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4"
       data-testid="read-only-banner"
     >
       <p className="text-base text-text">
         <strong>{t("lead")}</strong> {t("rest")}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link
-          href={backHref}
-          className="inline-flex min-h-11 items-center rounded-md px-4 font-semibold bg-primary-soft text-primary-hover hover:bg-surface-hover"
-          data-testid="back-to-newest"
-        >
-          {t("back")}
-        </Link>
+        <ButtonLink asChild variant="secondary">
+          <Link href={backHref} data-testid="back-to-newest">
+            {t("back")}
+          </Link>
+        </ButtonLink>
         {canRestore ? (
           <Button onClick={onRestore} data-testid="restore-this">
             {t("restore")}

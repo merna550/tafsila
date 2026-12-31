@@ -27,7 +27,7 @@ export function VerifyPhone({ next }: Readonly<VerifyPhoneProps>): ReactElement 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
       <StepHeader backHref={next} onBack={state.skip} />
-      <section className="flex flex-col gap-5.5 rounded-xl bg-surface px-6 py-8 shadow-card">
+      <section className="flex flex-col gap-5.5 rounded-lg border border-line bg-surface px-6 py-8 shadow-card">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold leading-9">{t("title")}</h1>
           <p className="text-lg leading-7 text-muted">{t("intro")}</p>

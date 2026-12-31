@@ -47,7 +47,7 @@ function Tile({
   return (
     <li
       data-testid="portfolio-item"
-      className={`relative overflow-hidden rounded-xl ${TILE_FILLS[index % TILE_FILLS.length]} ${index === 0 ? "col-span-2 row-span-2 min-h-72" : "h-36 sm:h-44"}`}
+      className={`relative overflow-hidden rounded-lg ${TILE_FILLS[index % TILE_FILLS.length]} ${index === 0 ? "col-span-2 row-span-2 min-h-72" : "h-36 sm:h-44"}`}
     >
       <img
         src={item.url}
@@ -76,7 +76,7 @@ export function PortfolioCard({ items, onAdd, onRemove, busy }: Readonly<Portfol
   const shown = items.slice(0, SHOWN);
   const full = items.length >= MAX_PORTFOLIO_ITEMS;
   return (
-    <section className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold">{t("title")}</h3>
         <Button type="button" variant="secondary" onClick={onAdd} disabled={full}>
