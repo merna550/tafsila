@@ -26,7 +26,6 @@ import { useSwitchLanguage } from "./hooks/use-switch-language";
  */
 function SettingsContent({ profile }: Readonly<{ profile: Profile }>): ReactElement {
   const locale = useLocale() as AppLocale;
-  const tSession = useTranslations("settings.session");
   const [deleting, setDeleting] = useState(false);
   const { form, onSubmit, pending, changed } = useProfileForm(profile);
   const phone = usePhone();
@@ -37,10 +36,7 @@ function SettingsContent({ profile }: Readonly<{ profile: Profile }>): ReactElem
       <AccountCard form={form} onSubmit={onSubmit} pending={pending} changed={changed} phone={phone.data} />
       <DisplayCard current={language.current} onSelect={language.switchTo} />
       <WorkshopCard />
-      <DeleteAccountCard
-        onOpen={() => setDeleting(true)}
-        signOut={<SignOut label={tSession("signOutButton")} />}
-      />
+      <DeleteAccountCard onOpen={() => setDeleting(true)} signOut={<SignOut />} />
       <DeleteAccountDialog
         open={deleting}
         onOpenChange={setDeleting}

@@ -644,8 +644,7 @@
       "title": "الحساب",
       "subtitle": "الخروج والحذف",
       "signOut": "تسجيل الخروج",
-      "signOutHint": "من هذا الجهاز",
-      "signOutButton": "خروج"
+      "signOutHint": "من هذا الجهاز"
     },
     "loadingLabel": "جارٍ تحميل الإعدادات",
     "workshop": {
