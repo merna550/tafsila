@@ -36,7 +36,7 @@ export function ClientProfileHeader({
   const t = useTranslations("clients.profile");
   const locale = useLocale() as AppLocale;
   return (
-    <header className="flex flex-col gap-5 rounded-lg border border-transparent bg-surface p-5 shadow-card sm:p-6">
+    <header className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <span
