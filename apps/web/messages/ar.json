@@ -2862,13 +2862,6 @@
         "measuring": "القياس",
         "fitting": "البروفة",
         "delivery": "تسليم"
-      },
-      "caption": "مواعيد اليوم",
-      "columns": {
-        "time": "الوقت",
-        "client": "العميلة",
-        "piece": "القطعة",
-        "kind": "الزيارة"
       }
     },
     "chart": {
@@ -3055,6 +3048,7 @@
     "banner": "{count, plural, one {# طلب وارد من رابطك} two {طلبان واردان من رابطك} few {# طلبات واردة من رابطك} other {# طلبًا وارد من رابطك}}",
     "review": "مراجعة الطلبات",
     "badgeLabel": "{count} طلبات جديدة",
+    "badgeShort": "{count} جديدة",
     "close": "إغلاق",
     "loading": "جار تحميل الطلبات",
     "empty": {
