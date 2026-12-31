@@ -125,3 +125,28 @@ export function stageDates(
   if (deliveredAt !== null) dates.delivered ??= deliveredAt;
   return dates;
 }
+
+/** Milliseconds in a day. */
+const DAY_MS = 86_400_000;
+
+/**
+ * A `YYYY-MM-DD` date as a UTC timestamp.
+ *
+ * @param text - Date text.
+ * @returns Milliseconds since the epoch at UTC midnight.
+ */
+function utcOf(text: string): number {
+  const [year, month, day] = text.split("-").map(Number);
+  return Date.UTC(year ?? EPOCH_YEAR, (month ?? 1) - 1, day ?? 1);
+}
+
+/**
+ * Whole days from today to a due date (negative when it has passed).
+ *
+ * @param dueDate - Due date `YYYY-MM-DD`.
+ * @param today - Today `YYYY-MM-DD`.
+ * @returns The difference in days.
+ */
+export function daysUntil(dueDate: string, today: string): number {
+  return Math.round((utcOf(dueDate) - utcOf(today)) / DAY_MS);
+}

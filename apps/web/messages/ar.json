@@ -2027,7 +2027,11 @@
       "late": "متأخر · متبقٍّ {amount}",
       "balance": "متبقٍّ {amount}",
       "paid": "مدفوع",
-      "number": "#{number}"
+      "number": "#{number}",
+      "today": "اليوم",
+      "remaining": "متبقي",
+      "total": "الإجمالي",
+      "lateShort": "متأخر"
     },
     "detail": {
       "breadcrumb": "المسار",
@@ -2044,32 +2048,26 @@
       "notes": "ملاحظات",
       "fitting": "موعد البروفة",
       "phone": "الهاتف",
-      "number": "رقم الطلب"
+      "number": "رقم الطلب",
+      "subtitle": "{client} · التسليم {date}",
+      "subtitleNoDue": "{client}",
+      "more": "المزيد من الإجراءات"
     },
     "account": {
       "title": "الحساب",
       "price": "السعر المتفق عليه",
       "paid": "المدفوع",
       "balance": "المتبقّي",
-      "progress": "نسبة المدفوع من السعر",
       "record": "تسجيل دفعة",
       "history": {
         "title": "الدفعات",
         "caption": "دفعات هذا الطلب",
         "empty": "لا توجد دفعات بعد.",
         "loading": "جارٍ تحميل الدفعات",
-        "receivedBy": "استلمتها {name}",
         "voided": "ملغاة",
         "voidReason": "السبب: {reason}",
         "void": "إلغاء",
-        "voidFor": "إلغاء الدفعة بقيمة {amount}",
-        "columns": {
-          "date": "التاريخ",
-          "method": "الطريقة",
-          "amount": "المبلغ",
-          "receivedBy": "استلمتها",
-          "action": "إجراء"
-        }
+        "voidFor": "إلغاء الدفعة بقيمة {amount}"
       }
     },
     "form": {
@@ -2135,11 +2133,12 @@
       "overrideChartValue": "في الجدول: {value} {unit}"
     },
     "stageDialog": {
-      "title": "نقل إلى مرحلة أخرى",
-      "label": "المرحلة",
+      "title": "نقل الطلب",
       "close": "إغلاق",
       "cancel": "إلغاء",
-      "confirm": "نقل"
+      "confirm": "نقل إلى {stage}",
+      "currentTag": "المرحلة الحالية",
+      "nextTag": "التالية"
     },
     "paymentDialog": {
       "title": "تسجيل دفعة",
@@ -2187,9 +2186,8 @@
       "voided": "أُلغيت الدفعة"
     },
     "views": {
-      "label": "طريقة العرض",
-      "board": "لوحة",
-      "list": "قائمة"
+      "showList": "عرض القائمة",
+      "showBoard": "عرض اللوحة"
     },
     "list": {
       "search": "ابحثي برقم الطلب أو اسم العميلة أو القطعة",
@@ -2200,7 +2198,14 @@
       "stage": "المرحلة",
       "due": "التسليم",
       "remaining": "المتبقي",
-      "none": "لا طلبات تطابق بحثك"
+      "none": "لا طلبات تطابق بحثك",
+      "dueToday": "اليوم",
+      "dueIn": "{n, plural, one {بعد يوم} two {بعد يومين} few {بعد # أيام} many {بعد # يومًا} other {بعد # يوم}}",
+      "dueLate": "{n, plural, one {متأخر يوم} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}",
+      "ofTotal": "من {amount}",
+      "allStages": "كل المراحل ({count})",
+      "stageFilter": "تصفية بالمرحلة",
+      "showing": "عرض {count} من {total} طلبًا"
     },
     "stageTrack": {
       "label": "مراحل الطلب",
@@ -2232,7 +2237,8 @@
       "title": "العميلة",
       "measurements": "مقاساتها المستخدمة",
       "measurementsOn": "مقاساتها المستخدمة ({date})",
-      "noPhone": "لا يوجد رقم هاتف"
+      "noPhone": "لا يوجد رقم هاتف",
+      "profile": "ملفها"
     },
     "garments": {
       "dress": "فستان",
@@ -2263,6 +2269,9 @@
       "close": "إغلاق",
       "cancel": "إبقاء الدفعة",
       "confirm": "إلغاء الدفعة"
+    },
+    "board": {
+      "empty": "لا طلبات"
     }
   },
   "whatsapp": {
@@ -2858,13 +2867,6 @@
         "measuring": "القياس",
         "fitting": "البروفة",
         "delivery": "تسليم"
-      },
-      "caption": "مواعيد اليوم",
-      "columns": {
-        "time": "الوقت",
-        "client": "العميلة",
-        "piece": "القطعة",
-        "kind": "الزيارة"
       }
     },
     "chart": {
@@ -3051,6 +3053,7 @@
     "banner": "{count, plural, one {# طلب وارد من رابطك} two {طلبان واردان من رابطك} few {# طلبات واردة من رابطك} other {# طلبًا وارد من رابطك}}",
     "review": "مراجعة الطلبات",
     "badgeLabel": "{count} طلبات جديدة",
+    "badgeShort": "{count} جديدة",
     "close": "إغلاق",
     "loading": "جار تحميل الطلبات",
     "empty": {
