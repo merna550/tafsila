@@ -2157,13 +2157,11 @@
       "title": "Record a payment",
       "close": "Close",
       "amount": "Amount received (EGP)",
-      "hint": "Remaining: {balance}",
       "invalid": "Enter an amount above zero, up to {balance}",
       "cancel": "Cancel",
       "confirm": "Record",
       "method": "Method",
       "paidOn": "Date received",
-      "paidOnHint": "Leave empty for today",
       "methods": {
         "cash": "Cash",
         "instapay": "InstaPay",
@@ -2180,10 +2178,13 @@
         "other": "Other amount"
       },
       "receivedBy": "Received by",
-      "receivedByHint": "Leave empty for your name",
       "receipt": "Send the client a receipt on WhatsApp",
       "afterSaving": "After saving",
-      "paidInFull": "The order will be fully paid"
+      "paidInFull": "The order will be fully paid",
+      "subtitle": "{balance} remaining",
+      "confirmAmount": "Record {amount}",
+      "today": "Today",
+      "receivedByPlaceholder": "Your name"
     },
     "delete": {
       "title": "Delete this order?",
@@ -2596,7 +2597,7 @@
       "pickOrder": "Choose an order",
       "title": {
         "purchase": "Log a purchase",
-        "use": "Use on an order",
+        "use": "Use from stock",
         "adjust": "Adjust the count"
       },
       "quantity": {
@@ -2630,7 +2631,9 @@
         "purchase": "Log purchase",
         "use": "Take from stock",
         "adjust": "Adjust"
-      }
+      },
+      "useSubtitle": "Take fabric off stock for this order",
+      "quantityExample": "Example: 2.5"
     },
     "add": {
       "title": "Add an item",
@@ -2979,7 +2982,7 @@
     "open": "Pricing",
     "title": "Pricing",
     "breadcrumb": "Path",
-    "heading": "Pricing · {title}",
+    "heading": "Price the piece",
     "fromCost": "Price it from cost →",
     "invalidAmount": "–",
     "quantityOf": "Quantity of {kind}, in {unit}",
@@ -3005,11 +3008,18 @@
     "cost": {
       "title": "Real cost",
       "fabricLink": "Metres come from the fabric calculator ←",
-      "overheadOf": "{percent}% of the lines above",
       "total": "Total cost",
       "addLine": "+ Add a cost line",
       "settingsNote": "Hourly rate and workshop costs come from your settings once and apply to every piece.",
-      "settingsLink": "Open settings"
+      "settingsLink": "Open settings",
+      "columns": {
+        "kind": "Item",
+        "note": "Description",
+        "quantity": "Quantity",
+        "unit": "Unit price",
+        "total": "Total"
+      },
+      "overhead": "Workshop costs ({percent}%): {amount}"
     },
     "margin": {
       "title": "Profit margin",

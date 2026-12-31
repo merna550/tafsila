@@ -73,12 +73,23 @@ describe("CostLinesCard", () => {
 describe("MarginCard and MarginSlider", () => {
   it("shows suggested price, profit and the rounded button", () => {
     const html = renderWithIntl(
-      <MarginCard margin={80} price={PRICE} rounded={false} onMargin={NOOP} onRounded={NOOP} />,
+      <MarginCard
+        margin={80}
+        price={PRICE}
+        rounded={false}
+        busy={false}
+        onMargin={NOOP}
+        onRounded={NOOP}
+        onSetPrice={NOOP}
+        onTemplate={NOOP}
+      />,
       "en",
     );
     expect(html).toContain("EGP 10,134");
     expect(html).toContain("You make EGP 4,504");
     expect(html).toContain("Round to EGP 10,150");
+    expect(html).toContain("Set the price on the order");
+    expect(html).toContain("Save as template");
   });
 
   it("steps by 5 from 0 to 200 and rests at the end for a larger margin", () => {

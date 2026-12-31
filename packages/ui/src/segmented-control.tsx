@@ -26,6 +26,8 @@ export interface SegmentedControlProps<Value extends string> {
   readonly label: string;
   /** Extra classes for the group. */
   readonly className?: string;
+  /** Spreads the choices over the full width of the group, each taking an equal share. */
+  readonly fill?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ export function SegmentedControl<Value extends string>({
   onChange,
   label,
   className,
+  fill = false,
 }: Readonly<SegmentedControlProps<Value>>): ReactElement {
   const groupRef = useRef<HTMLDivElement>(null);
   const box = useSlidingIndicator(groupRef, '[aria-pressed="true"]', value);
@@ -50,7 +53,11 @@ export function SegmentedControl<Value extends string>({
       ref={groupRef}
       role="group"
       aria-label={label}
-      className={cx("relative inline-flex gap-1 rounded-md bg-surface-hover p-1", className)}
+      className={cx(
+        "relative gap-1 rounded-md bg-surface-hover p-1",
+        fill ? "flex w-full" : "inline-flex",
+        className,
+      )}
     >
       <span
         aria-hidden="true"
@@ -69,6 +76,7 @@ export function SegmentedControl<Value extends string>({
             onClick={() => onChange(option.value)}
             className={cx(
               `relative min-h-11 rounded-md px-4 text-base font-semibold ${PRESS_CLASSES}`,
+              fill && "flex-1",
               pressed ? "text-text" : "text-muted hover:text-text",
               FOCUS_RING,
               DISABLED,

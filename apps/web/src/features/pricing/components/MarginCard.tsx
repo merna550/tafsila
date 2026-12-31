@@ -1,6 +1,6 @@
-/** The dark margin card: margin slider and box, the suggested price, the profit and the "round to 50" button. */
+/** The price card: the suggested price and profit, the margin slider and box, "round to 50", and the two actions that set the price on the order or save the lines as a template. */
 import { MAX_MARGIN_PERCENT } from "@tafsila/schemas";
-import { Input } from "@tafsila/ui";
+import { Button, Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import { useId, type ReactElement } from "react";
 import { useMoney } from "@/entities/order";
@@ -15,14 +15,59 @@ export interface MarginCardProps {
   readonly price: DraftPrice | null;
   /** True when the price is taken rounded to 50 EGP. */
   readonly rounded: boolean;
+  /** True while saving (the buttons stop). */
+  readonly busy: boolean;
   /** Called with a new margin. */
   readonly onMargin: (percent: number) => void;
   /** Turns the rounding on or off. */
   readonly onRounded: (rounded: boolean) => void;
+  /** Sets the price on the order. */
+  readonly onSetPrice: () => void;
+  /** Opens the save-as-template dialog. */
+  readonly onTemplate: () => void;
 }
 
 /**
- * Renders the card on the ink colour of the theme.
+ * The margin: its label with the percent box, and the slider.
+ *
+ * @param props - The margin and its handler.
+ * @param props.margin - Markup on cost, a whole percent.
+ * @param props.onMargin - Called with a new margin.
+ * @returns The control.
+ */
+function MarginControl({
+  margin,
+  onMargin,
+}: Readonly<{ margin: number; onMargin: (percent: number) => void }>): ReactElement {
+  const t = useTranslations("pricing.margin");
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2 border-t border-line pt-4">
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-semibold text-text">
+          {t("title")}
+        </label>
+        <span className="flex items-center gap-1 font-bold text-text">
+          <input
+            type="number"
+            min={0}
+            max={MAX_MARGIN_PERCENT}
+            inputMode="numeric"
+            aria-label={t("box")}
+            className="w-14 rounded-sm bg-transparent text-end outline-none focus-visible:outline-2 focus-visible:outline-focus"
+            value={margin}
+            onChange={(event) => onMargin(Number(event.target.value))}
+          />
+          <span aria-hidden="true">%</span>
+        </span>
+      </div>
+      <MarginSlider id={id} value={margin} onChange={onMargin} />
+    </div>
+  );
+}
+
+/**
+ * Renders the card.
  *
  * @param props - The margin, the price and the handlers.
  * @returns The card.
@@ -31,55 +76,43 @@ export function MarginCard({
   margin,
   price,
   rounded,
+  busy,
   onMargin,
   onRounded,
+  onSetPrice,
+  onTemplate,
 }: Readonly<MarginCardProps>): ReactElement {
   const t = useTranslations("pricing.margin");
+  const tActions = useTranslations("pricing.actions");
   const money = useMoney();
-  const id = useId();
+  const stopped = busy || price === null;
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-4 rounded-lg bg-text p-6 text-surface">
-      <div className="flex items-center gap-4">
-        <label htmlFor={id} className="shrink-0 text-sm text-line">
-          {t("title")}
-        </label>
-        <MarginSlider id={id} value={margin} onChange={onMargin} />
-      </div>
-      <div className="flex items-center gap-2">
-        <Input
-          type="number"
-          min={0}
-          max={MAX_MARGIN_PERCENT}
-          inputMode="numeric"
-          className="w-24! text-text"
-          aria-label={t("box")}
-          value={margin}
-          onChange={(event) => onMargin(Number(event.target.value))}
-        />
-        <span className="text-2xl font-bold" aria-hidden="true">
-          %
-        </span>
-      </div>
-      <div className="border-t border-line/30 pt-4">
-        <p className="m-0 text-sm text-line">{t("suggested")}</p>
-        <p className="m-0 text-2xl font-bold" data-testid="pricing-suggested">
+    <Card aria-label={t("suggested")} className="gap-4 p-5!">
+      <h2 className="m-0 text-lg font-bold text-text">{t("suggested")}</h2>
+      <div>
+        <p className="m-0 text-2xl font-bold text-text" data-testid="pricing-suggested">
           {price === null ? "–" : money(price.quote.suggestedPiastres)}
         </p>
-        <p className="m-0 text-sm text-line" data-testid="pricing-profit">
+        <p className="m-0 text-sm text-muted" data-testid="pricing-profit">
           {price === null ? "–" : t("profit", { amount: money(price.profitPiastres) })}
         </p>
       </div>
-      <button
-        type="button"
+      <MarginControl margin={margin} onMargin={onMargin} />
+      <Button
+        variant="secondary"
+        className="w-full aria-pressed:border-primary aria-pressed:bg-primary-soft"
         aria-pressed={rounded}
         disabled={price === null}
         onClick={() => onRounded(!rounded)}
-        className="min-h-11 rounded-md border border-line/40 bg-transparent px-4 text-sm font-semibold text-surface hover:bg-surface/10 focus-visible:outline-2 focus-visible:outline-focus aria-pressed:bg-surface aria-pressed:text-text"
       >
-        {price === null
-          ? t("round", { amount: "–" })
-          : t("round", { amount: money(price.quote.roundedPiastres) })}
-      </button>
-    </section>
+        {t("round", { amount: price === null ? "–" : money(price.quote.roundedPiastres) })}
+      </Button>
+      <Button className="w-full" disabled={stopped} onClick={onSetPrice}>
+        {tActions("setPrice")}
+      </Button>
+      <Button variant="secondary" className="w-full" disabled={stopped} onClick={onTemplate}>
+        {tActions("template")}
+      </Button>
+    </Card>
   );
 }
