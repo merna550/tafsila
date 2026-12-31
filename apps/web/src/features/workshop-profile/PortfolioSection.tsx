@@ -9,12 +9,7 @@ import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { PickDialogView } from "./components/PickDialog";
 import { PortfolioCard } from "./components/PortfolioCard";
 import { usePickDialog } from "./hooks/use-pick-dialog";
-import {
-  usePortfolio,
-  usePortfolioCandidates,
-  useRemovePortfolioItem,
-  useReorderPortfolio,
-} from "./hooks/use-portfolio";
+import { usePortfolio, usePortfolioCandidates, useRemovePortfolioItem } from "./hooks/use-portfolio";
 import type { PickTarget } from "./model/pick-selection";
 
 /**
@@ -55,30 +50,15 @@ export function PortfolioSection(): ReactElement {
   const handleError = useApiErrorHandler();
   const portfolio = usePortfolio();
   const remove = useRemovePortfolioItem();
-  const reorder = useReorderPortfolio();
   const [picking, setPicking] = useState(false);
   const items = portfolio.data ?? [];
-  /**
-   * Moves an item one place and saves the new order.
-   *
-   * @param index - Position of the item
-   * @param step - -1 for earlier, 1 for later
-   */
-  const move = (index: number, step: -1 | 1): void => {
-    const ids = items.map((item) => item.id);
-    const [moved] = ids.splice(index, 1);
-    if (moved === undefined) return;
-    ids.splice(index + step, 0, moved);
-    reorder.mutate(ids, { onError: (error) => handleError(error, "action") });
-  };
   return (
     <>
       {portfolio.isError ? <p role="alert">{t("loadFailed")}</p> : null}
       <PortfolioCard
         items={items}
-        busy={remove.isPending || reorder.isPending}
+        busy={remove.isPending}
         onAdd={() => setPicking(true)}
-        onMove={move}
         onRemove={(id) =>
           remove.mutate(id, {
             onSuccess: () => showToast({ title: t("removed"), tone: "success" }),

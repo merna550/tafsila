@@ -1,8 +1,19 @@
-/** The portfolio card: the chosen photos in a grid with remove and move buttons, a tile that opens the pick dialog, and the note that the client is never named. */
+/** The portfolio card: a bento of the first five photos (one large, four small) with remove buttons, the add button, and the note that the client is never named. */
 import { MAX_PORTFOLIO_ITEMS, type PortfolioItem } from "@tafsila/schemas";
-import { AddTile, Button, Card, IconButton, PhotoRemoveButton } from "@tafsila/ui";
-import { useTranslations } from "next-intl";
+import { Button, PhotoRemoveButton } from "@tafsila/ui";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+
+/** Photos the bento shows. */
+const SHOWN = 5;
+/** Soft fills of the tiles while a photo loads and behind a transparent one. */
+const TILE_FILLS = [
+  "bg-accent-soft",
+  "bg-primary-soft",
+  "bg-warning-soft",
+  "bg-success-soft",
+  "bg-danger-soft",
+] as const;
 
 /** Props for {@link PortfolioCard}. */
 export interface PortfolioCardProps {
@@ -10,57 +21,45 @@ export interface PortfolioCardProps {
   /** Opens the pick dialog. */
   readonly onAdd: () => void;
   readonly onRemove: (id: string) => void;
-  /** Moves the item at a position one place (-1 earlier, 1 later). */
-  readonly onMove: (index: number, step: -1 | 1) => void;
   /** True while a change is being saved (the buttons wait). */
   readonly busy: boolean;
 }
 
 /**
- * One item: the photo with its remove button, and the earlier and later buttons.
+ * One tile: the photo, its caption chip and the remove button.
  *
- * @param props - The item, its 0-based position, the count and the handlers.
- * @returns The list item.
+ * @param props - The item, its position and the handlers.
+ * @returns The tile.
  */
-function Item({
+function Tile({
   item,
   index,
-  last,
   busy,
   onRemove,
-  onMove,
 }: Readonly<{
   item: PortfolioItem;
   index: number;
-  last: boolean;
   busy: boolean;
   onRemove: (id: string) => void;
-  onMove: (index: number, step: -1 | 1) => void;
 }>): ReactElement {
   const t = useTranslations("workshopProfile.portfolio");
   const n = index + 1;
   return (
-    <li className="flex flex-col gap-1" data-testid="portfolio-item">
-      <div className="relative aspect-3/4 overflow-hidden rounded-md bg-primary-soft">
-        <img src={item.url} alt={item.caption || t("alt", { n })} className="size-full object-cover" />
-        <PhotoRemoveButton label={t("remove", { n })} disabled={busy} onClick={() => onRemove(item.id)} />
-      </div>
-      <div className="flex justify-between gap-1 text-sm">
-        <IconButton
-          label={t("earlier", { n })}
-          disabled={busy || index === 0}
-          onClick={() => onMove(index, -1)}
-        >
-          <span aria-hidden="true" className="rtl:rotate-180">
-            ←
-          </span>
-        </IconButton>
-        <IconButton label={t("later", { n })} disabled={busy || last} onClick={() => onMove(index, 1)}>
-          <span aria-hidden="true" className="rtl:rotate-180">
-            →
-          </span>
-        </IconButton>
-      </div>
+    <li
+      data-testid="portfolio-item"
+      className={`relative overflow-hidden rounded-xl ${TILE_FILLS[index % TILE_FILLS.length]} ${index === 0 ? "col-span-2 row-span-2 min-h-72" : "h-36 sm:h-44"}`}
+    >
+      <img
+        src={item.url}
+        alt={item.caption || t("alt", { n })}
+        className="absolute inset-0 size-full object-cover"
+      />
+      {item.caption ? (
+        <span className="absolute bottom-2 end-2 rounded-md bg-surface px-2 py-1 text-sm font-medium">
+          {item.caption}
+        </span>
+      ) : null}
+      <PhotoRemoveButton label={t("remove", { n })} disabled={busy} onClick={() => onRemove(item.id)} />
     </li>
   );
 }
@@ -71,49 +70,29 @@ function Item({
  * @param props - Items and handlers.
  * @returns The card.
  */
-export function PortfolioCard({
-  items,
-  onAdd,
-  onRemove,
-  onMove,
-  busy,
-}: Readonly<PortfolioCardProps>): ReactElement {
+export function PortfolioCard({ items, onAdd, onRemove, busy }: Readonly<PortfolioCardProps>): ReactElement {
   const t = useTranslations("workshopProfile.portfolio");
+  const format = useFormatter();
+  const shown = items.slice(0, SHOWN);
   const full = items.length >= MAX_PORTFOLIO_ITEMS;
   return (
-    <Card
-      title={
-        <span className="flex w-full items-center justify-between gap-3">
-          {t("title")}
-          <Button type="button" variant="secondary" onClick={onAdd} disabled={full}>
-            {t("add")}
-          </Button>
-        </span>
-      }
-      className="flex flex-col gap-4"
-    >
+    <section className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-xl font-bold">{t("title")}</h3>
+        <Button type="button" variant="secondary" onClick={onAdd} disabled={full}>
+          <span aria-hidden="true">+</span> {t("add")}
+        </Button>
+      </div>
       {items.length === 0 ? <p className="text-muted">{t("empty")}</p> : null}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="portfolio-grid">
-        {items.map((item, index) => (
-          <Item
-            key={item.id}
-            item={item}
-            index={index}
-            last={index === items.length - 1}
-            busy={busy}
-            onRemove={onRemove}
-            onMove={onMove}
-          />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="portfolio-grid">
+        {shown.map((item, index) => (
+          <Tile key={item.id} item={item} index={index} busy={busy} onRemove={onRemove} />
         ))}
-        {full ? null : (
-          <li>
-            <AddTile aria-label={t("addTile")} onClick={onAdd} className="aspect-3/4 w-full" />
-          </li>
-        )}
       </ul>
       <p className="text-sm text-muted">
-        {t("count", { count: items.length, max: MAX_PORTFOLIO_ITEMS })} · {t("note")}
+        {t("count", { count: format.number(items.length), max: format.number(MAX_PORTFOLIO_ITEMS) })} ·{" "}
+        {t("note")}
       </p>
-    </Card>
+    </section>
   );
 }

@@ -2699,14 +2699,18 @@
       "avatarAlt": "Workshop",
       "statsNote": "Computed from your work, not editable.",
       "years": "{count, plural, one {# year of experience} other {# years of experience}}",
-      "bulk": "Accepts bulk orders",
       "delivered": "Pieces delivered",
-      "onTime": "On time",
+      "onTime": "Delivered on time",
       "clients": "Clients",
       "noData": "—",
       "percent": "{value}%",
-      "noName": "Workshop",
-      "separator": ", "
+      "edit": "Edit profile",
+      "preview": "Preview as clients see it",
+      "previewOff": "Turn the request link on to preview the public page",
+      "priceRange": "Price range",
+      "leadTime": "Usual lead time",
+      "currency": "EGP",
+      "days": "days"
     },
     "about": {
       "title": "About the workshop",
@@ -2727,7 +2731,8 @@
       "leadMin": "From (days)",
       "leadMax": "To (days)",
       "years": "Years of experience",
-      "bulk": "I accept bulk orders"
+      "bulk": "I accept bulk orders",
+      "noBio": "Add a few lines about your work."
     },
     "link": {
       "title": "Request link",
@@ -2735,7 +2740,16 @@
       "hint": "Clients open the link, describe what they want and send photos.",
       "slug": "Link name",
       "slugHint": "3 to 30 lower-case letters, digits or hyphens",
-      "locked": "The link name is fixed because the link has been turned on."
+      "locked": "The link name is fixed because the link has been turned on.",
+      "on": "On",
+      "off": "Off",
+      "offHint": "The link is off. Turn it on to receive requests from clients.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "The link could not be copied",
+      "whatsapp": "Send on WhatsApp",
+      "whatsappText": "Send me your request through this link: {link}",
+      "turnOn": "Turn the link on"
     },
     "errors": {
       "required": "Required",
@@ -2753,8 +2767,6 @@
       "count": "{count} of {max}",
       "alt": "Portfolio photo {n}",
       "remove": "Remove photo {n}",
-      "earlier": "Move photo {n} earlier",
-      "later": "Move photo {n} later",
       "removed": "Photo removed",
       "loadFailed": "The portfolio could not be loaded.",
       "saveFailed": "The photo could not be saved."
@@ -2780,10 +2792,18 @@
       "cancel": "Cancel",
       "close": "Close"
     },
-    "market": {
-      "title": "The market is not available yet",
-      "text": "When it launches, you can publish this profile so new clients and factories find you.",
-      "action": "Publish in the market"
+    "editTitle": "Edit profile",
+    "done": "Done",
+    "editLink": "Edit",
+    "details": {
+      "title": "Work details",
+      "bulk": "Bulk orders",
+      "yes": "Accepted",
+      "no": "Not accepted",
+      "price": "Price range",
+      "lead": "Lead time",
+      "visibility": "Visibility",
+      "private": "Private"
     }
   },
   "fitting": {
