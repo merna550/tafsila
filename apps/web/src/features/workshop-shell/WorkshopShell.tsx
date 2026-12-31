@@ -1,13 +1,13 @@
 "use client";
 /** The workshop frame: dark sidebar with sections, and the account block. */
-import { Avatar, AppShell, Logo } from "@tafsila/ui";
+import { Avatar, AppShell } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
-import { RequestsNavBadge } from "@/features/incoming-requests";
 import { ConnectionBanner } from "@/shared/error-display";
-import { Link, LocaleSwitch, usePathname } from "@/shared/i18n";
-import { isActive } from "@/shared/layout";
+import { LocaleSwitch, usePathname } from "@/shared/i18n";
 import { workshopSections } from "./nav";
+import { NavEntry } from "./NavEntry";
+import { WorkshopMark } from "./WorkshopMark";
 import { sectionOf, useSectionTransitionClass } from "./use-section-transition";
 
 /** Props for {@link WorkshopShell}. */
@@ -60,8 +60,8 @@ export function WorkshopShell({
         banner={<ConnectionBanner />}
         header={
           <span className="flex items-center gap-2">
-            <Logo className="size-9" />
-            <strong className="font-heading text-xl">{common("appName")}</strong>
+            <WorkshopMark />
+            <strong className="font-heading text-2xl">{common("appName")}</strong>
           </span>
         }
         navigationLabel={nav("label")}
@@ -70,22 +70,9 @@ export function WorkshopShell({
             <p className="hidden px-3 pb-1 text-xs text-background/60 md:block">
               {t(`sections.${section.key}`)}
             </p>
-            {section.items.map((item) => {
-              const active = isActive(pathname, item.key === "admin" ? "/admin" : item.href);
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`press flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-base font-semibold transition-colors duration-fast ${
-                    active ? "bg-surface text-text" : "text-background/85 hover:bg-background/10"
-                  }`}
-                >
-                  {nav(item.key)}
-                  {item.key === "orders" ? <RequestsNavBadge /> : null}
-                </Link>
-              );
-            })}
+            {section.items.map((item) => (
+              <NavEntry key={item.key} item={item} pathname={pathname} />
+            ))}
           </div>
         ))}
         footer={

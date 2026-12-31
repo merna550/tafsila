@@ -60,7 +60,7 @@ describe("WorkshopShell", () => {
     expect(html).not.toContain("Requests");
     expect(html).not.toContain("requests=1");
     expect(html.match(/data-testid="badge"/g)).toHaveLength(1);
-    expect(html).toMatch(/href="\/orders"[^>]*>Orders<b data-testid="badge"/);
+    expect(html).toMatch(/href="\/orders".*<\/svg>Orders<b data-testid="badge"/);
     expect(html).toContain('data-testid="section-content"');
     expect(html).not.toContain("animate-fade-in");
   });
@@ -77,6 +77,16 @@ describe("WorkshopShell", () => {
     expect(admin).toContain("/admin/users");
     expect(admin).toContain('data-testid="locale-switch"');
     expect(admin).toContain("My account");
+  });
+
+  it("draws one decorative icon before the name of every entry", () => {
+    const html = renderWithIntl(
+      <WorkshopShell initial="M" isAdmin>
+        x
+      </WorkshopShell>,
+      "en",
+    );
+    expect((html.match(/size-5 shrink-0/g) ?? []).length).toBeGreaterThanOrEqual(11);
   });
 
   it("has no entry for a page that does not exist yet", () => {
