@@ -193,7 +193,6 @@ test.describe("M10 exit: a workshop week", () => {
     // 8. The client statement: printed with the next number, then sent on WhatsApp with the one after.
     await page.goto(`${prefix}/reports`);
     await pickClient(page, client);
-    await main.locator('[data-action="preview"]').click();
     const sheet = main.getByTestId("report-sheet");
     await expect(sheet.locator('[data-total="paid"]')).toContainText(money(3200));
     await expect(sheet.locator('[data-total="remaining"]')).toContainText(money(0));

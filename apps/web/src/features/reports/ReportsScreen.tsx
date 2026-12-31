@@ -104,29 +104,19 @@ export function ReportsScreen({ initialKind, initialClientId }: Readonly<Reports
   const { state } = form;
   const clients = useClientOptions();
   const send = useReportSend();
-  const [previewInput, setPreviewInput] = useState<PreviewReportInput | null>(null);
   const [moneyDenied, setMoneyDenied] = useState(false);
   const first = useFirstOrderDay(state.kind === "workshop_income" ? "" : state.clientId);
-  const preview = useReportPreview(previewInput);
   const body = bodyOf(state);
-  /**
-   * Runs a change of the form and drops the preview, which no longer matches it.
-   *
-   * @param change - The change.
-   */
-  const edit = (change: () => void): void => {
-    change();
-    setPreviewInput(null);
-  };
+  const preview = useReportPreview(body);
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} />
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <Card title={t("kindTitle")} className="flex flex-col gap-5 lg:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+        <Card title={t("kindTitle")} className="flex flex-col gap-5 p-5 lg:col-span-2">
           <ReportKindCards
             kinds={visibleKinds(state.kind, moneyDenied)}
             value={state.kind}
-            onChange={(kind) => edit(() => form.setKind(kind))}
+            onChange={form.setKind}
             dir={dir}
           />
           <ReportForm
@@ -135,30 +125,32 @@ export function ReportsScreen({ initialKind, initialClientId }: Readonly<Reports
             presetBusy={first.isPending}
             problem={periodProblem(state)}
             dir={dir}
-            onClient={(id) => edit(() => form.setClient(id))}
-            onDay={(which, day) => edit(() => form.setDay(which, day))}
+            onClient={form.setClient}
+            onDay={form.setDay}
             onPreset={(preset) =>
-              edit(() =>
-                form.applyPreset(preset, first.isError ? UNKNOWN_FIRST_DAY : (first.data ?? cairoToday(new Date()))),
-              )
+              form.applyPreset(preset, first.isError ? UNKNOWN_FIRST_DAY : (first.data ?? cairoToday(new Date())))
             }
-            onInclude={(key, on) => edit(() => form.setInclude(key, on))}
+            onInclude={form.setInclude}
+          />
+        </Card>
+        <div className="flex min-w-0 flex-col items-center gap-4 rounded-xl lg:col-span-3 bg-surface-hover p-4 sm:p-8">
+          <ReportsPreview
+            report={preview.data}
+            isPending={preview.isPending}
+            error={preview.error}
+            onRetry={() => void preview.refetch()}
+            requested={body !== null}
+            onForbidden={() => setMoneyDenied(true)}
           />
           <ReportActions
             ready={body !== null}
             issuing={send.issuing}
-            onPreview={() => body && setPreviewInput(body)}
             onWhatsApp={() => body && void send.sendWhatsApp(body)}
             onPrint={() => body && void send.print(body)}
           />
-        </Card>
-        <PreviousPanel />
+        </div>
       </div>
-      <ReportsPreview
-        report={preview.data}
-        isPending={preview.isPending}
-        error={preview.error}
-        onRetry={() => void preview.refetch()} requested={previewInput !== null} onForbidden={() => setMoneyDenied(true)} />
+      <PreviousPanel />
     </div>
   );
 }

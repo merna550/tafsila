@@ -30,13 +30,13 @@ export function ReportKindCards({ kinds, value, onChange, dir }: Readonly<Report
       onValueChange={(next) => onChange(next as ReportKind)}
       dir={dir}
       aria-label={t("kindLabel")}
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid gap-3"
     >
       {kinds.map((kind) => (
         <label
           key={kind}
           className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 ${
-            kind === value ? "border-2 border-primary bg-primary-soft" : "border-transparent bg-surface shadow-card"
+            kind === value ? "border-primary bg-primary-soft" : "border-line bg-surface"
           }`}
         >
           <span className="flex flex-col gap-1">

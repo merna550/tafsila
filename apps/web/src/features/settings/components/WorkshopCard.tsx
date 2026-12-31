@@ -1,32 +1,26 @@
-/** The "Workshop" card: points to the profile page where the workshop's name, logo and request link are edited. */
+/** The "Workshop" section: a row that opens the profile page (name, logo, request link) and the plan row (workshop features are free until the beta, ADR-456). */
+import { ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
+import { PlanNote } from "./PlanNote";
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 
 /**
- * Renders the card with the link to the workshop profile.
+ * Renders the workshop section.
  *
- * @returns The card.
+ * @returns The section.
  */
 export function WorkshopCard(): ReactElement {
   const t = useTranslations("settings.workshop");
   return (
-    <section
-      aria-labelledby="settings-workshop"
-      className="flex flex-col gap-3 rounded-lg border border-transparent shadow-card bg-surface p-6"
-    >
-      <h2 id="settings-workshop" className="text-xl font-semibold text-text">
-        {t("title")}
-      </h2>
-      <p className="text-base text-muted">{t("description")}</p>
-      <div>
-        <Link
-          href="/profile"
-          className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-        >
-          {t("open")}
-        </Link>
-      </div>
-    </section>
+    <SettingsSection id="settings-workshop" title={t("title")} description={t("subtitle")}>
+      <SettingsRow title={t("fileTitle")} hint={t("description")}>
+        <ButtonLink asChild variant="secondary">
+          <Link href="/profile">{t("open")}</Link>
+        </ButtonLink>
+      </SettingsRow>
+      <PlanNote />
+    </SettingsSection>
   );
 }

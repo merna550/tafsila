@@ -1,4 +1,4 @@
-/** The buttons under the form: preview, send on WhatsApp and print. */
+/** The buttons under the preview: print or save as PDF, and send on WhatsApp. */
 import { Button } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -9,8 +9,6 @@ interface ReportActionsProps {
   readonly ready: boolean;
   /** True while a report is being issued, so a double press cannot take two numbers. */
   readonly issuing: boolean;
-  /** Shows the preview. */
-  readonly onPreview: () => void;
   /** Issues the report and opens WhatsApp. */
   readonly onWhatsApp: () => void;
   /** Issues the report and opens its print page. */
@@ -18,7 +16,7 @@ interface ReportActionsProps {
 }
 
 /**
- * Renders the three buttons; every one needs a valid form.
+ * Renders the two buttons; every one needs a valid form.
  *
  * @param props - The state and the handlers.
  * @returns The button row.
@@ -26,21 +24,17 @@ interface ReportActionsProps {
 export function ReportActions({
   ready,
   issuing,
-  onPreview,
   onWhatsApp,
   onPrint,
 }: Readonly<ReportActionsProps>): ReactElement {
   const t = useTranslations("reports.actions");
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
-      <Button onClick={onPreview} disabled={!ready} data-action="preview">
-        {t("preview")}
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <Button onClick={onPrint} disabled={!ready || issuing} data-action="print">
+        {t("print")}
       </Button>
       <Button variant="secondary" onClick={onWhatsApp} disabled={!ready || issuing} data-action="whatsapp">
         {t("whatsapp")}
-      </Button>
-      <Button variant="secondary" onClick={onPrint} disabled={!ready || issuing} data-action="print">
-        {t("print")}
       </Button>
     </div>
   );

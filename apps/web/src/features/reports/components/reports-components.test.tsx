@@ -7,6 +7,7 @@ import { PreviousReports } from "./PreviousReports";
 import { ReportActions } from "./ReportActions";
 import { ReportForm, type ReportFormProps } from "./ReportForm";
 import { ReportSheet } from "./ReportSheet";
+import { ReportsPreview } from "../ReportsPreview";
 
 vi.mock("@/shared/i18n", () => ({
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -148,20 +149,19 @@ describe("ReportForm", () => {
 });
 
 describe("ReportActions", () => {
-  it("disables all three buttons for an invalid form, and the sending ones while issuing", () => {
+  it("disables both buttons for an invalid form, and both while issuing", () => {
     const off = renderWithIntl(
       <ReportActions
         ready={false}
         issuing={false}
-        onPreview={vi.fn()}
         onWhatsApp={vi.fn()}
         onPrint={vi.fn()}
       />,
       "en",
     );
-    expect(off.match(/disabled=""/g)).toHaveLength(3);
+    expect(off.match(/disabled=""/g)).toHaveLength(2);
     const busy = renderWithIntl(
-      <ReportActions ready issuing onPreview={vi.fn()} onWhatsApp={vi.fn()} onPrint={vi.fn()} />,
+      <ReportActions ready issuing onWhatsApp={vi.fn()} onPrint={vi.fn()} />,
       "en",
     );
     expect(busy.match(/disabled=""/g)).toHaveLength(2);
@@ -195,5 +195,16 @@ describe("PreviousReports", () => {
 
   it("says nothing was issued yet", () => {
     expect(renderWithIntl(<PreviousReports items={[]} />, "en")).toContain("Nothing issued yet");
+  });
+});
+
+describe("ReportsPreview", () => {
+  it("draws an empty page with a hint while the form is not valid", () => {
+    const html = renderWithIntl(
+      <ReportsPreview report={undefined} isPending={false} error={null} onRetry={vi.fn()} requested={false} onForbidden={vi.fn()} />,
+      "en",
+    );
+    expect(html).toContain('data-testid="report-placeholder"');
+    expect(html).toContain("Choose a client and a period");
   });
 });

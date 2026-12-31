@@ -4,14 +4,13 @@ import type { Profile } from "@tafsila/schemas";
 import { PageHeader } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
+import { SignOut } from "../auth";
 import { DataState } from "@/shared/data-state";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
-import { SignOut } from "../auth";
 import { AccountCard } from "./components/AccountCard";
 import { DeleteAccountCard } from "./components/DeleteAccountCard";
 import { DeleteAccountDialog } from "./components/DeleteAccountDialog";
 import { DisplayCard } from "./components/DisplayCard";
-import { PlanNote } from "./components/PlanNote";
 import { WorkshopCard } from "./components/WorkshopCard";
 import { useDeleteAccount } from "./hooks/use-delete-account";
 import { usePhone, useProfile } from "./hooks/use-profile";
@@ -33,12 +32,11 @@ function SettingsContent({ profile }: Readonly<{ profile: Profile }>): ReactElem
   const language = useSwitchLanguage();
   const remove = useDeleteAccount();
   return (
-    <>
+    <div className="flex flex-col gap-8">
       <AccountCard form={form} onSubmit={onSubmit} pending={pending} changed={changed} phone={phone.data} />
       <DisplayCard current={language.current} onSelect={language.switchTo} />
       <WorkshopCard />
-      <PlanNote />
-      <DeleteAccountCard onOpen={() => setDeleting(true)} />
+      <DeleteAccountCard onOpen={() => setDeleting(true)} signOut={<SignOut />} />
       <DeleteAccountDialog
         open={deleting}
         onOpenChange={setDeleting}
@@ -47,7 +45,7 @@ function SettingsContent({ profile }: Readonly<{ profile: Profile }>): ReactElem
         locale={locale}
         dir={DIRECTION[locale]}
       />
-    </>
+    </div>
   );
 }
 
@@ -60,8 +58,8 @@ export function SettingsScreen(): ReactElement {
   const t = useTranslations("settings");
   const profile = useProfile();
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <PageHeader title={t("title")} />
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <PageHeader title={t("title")} description={t("description")} />
       <DataState
         isPending={profile.isPending}
         error={profile.error}
@@ -70,9 +68,6 @@ export function SettingsScreen(): ReactElement {
       >
         {profile.data ? <SettingsContent profile={profile.data} /> : null}
       </DataState>
-      <div>
-        <SignOut />
-      </div>
     </div>
   );
 }

@@ -617,8 +617,11 @@
   },
   "settings": {
     "title": "Settings",
+    "description": "Your account, the site language and the unit of measure",
     "account": {
       "title": "My account",
+      "subtitle": "Your personal details",
+      "nameHint": "Shown on receipts",
       "name": "Name",
       "save": "Save",
       "saved": "Name saved",
@@ -634,29 +637,40 @@
     },
     "display": {
       "title": "Display",
+      "subtitle": "Language and unit of measure",
+      "languageHint": "The language of the screens",
+      "unitsHint": "Inches are coming soon",
       "language": "Language",
       "arabic": "العربية",
       "english": "English",
       "languageSaveFailed": "The language changed, but it could not be saved to your account",
       "units": "Unit of measure",
       "centimeters": "Centimeters",
-      "inches": "Inches",
-      "soon": "Soon"
+      "inches": "Inches"
+    },
+    "session": {
+      "title": "Account",
+      "subtitle": "Sign out and delete",
+      "signOut": "Sign out",
+      "signOutHint": "From this device"
     },
     "loadingLabel": "Loading settings",
     "workshop": {
       "title": "Workshop",
+      "subtitle": "Profile and plan",
+      "fileTitle": "Workshop profile",
       "description": "Your workshop name, logo and request links live on the profile page.",
       "open": "Open the workshop profile"
     },
     "plan": {
       "title": "Plan",
+      "badge": "Free",
       "description": "Workshop features are free for now. We will tell you before anything changes."
     }
   },
   "deleteAccount": {
     "title": "Delete account",
-    "description": "This permanently deletes all your clients, their measurements and your photos, and cannot be undone. Your phone number will not get a new free trial after deletion.",
+    "description": "Permanently deletes all your clients, their measurements and your photos. This cannot be undone.",
     "open": "Delete my account",
     "dialogTitle": "Delete your account permanently?",
     "dialogIntro": "The following is deleted and cannot be recovered:",
@@ -3158,7 +3172,8 @@
   },
   "reports": {
     "title": "Reports",
-    "description": "Pick the type and the period, then print it or send it to the client on WhatsApp.",
+    "description": "The report appears beside the form as you choose.",
+    "previewEmpty": "Choose a client and a period and the report appears here.",
     "kindTitle": "Report type",
     "kindLabel": "Report type",
     "clientButton": "Period report",
@@ -3203,7 +3218,6 @@
       "sinceFirstOrder": "Since the first order"
     },
     "actions": {
-      "preview": "Preview",
       "whatsapp": "Send on WhatsApp",
       "print": "Print or save as PDF"
     },

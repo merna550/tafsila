@@ -1,20 +1,19 @@
-/** The plan note: workshop features are free until the beta (ADR-456). */
+/** The plan row: workshop features are free until the beta (ADR-456), with a "free" badge. */
+import { Badge } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+import { SettingsRow } from "./SettingsSection";
 
 /**
- * Renders the note.
+ * Renders the row.
  *
- * @returns The note.
+ * @returns The row.
  */
 export function PlanNote(): ReactElement {
   const t = useTranslations("settings.plan");
   return (
-    <aside aria-labelledby="settings-plan" className="flex flex-col gap-1 rounded-lg bg-primary-soft p-6">
-      <h2 id="settings-plan" className="text-xl font-semibold text-primary">
-        {t("title")}
-      </h2>
-      <p className="text-base text-text">{t("description")}</p>
-    </aside>
+    <SettingsRow title={t("title")} hint={t("description")}>
+      <Badge tone="success">{t("badge")}</Badge>
+    </SettingsRow>
   );
 }

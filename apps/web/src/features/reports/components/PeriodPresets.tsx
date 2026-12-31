@@ -28,6 +28,7 @@ export function PeriodPresets({ value, onPick, busy }: Readonly<PeriodPresetsPro
         <Chip
           key={preset}
           selected={value === preset}
+          className="min-h-10! px-3! text-sm!"
           disabled={busy && preset === "sinceFirstOrder"}
           onClick={() => onPick(preset)}
         >
