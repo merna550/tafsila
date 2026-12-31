@@ -38,7 +38,7 @@ export function ApprovalPhonePreview({ snapshot }: Readonly<ApprovalPhonePreview
           <span className="rounded-md bg-primary px-4 py-3 text-center font-semibold text-on-primary">
             {t("approve")}
           </span>
-          <span className="rounded-md border border-border bg-surface px-4 py-3 text-center font-semibold text-text">
+          <span className="rounded-md border border-line bg-surface px-4 py-3 text-center font-semibold text-text">
             {t("note")}
           </span>
           <p className="m-0 text-xs text-muted">{tClient("caution")}</p>

@@ -5,10 +5,9 @@ measurements, payments, reports, team, pattern library, tools and the tailor's p
 34 were synced from Merna's second design canvas on claude.ai (2026-11-21); 5 were added in this
 repo (see "Boards added in the repo" below) and exist nowhere else.
 
-> **Brand decided, nothing built yet (2026-12-11).** Merna chose the indigo / Alexandria brand
-> from this canvas, rolled out in two stages: a scoped workshop theme first (#407), then the
-> whole app. Each screen is built by its own issue; until an issue says so, a board here is a
-> reference, not an approved build-from design. The approved designs for the shipped product
+> **Brand decided (2026-12-11), the look of the whole app since #592.** Merna chose the indigo /
+> Alexandria brand from this canvas. Each screen is built by its own issue; until an issue says
+> so, a board here is a reference, not an approved build-from design. The approved designs for the shipped product
 > are in [`../screens/`](../screens/); nothing here supersedes them.
 >
 > Built: SignIn, SignUp and ForgotPassword (#501).
@@ -24,19 +23,19 @@ a business. The two overlap on four screen names (`Main`, `Clients`, `ClientProf
 Where a board here needs a pattern (`GeneratePattern`, `PhotoToPattern`, `PrintPDF`,
 `Library`), it is calling into the product that `../screens/` describes.
 
-## Brand: indigo replaces teal (staged)
+## Brand: indigo replaced teal
 
-This canvas uses a different palette and type stack from the shipped design system. The
-shipped tokens stay in force everywhere outside the workshop theme until stage 2:
+The palette and type of this canvas are the shipped design system since #592. The table shows
+what it replaced (the boards in `../screens/` are still drawn in the old look):
 
-|                 | Shipped (`packages/ui/src/tokens.css`) | This canvas          |
-| --------------- | -------------------------------------- | -------------------- |
-| primary         | `#0E6B65` teal                         | `#4338CA` indigo     |
-| ink             | `#2A2220` warm                         | `#1C1F33` cool       |
-| page background | `#FBF7F1`                              | `#F5F3EF`            |
-| accent          | `#EBA83F` amber                        | `#E4572E` coral      |
-| headings        | IBM Plex Sans Arabic                   | Alexandria           |
-| body            | IBM Plex Sans Arabic                   | IBM Plex Sans Arabic |
+|                 | Before #592          | Now (this canvas)    |
+| --------------- | -------------------- | -------------------- |
+| primary         | `#0E6B65` teal       | `#4338CA` indigo     |
+| ink             | `#2A2220` warm       | `#1C1F33` cool       |
+| page background | `#FBF7F1`            | `#F5F3EF`            |
+| accent          | `#EBA83F` amber      | `#E4572E` coral      |
+| headings        | IBM Plex Sans Arabic | Alexandria           |
+| body            | IBM Plex Sans Arabic | IBM Plex Sans Arabic |
 
 `pnpm tokens:check` and the ESLint rules reject raw hex in features, so a screen built
 literally from these files **fails CI**. Build against the tokens (they hold the indigo

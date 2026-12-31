@@ -51,7 +51,7 @@ export function SpecRows({ snapshot }: Readonly<SpecRowsProps>): ReactElement {
     [t("due"), snapshot.dueDate ? day(snapshot.dueDate) : null],
   ];
   return (
-    <dl className="m-0 flex flex-col divide-y divide-border">
+    <dl className="m-0 flex flex-col divide-y divide-line">
       {rows.flatMap(([label, value]) =>
         value ? (
           <div key={label} className="flex items-baseline justify-between gap-4 py-2">
