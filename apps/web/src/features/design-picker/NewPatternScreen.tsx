@@ -3,10 +3,9 @@
 import type { GarmentCategory } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
-import { Link, useRouter } from "@/shared/i18n";
+import { useRouter } from "@/shared/i18n";
 import { useDesigns } from "@/entities/design";
 import { useApiErrorHandler } from "@/shared/error-display";
-import { DesignsBreadcrumb } from "./components/DesignsBreadcrumb";
 import { CategoryStep } from "./components/CategoryStep";
 import { DesignLibraryPanel } from "./components/DesignLibraryPanel";
 import { EntryCards } from "./components/EntryCards";
@@ -61,35 +60,26 @@ export function NewPatternScreen({ clientId, mode }: Readonly<NewPatternScreenPr
     }
   };
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <DesignsBreadcrumb current={t("newDesign")} />
-      <section className="flex flex-col gap-6 rounded-lg border border-transparent shadow-card bg-surface p-5 md:p-8">
-        <header className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-bold text-text">{t("start.title")}</h1>
-            <p className="text-base text-muted">{t("start.subtitle")}</p>
-          </div>
-          <Link
-            href="/designs"
-            aria-label={t("start.close")}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-xl text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
-          >
-            <span aria-hidden="true">×</span>
-          </Link>
-        </header>
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-3xl font-bold text-text">{t("start.title")}</h1>
+          <p className="text-base text-muted">
+            {active === null ? t("start.subtitle") : t(`start.${active}.title`)}
+          </p>
+        </div>
         {clientId === undefined ? null : (
           <ClientChipSlot clientId={clientId} onRemove={() => router.replace("/designs/new")} />
         )}
-        <EntryCards value={active} onChange={selectMode} />
-        {active === "library" ? <DesignLibraryPanel /> : null}
-        {active === "file" ? <FilePanel /> : null}
-        <section id="garment-type" aria-labelledby="garment-type-heading" className="flex flex-col gap-3">
-          <h2 id="garment-type-heading" className="text-lg font-semibold text-text">
-            {t("start.engine.title")}
-          </h2>
-          <p className="text-base text-muted">{t("start.engine.text")}</p>
-          <CategoryStep onChoose={(category) => void choose(category)} pending={create.isPending} />
-        </section>
+      </header>
+      <EntryCards value={active} onChange={selectMode} />
+      {active === "library" ? <DesignLibraryPanel /> : null}
+      {active === "file" ? <FilePanel /> : null}
+      <section id="garment-type" aria-labelledby="garment-type-heading" className="flex flex-col gap-3">
+        <h2 id="garment-type-heading" className="text-lg font-semibold text-text">
+          {t("start.engine.title")}
+        </h2>
+        <CategoryStep onChoose={(category) => void choose(category)} pending={create.isPending} />
       </section>
     </div>
   );

@@ -25,6 +25,7 @@ vi.mock("@/shared/i18n", () => ({
   useDirection: () => "rtl",
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/admin/fabrics",
 }));
 
 /** The catalogue as the admin API returns it: two drafts and one reviewed fabric. */

@@ -18,9 +18,8 @@ function activeLabel(html: string): string | undefined {
 }
 
 describe("AdminTabsView", () => {
-  it("shows the heading and the three tabs", () => {
+  it("shows the three tabs", () => {
     const html = renderWithIntl(<AdminTabsView pathname="/admin/users" />, "en");
-    expect(html).toContain("<h1");
     for (const href of ["/admin/users", "/admin/sizes", "/admin/fabrics"])
       expect(html).toContain(`href="${href}"`);
     expect(activeLabel(html)).toBe("Users");

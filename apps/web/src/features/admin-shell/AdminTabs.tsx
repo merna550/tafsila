@@ -1,6 +1,5 @@
 "use client";
-/** The admin heading and its tab links (users, system size chart, fabric rules), drawn above every admin page. */
-import { PageHeader } from "@tafsila/ui";
+/** The admin tab links (users, system size chart, fabric rules) as an underlined row, drawn under the title of every admin page. */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link, usePathname } from "@/shared/i18n";
@@ -30,44 +29,40 @@ export interface AdminTabsViewProps {
 }
 
 /**
- * Renders the heading and tabs for a given path (the pure part, easy to test).
+ * Renders the tabs for a given path (the pure part, easy to test).
  *
  * @param props - Current path.
- * @returns The heading and the tab links.
+ * @returns The tab links.
  */
 export function AdminTabsView({ pathname }: Readonly<AdminTabsViewProps>): ReactElement {
   const t = useTranslations("admin");
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title={t("heading")} />
-      <nav
-        aria-label={t("tabs.label")}
-        className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-md bg-surface-hover p-1"
-      >
-        {ADMIN_TABS.map((tab) => {
-          const active = [tab.href, ...(tab.alsoActiveOn ?? [])].some((href) => isActive(pathname, href));
-          return (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-base font-semibold ${
-                active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
-              }`}
-            >
-              {t(`tabs.${tab.key}`)}
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
+    <nav aria-label={t("tabs.label")} className="flex flex-wrap gap-1 border-b border-line">
+      {ADMIN_TABS.map((tab) => {
+        const active = [tab.href, ...(tab.alsoActiveOn ?? [])].some((href) => isActive(pathname, href));
+        return (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            aria-current={active ? "page" : undefined}
+            className={`-mb-px flex min-h-11 items-center whitespace-nowrap border-b-2 px-4 text-base ${
+              active
+                ? "border-primary font-semibold text-text"
+                : "border-transparent text-muted hover:text-text"
+            }`}
+          >
+            {t(`tabs.${tab.key}`)}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
 /**
- * Renders the heading and tabs for the current page.
+ * Renders the tabs for the current page.
  *
- * @returns The heading and the tab links.
+ * @returns The tab links.
  */
 export function AdminTabs(): ReactElement {
   return <AdminTabsView pathname={usePathname()} />;

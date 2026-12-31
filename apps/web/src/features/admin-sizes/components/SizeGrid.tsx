@@ -24,7 +24,7 @@ interface SizeGridProps {
  */
 function cellClasses(invalid: boolean, dirty: boolean): string {
   if (invalid) return "border-2 border-danger";
-  return dirty ? "border-accent bg-accent-soft" : "border-line";
+  return dirty ? "border-accent bg-accent-soft" : "border-transparent bg-background";
 }
 
 /**

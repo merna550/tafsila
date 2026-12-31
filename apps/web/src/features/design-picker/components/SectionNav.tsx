@@ -33,8 +33,11 @@ interface SectionNavProps {
  */
 export function SectionNav({ label, items, active, onSelect }: Readonly<SectionNavProps>): ReactElement {
   return (
-    <nav aria-label={label} className="flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
-      {items.map((item) => {
+    <nav
+      aria-label={label}
+      className="flex gap-2 overflow-x-auto rounded-lg bg-surface p-3 shadow-card md:flex-col md:overflow-visible"
+    >
+      {items.map((item, index) => {
         const current = item.id === active;
         return (
           <button
@@ -49,10 +52,10 @@ export function SectionNav({ label, items, active, onSelect }: Readonly<SectionN
             <span
               aria-hidden="true"
               className={`flex size-6 items-center justify-center rounded-full text-sm ${
-                item.done ? "bg-primary text-on-primary" : "border border-line"
+                item.done || current ? "bg-primary text-on-primary" : "bg-surface-hover text-muted"
               }`}
             >
-              {item.done ? <CheckIcon className="size-4" /> : null}
+              {item.done ? <CheckIcon className="size-4" /> : index + 1}
             </span>
             {item.label}
           </button>

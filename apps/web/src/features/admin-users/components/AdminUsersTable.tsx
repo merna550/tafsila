@@ -56,7 +56,9 @@ export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactEle
       columns={columns}
       rows={rows}
       getRowKey={(row) => row.id}
+      look="plain"
       narrow="cards"
+      className="-mx-4 -mb-4 [&_thead]:bg-background"
       density={density}
       footer={
         <TablePagination

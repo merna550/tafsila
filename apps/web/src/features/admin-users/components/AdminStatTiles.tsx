@@ -1,5 +1,4 @@
 /** The four overview numbers above the users table. */
-import { StatTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { AdminStats } from "@tafsila/schemas";
@@ -14,10 +13,10 @@ interface AdminStatTilesProps {
 }
 
 /**
- * Renders users, verified phones, sign-ups of the week and clients as tiles.
+ * Renders users, verified phones, sign-ups of the week and clients in one card.
  *
  * @param props - The numbers.
- * @returns The tiles.
+ * @returns The card.
  */
 export function AdminStatTiles({ stats }: Readonly<AdminStatTilesProps>): ReactElement {
   const t = useTranslations("admin.users.stats");
@@ -28,9 +27,12 @@ export function AdminStatTiles({ stats }: Readonly<AdminStatTilesProps>): ReactE
     { key: "clients", label: t("clients"), value: stats?.clients },
   ];
   return (
-    <dl className="m-0 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl className="m-0 grid grid-cols-2 gap-5 rounded-lg bg-surface p-5 shadow-card lg:grid-cols-4">
       {tiles.map((tile) => (
-        <StatTile key={tile.key} label={tile.label} value={tile.value ?? NO_VALUE} />
+        <div key={tile.key} className="flex flex-col gap-1">
+          <dt className="text-sm text-muted">{tile.label}</dt>
+          <dd className="m-0 text-xl font-semibold text-text">{tile.value ?? NO_VALUE}</dd>
+        </div>
       ))}
     </dl>
   );

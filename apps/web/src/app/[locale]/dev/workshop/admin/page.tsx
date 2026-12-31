@@ -2,7 +2,6 @@
 import { loadPublicConfig } from "@tafsila/config";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
-import { AdminTabsView } from "@/features/admin-shell";
 import { AdminUsersScreen } from "@/features/admin-users";
 import { WorkshopShell } from "@/features/workshop-shell";
 
@@ -16,7 +15,6 @@ export default function AdminLivePage(): ReactElement {
   return (
     <WorkshopShell initial="M" isAdmin>
       <div className="flex flex-col gap-5">
-        <AdminTabsView pathname="/admin/users" />
         <AdminUsersScreen />
       </div>
     </WorkshopShell>

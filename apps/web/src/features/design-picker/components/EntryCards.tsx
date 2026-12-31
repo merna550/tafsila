@@ -1,18 +1,65 @@
-/** The three entry cards of /designs/new as one radio group: from scratch (soon), from my designs, from a photo or file. */
-import { Badge } from "@tafsila/ui";
+/** The three entry cards of /designs/new as one radio group: from my designs, from a photo or file, from scratch (soon). */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import type { StartMode } from "../model/start-mode";
 
-/** The plan label shown on a card (a label only, nothing is checked). */
-type PlanLabel = "free" | "pro" | "workshop";
-
-/** The cards in screen order, with their plan label and whether they open today. */
-const CARDS: readonly { readonly mode: StartMode; readonly plan: PlanLabel; readonly live: boolean }[] = [
-  { mode: "scratch", plan: "workshop", live: false },
-  { mode: "library", plan: "free", live: true },
-  { mode: "file", plan: "free", live: true },
+/** The cards in screen order, with whether they open today. */
+const CARDS: readonly { readonly mode: StartMode; readonly live: boolean }[] = [
+  { mode: "library", live: true },
+  { mode: "file", live: true },
+  { mode: "scratch", live: false },
 ];
+
+/** Line icons of the cards (grid of designs, upload, pencil). */
+const CARD_ICONS: Readonly<Record<StartMode, ReactElement>> = {
+  library: (
+    <>
+      <rect x="3" y="4" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13.5" y="4" width="7.5" height="7.5" rx="1.5" />
+      <rect x="3" y="14" width="7.5" height="7" rx="1.5" />
+      <rect x="13.5" y="14" width="7.5" height="7" rx="1.5" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M12 15V4M8 8l4-4 4 4" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </>
+  ),
+  scratch: (
+    <>
+      <path d="M3 21l3.5-1 12-12a2.1 2.1 0 0 0-3-3l-12 12z" />
+      <path d="M14 6l3 3" />
+    </>
+  ),
+};
+
+/**
+ * Renders the icon tile of a card.
+ *
+ * @param props - The card.
+ * @returns The tile.
+ */
+function CardIcon({ mode }: Readonly<{ mode: StartMode }>): ReactElement {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {CARD_ICONS[mode]}
+      </svg>
+    </span>
+  );
+}
 
 /** Props for {@link EntryCards}. */
 interface EntryCardsProps {
@@ -23,7 +70,7 @@ interface EntryCardsProps {
 }
 
 /**
- * Renders the entry cards; arrow keys move between the live ones, and a card that is not built yet stays visible with "soon" and its reason.
+ * Renders the entry cards as compact rows (icon, title, one line); arrow keys move between the live ones, and a card that is not built yet stays visible with "soon" and its reason.
  *
  * @param props - The open card and the change handler.
  * @returns The radio group.
@@ -32,12 +79,12 @@ export function EntryCards({ value, onChange }: Readonly<EntryCardsProps>): Reac
   const t = useTranslations("designPicker.start");
   return (
     <div role="radiogroup" aria-label={t("modeGroup")} className="grid gap-4 md:grid-cols-3">
-      {CARDS.map(({ mode, plan, live }) => {
+      {CARDS.map(({ mode, live }) => {
         const reasonId = `entry-${mode}-reason`;
         return (
           <label
             key={mode}
-            className={`relative flex min-h-36 flex-col gap-2 rounded-lg border p-5 focus-within:outline-2 focus-within:outline-focus ${
+            className={`relative flex items-center gap-4 rounded-lg border p-4 focus-within:outline-2 focus-within:outline-focus ${
               live ? "lift press cursor-pointer" : "cursor-not-allowed opacity-70"
             } ${
               value === mode
@@ -55,17 +102,17 @@ export function EntryCards({ value, onChange }: Readonly<EntryCardsProps>): Reac
               onChange={() => onChange(mode)}
               className="sr-only"
             />
-            <span className="flex items-start justify-between gap-2">
-              <strong className="text-lg font-semibold text-text">{t(`${mode}.title`)}</strong>
-              <Badge tone={live ? "info" : "neutral"}>{t(`plan.${plan}`)}</Badge>
+            <CardIcon mode={mode} />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <strong className="text-base font-semibold text-text">{t(`${mode}.title`)}</strong>
+              <span className="text-sm text-muted">{t(`${mode}.text`)}</span>
+              {live ? null : (
+                <span id={reasonId} className="text-sm font-semibold text-primary">
+                  {t("soon")}
+                  <span className="sr-only">: {t("scratch.reason")}</span>
+                </span>
+              )}
             </span>
-            <span className="text-base text-muted">{t(`${mode}.text`)}</span>
-            {live ? null : (
-              <span id={reasonId} className="mt-auto pt-2 text-base font-semibold text-primary">
-                {t("soon")}
-                <span className="sr-only">: {t("scratch.reason")}</span>
-              </span>
-            )}
           </label>
         );
       })}
