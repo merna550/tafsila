@@ -102,15 +102,13 @@ describe("HomeStatCards without the money permission", () => {
 });
 
 describe("OrderStageBar", () => {
-  it("draws only the stages with orders, with the order tokens, and lists every count", () => {
+  it("shows one coloured tile per stage with its count, even at zero, and links to the board", () => {
     const html = renderWithIntl(<OrderStageBar byStage={home.orders.byStage} />, "en");
-    expect(html).toContain("bg-order-sewing");
-    expect(html).not.toContain('class="bg-order-measuring"');
+    expect(html).toContain("border-t-order-sewing");
     expect(html).toContain('data-testid="stage-count-measuring"');
-    expect(html).toContain("<strong>7</strong>");
+    expect(html).toContain("<strong");
+    expect(html).toContain('<strong class="text-2xl">7</strong>');
     expect(html).toContain('href="/orders"');
-    expect(html).toContain("animate-grow");
-    expect(html).toContain("origin-start");
   });
 });
 

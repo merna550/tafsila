@@ -2874,13 +2874,6 @@
         "measuring": "Measuring",
         "fitting": "Fitting",
         "delivery": "Delivery"
-      },
-      "caption": "Today's appointments",
-      "columns": {
-        "time": "Time",
-        "client": "Client",
-        "piece": "Piece",
-        "kind": "Visit"
       }
     },
     "chart": {
@@ -3067,6 +3060,7 @@
     "banner": "{count, plural, one {# request from your link} other {# requests from your link}}",
     "review": "Review requests",
     "badgeLabel": "{count} new requests",
+    "badgeShort": "{count} new",
     "close": "Close",
     "loading": "Loading requests",
     "empty": {

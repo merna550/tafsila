@@ -5,7 +5,16 @@ import { StatTile } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
+import { Link } from "@/shared/i18n";
 import { describeChange } from "../model/home-view";
+
+/** Text colour of the change line by direction. */
+const CHANGE_TONE: Record<ReturnType<typeof describeChange>["direction"], string> = {
+  up: "text-success",
+  down: "text-danger",
+  same: "",
+  none: "",
+};
 
 /** Props for {@link HomeStatCards}. */
 interface HomeStatCardsProps {
@@ -32,7 +41,14 @@ export function HomeStatCards({ home }: Readonly<HomeStatCardsProps>): ReactElem
           label={t("collected")}
           countUp={collected.thisMonthPiastres}
           format={money}
-          hint={t(`change.${change.direction}`, { percent: change.percent })}
+          hint={
+            <span className={CHANGE_TONE[change.direction]}>
+              {change.direction === "up" || change.direction === "down" ? (
+                <span aria-hidden="true">{change.direction === "up" ? "↑ " : "↓ "}</span>
+              ) : null}
+              {t(`change.${change.direction}`, { percent: change.percent })}
+            </span>
+          }
         />
       ) : null}
       {owed ? (
@@ -41,7 +57,14 @@ export function HomeStatCards({ home }: Readonly<HomeStatCardsProps>): ReactElem
           label={t("owed")}
           countUp={owed.piastres}
           format={money}
-          hint={t("late", { amount: money(owed.latePiastres) })}
+          hint={
+            <Link href="/payments" className="font-medium text-primary underline">
+              {t("late", { amount: money(owed.latePiastres) })}
+              <span aria-hidden="true" className="ms-1 inline-block rtl:-scale-x-100">
+                →
+              </span>
+            </Link>
+          }
         />
       ) : null}
       <StatTile
