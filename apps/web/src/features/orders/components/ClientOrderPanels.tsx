@@ -18,10 +18,10 @@ interface OrdersProps {
 }
 
 /**
- * Account with her: total paid, what remains and the average order price.
+ * Her account as a row of figures for the profile header: paid, remaining now, average order and order count.
  *
  * @param props - Her orders.
- * @returns The card.
+ * @returns The figures.
  */
 export function ClientAccountCard({ orders }: Readonly<OrdersProps>): ReactElement {
   const t = useTranslations("clients.profile.account");
@@ -30,95 +30,68 @@ export function ClientAccountCard({ orders }: Readonly<OrdersProps>): ReactEleme
   const remaining = orders.reduce((sum, order) => sum + balanceOf(order), 0);
   const average =
     orders.length === 0 ? 0 : Math.round(orders.reduce((s, o) => s + o.pricePiastres, 0) / orders.length);
+  const figures = [
+    { key: "paid", value: money(paid) },
+    { key: "remaining", value: money(remaining) },
+    { key: "average", value: money(average) },
+    { key: "orders", value: String(orders.length) },
+  ] as const;
   return (
-    <Card title={t("title")}>
-      <dl className="flex flex-col gap-3 text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-muted">{t("paid")}</dt>
-          <dd className="font-bold text-text">{money(paid)}</dd>
+    <dl className="grid grid-cols-2 gap-4 border-t border-dashed border-line pt-4 sm:flex sm:flex-wrap sm:gap-10">
+      {figures.map((figure) => (
+        <div key={figure.key} className="flex flex-col gap-1">
+          <dt className="text-xs text-muted">{t(figure.key)}</dt>
+          <dd className="text-sm font-bold text-text">{figure.value}</dd>
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-muted">{t("remaining")}</dt>
-          <dd
-            className={`rounded-full px-2.5 py-0.5 font-bold ${
-              remaining > 0 ? "bg-order-waiting-soft text-order-waiting-ink" : "text-text"
-            }`}
-          >
-            {money(remaining)}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-muted">{t("average")}</dt>
-          <dd className="font-bold text-text">{money(average)}</dd>
-        </div>
-      </dl>
-    </Card>
+      ))}
+    </dl>
   );
 }
 
 /**
- * Builds the columns of the latest orders: the piece (a link), the due date and the stage.
- *
- * @returns The columns.
- */
-function useRecentColumns(): TableColumn<Order>[] {
-  const t = useTranslations("clients.profile.recentOrders");
-  const tStages = useTranslations("orders.stages");
-  const locale = useLocale();
-  return [
-    {
-      id: "piece",
-      header: t("columns.piece"),
-      rowHeader: true,
-      card: "title",
-      cell: (order) => (
-        <Link href={`/orders/${order.id}`} className="font-semibold text-text hover:underline">
-          {order.title}
-        </Link>
-      ),
-    },
-    {
-      id: "due",
-      header: t("columns.due"),
-      cell: (order) => (order.dueDate === null ? "—" : formatDueDate(order.dueDate, locale)),
-    },
-    {
-      id: "stage",
-      header: t("columns.stage"),
-      card: "badge",
-      cell: (order) => (
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STAGE_STYLES[order.stage].pill}`}
-        >
-          {tStages(order.stage)}
-        </span>
-      ),
-    },
-  ];
-}
-
-/**
- * Her latest orders with stage and due date.
+ * Her latest orders as rows: piece, stage chip and due date, without table headers.
  *
  * @param props - Her orders.
  * @returns The card.
  */
 export function ClientRecentOrders({ orders }: Readonly<OrdersProps>): ReactElement {
   const t = useTranslations("clients.profile.recentOrders");
-  const columns = useRecentColumns();
+  const tStages = useTranslations("orders.stages");
+  const locale = useLocale();
+  const all =
+    orders.length > RECENT_COUNT ? (
+      <Link href="/orders" className="text-sm font-semibold text-primary underline">
+        {t("all")}
+      </Link>
+    ) : null;
   return (
-    <Card title={t("title")}>
+    <Card title={t("title")} footer={all}>
       {orders.length === 0 ? (
         <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
-        <Table
-          columns={columns}
-          rows={orders.slice(0, RECENT_COUNT)}
-          getRowKey={(order) => order.id}
-          caption={t("caption")}
-          look="plain"
-          narrow="cards"
-        />
+        <ul aria-label={t("caption")} className="flex flex-col divide-y divide-line">
+          {orders.slice(0, RECENT_COUNT).map((order) => (
+            <li key={order.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+              <Link href={`/orders/${order.id}`} className="font-semibold text-text hover:underline">
+                {order.title}
+              </Link>
+              <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                {order.dueDate === null ? null : (
+                  <span>{t("due", { date: formatDueDate(order.dueDate, locale) })}</span>
+                )}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STAGE_STYLES[order.stage].pill}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full ${STAGE_STYLES[order.stage].dot}`}
+                  />
+                  {tStages(order.stage)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </Card>
   );
