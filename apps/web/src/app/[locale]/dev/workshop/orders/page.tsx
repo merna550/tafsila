@@ -4,8 +4,7 @@ import type { Order } from "@tafsila/schemas";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactElement } from "react";
-import { PageHeader } from "@tafsila/ui";
-import { OrdersView } from "@/features/orders";
+import { OrdersGalleryView } from "./OrdersGalleryView";
 import { WorkshopShell } from "@/features/workshop-shell";
 import { ORDER_DETAIL_DEFAULTS } from "@/features/orders/model/order-defaults";
 
@@ -91,9 +90,12 @@ export default async function OrdersGalleryPage(): Promise<ReactElement> {
   return (
     <WorkshopShell initial="M" isAdmin>
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle", { open: 8 })} />
         <Suspense>
-          <OrdersView orders={SAMPLE_ORDERS} today="2026-12-12" />
+          <OrdersGalleryView
+            orders={SAMPLE_ORDERS}
+            title={t("title")}
+            description={t("subtitle", { open: 8 })}
+          />
         </Suspense>
       </div>
     </WorkshopShell>

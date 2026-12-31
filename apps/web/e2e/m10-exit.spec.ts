@@ -170,9 +170,11 @@ test.describe("M10 exit: a workshop week", () => {
     // 6. Delivery: the new order moves to delivered.
     await page.goto(orderUrl);
     await page.getByRole("button", { name: t.orders.detail.changeStage }).click();
-    await page.getByRole("combobox").last().click();
-    await page.getByRole("option", { name: t.orders.stages.delivered }).press("Enter");
-    await page.getByRole("button", { name: t.orders.stageDialog.confirm }).click();
+    await page.getByRole("radio", { name: t.orders.stages.delivered }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: t.orders.stageDialog.confirm.split("{stage}")[0] ?? "" })
+      .click();
     await expect(page.getByTestId("stage-date-delivered")).not.toHaveText(t.orders.stageTrack.noDate);
 
     // 7. Final payment from the Payments screen: "full remaining" settles the order.
