@@ -1,11 +1,12 @@
-/** The "My account" card: name field with an explicit save button and the read-only phone row. */
+/** The "My account" section: name field with an explicit save button and the read-only phone row. */
 import type { PhoneStatusResponse } from "@tafsila/schemas";
-import { Button, FormField, Input } from "@tafsila/ui";
+import { Button, Input } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { isNameErrorKey, type ProfileFormValues } from "../model/profile-form.schema";
 import { PhoneRow } from "./PhoneRow";
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 
 /** Props for {@link AccountCard}. */
 interface AccountCardProps {
@@ -22,35 +23,36 @@ interface AccountCardProps {
 }
 
 /**
- * Renders the account card.
+ * Renders the account section.
  *
  * @param props - Form, handlers and phone status.
- * @returns The card.
+ * @returns The section.
  */
 export function AccountCard(props: Readonly<AccountCardProps>): ReactElement {
   const { form, onSubmit, pending, changed, phone } = props;
   const t = useTranslations("settings.account");
+  const inputId = useId();
   const message = form.formState.errors.name?.message;
   const error = message !== undefined && isNameErrorKey(message) ? t(message) : message;
   return (
-    <section
-      aria-labelledby="settings-account"
-      className="flex flex-col gap-4 rounded-lg border border-transparent shadow-card bg-surface p-6"
-    >
-      <h2 id="settings-account" className="text-xl font-semibold text-text">
-        {t("title")}
-      </h2>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-        <FormField label={t("name")} error={error}>
-          {(control) => <Input autoComplete="name" {...control} {...form.register("name")} />}
-        </FormField>
-        <div>
-          <Button type="submit" disabled={!changed || pending}>
-            {t("save")}
-          </Button>
-        </div>
+    <SettingsSection id="settings-account" title={t("title")} description={t("subtitle")}>
+      <form onSubmit={onSubmit} noValidate>
+        <SettingsRow title={<label htmlFor={inputId}>{t("name")}</label>} hint={error ?? t("nameHint")}>
+          <div className="flex w-full max-w-sm items-center gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+            <Input
+              id={inputId}
+              autoComplete="name"
+              aria-invalid={Boolean(error)}
+              className="min-w-0 flex-1"
+              {...form.register("name")}
+            />
+            <Button type="submit" disabled={!changed || pending}>
+              {t("save")}
+            </Button>
+          </div>
+        </SettingsRow>
       </form>
       {phone ? <PhoneRow status={phone} /> : null}
-    </section>
+    </SettingsSection>
   );
 }

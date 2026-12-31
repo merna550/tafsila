@@ -91,10 +91,10 @@ export function ReportForm(props: Readonly<ReportFormProps>): ReactElement {
   const isClientKind = kind !== "workshop_income";
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 sm:grid-cols-3">
-        {isClientKind ? (
-          <ClientField clients={props.clients} value={props.clientId} dir={props.dir} onChange={props.onClient} />
-        ) : null}
+      {isClientKind ? (
+        <ClientField clients={props.clients} value={props.clientId} dir={props.dir} onChange={props.onClient} />
+      ) : null}
+      <div className="grid grid-cols-2 gap-3">
         <FormField label={t("from")} error={problem === "missing" ? t("problem.missing") : undefined}>
           {(control) => (
             <Input {...control} type="date" value={props.from} onChange={(e) => props.onDay("from", e.target.value)} />
@@ -113,7 +113,7 @@ export function ReportForm(props: Readonly<ReportFormProps>): ReactElement {
       {props.capped ? <p className="text-sm text-muted">{t("capped")}</p> : null}
       <fieldset className="flex flex-col gap-2">
         <legend className="pb-1 text-sm font-semibold text-text">{t("include")}</legend>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           {INCLUDE_KEYS[kind].map((key) => (
             <label key={key} className="flex min-h-11 items-center gap-2 text-base text-text">
               <Checkbox

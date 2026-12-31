@@ -54,9 +54,12 @@ describe("DisplayCard", () => {
 
 describe("DeleteAccountCard", () => {
   it("offers the outlined danger button", () => {
-    const html = renderWithIntl(<DeleteAccountCard onOpen={noop} />);
+    const html = renderWithIntl(
+      <DeleteAccountCard onOpen={noop} signOut={<button type="button">خروج</button>} />,
+    );
     expect(html).toContain("حذف حسابي");
     expect(html).toContain("border-danger");
+    expect(html).toContain("خروج");
   });
 });
 

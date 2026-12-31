@@ -141,7 +141,6 @@ if (SHOT_DIR !== undefined) {
     await page.screenshot({ path: `${SHOT_DIR}/form.${locale}.${size}.png`, fullPage: true });
     await page.getByRole("combobox").click();
     await page.getByRole("option", { name: CLIENT.name }).press("Enter");
-    await page.locator('[data-action="preview"]').click();
     await expect(page.getByTestId("report-sheet")).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/preview.${locale}.${size}.png`, fullPage: true });
     await page.unroute("**/api/**");

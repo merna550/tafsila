@@ -51,12 +51,12 @@ test("reports: preview, print with a number, WhatsApp, previous reports, income,
   const main = page.getByRole("main");
   await expect(page.getByRole("link", { name: t.nav.reports })).toHaveAttribute("aria-current", "page");
   await expect(main.getByTestId("previous-reports")).toContainText(t.reports.previous.empty);
-  await expect(main.locator('[data-action="preview"]')).toBeDisabled();
+  await expect(main.locator('[data-action="print"]')).toBeDisabled();
+  await expect(main.getByTestId("report-placeholder")).toBeVisible();
 
-  // Client statement: pick her with the keyboard, preview shows the data and takes no number.
+  // Client statement: pick her with the keyboard, the preview shows the data at once and takes no number.
   await main.getByRole("combobox").click();
   await page.getByRole("option", { name: "Salma Adel" }).press("Enter");
-  await main.locator('[data-action="preview"]').click();
   const sheet = main.getByTestId("report-sheet");
   await expect(sheet.locator('[data-total="remaining"]')).toContainText(money(1600));
   await expect(sheet.locator('[data-total="paid"]')).toContainText(money(1600));
@@ -65,10 +65,8 @@ test("reports: preview, print with a number, WhatsApp, previous reports, income,
   await expect(sheet.getByTestId("report-number")).toBeHidden();
   await expect(main.getByTestId("previous-reports")).toContainText(t.reports.previous.empty);
 
-  // Switching a part off changes the preview after the next press.
+  // Switching a part off redraws the preview.
   await main.locator('[data-include="orders"]').click();
-  await expect(sheet).toBeHidden();
-  await main.locator('[data-action="preview"]').click();
   await expect(main.getByTestId("report-orders")).toBeHidden();
   await expect(main.getByTestId("report-payments")).toBeVisible();
   await main.locator('[data-include="orders"]').click();
@@ -104,7 +102,6 @@ test("reports: preview, print with a number, WhatsApp, previous reports, income,
   await page.goto(`${prefix}/reports`);
   await main.getByRole("radio", { name: t.reports.kinds.workshop_income.title }).click();
   await expect(main.getByRole("combobox")).toHaveCount(0);
-  await main.locator('[data-action="preview"]').click();
   await expect(main.locator('[data-total="collected"]')).toContainText(money(1600));
   await expect(main.getByTestId("report-by-method")).toBeVisible();
 
@@ -112,7 +109,6 @@ test("reports: preview, print with a number, WhatsApp, previous reports, income,
   await main.getByRole("radio", { name: t.reports.kinds.measurement_card.title }).click();
   await main.getByRole("combobox").click();
   await page.getByRole("option", { name: "Salma Adel" }).press("Enter");
-  await main.locator('[data-action="preview"]').click();
   await expect(main.getByTestId("report-card-empty")).toBeVisible();
 
   // The client page's button opens the screen with her chosen.

@@ -1,10 +1,11 @@
 /** Read-only phone row: the number (always left-to-right) with a verified tick, or a link to verify it. */
 import type { PhoneStatusResponse } from "@tafsila/schemas";
-import { Badge, CheckIcon } from "@tafsila/ui";
+import { Badge, CheckIcon, ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
 import { internationalPhone } from "../model/phone-view";
+import { SettingsRow } from "./SettingsSection";
 
 /** Props for {@link PhoneRow}. */
 interface PhoneRowProps {
@@ -21,27 +22,40 @@ interface PhoneRowProps {
 export function PhoneRow({ status }: Readonly<PhoneRowProps>): ReactElement {
   const t = useTranslations("settings.phone");
   const verified = status.verified && status.phone !== null;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-bg px-4 py-3">
-      <div>
-        <div className="text-sm font-semibold text-text">{t("label")}</div>
-        <div dir="ltr" className="text-start text-lg text-text">
-          {status.phone ? internationalPhone(status.phone) : t("none")}
-        </div>
-      </div>
-      {verified ? (
+  const number = status.phone ? internationalPhone(status.phone) : t("none");
+  if (verified) {
+    return (
+      <SettingsRow
+        title={t("label")}
+        hint={
+          <span dir="ltr" className="inline-block text-start">
+            {number}
+          </span>
+        }
+      >
         <Badge tone="success" className="gap-1.5 py-1">
           <CheckIcon className="size-4" />
           {t("verified")}
         </Badge>
-      ) : (
-        <span className="flex items-center gap-3 text-sm font-semibold">
-          <span className="text-muted">{t("notVerified")}</span>
-          <Link href="/verify" className="inline-flex min-h-11 items-center text-primary underline">
-            {t("verify")}
-          </Link>
-        </span>
-      )}
-    </div>
+      </SettingsRow>
+    );
+  }
+  return (
+    <SettingsRow
+      title={t("label")}
+      hint={
+        <>
+          <span dir="ltr" className="inline-block text-start">
+            {number}
+          </span>
+          {" · "}
+          {t("notVerified")}
+        </>
+      }
+    >
+      <ButtonLink asChild variant="secondary">
+        <Link href="/verify">{t("verify")}</Link>
+      </ButtonLink>
+    </SettingsRow>
   );
 }
