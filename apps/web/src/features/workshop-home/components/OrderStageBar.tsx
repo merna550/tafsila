@@ -1,5 +1,5 @@
 "use client";
-/** "Where the orders are now": one bar split by stage with the `order-*` colours, and a legend with the counts (colour is never the only cue). */
+/** "Where the orders are now": one tile per open stage with its `order-*` colour, the count and the stage name (colour is never the only cue). */
 import type { WorkshopHome } from "@tafsila/schemas";
 import { Card } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
@@ -14,7 +14,7 @@ interface OrderStageBarProps {
 }
 
 /**
- * Renders the card; with no open order the bar is an empty track and the text says so.
+ * Renders the card with one tile per open stage.
  *
  * @param props - The stage counts.
  * @returns The card.
@@ -22,7 +22,6 @@ interface OrderStageBarProps {
 export function OrderStageBar({ byStage }: Readonly<OrderStageBarProps>): ReactElement {
   const t = useTranslations("workshopHome.stages");
   const stages = useTranslations("orders.stages");
-  const filled = byStage.filter((row) => row.count > 0);
   return (
     <Card
       data-testid="home-stages"
@@ -35,21 +34,15 @@ export function OrderStageBar({ byStage }: Readonly<OrderStageBarProps>): ReactE
         </span>
       }
     >
-      <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-line">
-        {filled.map((row) => (
-          <span
-            key={row.stage}
-            className={`${STAGE_STYLES[row.stage].bar} origin-start animate-grow`}
-            style={{ flexGrow: row.count, flexBasis: 0 }}
-          />
-        ))}
-      </div>
-      <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
+      <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 lg:grid-cols-5">
         {byStage.map((row) => (
-          <li key={row.stage} className="flex items-center gap-2" data-testid={`stage-count-${row.stage}`}>
-            <span aria-hidden="true" className={`size-2.5 rounded-full ${STAGE_STYLES[row.stage].dot}`} />
-            {stages(row.stage)}
-            <strong>{row.count}</strong>
+          <li
+            key={row.stage}
+            data-testid={`stage-count-${row.stage}`}
+            className={`flex flex-col gap-1 rounded-md border-t-4 p-3 ${STAGE_STYLES[row.stage].edge} ${STAGE_STYLES[row.stage].pill}`}
+          >
+            <strong className="text-2xl">{row.count}</strong>
+            <span className="text-sm">{stages(row.stage)}</span>
           </li>
         ))}
       </ul>
