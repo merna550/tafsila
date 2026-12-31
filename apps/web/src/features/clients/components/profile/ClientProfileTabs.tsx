@@ -6,6 +6,7 @@ import type { DesignRow } from "@/entities/design";
 import type { MeasurementSetView } from "../../model/client-view";
 import type { KeyValue } from "../../model/measurement-summary";
 import { ClientDesignsSection } from "../ClientDesignsSection";
+import { ClientPatternsCard } from "./ClientPatternsCard";
 import { MeasurementSetsSection } from "../MeasurementSetsSection";
 import { KeyMeasurementsCard } from "./KeyMeasurementsCard";
 import type { ClientProfileSlots } from "./profile-slots";
@@ -45,38 +46,25 @@ function ProfileOverview(
   const { clientId, notes, sets, latestValues, designs, slots, onSeeAll } = props;
   const tNotes = useTranslations("clients.profile");
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-        <KeyMeasurementsCard
-          clientId={clientId}
-          latest={sets[0]}
-          values={latestValues}
-          total={sets.length}
-          onSeeAll={onSeeAll}
-        />
-        {slots.recentOrders}
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-4 ">
+        <KeyMeasurementsCard clientId={clientId} latest={sets[0]} values={latestValues} onSeeAll={onSeeAll} />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        {slots.account}
-        <Card>
-          <ClientDesignsSection
-            clientId={clientId}
-            designs={designs.rows.slice(0, OVERVIEW_DESIGNS)}
-            total={designs.total}
-          />
-        </Card>
-        <Card title={tNotes("notes")}>
-          <p className="whitespace-pre-line break-words text-base text-text">
-            {notes ?? <span className="text-sm text-muted">{tNotes("noNotes")}</span>}
-          </p>
-        </Card>
+        {slots.recentOrders}
+        <ClientPatternsCard clientId={clientId} designs={designs.rows.slice(0, OVERVIEW_DESIGNS)} />
+        {notes ? (
+          <Card title={tNotes("notes")}>
+            <p className="whitespace-pre-line break-words text-sm text-text">{notes}</p>
+          </Card>
+        ) : null}
       </div>
     </div>
   );
 }
 
 /**
- * Renders the tabs. The overview has two columns: key measurements and orders, then account, patterns and notes.
+ * Renders the tabs. The overview has two columns: key measurements, then orders, designs and notes.
  *
  * @param props - What each tab shows.
  * @returns The tabs.
@@ -109,7 +97,7 @@ export function ClientProfileTabs(props: Readonly<ClientProfileTabsProps>): Reac
         { value: "orders", label: t("orders", { count: ordersCount }), content: slots.ordersTab },
         {
           value: "patterns",
-          label: t("patterns"),
+          label: t("patterns", { count: designs.total }),
           content: <ClientDesignsSection clientId={clientId} designs={designs.rows} total={designs.total} />,
         },
         { value: "payments", label: t("payments"), content: slots.paymentsTab },

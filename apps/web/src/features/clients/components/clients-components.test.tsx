@@ -10,6 +10,7 @@ import { useCardMeasurementSet } from "./measurement-set-context";
 import { MeasurementSetsSection } from "./MeasurementSetsSection";
 
 vi.mock("@/shared/i18n", () => ({
+  DIRECTION: { ar: "rtl", en: "ltr" },
   Link: ({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
 }));
 
@@ -170,8 +171,8 @@ describe("ClientProfileHeader", () => {
     expect(html).toContain("Nasr City");
     expect(html).toContain("Client since March 2026");
     expect(html).toContain("VIP");
-    expect(html).toContain("Edit details");
-    expect(html).toContain("Delete client");
+    expect(html).toContain("New pattern for her");
+    expect(html).toContain("More actions");
   });
 
   it("leaves out the tags when there are none", () => {

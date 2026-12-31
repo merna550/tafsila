@@ -132,6 +132,7 @@ function ClientProfileContent({ client, slots }: Readonly<ContentProps>): ReactE
       <ClientBreadcrumb name={client.name} />
       <ClientProfileHeader
         client={view}
+        stats={slots.account}
         actions={
           <>
             {slots.newOrder}
