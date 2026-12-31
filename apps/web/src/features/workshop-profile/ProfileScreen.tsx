@@ -1,6 +1,6 @@
 "use client";
-/** The /profile screen: header with the save button, the identity card with computed stats, the about form, the portfolio grid with its pick dialog, and the disabled market card. */
-import { Badge, Button, PageHeader, useToast } from "@tafsila/ui";
+/** The /profile screen: a read view (header with computed stats, about, request link, work details, portfolio bento) and the edit form it opens. */
+import { Button, PageHeader, useToast } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import { ApiError, type Locale } from "@/shared/api";
@@ -8,8 +8,8 @@ import { DataState } from "@/shared/data-state";
 import { useApiErrorHandler } from "@/shared/error-display";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { AboutCard } from "./components/AboutCard";
-import { IdentityCard } from "./components/IdentityCard";
-import { MarketCard } from "./components/MarketCard";
+import { ProfileHeader } from "./components/ProfileHeader";
+import { AboutView, RequestLinkView, WorkDetailsView } from "./components/ProfileCards";
 import { PortfolioSection } from "./PortfolioSection";
 import { useSaveWorkshopProfile, useWorkshopProfile, useWorkshopStats } from "./hooks/use-workshop-profile";
 import {
@@ -82,32 +82,31 @@ function useProfileForm(profile: NonNullable<ReturnType<typeof useWorkshopProfil
   };
 }
 
+/** The profile type the screen works with. */
+type Profile = NonNullable<ReturnType<typeof useWorkshopProfile>["data"]>;
+
 /**
- * The loaded screen.
+ * The edit form: the existing fields with the save button; "Done" goes back to the view.
  *
- * @param props - The profile and the link flag.
- * @returns The page body.
+ * @param props - The profile, the link flag and the way back.
+ * @returns The form page.
  */
-function LoadedProfile({
+function EditProfile({
   profile,
   requestLinkAvailable,
-}: Readonly<
-  { profile: NonNullable<ReturnType<typeof useWorkshopProfile>["data"]> } & ProfileScreenProps
->): ReactElement {
+  onDone,
+}: Readonly<{ profile: Profile; requestLinkAvailable: boolean; onDone: () => void }>): ReactElement {
   const t = useTranslations("workshopProfile");
-  const stats = useWorkshopStats();
   const form = useProfileForm(profile);
-  const published = requestLinkAvailable && profile.requestLinkEnabled;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("title")}
-        description={t("subtitle")}
+        title={t("editTitle")}
         actions={
           <>
-            <Badge tone={published ? "success" : "neutral"}>
-              {published ? t("published") : t("notPublished")}
-            </Badge>
+            <Button type="button" variant="secondary" onClick={onDone}>
+              {t("done")}
+            </Button>
             <Button type="button" onClick={() => void form.save()} disabled={form.saving || !form.dirty}>
               {form.saving ? t("saving") : t("save")}
             </Button>
@@ -119,8 +118,7 @@ function LoadedProfile({
           {form.refusal}
         </p>
       ) : null}
-      <IdentityCard values={form.values} stats={stats.data} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="max-w-3xl">
         <AboutCard
           values={form.values}
           problems={form.problems}
@@ -128,10 +126,71 @@ function LoadedProfile({
           slugLocked={profile.slugLocked}
           requestLinkAvailable={requestLinkAvailable}
         />
-        <PortfolioSection />
       </div>
-      <MarketCard />
     </div>
+  );
+}
+
+/**
+ * The read view in the layout of the reference image: header, then the right column (about, portfolio) and the left one (request link, details).
+ *
+ * @param props - The profile, the link flag and the edit handler.
+ * @returns The view.
+ */
+function ViewProfile({
+  profile,
+  requestLinkAvailable,
+  onEdit,
+}: Readonly<{ profile: Profile; requestLinkAvailable: boolean; onEdit: () => void }>): ReactElement {
+  const t = useTranslations("workshopProfile");
+  const stats = useWorkshopStats();
+  const on = requestLinkAvailable && profile.requestLinkEnabled;
+  return (
+    <div className="flex flex-col gap-6">
+      <ProfileHeader
+        profile={profile}
+        stats={stats.data}
+        onEdit={onEdit}
+        previewHref={on ? `/w/${profile.slug}` : null}
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <AboutView profile={profile} onEdit={onEdit} />
+          <PortfolioSection />
+        </div>
+        <div className="flex flex-col gap-6">
+          <RequestLinkView profile={profile} requestLinkAvailable={requestLinkAvailable} onEdit={onEdit} />
+          <WorkDetailsView profile={profile} onEdit={onEdit} />
+          <p className="text-sm text-muted">{t("identity.statsNote")}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The loaded screen: the view, or the edit form after an edit action.
+ *
+ * @param props - The profile and the link flag.
+ * @returns The page body.
+ */
+function LoadedProfile({
+  profile,
+  requestLinkAvailable,
+}: Readonly<{ profile: Profile } & ProfileScreenProps>): ReactElement {
+  const [editing, setEditing] = useState(false);
+  return editing ? (
+    <EditProfile
+      profile={profile}
+      requestLinkAvailable={requestLinkAvailable}
+      onDone={() => setEditing(false)}
+    />
+  ) : (
+    <ViewProfile
+      profile={profile}
+      requestLinkAvailable={requestLinkAvailable}
+      onEdit={() => setEditing(true)}
+    />
   );
 }
 

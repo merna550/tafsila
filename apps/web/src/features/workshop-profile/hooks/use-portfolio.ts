@@ -111,23 +111,3 @@ export function useRemovePortfolioItem(): UseMutationResult<undefined, Error, st
     onSettled: () => queryClient.invalidateQueries({ queryKey: keys.list }),
   });
 }
-
-/**
- * Saves a new order of the items; the list shows the new order at once.
- *
- * @returns The mutation; its variable is every item id in the new order.
- */
-export function useReorderPortfolio(): UseMutationResult<PortfolioItem[], Error, readonly string[]> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (ids: readonly string[]) =>
-      (
-        await apiRequest("/workshop/portfolio/order", {
-          method: "PUT",
-          body: { ids },
-          schema: portfolioResponseSchema,
-        })
-      ).items,
-    onSuccess: (items) => queryClient.setQueryData(keys.list, items),
-  });
-}
