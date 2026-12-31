@@ -35,7 +35,7 @@ export function UseVersionBar({
   return (
     <section
       aria-labelledby="use-version-title"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-transparent shadow-card bg-surface p-4"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line shadow-card bg-surface p-4"
       data-testid="use-version-bar"
     >
       <div>

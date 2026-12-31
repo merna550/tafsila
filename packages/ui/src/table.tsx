@@ -20,7 +20,7 @@ export type {
 
 /** Classes of the box around the table, per look. */
 const BOX_CLASSES: Record<TableLook, string> = {
-  card: "relative overflow-x-auto rounded-lg bg-surface shadow-card",
+  card: "relative overflow-x-auto rounded-lg border border-line bg-surface shadow-card",
   plain: "relative overflow-x-auto",
   print: "",
   hidden: "sr-only",

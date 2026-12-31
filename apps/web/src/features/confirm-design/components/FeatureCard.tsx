@@ -41,7 +41,7 @@ export function FeatureCard(props: Readonly<FeatureCardProps>): ReactElement {
     <li
       data-testid="feature-card"
       data-state={needsConfirm ? "needs-confirm" : "confirmed"}
-      className={`flex flex-col gap-3 rounded-xl border bg-surface p-4 ${needsConfirm ? "border-danger" : "border-transparent shadow-card"}`}
+      className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 ${needsConfirm ? "border-danger" : "border-line shadow-card"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">

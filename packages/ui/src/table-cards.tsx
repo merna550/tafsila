@@ -48,7 +48,7 @@ function RowCard<Row>({ row, rowKey, columns, selection }: Readonly<RowCardProps
   const notes = inSlot(columns, "note");
   const actions = inSlot(columns, "actions");
   return (
-    <li className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card">
+    <li className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 shadow-card">
       <div className="flex items-center gap-3">
         {selection ? <SelectRowBox selection={selection} row={row} rowKey={rowKey} /> : null}
         <div className="min-w-0 flex-1 text-base font-semibold">{cells(inSlot(columns, "title"), row)}</div>

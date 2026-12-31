@@ -36,17 +36,17 @@ export function ClientProfileHeader({
   const t = useTranslations("clients.profile");
   const locale = useLocale() as AppLocale;
   return (
-    <header className="flex flex-col gap-5 rounded-lg border border-transparent bg-surface p-5 shadow-card sm:p-6">
+    <header className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl font-semibold text-primary sm:size-16 sm:text-3xl"
+            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl font-semibold text-primary sm:size-16"
           >
             {client.initial}
           </span>
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="break-words text-2xl font-semibold text-text sm:text-3xl">{client.name}</h1>
+            <h1 className="break-words text-2xl font-bold text-text">{client.name}</h1>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               {client.phone ? <bdi dir="ltr">{client.phone}</bdi> : null}
               {client.area ? <span>{client.area}</span> : null}

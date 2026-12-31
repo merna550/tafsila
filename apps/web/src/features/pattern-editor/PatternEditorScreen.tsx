@@ -50,7 +50,6 @@ function EditorFrame({ opening, look, children }: Readonly<EditorFrameProps>): R
   const { isPending, error, retry } = opening;
   return (
     <div
-      data-brand="workshop"
       data-editor-theme={look[0]}
       data-testid="pattern-editor"
       className="flex h-dvh flex-col overflow-hidden"

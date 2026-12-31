@@ -12,10 +12,11 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:visual": "playwright test",
-    "test:visual:update": "playwright test --update-snapshots",
+    "test:visual:update": "playwright test --update-snapshots=all --timeout=300000",
     "test:visual:update:docker": "node ../../scripts/ui-snapshots-docker.mjs"
   },
   "devDependencies": {
+    "@fontsource/alexandria": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@playwright/test": "^1.64.0",
     "@storybook/react-vite": "^9.1.20",

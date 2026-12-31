@@ -73,7 +73,7 @@ export function MeasurementEditor({ client, chart, set }: Readonly<MeasurementEd
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
       <EditorBreadcrumb client={client} editing={set !== undefined} />
-      <h1 className="text-3xl font-semibold text-text">
+      <h1 className="text-2xl font-semibold text-text">
         {t(set ? "title.edit" : "title.new", { name: client.name })}
       </h1>
       <MeasurementForm

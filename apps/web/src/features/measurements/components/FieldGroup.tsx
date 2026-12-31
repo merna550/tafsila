@@ -40,7 +40,7 @@ export function FieldGroup({
   const panelId = `group-${id}`;
   const summary = size ? t("summarySize", { count, size }) : t("summaryCustom", { count });
   return (
-    <section className="rounded-lg bg-surface p-4 shadow-card sm:p-5">
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-card sm:p-5">
       <button
         type="button"
         aria-expanded={shown}

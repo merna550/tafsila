@@ -1,5 +1,6 @@
 "use client";
 /** The "Direct cut" button of the "use this version" bar; disabled with its reason when the version cannot be drawn. */
+import { ButtonLink } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { Link } from "@/shared/i18n";
@@ -11,9 +12,6 @@ interface DirectCutLinkProps {
   /** True when the version failed to draft, so there are no steps. */
   readonly disabled: boolean;
 }
-
-const BUTTON =
-  "inline-flex min-h-11 items-center justify-center rounded-md px-5 text-base font-semibold focus-visible:outline-2 focus-visible:outline-focus";
 
 /**
  * Renders the link, or a disabled twin with the reason.
@@ -30,7 +28,7 @@ export function DirectCutLink({ href, disabled }: Readonly<DirectCutLinkProps>):
           aria-disabled="true"
           aria-describedby="direct-cut-disabled-reason"
           data-testid="open-direct-cut-disabled"
-          className={`${BUTTON} cursor-not-allowed bg-surface-hover text-muted`}
+          className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-md bg-surface-hover px-5 text-base font-semibold text-muted"
         >
           {t("label")}
         </span>
@@ -41,12 +39,10 @@ export function DirectCutLink({ href, disabled }: Readonly<DirectCutLinkProps>):
     );
   }
   return (
-    <Link
-      href={href}
-      data-testid="open-direct-cut"
-      className={`${BUTTON} bg-primary-soft text-primary-hover hover:bg-surface-hover`}
-    >
-      {t("label")}
-    </Link>
+    <ButtonLink asChild variant="secondary">
+      <Link href={href} data-testid="open-direct-cut">
+        {t("label")}
+      </Link>
+    </ButtonLink>
   );
 }

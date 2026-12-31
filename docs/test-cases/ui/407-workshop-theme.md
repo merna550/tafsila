@@ -7,6 +7,8 @@
 | Area         | ui                           |
 | Last updated | 2026-12-11 (by the #407 PR)  |
 
+Replaced by [592-theme-default.md](592-theme-default.md): the scoped theme became the default of the whole app (#592). Kept as history; do not run cases 01, 02, 05 and 06.
+
 ## Cases
 
 Status legend: ⬜ not run · ✅ pass · ❌ fail (link issue)
