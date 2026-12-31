@@ -16,4 +16,5 @@ Source: issue #592, [ADR-407](../decisions/407-workshop-brand.md) stage 2, Merna
 - The story "Theme/Workshop" compared teal with indigo; there is only one theme now, so it is deleted.
 - Input borders stay at 3:1, darker than in the screenshots (ADR-592 item 5).
 - Found on the way: `rounded-xl`, `rounded-3xl` and `text-3xl` are not in our scales, so they did nothing (square cards on the photo upload, a page title at body size in the measurement editor). Replaced with `rounded-lg` and `text-2xl`, except in files that #590 and #591 are changing.
+- `test:visual:update` now renews every picture (`--update-snapshots=all`). By default Playwright rewrites only pictures over the tolerance, and its colour threshold does not see teal against indigo, so some baselines stayed teal and still passed.
 - Screens that #590 and #591 are changing in parallel are left to them; they get the colours, fonts and shared components from here.
