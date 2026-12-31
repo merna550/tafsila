@@ -6,6 +6,7 @@ Dated list of concepts introduced by pull requests, newest first. Add one file p
 
 | Date | PR / issue | Concept introduced | Read |
 | ---- | ---------- | ------------------ | ---- |
+| 2026-12-31 | #591 | The reports screen now shows its preview live beside the form instead of behind a button, and the settings screen groups its rows into sections with a heading at the start; both were built from local layout parts, with no change to the shared UI package. | [Design system](../frontend/design-system.md) |
 | 2026-12-31 | 591 | The client profile overview was changed to match its design render: header actions in the same row, an overflow menu for edit and delete, order rows instead of a table, and a patterns card. Data the render shows but the app lacks was left out and listed in the plan. | [591 plan](../plans/591-d-client.md) |
 | 2026-12-31 | #591 | A logo drawn with utility classes (`stroke-background`) can come out empty when the column behind it changes the theme; colours set as inline CSS variables always follow the active brand. The sidebar entries now carry small outline icons drawn like the Sidebar board, and the home cards, appointments and search box were aligned with the Home board. | [Design system](../frontend/design-system.md) |
 | 2026-12-30 | #590 | The profile screen is now a read view that matches a reference image; the old form opens behind "Edit" and keeps its save logic, so the layout changed without touching what is stored. | [Frontend README](../frontend/README.md) |
