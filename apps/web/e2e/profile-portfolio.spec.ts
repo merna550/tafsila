@@ -23,6 +23,7 @@ test("save the profile, then pick a delivered order's photo into the portfolio",
   await page.getByRole("button", { name: profile.save, exact: true }).click();
   await expect(page.getByRole("button", { name: profile.save, exact: true })).toBeDisabled();
   await page.reload();
+  await page.getByRole("button", { name: profile.identity.edit, exact: true }).click();
   await expect(page.getByLabel(profile.about.bio, { exact: true })).toHaveValue(
     "Evening wear made to measure",
   );

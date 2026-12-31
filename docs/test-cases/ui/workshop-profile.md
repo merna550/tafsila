@@ -32,3 +32,17 @@ Status legend: ⬜ not run · ✅ pass · ❌ fail (link issue)
 
 | Date | Env | Tester | Result | Notes |
 | ---- | --- | ------ | ------ | ----- |
+
+## Issue #590: profile view redesigned from Merna's reference image
+
+Reference: `docs/design/screens/profile-view.png`. Plan: `docs/plans/590-profile-redesign.md`.
+
+| ID            | Title                         | Priority | Steps                                                   | Expected result                                                                                    | Automated by                    | dev | staging |
+| ------------- | ----------------------------- | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------- | --- | ------- |
+| TC-PRF-590-01 | View matches the reference    | High     | Open `/profile` in ar at 1440 px                        | Cover with tape strip, avatar, name line, chips, two actions, stats strip, two columns             | manual (screenshots)            | ⬜  | ⬜      |
+| TC-PRF-590-02 | Edit opens the form and saves | High     | Press "Edit profile" (or any "Edit" link), change, Save | The existing form shows; saving works; "Done" returns to the view with the new values              | `e2e/profile-portfolio.spec.ts` | ⬜  | ⬜      |
+| TC-PRF-590-03 | Preview as clients see it     | High     | Link on: press Preview                                  | The public page `/w/{slug}` opens in a new tab with no client names; disabled when the link is off | component test, manual          | ⬜  | ⬜      |
+| TC-PRF-590-04 | Request link card             | High     | Link on, then off                                       | On: link, Copy, WhatsApp; off: "Off" badge and a button that opens the form                        | component test                  | ⬜  | ⬜      |
+| TC-PRF-590-05 | Stats computed, not editable  | High     | Open the view                                           | Pieces, on time and clients come from the API; price and lead time from the profile; no input      | component test                  | ⬜  | ⬜      |
+| TC-PRF-590-06 | Gallery bento                 | Medium   | 5+ photos                                               | One large and four small tiles; caption "N of 24"; remove button per tile                          | component test                  | ⬜  | ⬜      |
+| TC-PRF-590-07 | 390 px, ar and en             | Medium   | Open at 390 px                                          | Columns stack, stats wrap, no horizontal scroll                                                    | manual (screenshots)            | ⬜  | ⬜      |
