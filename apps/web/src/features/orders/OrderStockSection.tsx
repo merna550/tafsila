@@ -23,7 +23,13 @@ import { useOrders } from "./hooks/use-orders";
  * @returns The option.
  */
 function toOption(order: Order, number: string): StockOrderOption {
-  return { id: order.id, label: `${number} · ${order.title} · ${order.clientName}` };
+  return {
+    id: order.id,
+    label: `${number} · ${order.title} · ${order.clientName}`,
+    number,
+    title: order.title,
+    client: order.clientName,
+  };
 }
 
 /**

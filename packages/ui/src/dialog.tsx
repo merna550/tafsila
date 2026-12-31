@@ -6,6 +6,8 @@ import { ModalFrame, type ModalProps } from "./modal-frame";
 export interface DialogProps extends ModalProps {
   /** "wide" fits a table or a form with several columns; "extra-wide" fits two panes side by side and keeps the footer in view; defaults to "narrow". */
   readonly width?: "narrow" | "wide" | "extra-wide";
+  /** Opt-in header, body and footer bands (header and footer over dividers, the footer tinted): the look of the workshop forms. */
+  readonly sectioned?: boolean;
 }
 
 /** Centres the panel without physical-direction classes. */

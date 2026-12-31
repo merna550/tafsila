@@ -1,5 +1,5 @@
 "use client";
-/** The loaded pricing screen: header, cost lines, margin card, earlier prices and the loss warning, wired to the draft and the API. */
+/** The loaded pricing screen: header, cost table, price card, earlier prices and the loss warning, wired to the draft and the API. */
 import type { Order, OrderQuote } from "@tafsila/schemas";
 import { useState, type ReactElement } from "react";
 import { CostLinesCard } from "./components/CostLinesCard";
@@ -36,12 +36,7 @@ export function PricingBody({ order, quote }: Readonly<PricingBodyProps>): React
   const [templateOpen, setTemplateOpen] = useState(false);
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      <PricingHeader
-        order={order}
-        disabled={actions.busy || state.price === null}
-        onTemplate={() => setTemplateOpen(true)}
-        onSetPrice={() => void actions.setPrice()}
-      />
+      <PricingHeader order={order} />
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
           <CostLinesCard
@@ -65,6 +60,9 @@ export function PricingBody({ order, quote }: Readonly<PricingBodyProps>): React
             margin={state.draft.margin}
             price={state.price}
             rounded={state.draft.rounded}
+            busy={actions.busy}
+            onSetPrice={() => void actions.setPrice()}
+            onTemplate={() => setTemplateOpen(true)}
             onMargin={state.setMargin}
             onRounded={state.setRounded}
           />

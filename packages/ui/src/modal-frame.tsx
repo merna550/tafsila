@@ -33,6 +33,8 @@ export interface ModalFrameProps extends ModalProps {
   readonly panelClassName: string;
   /** Keeps the footer in view at the bottom of a long, scrolling panel (wide forms). */
   readonly stickyFooter?: boolean;
+  /** Lays the panel out in three bands: a header with the title and description over a divider, the body, and a tinted footer over a divider. */
+  readonly sectioned?: boolean;
 }
 
 /**
@@ -45,6 +47,72 @@ function keepEscapeForOpenList(event: KeyboardEvent): void {
   if (target instanceof HTMLElement && target.getAttribute("role") === "combobox") {
     if (target.getAttribute("aria-expanded") === "true") event.preventDefault();
   }
+}
+
+/**
+ * The title row: the title, the close button and, in the sectioned look, the description under the title.
+ *
+ * @param props - Title, description, close label and the look.
+ * @returns The row.
+ */
+function ModalHeader({
+  title,
+  description,
+  closeLabel,
+  sectioned,
+}: Readonly<
+  Pick<ModalProps, "title" | "description" | "closeLabel"> & { sectioned: boolean }
+>): ReactElement {
+  return (
+    <>
+      <div
+        className={cx(
+          "flex items-start justify-between gap-3",
+          sectioned && "border-b border-line px-6 py-4",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-1">
+          <RadixDialog.Title className="text-xl font-bold text-text">{title}</RadixDialog.Title>
+          {sectioned && description ? (
+            <RadixDialog.Description className="text-sm text-muted">{description}</RadixDialog.Description>
+          ) : null}
+        </div>
+        <RadixDialog.Close asChild>
+          <IconButton label={closeLabel} variant="text">
+            <CloseIcon className="size-5" />
+          </IconButton>
+        </RadixDialog.Close>
+      </div>
+      {description && !sectioned ? (
+        <RadixDialog.Description className="text-base text-muted">{description}</RadixDialog.Description>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The footer slot, or nothing when it is empty.
+ *
+ * @param props - The footer content and the look.
+ * @returns The footer.
+ */
+function ModalFooter({
+  children,
+  stickyFooter,
+  sectioned,
+}: Readonly<{ children: ReactNode; stickyFooter: boolean; sectioned: boolean }>): ReactElement | null {
+  if (!children) return null;
+  return (
+    <div
+      className={cx(
+        "flex flex-wrap items-center justify-end gap-2",
+        stickyFooter && "sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-surface px-5 py-3",
+        sectioned && "border-t border-line bg-background px-6 py-4",
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -65,6 +133,7 @@ export function ModalFrame({
   dir,
   panelClassName,
   stickyFooter = false,
+  sectioned = false,
 }: Readonly<ModalFrameProps>): ReactElement {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -76,32 +145,21 @@ export function ModalFrame({
           onEscapeKeyDown={keepEscapeForOpenList}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={cx(
-            "fixed z-modal flex flex-col gap-4 overflow-y-auto bg-surface p-5 shadow-overlay",
+            "fixed z-modal flex flex-col overflow-y-auto bg-surface shadow-overlay",
+            sectioned ? "gap-0" : "gap-4 p-5",
             panelClassName,
           )}
         >
-          <div className="flex items-start justify-between gap-3">
-            <RadixDialog.Title className="text-xl font-bold text-text">{title}</RadixDialog.Title>
-            <RadixDialog.Close asChild>
-              <IconButton label={closeLabel} variant="text">
-                <CloseIcon className="size-5" />
-              </IconButton>
-            </RadixDialog.Close>
-          </div>
-          {description ? (
-            <RadixDialog.Description className="text-base text-muted">{description}</RadixDialog.Description>
-          ) : null}
-          <div className="text-base text-text">{children}</div>
-          {footer ? (
-            <div
-              className={cx(
-                "flex flex-wrap items-center justify-end gap-2",
-                stickyFooter && "sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-surface px-5 py-3",
-              )}
-            >
-              {footer}
-            </div>
-          ) : null}
+          <ModalHeader
+            title={title}
+            description={description}
+            closeLabel={closeLabel}
+            sectioned={sectioned}
+          />
+          <div className={cx("text-base text-text", sectioned && "px-6 py-5")}>{children}</div>
+          <ModalFooter stickyFooter={stickyFooter} sectioned={sectioned}>
+            {footer}
+          </ModalFooter>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

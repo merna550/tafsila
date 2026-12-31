@@ -1,7 +1,9 @@
 /** Dialog to record a payment: order (when there is a choice), amount with quick choices, method, date, receiver and an optional WhatsApp receipt; it becomes one row of the order's ledger, never above the price. */
 import { Button, Dialog } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
+import { useMoney } from "@/entities/order";
+import { balanceOf } from "./model/order-view";
 import { usePaymentForm } from "./hooks/use-payment-form";
 import type { PayableOrder, PaymentSubmission } from "./model/payment-form";
 import { AmountField, MethodDateReceiver, OrderPicker, ReceiptAndHint } from "./RecordPaymentFields";
@@ -28,10 +30,10 @@ export interface RecordPaymentDialogProps {
 type PaymentFormBodyProps = Omit<RecordPaymentDialogProps, "open">;
 
 /**
- * The form inside the open dialog; it exists only while open, so every opening starts from "full remaining".
+ * The dialog with its form; it exists only while open, so every opening starts from "full remaining". The buttons sit in the footer band and submit the form by its id.
  *
  * @param props - The orders, handlers and direction.
- * @returns The form.
+ * @returns The dialog.
  */
 function PaymentFormBody({
   orders,
@@ -42,29 +44,47 @@ function PaymentFormBody({
   dir,
 }: Readonly<PaymentFormBodyProps>): ReactElement {
   const t = useTranslations("orders.paymentDialog");
+  const money = useMoney();
+  const formId = useId();
   const form = usePaymentForm(orders);
+  const confirm = form.submission
+    ? t("confirmAmount", { amount: money(form.submission.payment.amountPiastres) })
+    : t("confirm");
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (form.submission) onConfirm(form.submission);
-      }}
+    <Dialog
+      open
+      sectioned
+      onOpenChange={onOpenChange}
+      dir={dir}
+      title={t("title")}
+      description={t("subtitle", { balance: money(balanceOf(form.order)) })}
+      closeLabel={t("close")}
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
+          <Button type="submit" form={formId} disabled={pending || form.submission === null}>
+            {confirm}
+          </Button>
+        </>
+      }
     >
-      {withPicker || orders.length > 1 ? <OrderPicker form={form} orders={orders} dir={dir} /> : null}
-      <AmountField form={form} />
-      <MethodDateReceiver form={form} dir={dir} />
-      <ReceiptAndHint form={form} />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
-          {t("cancel")}
-        </Button>
-        <Button type="submit" disabled={pending || form.submission === null}>
-          {t("confirm")}
-        </Button>
-      </div>
-    </form>
+      <form
+        id={formId}
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (form.submission) onConfirm(form.submission);
+        }}
+      >
+        {withPicker || orders.length > 1 ? <OrderPicker form={form} orders={orders} dir={dir} /> : null}
+        <AmountField form={form} />
+        <MethodDateReceiver form={form} dir={dir} />
+        <ReceiptAndHint form={form} />
+      </form>
+    </Dialog>
   );
 }
 
@@ -72,19 +92,11 @@ function PaymentFormBody({
  * Renders the payment dialog.
  *
  * @param props - Open state, orders and handlers.
- * @returns The dialog.
+ * @returns The dialog, or nothing while closed.
  */
-export function RecordPaymentDialog({ open, ...rest }: Readonly<RecordPaymentDialogProps>): ReactElement {
-  const t = useTranslations("orders.paymentDialog");
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={rest.onOpenChange}
-      dir={rest.dir}
-      title={t("title")}
-      closeLabel={t("close")}
-    >
-      {open && rest.orders.length > 0 ? <PaymentFormBody {...rest} /> : null}
-    </Dialog>
-  );
+export function RecordPaymentDialog({
+  open,
+  ...rest
+}: Readonly<RecordPaymentDialogProps>): ReactElement | null {
+  return open && rest.orders.length > 0 ? <PaymentFormBody {...rest} /> : null;
 }
