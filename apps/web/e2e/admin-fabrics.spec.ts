@@ -83,8 +83,7 @@ test.describe("admin fabrics and rules", () => {
     await page.goto(`${prefix}/admin/fabrics`);
     await addFabric(page, t, `e2e-${Date.now()}`, name);
     await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
-    await page.getByRole("button", { name: t.admin.fabrics.moreFor.replace("{name}", name) }).click();
-    await page.getByRole("menuitem", { name: t.admin.fabrics.deleteNamed.replace("{name}", name) }).click();
+    await page.getByRole("button", { name: t.admin.fabrics.deleteNamed.replace("{name}", name) }).click();
     await page.getByRole("button", { name: t.admin.fabrics.delete.confirm }).click();
     await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
   });

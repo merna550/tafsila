@@ -61,7 +61,7 @@ test.describe("admin area", () => {
     await expect(page).toHaveURL(/\/admin\/users$/);
   });
 
-  test("search narrows the table and the filter is a pressed button", async ({ page }, testInfo) => {
+  test("search narrows the table and the filter is a select", async ({ page }, testInfo) => {
     const { prefix, t } = projectLocale(testInfo);
     await signInAsAdmin(page, t, prefix);
     await page.goto(`${prefix}/admin/users`);
@@ -73,10 +73,11 @@ test.describe("admin area", () => {
     await page.getByLabel(t.admin.users.search.label).fill("nobody-matches-this");
     await expect(page.getByText(t.admin.users.noResults.title)).toBeVisible();
     await page.getByRole("button", { name: t.admin.users.noResults.clear }).click();
-    const all = page.getByRole("button", { name: t.admin.users.filter.all, exact: true });
-    await expect(all).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: t.admin.users.filter.verified, exact: true }).click();
-    await expect(all).toHaveAttribute("aria-pressed", "false");
+    const filter = page.getByRole("combobox", { name: t.admin.users.filter.label });
+    await expect(filter).toContainText(t.admin.users.filter.all);
+    await filter.click();
+    await page.getByRole("option", { name: t.admin.users.filter.verified, exact: true }).click();
+    await expect(filter).toContainText(t.admin.users.filter.verified);
   });
 
   test("a user opens the read-only detail page", async ({ page }, testInfo) => {
