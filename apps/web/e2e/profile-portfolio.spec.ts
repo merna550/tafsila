@@ -53,9 +53,11 @@ test("save the profile, then pick a delivered order's photo into the portfolio",
     .setInputFiles({ name: "dress.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(page.getByTestId("order-photo")).toHaveCount(1);
   await page.getByRole("button", { name: t.orders.detail.changeStage }).click();
-  await page.getByRole("combobox").last().click();
-  await page.getByRole("option", { name: t.orders.stages.delivered }).press("Enter");
-  await page.getByRole("button", { name: t.orders.stageDialog.confirm }).click();
+  await page.getByRole("radio", { name: t.orders.stages.delivered }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: t.orders.stageDialog.confirm.split("{stage}")[0] ?? "" })
+    .click();
   await expect(page.getByTestId("stage-date-delivered")).not.toHaveText(t.orders.stageTrack.noDate);
 
   // Pick the photo: the add button waits for the confirmation.

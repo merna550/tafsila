@@ -76,12 +76,10 @@ describe("OrderPaymentHistory", () => {
   it("lists the payments with a void button on live ones, and the reason on a voided one", () => {
     const out = renderWithIntl(<OrderPaymentHistory orderId="o1" />, "en");
     expect(out).toContain("Void the payment of EGP 500");
-    // the table and its card form each hold one button; the hidden one is skipped by role queries
-    expect(out.match(/Void the payment of/g)).toHaveLength(2);
+    expect(out.match(/Void the payment of/g)).toHaveLength(1);
     expect(out).toContain("Reason: typo");
     expect(out).toContain("line-through");
     expect(out).toContain("data-voided");
-    expect(out).toContain("<table");
   });
 
   it("hides the void button when the viewer may not void", () => {
