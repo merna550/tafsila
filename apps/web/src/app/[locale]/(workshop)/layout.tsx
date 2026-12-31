@@ -1,4 +1,4 @@
-/** Layout of the workshop area: the session check, the indigo theme scope and the sidebar shell. */
+/** Layout of the workshop area: the session check and the sidebar shell. */
 import type { ReactElement, ReactNode } from "react";
 import { requireSignedIn } from "@/shared/auth/server";
 import { WorkshopShell } from "@/features/workshop-shell";

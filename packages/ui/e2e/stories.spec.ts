@@ -16,7 +16,6 @@ const WIDTHS = ["mobile", "desktop"] as const;
 const SKIPPED_PREFIXES: readonly string[] = [
   "forms-option-cards--", // #265: baselines wait for the docker run (font drift vs CI)
   "overlays-menu-button--", // #550: baselines wait for the docker run
-  "theme-workshop--", // #407: baselines wait for the docker run
 ];
 
 test("every story matches its snapshot in RTL/LTR at mobile and desktop widths", async ({

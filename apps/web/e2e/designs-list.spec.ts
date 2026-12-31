@@ -16,7 +16,8 @@ test("new pattern from a client, see it in the list, filter by client and delete
   await expect(page).toHaveURL(/\/clients\/([0-9a-f-]{36})$/);
   const clientId = page.url().split("/").pop()!;
 
-  await page.getByRole("link", { name: t.clients.profile.newPattern }).click();
+  // the empty patterns card offers the same link, so take the one in the header
+  await page.locator("main header").getByRole("link", { name: t.clients.profile.newPattern }).click();
   await expect(page).toHaveURL(new RegExp(`/designs/new\\?clientId=${clientId}$`));
   await page.getByRole("radio", { name: t.designPicker.category.dress }).click();
   await expect(page).toHaveURL(new RegExp(`/designs/[0-9a-f-]{36}\\?clientId=${clientId}`));

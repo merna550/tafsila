@@ -1,4 +1,4 @@
-/** Card: a soft surface (shadow, no outline) that groups related content; optional header and footer slots. */
+/** Card: a white surface with a light hairline edge that groups related content; optional header and footer slots. */
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import { LIFT_CLASSES, cx } from "./styles";
 
@@ -31,14 +31,13 @@ export function Card({
   return (
     <div
       className={cx(
-        // border-transparent keeps an edge in forced-colors mode; the shadow is the visible edge
-        "flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-4 shadow-card",
+        "flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-card",
         interactive && LIFT_CLASSES,
         className,
       )}
       {...rest}
     >
-      {title ? <h3 className="text-lg font-semibold text-text">{title}</h3> : null}
+      {title ? <h3 className="text-lg font-bold text-text">{title}</h3> : null}
       <div className="text-base text-text">{children}</div>
       {footer ? <div className="flex flex-wrap items-center gap-2 pt-1">{footer}</div> : null}
     </div>

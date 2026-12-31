@@ -4,10 +4,9 @@ import { Logo } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { LocaleSwitch } from "@/shared/i18n";
-import { useBrandOnBody } from "@/shared/layout";
 
 /**
- * Frames an auth screen in the workshop theme; the theme is also set on <body> so portals match.
+ * Frames an auth screen.
  *
  * @param props - The screen.
  * @param props.children - The heading, card and switch link.
@@ -16,17 +15,12 @@ import { useBrandOnBody } from "@/shared/layout";
 export function AuthShell({ children }: Readonly<{ children: ReactNode }>): ReactElement {
   const t = useTranslations("auth");
   const common = useTranslations("common");
-  useBrandOnBody();
   return (
-    <div
-      data-brand="workshop"
-      data-testid="auth-shell"
-      className="flex min-h-dvh flex-col bg-background text-text"
-    >
+    <div data-testid="auth-shell" className="flex min-h-dvh flex-col bg-background text-text">
       <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <span className="flex items-center gap-2.5">
           <Logo className="size-9" />
-          <strong className="text-xl">{common("appName")}</strong>
+          <strong className="font-heading text-xl">{common("appName")}</strong>
         </span>
         <span className="flex min-h-11 items-center">
           <LocaleSwitch />

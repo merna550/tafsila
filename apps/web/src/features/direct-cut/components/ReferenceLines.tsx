@@ -18,7 +18,7 @@ export function ReferenceLines({ piece }: Readonly<{ piece: CutPiecePlan }>): Re
   return (
     <section
       aria-labelledby="reference-title"
-      className="rounded-md border border-transparent shadow-card bg-surface p-3"
+      className="rounded-md border border-line shadow-card bg-surface p-3"
     >
       <h2 id="reference-title" className="text-sm font-semibold text-muted">
         {t("reference")}

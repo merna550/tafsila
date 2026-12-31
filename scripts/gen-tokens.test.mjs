@@ -7,7 +7,7 @@ import {
   applyBlock,
   buildBlock,
   buildEditorBlock,
-  buildWorkshopBlock,
+  buildHeadingsBlock,
   resolve,
   run,
   toRem,
@@ -52,10 +52,10 @@ describe("buildBlock", () => {
   const block = buildBlock(json);
 
   it("maps approved tokens onto the existing role names", () => {
-    expect(block).toContain("--color-background: #fbf7f1;");
-    expect(block).toContain("--color-text: #2a2220;");
-    expect(block).toContain("--color-focus: #0e6b65;");
-    expect(block).toContain("--color-primary-hover: #0a5651;");
+    expect(block).toContain("--color-background: #f5f3ef;");
+    expect(block).toContain("--color-text: #1c1f33;");
+    expect(block).toContain("--color-focus: #4338ca;");
+    expect(block).toContain("--color-primary-hover: #312e81;");
   });
 
   it("emits the brand type scale and shadows", () => {
@@ -66,30 +66,22 @@ describe("buildBlock", () => {
   });
 });
 
-describe("workshop theme (issue #407)", () => {
-  const base = buildBlock(json);
-  const scoped = buildWorkshopBlock(json);
+describe("indigo default theme (issue #592)", () => {
+  const css = readFileSync(join(REAL, "packages/ui/src/tokens.css"), "utf8");
 
-  it("puts indigo only inside the data-brand scope", () => {
-    expect(scoped).toContain('[data-brand="workshop"] {');
-    expect(scoped).toContain("--color-primary: #4338ca;");
-    expect(scoped).toContain("--color-primary-hover: #312e81;");
-    expect(base).toContain("--color-primary: #0e6b65;");
-    expect(base).not.toContain("#4338ca");
+  it("leaves no scoped workshop theme and no teal", () => {
+    expect(css).not.toContain("data-brand");
+    expect(css).not.toMatch(/#0e6b65|#0a5651|#e1f0ed/i);
   });
 
-  it("keeps the shared order-stage colours in the base theme and out of the scope", () => {
-    expect(base).toContain("--color-order-sewing-ink: #5b34c7;");
-    expect(scoped).not.toContain("--color-order-");
+  it("keeps the order-stage colours of ADR-407", () => {
+    expect(css).toContain("--color-order-sewing-ink: #5b34c7;");
+    expect(css).toContain("--color-late-ink: #a3271b;");
   });
 
-  it("sets Alexandria on headings inside the scope only", () => {
-    expect(scoped).toContain(':is(h1, h2, h3, h4) {\n  font-family: var(--font-alexandria, "Alexandria")');
-    expect(base).not.toContain("Alexandria");
-  });
-
-  it("paints the scope itself so the page body does not show through", () => {
-    expect(scoped).toContain("background-color: var(--color-background);");
+  it("sets Alexandria on every heading, in the base layer so a utility can override it", () => {
+    expect(buildBlock(json)).toContain('--font-heading: "Alexandria", var(--font-plex');
+    expect(buildHeadingsBlock()).toContain("@layer base {\n  :is(h1, h2, h3, h4) {");
   });
 });
 
@@ -122,7 +114,7 @@ describe("applyBlock and run", () => {
   it("detects drift in check mode and fixes it when writing", () => {
     const root = fixture();
     const file = join(root, "packages/ui/src/tokens.css");
-    writeFileSync(file, readFileSync(file, "utf8").replace("#fbf7f1", "#000000"));
+    writeFileSync(file, readFileSync(file, "utf8").replace("#f5f3ef", "#000000"));
     expect(run(root, true)).toBe(false);
     expect(readFileSync(file, "utf8")).toContain("#000000");
     expect(run(root, false)).toBe(true);

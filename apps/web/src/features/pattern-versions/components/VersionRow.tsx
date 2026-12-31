@@ -37,7 +37,7 @@ export function VersionRow({
   const ease = useTranslations("patternOptions.ease.profiles");
   return (
     <li
-      className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card"
+      className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 shadow-card"
       data-testid="version-row"
       data-version-no={row.versionNo}
     >

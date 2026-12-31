@@ -107,7 +107,10 @@ export function ProfileHeader({
   const years = profile.yearsExperience ?? 0;
   const line = [profile.area, years > 0 ? t("years", { count: years }) : null].filter(Boolean).join(" · ");
   return (
-    <section aria-label={profile.displayName} className="overflow-hidden rounded-xl bg-surface shadow-sm">
+    <section
+      aria-label={profile.displayName}
+      className="overflow-hidden rounded-lg border border-line bg-surface shadow-card"
+    >
       <div className="relative h-28 profile-cover bg-text sm:h-36">
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3 profile-tape bg-saffron" />
       </div>
@@ -116,14 +119,14 @@ export function ProfileHeader({
           <span
             role="img"
             aria-label={t("avatarAlt")}
-            className="flex size-20 shrink-0 items-center justify-center rounded-2xl border-4 border-surface bg-primary text-4xl font-bold text-on-primary sm:size-28 sm:text-5xl"
+            className="flex size-20 shrink-0 items-center justify-center rounded-lg border-4 border-surface bg-primary font-heading text-2xl font-bold text-on-primary sm:size-28"
           >
             {[...profile.displayName][0]}
           </span>
           <Actions onEdit={onEdit} previewHref={previewHref} />
         </div>
         <div className="flex flex-col gap-2">
-          <h2 className="text-3xl font-bold">{profile.displayName}</h2>
+          <h2 className="text-2xl font-bold">{profile.displayName}</h2>
           {line ? <p className="text-muted">{line}</p> : null}
           {profile.specialties.length > 0 ? (
             <ul className="flex flex-wrap gap-2 text-sm">

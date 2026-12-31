@@ -1,5 +1,5 @@
 ---
-packages: ["storybook", "@storybook/react-vite", "@fontsource/ibm-plex-sans-arabic"]
+packages: ["storybook", "@storybook/react-vite", "@fontsource/ibm-plex-sans-arabic", "@fontsource/alexandria"]
 level: intermediate
 adr: ADR-031
 ---

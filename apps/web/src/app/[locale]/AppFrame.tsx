@@ -40,7 +40,7 @@ export function AppFrame({ children, dir }: Readonly<AppFrameProps>): ReactEleme
             <div className="flex w-full items-center justify-between gap-4">
               <span className="flex items-center gap-2">
                 <Logo className="size-8" />
-                <strong>{common("appName")}</strong>
+                <strong className="font-heading text-lg">{common("appName")}</strong>
               </span>
               <LocaleSwitch />
             </div>
