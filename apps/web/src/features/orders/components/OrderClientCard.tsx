@@ -32,22 +32,25 @@ export function OrderClientCard({
   const t = useTranslations("orders.clientCard");
   const locale = useLocale() as DateLocale;
   return (
-    <Card title={t("title")}>
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary"
-        >
-          {name.slice(0, 1)}
-        </span>
-        <div className="flex flex-col">
-          <Link href={`/clients/${clientId}`} className="font-semibold text-text">
-            {name}
-          </Link>
-          <span dir="ltr" className="text-start text-sm text-muted">
-            {phone ?? t("noPhone")}
+    <Card>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary"
+          >
+            {name.slice(0, 1)}
           </span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-text">{name}</span>
+            <span dir="ltr" className="text-start text-sm text-muted">
+              {phone ?? t("noPhone")}
+            </span>
+          </div>
         </div>
+        <Link href={`/clients/${clientId}`} className="text-sm font-semibold text-primary">
+          {t("profile")}
+        </Link>
       </div>
       {measurements ? (
         <Link

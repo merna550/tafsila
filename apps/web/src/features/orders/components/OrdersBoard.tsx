@@ -1,4 +1,4 @@
-/** The kanban board: one column per stage, each with its count and its cards. */
+/** The kanban board: one column per stage, each with its count, a colour rule under the heading and its cards. */
 import { ORDER_STAGES, type Order } from "@tafsila/schemas";
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -15,13 +15,14 @@ interface OrdersBoardProps {
 }
 
 /**
- * Renders the six columns side by side; on a narrow screen they scroll sideways.
+ * Renders the six columns side by side, sharing the width; on a narrow screen they scroll sideways.
  *
  * @param props - Orders and today.
  * @returns The board.
  */
 export function OrdersBoard({ orders, today }: Readonly<OrdersBoardProps>): ReactElement {
   const t = useTranslations("orders.stages");
+  const tBoard = useTranslations("orders.board");
   const groups = groupByStage(orders);
   return (
     <div className="flex gap-4 overflow-x-auto pb-2">
@@ -29,20 +30,26 @@ export function OrdersBoard({ orders, today }: Readonly<OrdersBoardProps>): Reac
         <section
           key={stage}
           aria-label={t(stage)}
-          className="flex w-64 shrink-0 flex-col gap-3 rounded-lg bg-surface-hover p-3"
+          className="flex min-h-96 w-56 shrink-0 flex-col gap-3 rounded-lg bg-surface-hover p-3 lg:w-0 lg:min-w-44 lg:flex-1"
         >
-          <h2 className="flex items-center justify-between text-sm font-bold text-text">
-            <span className="flex items-center gap-2">
-              <span aria-hidden="true" className={`size-2.5 rounded-full ${STAGE_STYLES[stage].dot}`} />
+          <h2 className="flex flex-col gap-2 text-sm font-bold text-text">
+            <span className="flex items-center justify-between">
               {t(stage)}
+              <span className="rounded-full bg-surface px-2 text-xs font-semibold text-text">
+                {groups[stage].length}
+              </span>
             </span>
-            <span className="rounded-full bg-surface px-2 text-xs text-muted">{groups[stage].length}</span>
+            <span aria-hidden="true" className={`h-0.5 rounded-full ${STAGE_STYLES[stage].bar}`} />
           </h2>
-          <ul className="flex flex-col gap-3">
-            {groups[stage].map((order, index) => (
-              <OrderCard key={order.id} order={order} today={today} index={index} />
-            ))}
-          </ul>
+          {groups[stage].length === 0 ? (
+            <p className="py-3 text-center text-xs text-muted">{tBoard("empty")}</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {groups[stage].map((order, index) => (
+                <OrderCard key={order.id} order={order} today={today} index={index} />
+              ))}
+            </ul>
+          )}
         </section>
       ))}
     </div>
