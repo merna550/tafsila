@@ -1,7 +1,7 @@
 "use client";
-/** The /orders/[id] screen: title, number and stage pill, the dated stage track, the piece, pattern, account and client cards and the dialogs. */
-import type { MeasurementSet, Order } from "@tafsila/schemas";
-import { Breadcrumb, Button } from "@tafsila/ui";
+/** The /orders/[id] screen: header card (title, actions, dated stage track), the piece, pattern, account and client cards and the dialogs. */
+import type { MeasurementSet, Order, OrderStage } from "@tafsila/schemas";
+import { ActionMenu, Breadcrumb, Button, Card } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { useState, type ReactElement, type ReactNode } from "react";
@@ -20,8 +20,10 @@ import { useOrderDesign } from "./hooks/use-order-design";
 import { useOrderEvents } from "./hooks/use-order-events";
 import { useOrderForm } from "./hooks/use-order-form";
 import { useOrder } from "./hooks/use-orders";
-import { ApprovalPill, STAGE_STYLES } from "@/entities/order";
-import { stageDates } from "./model/order-view";
+import { ApprovalPill } from "@/entities/order";
+import { OrderGarmentTile } from "./components/OrderGarmentTile";
+import { OrderStageTrack } from "./components/OrderStageTrack";
+import { formatDueDate, stageDates } from "./model/order-view";
 
 /** Props for {@link OrderDetailScreen}. */
 interface OrderDetailScreenProps {
@@ -67,65 +69,71 @@ function OrderBreadcrumb({ number }: Readonly<{ number: number }>): ReactElement
 interface OrderHeaderProps {
   /** The order. */
   readonly order: Order;
+  /** When each stage was entered, for the track. */
+  readonly dates: Partial<Record<OrderStage, string>>;
   /** Opens the delete confirmation. */
   readonly onDelete: () => void;
-  /** Opens the edit dialog. */
-  readonly onEdit: () => void;
   /** Opens the stage dialog. */
   readonly onStage: () => void;
   /** The client's phone, once loaded. */
   readonly phone: string | null | undefined;
   /** The fitting link, or nothing. */
   readonly fitting: ReactNode;
-  /** The pricing link, or nothing. */
-  readonly pricing: ReactNode;
   /** The approval link, or nothing. */
   readonly approval: ReactNode;
 }
 
 /**
- * The title, the stage pill and the three action buttons.
+ * The header card: the piece's tile, title and subtitle, the actions, and under them the stage track.
  *
  * @param props - The order and the handlers.
  * @returns The header.
  */
 function OrderHeader({
   order,
+  dates,
   onDelete,
-  onEdit,
   onStage,
   phone,
   fitting,
-  pricing,
   approval,
 }: Readonly<OrderHeaderProps>): ReactElement {
   const t = useTranslations("orders");
-  const tStages = useTranslations("orders.stages");
+  const locale = useLocale();
+  const dir = DIRECTION[locale as AppLocale];
+  const subtitle =
+    order.dueDate === null
+      ? t("detail.subtitleNoDue", { client: order.clientName })
+      : t("detail.subtitle", { client: order.clientName, date: formatDueDate(order.dueDate, locale) });
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-text">
-          {order.title} · {order.clientName}
-        </h1>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STAGE_STYLES[order.stage].pill}`}>
-          {tStages(order.stage)}
-        </span>
-        <ApprovalPill status={order.approvalStatus} className="py-1 text-sm" />
+    <Card>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4">
+          <OrderGarmentTile stage={order.stage} size="lg" />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-bold text-text">{order.title}</h1>
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+              {subtitle}
+              <ApprovalPill status={order.approvalStatus} className="py-1 text-sm" />
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={onStage}>{t("detail.changeStage")}</Button>
+          <SendUpdateButton order={order} phone={phone} />
+          {order.stage === "fitting" ? fitting : null}
+          {approval}
+          <ActionMenu
+            label={t("detail.more")}
+            dir={dir}
+            items={[{ key: "delete", label: t("detail.delete"), onSelect: onDelete, tone: "danger" }]}
+          />
+        </div>
+      </header>
+      <div className="border-t border-line pt-4">
+        <OrderStageTrack stage={order.stage} dates={dates} />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={onDelete}>
-          {t("detail.delete")}
-        </Button>
-        <Button variant="secondary" onClick={onEdit}>
-          {t("detail.edit")}
-        </Button>
-        {order.stage === "fitting" ? fitting : null}
-        {pricing}
-        {approval}
-        <SendUpdateButton order={order} phone={phone} />
-        <Button onClick={onStage}>{t("detail.changeStage")}</Button>
-      </div>
-    </header>
+    </Card>
   );
 }
 
@@ -188,26 +196,26 @@ function OrderDetailContent({
       <OrderBreadcrumb number={order.number} />
       <OrderHeader
         order={order}
+        dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
         onDelete={() => setDialog("delete")}
-        onEdit={() => {
-          reset();
-          setDialog("edit");
-        }}
         onStage={() => setDialog("stage")}
         phone={phone}
         fitting={fitting}
-        pricing={pricing.button}
         approval={approval}
       />
       <OrderDetailBody
         order={order}
-        dates={stageDates(events.data?.items ?? [], order.deliveredAt)}
         pattern={pattern}
         phone={phone}
         measurements={measurements}
         photos={<OrderPhotosSection orderId={order.id} />}
         stock={<OrderStockSection order={order} />}
         onRecordPayment={() => setDialog("payment")}
+        onEdit={() => {
+          reset();
+          setDialog("edit");
+        }}
+        pricing={pricing.button}
       />
       <OrderFormDialog
         open={dialog === "edit"}
