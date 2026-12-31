@@ -80,7 +80,7 @@ export function PortfolioCard({ items, onAdd, onRemove, busy }: Readonly<Portfol
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold">{t("title")}</h3>
         <Button type="button" variant="secondary" onClick={onAdd} disabled={full}>
-          + {t("add")}
+          <span aria-hidden="true">+</span> {t("add")}
         </Button>
       </div>
       {items.length === 0 ? <p className="text-muted">{t("empty")}</p> : null}

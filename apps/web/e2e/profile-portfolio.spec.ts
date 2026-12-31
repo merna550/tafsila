@@ -15,6 +15,7 @@ test("save the profile, then pick a delivered order's photo into the portfolio",
   // The profile: edit the bio and the price range, add a specialty, save, reload.
   await page.goto(`${prefix}/profile`);
   const profile = t.workshopProfile;
+  await page.getByRole("button", { name: profile.identity.edit, exact: true }).click();
   await page.getByLabel(profile.about.bio, { exact: true }).fill("Evening wear made to measure");
   await page.getByLabel(profile.about.priceMin, { exact: true }).fill("1500");
   await page.getByLabel(profile.about.priceMax, { exact: true }).fill("9000");
