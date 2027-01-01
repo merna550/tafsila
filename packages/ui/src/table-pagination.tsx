@@ -2,8 +2,6 @@
 /** Pagination footer of a table: "Showing 1-20 of 24", previous, numbered pages, next. */
 import type { ReactElement } from "react";
 import { Button } from "./button";
-import { ChevronEndIcon } from "./icons";
-import { IconButton } from "./icon-button";
 import { cx } from "./styles";
 
 /** Computed window of a page. */
@@ -60,8 +58,27 @@ export interface TablePaginationProps {
   };
 }
 
+/** Up to this many pages, every number is shown. */
+const ALL_PAGES_UP_TO = 7;
+
 /**
- * Renders the pager; nothing when there is one page or no rows.
+ * The page numbers to show: all of them up to seven pages, otherwise the first, the last and the ones near the current page (`null` is a gap).
+ *
+ * @param page - Current 1-based page.
+ * @param pages - Total pages.
+ * @returns Page numbers and gaps, in order.
+ * @example
+ * pageWindow(5, 20); // [1, null, 4, 5, 6, null, 20]
+ */
+export function pageWindow(page: number, pages: number): (number | null)[] {
+  if (pages <= ALL_PAGES_UP_TO) return Array.from({ length: pages }, (_, index) => index + 1);
+  const shown = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages));
+  const sorted = [...shown].sort((a, b) => a - b);
+  return sorted.flatMap((n, index) => (index > 0 && n - (sorted[index - 1] ?? 0) > 1 ? [null, n] : [n]));
+}
+
+/**
+ * Renders the footer: the count at one side and, with more than one page, previous, numbered pages and next at the other; nothing when there are no rows.
  *
  * @param props - Page, size, total, handler and labels.
  * @returns The footer, or null.
@@ -76,40 +93,46 @@ export function TablePagination({
   labels,
 }: Readonly<TablePaginationProps>): ReactElement | null {
   const range = pageRange(page, pageSize, total);
-  if (total === 0 || range.pages === 1) return null;
+  if (total === 0) return null;
   return (
-    <nav aria-label={labels.navigation} className="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label={labels.navigation} className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted">{labels.range(range.from, range.to, total)}</p>
-      <div className="flex items-center gap-1">
-        <IconButton
-          label={labels.previous}
-          variant="secondary"
-          disabled={range.page === 1}
-          onClick={() => onPageChange(range.page - 1)}
-        >
-          <ChevronEndIcon className="size-4 rotate-180" />
-        </IconButton>
-        {Array.from({ length: range.pages }, (_, index) => index + 1).map((number) => (
+      {range.pages === 1 ? null : (
+        <div className="flex items-center gap-1">
           <Button
-            key={number}
-            variant={number === range.page ? "primary" : "secondary"}
-            aria-current={number === range.page ? "page" : undefined}
-            aria-label={labels.page(number)}
-            className={cx("w-11 px-0")}
-            onClick={() => onPageChange(number)}
+            variant="secondary"
+            disabled={range.page === 1}
+            onClick={() => onPageChange(range.page - 1)}
           >
-            {number}
+            {labels.previous}
           </Button>
-        ))}
-        <IconButton
-          label={labels.next}
-          variant="secondary"
-          disabled={range.page === range.pages}
-          onClick={() => onPageChange(range.page + 1)}
-        >
-          <ChevronEndIcon className="size-4" />
-        </IconButton>
-      </div>
+          {pageWindow(range.page, range.pages).map((number, index) =>
+            number === null ? (
+              <span key={`gap-${String(index)}`} aria-hidden="true" className="px-1 text-muted">
+                …
+              </span>
+            ) : (
+              <Button
+                key={number}
+                variant={number === range.page ? "primary" : "secondary"}
+                aria-current={number === range.page ? "page" : undefined}
+                aria-label={labels.page(number)}
+                className={cx("w-11 px-0")}
+                onClick={() => onPageChange(number)}
+              >
+                {number}
+              </Button>
+            ),
+          )}
+          <Button
+            variant="secondary"
+            disabled={range.page === range.pages}
+            onClick={() => onPageChange(range.page + 1)}
+          >
+            {labels.next}
+          </Button>
+        </div>
+      )}
     </nav>
   );
 }

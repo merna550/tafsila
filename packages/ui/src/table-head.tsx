@@ -51,7 +51,7 @@ function SortHeader<Row>({ column, sort }: Readonly<SortHeaderProps<Row>>): Reac
         sort.onChange(nextSort({ columnId: sort.columnId, direction: sort.direction }, column.id))
       }
       className={cx(
-        "inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold",
+        "inline-flex min-h-11 items-center gap-1 rounded-sm font-medium",
         active ? "text-primary" : "text-muted hover:text-text",
         FOCUS_RING,
       )}
@@ -80,6 +80,8 @@ interface TableHeadProps<Row> {
   readonly selectable: readonly string[];
   /** True for the white box look (the header gets the light band). */
   readonly band: boolean;
+  /** Title of the end-of-row menu column, when the table has one. */
+  readonly actionsLabel?: string;
 }
 
 /**
@@ -94,6 +96,7 @@ export function TableHead<Row>({
   selection,
   selectable,
   band,
+  actionsLabel,
 }: Readonly<TableHeadProps<Row>>): ReactElement {
   return (
     <thead className={cx(band && "bg-background")}>
@@ -111,7 +114,7 @@ export function TableHead<Row>({
               scope="col"
               aria-sort={sorted && sort ? ariaSort(sort.direction) : undefined}
               className={cx(
-                "whitespace-nowrap border-b border-line px-4 py-2 text-sm font-semibold text-muted",
+                "whitespace-nowrap border-b border-line px-4 py-3 text-sm font-medium text-muted",
                 alignClass(column),
                 column.sticky && "sticky start-0 z-10 bg-background",
               )}
@@ -120,6 +123,11 @@ export function TableHead<Row>({
             </th>
           );
         })}
+        {actionsLabel === undefined ? null : (
+          <th scope="col" className="w-12 border-b border-line px-2 py-3">
+            <span className="sr-only">{actionsLabel}</span>
+          </th>
+        )}
       </tr>
     </thead>
   );
