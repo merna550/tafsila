@@ -112,6 +112,8 @@ export type TableProps<Row> = TableData<Row> & {
   readonly footer?: ReactNode;
   /** Search and filters, shown on top inside the box (above the header band). */
   readonly toolbar?: ReactNode;
+  /** Shown in the box instead of the rows when there are none, so the toolbar above it keeps its place (and focus) while a search finds nothing. */
+  readonly empty?: ReactNode;
   /** A quiet menu at the end of every row (and at the foot of its card). */
   readonly rowActions?: TableRowActions<Row>;
   /** Extra attributes for a row of the table (not of its card). */

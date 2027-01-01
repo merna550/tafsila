@@ -2,7 +2,7 @@
 import { Button, EmptyState, Table, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
-import { TableEmptyCard, usePaginationLabels, useTableDensity } from "@/shared/data-table";
+import { usePaginationLabels, useTableDensity } from "@/shared/data-table";
 import type { AdminUserRowView } from "../model/user-view";
 import { ADMIN_USERS_PAGE_SIZE } from "../model/page-size";
 import { useAdminUserColumns } from "./use-admin-user-columns";
@@ -37,9 +37,15 @@ export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactEle
   const columns = useAdminUserColumns();
   const labels = usePaginationLabels();
   const [density] = useTableDensity();
-  if (rows.length === 0) {
-    return (
-      <TableEmptyCard toolbar={toolbar}>
+  return (
+    <Table
+      caption={t("title")}
+      columns={columns}
+      rows={rows}
+      getRowKey={(row) => row.id}
+      narrow="cards"
+      toolbar={toolbar}
+      empty={
         <EmptyState
           title={t("noResults.title")}
           description={t("noResults.description")}
@@ -51,17 +57,7 @@ export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactEle
             ) : undefined
           }
         />
-      </TableEmptyCard>
-    );
-  }
-  return (
-    <Table
-      caption={t("title")}
-      columns={columns}
-      rows={rows}
-      getRowKey={(row) => row.id}
-      narrow="cards"
-      toolbar={toolbar}
+      }
       density={density}
       footer={
         <TablePagination

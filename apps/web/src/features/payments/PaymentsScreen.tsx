@@ -4,7 +4,7 @@ import { EmptyState, PageHeader, TablePagination, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { DataState } from "@/shared/data-state";
-import { DensitySwitch, TableEmptyCard, usePaginationLabels } from "@/shared/data-table";
+import { DensitySwitch, usePaginationLabels } from "@/shared/data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { MovementsTable } from "./components/MovementsTable";
@@ -52,25 +52,20 @@ function MovementsPanel({ toolbar, range, text }: Readonly<MovementsPanelProps>)
       emptyTitle={t("empty.title")}
       emptyDescription={t("empty.description")}
     >
-      {items.length === 0 ? (
-        <TableEmptyCard toolbar={toolbar}>
-          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
-        </TableEmptyCard>
-      ) : (
-        <MovementsTable
-          items={items}
-          toolbar={toolbar}
-          footer={
-            <TablePagination
-              page={list.page}
-              pageSize={MOVEMENTS_PAGE_SIZE}
-              total={list.total}
-              onPageChange={list.setPage}
-              labels={labels}
-            />
-          }
-        />
-      )}
+      <MovementsTable
+        items={items}
+        toolbar={toolbar}
+        empty={<EmptyState title={t("noResults.title")} description={t("noResults.description")} />}
+        footer={
+          <TablePagination
+            page={list.page}
+            pageSize={MOVEMENTS_PAGE_SIZE}
+            total={list.total}
+            onPageChange={list.setPage}
+            labels={labels}
+          />
+        }
+      />
     </DataState>
   );
 }
@@ -99,13 +94,11 @@ function OutstandingPanel({ toolbar, text }: Readonly<{ toolbar: ReactNode; text
       emptyTitle={t("outstanding.empty.title")}
       emptyDescription={t("outstanding.empty.description")}
     >
-      {items.length === 0 ? (
-        <TableEmptyCard toolbar={toolbar}>
-          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
-        </TableEmptyCard>
-      ) : (
-        <OutstandingTable items={items} toolbar={toolbar} />
-      )}
+      <OutstandingTable
+        items={items}
+        toolbar={toolbar}
+        empty={<EmptyState title={t("noResults.title")} description={t("noResults.description")} />}
+      />
     </DataState>
   );
 }

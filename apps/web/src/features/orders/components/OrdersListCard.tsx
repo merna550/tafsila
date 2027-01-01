@@ -3,7 +3,7 @@ import { ORDER_STAGES, type Order } from "@tafsila/schemas";
 import { Input, SearchIcon, Select, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
-import { TableEmptyCard, useTableDensity } from "@/shared/data-table";
+import { useTableDensity } from "@/shared/data-table";
 import { DIRECTION, Link, type AppLocale } from "@/shared/i18n";
 import { STAGE_STYLES, useMoney } from "@/entities/order";
 import { balanceOf, daysUntil, formatDueDate } from "../model/order-view";
@@ -249,13 +249,6 @@ export function OrdersListCard({ orders, total, today, state }: Readonly<OrdersL
       </div>
     </div>
   );
-  if (orders.length === 0) {
-    return (
-      <TableEmptyCard toolbar={toolbar}>
-        <p className="text-sm text-muted">{t("none")}</p>
-      </TableEmptyCard>
-    );
-  }
   return (
     <Table
       columns={columns}
@@ -266,6 +259,7 @@ export function OrdersListCard({ orders, total, today, state }: Readonly<OrdersL
       density={density}
       sort={sort}
       toolbar={toolbar}
+      empty={<p className="text-sm text-muted">{t("none")}</p>}
       footer={
         <p className="text-sm text-muted">{t("showing", { count: orders.length, total: total.length })}</p>
       }

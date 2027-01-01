@@ -2,7 +2,7 @@
 import { Button, EmptyState, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
-import { TableEmptyCard, usePaginationLabels } from "@/shared/data-table";
+import { usePaginationLabels } from "@/shared/data-table";
 import { CLIENTS_PAGE_SIZE } from "../model/page-size";
 import type { ClientRowView } from "../model/client-view";
 import type { ClientsChip } from "../model/client-filter";
@@ -38,28 +38,26 @@ export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
   const { rows, toolbar, query, filter, page, total, onPageChange, onClearSearch } = props;
   const t = useTranslations("clients");
   const labels = usePaginationLabels();
-  if (rows.length === 0) {
-    const byFilter = query === "" && filter !== "all";
-    return (
-      <TableEmptyCard toolbar={toolbar}>
-        <EmptyState
-          title={byFilter ? t(`filterEmpty.${filter}.title`) : t("noResults.title")}
-          description={
-            byFilter ? t(`filterEmpty.${filter}.description`) : t("noResults.description", { q: query })
-          }
-          action={
-            <Button variant="secondary" onClick={onClearSearch}>
-              {byFilter ? t("filters.reset") : t("search.clear")}
-            </Button>
-          }
-        />
-      </TableEmptyCard>
+  const byFilter = query === "" && filter !== "all";
+  const empty =
+    rows.length > 0 ? undefined : (
+      <EmptyState
+        title={byFilter ? t(`filterEmpty.${filter}.title`) : t("noResults.title")}
+        description={
+          byFilter ? t(`filterEmpty.${filter}.description`) : t("noResults.description", { q: query })
+        }
+        action={
+          <Button variant="secondary" onClick={onClearSearch}>
+            {byFilter ? t("filters.reset") : t("search.clear")}
+          </Button>
+        }
+      />
     );
-  }
   return (
     <ClientsTable
       rows={rows}
       toolbar={toolbar}
+      empty={empty}
       footer={
         <TablePagination
           page={page}

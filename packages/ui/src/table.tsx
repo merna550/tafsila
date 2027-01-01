@@ -1,9 +1,8 @@
 /** Table: the one shared data table (white box, light header band, hairline rows, optional sort, selection, cards on narrow containers). */
 import type { ReactElement, ReactNode } from "react";
 import { cx } from "./styles";
-import { TableBody, toGroups } from "./table-body";
-import { TableCards } from "./table-cards";
-import { TableHead } from "./table-head";
+import { toGroups } from "./table-body";
+import { TableGrid } from "./table-grid";
 import { SelectionBar } from "./table-selection";
 import type { TableLook, TableProps } from "./table-types";
 
@@ -68,21 +67,6 @@ function Strip({ kind, content, boxed, cards }: Readonly<StripProps>): ReactElem
 }
 
 /**
- * Classes of the scrolling wrapper around the `table`.
- *
- * @param look - The table look.
- * @param cards - True when rows become cards on a narrow container.
- * @returns The class list.
- */
-function scrollClasses(look: TableLook, cards: boolean): string {
-  return cx(
-    "relative",
-    look !== "print" && "overflow-x-auto",
-    cards && look !== "hidden" && "hidden @xl:block",
-  );
-}
-
-/**
  * Classes of the box around the table.
  *
  * @param look - The table look.
@@ -121,51 +105,24 @@ function selectableKeys<Row>(
  * <Table caption={t("clients.title")} columns={columns} rows={rows} getRowKey={(r) => r.id} />
  */
 export function Table<Row>(props: Readonly<TableProps<Row>>): ReactElement {
-  const { columns, getRowKey, caption, captionVisible, className, selection } = props;
-  const { look = "card", narrow = "scroll", density = "comfortable", sort, footer, rowProps } = props;
-  const { toolbar, rowActions } = props;
+  const { getRowKey, className, selection } = props;
+  const { look = "card", narrow = "scroll", density = "comfortable", footer } = props;
+  const { toolbar, empty } = props;
   const groups = toGroups(props);
   const cards = narrow === "cards";
   const boxed = look === "card";
   const selectable = selectableKeys(groups, getRowKey, selection);
+  const isEmpty = empty !== undefined && groups.every((group) => group.rows.length === 0);
   return (
     <div data-density={density} className={cx("w-full", cards && "@container", className)}>
       <div className={boxClasses(look, cards)}>
         <Strip kind="toolbar" content={toolbar} boxed={boxed} cards={cards} />
-        <div className={scrollClasses(look, cards)}>
-          <table className="w-full border-collapse text-base text-text">
-            <caption className={captionVisible ? "px-4 py-3 text-start text-base font-semibold" : "sr-only"}>
-              {caption}
-            </caption>
-            <TableHead
-              columns={columns}
-              sort={sort}
-              selection={selection}
-              selectable={selectable}
-              band={boxed}
-              actionsLabel={rowActions?.label}
-            />
-            <TableBody
-              groups={groups}
-              columns={columns}
-              getRowKey={getRowKey}
-              selection={selection}
-              rowProps={rowProps}
-              rowActions={rowActions}
-            />
-          </table>
-        </div>
-        {cards ? (
-          <TableCards
-            groups={groups}
-            columns={columns}
-            getRowKey={getRowKey}
-            selection={selection}
-            rowActions={rowActions}
-            className="@xl:hidden"
-          />
-        ) : null}
-        <Strip kind="footer" content={footer} boxed={boxed} cards={cards} />
+        {isEmpty ? (
+          <div className="px-4 py-6">{empty}</div>
+        ) : (
+          <TableGrid {...props} groups={groups} selectable={selectable} />
+        )}
+        <Strip kind="footer" content={isEmpty ? null : footer} boxed={boxed} cards={cards} />
       </div>
       {selection ? <SelectionBar selection={selection} /> : null}
     </div>

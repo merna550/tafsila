@@ -19,6 +19,8 @@ interface StockTableProps {
   readonly items: readonly StockItem[];
   /** Search and filters, inside the card above the header band. */
   readonly toolbar?: ReactNode;
+  /** Shown in the card instead of the rows when none match. */
+  readonly empty?: ReactNode;
   /** Called when a row button is pressed. */
   readonly onAction: (action: StockAction, item: StockItem) => void;
 }
@@ -178,7 +180,7 @@ function useColumns(onAction: StockTableProps["onAction"]): TableColumn<StockIte
  * @param props - The items, the toolbar and the row handler.
  * @returns The table.
  */
-export function StockTable({ items, toolbar, onAction }: Readonly<StockTableProps>): ReactElement {
+export function StockTable({ items, toolbar, empty, onAction }: Readonly<StockTableProps>): ReactElement {
   const t = useTranslations("stock.table");
   const locale = useLocale();
   const columns = useColumns(onAction);
@@ -194,6 +196,7 @@ export function StockTable({ items, toolbar, onAction }: Readonly<StockTableProp
       density={density}
       sort={sort}
       toolbar={toolbar}
+      empty={empty}
     />
   );
 }

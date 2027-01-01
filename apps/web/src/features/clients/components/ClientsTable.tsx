@@ -14,6 +14,8 @@ interface ClientsTableProps {
   readonly rows: readonly ClientRowView[];
   /** Search and filters, inside the card above the header band. */
   readonly toolbar?: ReactNode;
+  /** Shown in the card instead of the rows when none match. */
+  readonly empty?: ReactNode;
   /** Pager under the table. */
   readonly footer: ReactNode;
 }
@@ -111,7 +113,7 @@ function useColumns(): TableColumn<ClientRowView>[] {
  * @param props - The rows, the toolbar and the pager.
  * @returns The table.
  */
-export function ClientsTable({ rows, toolbar, footer }: Readonly<ClientsTableProps>): ReactElement {
+export function ClientsTable({ rows, toolbar, empty, footer }: Readonly<ClientsTableProps>): ReactElement {
   const t = useTranslations("clients.table");
   const columns = useColumns();
   const [density] = useTableDensity();
@@ -124,6 +126,7 @@ export function ClientsTable({ rows, toolbar, footer }: Readonly<ClientsTablePro
       narrow="cards"
       density={density}
       toolbar={toolbar}
+      empty={empty}
       footer={footer}
     />
   );

@@ -62,6 +62,24 @@ describe("Table frame", () => {
     expect(html).toContain("border-t border-line px-4 py-3");
   });
 
+  it("shows `empty` under the toolbar instead of the table when there are no rows", () => {
+    const html = renderToStaticMarkup(
+      <Table
+        caption="Clients"
+        columns={COLUMNS}
+        rows={[]}
+        getRowKey={(row: Row) => row.id}
+        toolbar={<i>TB</i>}
+        empty={<i>NONE</i>}
+        footer={<i>FT</i>}
+      />,
+    );
+    expect(html).toContain("NONE");
+    expect(html).not.toContain("<table");
+    expect(html).not.toContain("FT");
+    expect(html.indexOf("TB")).toBeLessThan(html.indexOf("NONE"));
+  });
+
   it("adds an end-of-row menu column with a hidden title, also on the card", () => {
     const html = render({
       narrow: "cards",

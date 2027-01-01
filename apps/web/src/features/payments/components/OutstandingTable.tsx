@@ -13,6 +13,8 @@ interface OutstandingTableProps {
   readonly items: readonly OutstandingRow[];
   /** Search and filters, inside the card above the header band. */
   readonly toolbar?: ReactNode;
+  /** Shown in the card instead of the rows when none match. */
+  readonly empty?: ReactNode;
 }
 
 /**
@@ -77,7 +79,7 @@ function useColumns(): TableColumn<OutstandingRow>[] {
  * @param props - The rows.
  * @returns The table.
  */
-export function OutstandingTable({ items, toolbar }: Readonly<OutstandingTableProps>): ReactElement {
+export function OutstandingTable({ items, toolbar, empty }: Readonly<OutstandingTableProps>): ReactElement {
   const t = useTranslations("payments.outstanding");
   const locale = useLocale();
   const columns = useColumns();
@@ -93,6 +95,7 @@ export function OutstandingTable({ items, toolbar }: Readonly<OutstandingTablePr
       density={density}
       sort={sort}
       toolbar={toolbar}
+      empty={empty}
     />
   );
 }
