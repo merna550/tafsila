@@ -2,7 +2,7 @@
 /** The /payments screen: heading with the period switch and the record button, the four cards, and the tabs for the movements and for what each client owes. */
 import { EmptyState, PageHeader, TablePagination, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
 import { DensitySwitch, usePaginationLabels } from "@/shared/data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
@@ -22,8 +22,6 @@ type PaymentsTab = "movements" | "outstanding";
 
 /** Props for {@link MovementsPanel}. */
 interface MovementsPanelProps {
-  /** Search and density, inside the table card. */
-  readonly toolbar?: ReactNode;
   /** The period's days. */
   readonly range: DayRange;
   /** What was typed in the search. */
@@ -36,7 +34,7 @@ interface MovementsPanelProps {
  * @param props - The period and the search text.
  * @returns The panel.
  */
-function MovementsPanel({ toolbar, range, text }: Readonly<MovementsPanelProps>): ReactElement {
+function MovementsPanel({ range, text }: Readonly<MovementsPanelProps>): ReactElement {
   const t = useTranslations("payments");
   const labels = usePaginationLabels();
   const q = useDebouncedValue(text.trim());
@@ -52,20 +50,22 @@ function MovementsPanel({ toolbar, range, text }: Readonly<MovementsPanelProps>)
       emptyTitle={t("empty.title")}
       emptyDescription={t("empty.description")}
     >
-      <MovementsTable
-        items={items}
-        toolbar={toolbar}
-        empty={<EmptyState title={t("noResults.title")} description={t("noResults.description")} />}
-        footer={
-          <TablePagination
-            page={list.page}
-            pageSize={MOVEMENTS_PAGE_SIZE}
-            total={list.total}
-            onPageChange={list.setPage}
-            labels={labels}
-          />
-        }
-      />
+      {items.length === 0 ? (
+        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+      ) : (
+        <MovementsTable
+          items={items}
+          footer={
+            <TablePagination
+              page={list.page}
+              pageSize={MOVEMENTS_PAGE_SIZE}
+              total={list.total}
+              onPageChange={list.setPage}
+              labels={labels}
+            />
+          }
+        />
+      )}
     </DataState>
   );
 }
@@ -77,7 +77,7 @@ function MovementsPanel({ toolbar, range, text }: Readonly<MovementsPanelProps>)
  * @param props.text - What was typed in the search.
  * @returns The panel.
  */
-function OutstandingPanel({ toolbar, text }: Readonly<{ toolbar: ReactNode; text: string }>): ReactElement {
+function OutstandingPanel({ text }: Readonly<{ text: string }>): ReactElement {
   const t = useTranslations("payments");
   const outstanding = useOutstanding();
   const needle = text.trim().toLowerCase();
@@ -94,11 +94,11 @@ function OutstandingPanel({ toolbar, text }: Readonly<{ toolbar: ReactNode; text
       emptyTitle={t("outstanding.empty.title")}
       emptyDescription={t("outstanding.empty.description")}
     >
-      <OutstandingTable
-        items={items}
-        toolbar={toolbar}
-        empty={<EmptyState title={t("noResults.title")} description={t("noResults.description")} />}
-      />
+      {items.length === 0 ? (
+        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+      ) : (
+        <OutstandingTable items={items} />
+      )}
     </DataState>
   );
 }
@@ -144,8 +144,9 @@ export function PaymentsScreen(): ReactElement {
             value: "movements",
             label: t("tabs.movements"),
             content: (
-              <div className="pt-4">
-                <MovementsPanel toolbar={search} range={range} text={text} />
+              <div className="flex flex-col gap-4 pt-4">
+                {search}
+                <MovementsPanel range={range} text={text} />
               </div>
             ),
           },
@@ -153,8 +154,9 @@ export function PaymentsScreen(): ReactElement {
             value: "outstanding",
             label: t("tabs.outstanding"),
             content: (
-              <div className="pt-4">
-                <OutstandingPanel toolbar={search} text={text} />
+              <div className="flex flex-col gap-4 pt-4">
+                {search}
+                <OutstandingPanel text={text} />
               </div>
             ),
           },

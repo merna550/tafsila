@@ -12,10 +12,6 @@ import { BalancePill, LastMeasuredText } from "./ClientCells";
 interface ClientsTableProps {
   /** Rows to show. */
   readonly rows: readonly ClientRowView[];
-  /** Search and filters, inside the card above the header band. */
-  readonly toolbar?: ReactNode;
-  /** Shown in the card instead of the rows when none match. */
-  readonly empty?: ReactNode;
   /** Pager under the table. */
   readonly footer: ReactNode;
 }
@@ -68,10 +64,7 @@ function LastOrderCell({ row }: Readonly<{ row: ClientRowView }>): ReactElement 
         aria-label={tStages(row.lastOrder.stage)}
         className={`size-2.5 shrink-0 rounded-full ${STAGE_STYLES[row.lastOrder.stage].dot}`}
       />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate">{row.lastOrder.title}</span>
-        <span className="text-xs text-muted">{tStages(row.lastOrder.stage)}</span>
-      </span>
+      <span className="truncate">{row.lastOrder.title}</span>
     </span>
   );
 }
@@ -110,10 +103,10 @@ function useColumns(): TableColumn<ClientRowView>[] {
 /**
  * The clients as the shared table; each row becomes a card on a narrow container.
  *
- * @param props - The rows, the toolbar and the pager.
+ * @param props - The rows and the pager.
  * @returns The table.
  */
-export function ClientsTable({ rows, toolbar, empty, footer }: Readonly<ClientsTableProps>): ReactElement {
+export function ClientsTable({ rows, footer }: Readonly<ClientsTableProps>): ReactElement {
   const t = useTranslations("clients.table");
   const columns = useColumns();
   const [density] = useTableDensity();
@@ -125,8 +118,6 @@ export function ClientsTable({ rows, toolbar, empty, footer }: Readonly<ClientsT
       caption={t("caption")}
       narrow="cards"
       density={density}
-      toolbar={toolbar}
-      empty={empty}
       footer={footer}
     />
   );

@@ -1,7 +1,7 @@
 /** What each client still owes: remaining, open orders, days late and the WhatsApp reminder. */
 import { Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 import { useTableDensity } from "@/shared/data-table";
 import { Link } from "@/shared/i18n";
@@ -11,10 +11,6 @@ import { OutstandingReminder, type OutstandingRow } from "./OutstandingReminder"
 interface OutstandingTableProps {
   /** The clients that owe, biggest balance first. */
   readonly items: readonly OutstandingRow[];
-  /** Search and filters, inside the card above the header band. */
-  readonly toolbar?: ReactNode;
-  /** Shown in the card instead of the rows when none match. */
-  readonly empty?: ReactNode;
 }
 
 /**
@@ -79,7 +75,7 @@ function useColumns(): TableColumn<OutstandingRow>[] {
  * @param props - The rows.
  * @returns The table.
  */
-export function OutstandingTable({ items, toolbar, empty }: Readonly<OutstandingTableProps>): ReactElement {
+export function OutstandingTable({ items }: Readonly<OutstandingTableProps>): ReactElement {
   const t = useTranslations("payments.outstanding");
   const locale = useLocale();
   const columns = useColumns();
@@ -94,8 +90,6 @@ export function OutstandingTable({ items, toolbar, empty }: Readonly<Outstanding
       narrow="cards"
       density={density}
       sort={sort}
-      toolbar={toolbar}
-      empty={empty}
     />
   );
 }

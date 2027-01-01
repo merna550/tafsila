@@ -3,7 +3,7 @@ import type { StockItem } from "@tafsila/schemas";
 import { ActionMenu, Button, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { isLowStock, stockItemLabel } from "@tafsila/utils";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { useMoney } from "@/entities/order";
 import { useTableDensity } from "@/shared/data-table";
 import { useDirection } from "@/shared/i18n";
@@ -17,10 +17,6 @@ export type StockAction = "purchase" | "use" | "adjust" | "archive";
 interface StockTableProps {
   /** Items to show. */
   readonly items: readonly StockItem[];
-  /** Search and filters, inside the card above the header band. */
-  readonly toolbar?: ReactNode;
-  /** Shown in the card instead of the rows when none match. */
-  readonly empty?: ReactNode;
   /** Called when a row button is pressed. */
   readonly onAction: (action: StockAction, item: StockItem) => void;
 }
@@ -177,10 +173,10 @@ function useColumns(onAction: StockTableProps["onAction"]): TableColumn<StockIte
 /**
  * The stock items as a sortable table; each row becomes a card on a narrow container.
  *
- * @param props - The items, the toolbar and the row handler.
+ * @param props - The items and the row handler.
  * @returns The table.
  */
-export function StockTable({ items, toolbar, empty, onAction }: Readonly<StockTableProps>): ReactElement {
+export function StockTable({ items, onAction }: Readonly<StockTableProps>): ReactElement {
   const t = useTranslations("stock.table");
   const locale = useLocale();
   const columns = useColumns(onAction);
@@ -195,8 +191,6 @@ export function StockTable({ items, toolbar, empty, onAction }: Readonly<StockTa
       narrow="cards"
       density={density}
       sort={sort}
-      toolbar={toolbar}
-      empty={empty}
     />
   );
 }

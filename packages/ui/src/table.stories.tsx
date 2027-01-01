@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar } from "./avatar";
 import { Badge } from "./badge";
 import { Button } from "./button";
-import { Input } from "./input";
 import { sampleFor, type SampleText } from "./sample-text";
 import { Table, type TableColumn, type TableProps } from "./table";
 import { TablePagination } from "./table-pagination";
@@ -193,23 +192,6 @@ export const WithPagination: Story = {
               }}
             />
           ),
-        }}
-      />
-    );
-  },
-};
-
-export const WithToolbarAndMenu: Story = {
-  name: "Toolbar, footer and row menu",
-  render: (_, context) => {
-    const text = sampleFor(context);
-    return (
-      <Playground
-        text={text}
-        extra={{
-          toolbar: <Input aria-label={text.title} placeholder={text.title} className="max-w-xs" />,
-          footer: <p className="text-sm text-muted">{text.title}</p>,
-          rowActions: { label: text.close, render: () => <span aria-hidden="true">···</span> },
         }}
       />
     );

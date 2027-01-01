@@ -37,27 +37,22 @@ export function AdminUsersScreen(): ReactElement {
     <>
       <AdminSectionHeader title={tAdmin("heading")} description={t("privacy")} />
       <AdminStatTiles stats={stats.data} />
-      <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>
-        <AdminUsersTable
-          toolbar={
-            <AdminUsersToolbar
-              text={text}
-              onTextChange={setText}
-              filter={filter}
-              onFilterChange={setFilter}
-            />
-          }
-          rows={rows}
-          filtered={filtered}
-          page={list.page}
-          total={list.total}
-          onPageChange={list.setPage}
-          onClear={() => {
-            setText("");
-            setFilter("all");
-          }}
-        />
-      </DataState>
+      <section className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-card">
+        <AdminUsersToolbar text={text} onTextChange={setText} filter={filter} onFilterChange={setFilter} />
+        <DataState isPending={list.isPending} error={list.error} isEmpty={false} onRetry={list.refetch}>
+          <AdminUsersTable
+            rows={rows}
+            filtered={filtered}
+            page={list.page}
+            total={list.total}
+            onPageChange={list.setPage}
+            onClear={() => {
+              setText("");
+              setFilter("all");
+            }}
+          />
+        </DataState>
+      </section>
     </>
   );
 }

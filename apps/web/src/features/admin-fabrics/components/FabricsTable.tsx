@@ -161,16 +161,18 @@ export function FabricsTable({ fabrics, locale, onDelete }: Readonly<FabricsTabl
   }, [fabrics, locale, text, status]);
   const { sort, sortedRows } = useTableSort(columns, shown, locale);
   return (
-    <Table
-      caption={t("caption")}
-      columns={columns}
-      rows={sortedRows}
-      getRowKey={(f) => f.id}
-      narrow="cards"
-      sort={sort}
-      toolbar={
-        <FabricsToolbar text={text} onTextChange={setText} status={status} onStatusChange={setStatus} />
-      }
-    />
+    <section className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-card">
+      <FabricsToolbar text={text} onTextChange={setText} status={status} onStatusChange={setStatus} />
+      <Table
+        caption={t("caption")}
+        columns={columns}
+        rows={sortedRows}
+        getRowKey={(f) => f.id}
+        look="plain"
+        narrow="cards"
+        sort={sort}
+        className="-mx-4 -mb-4 [&_thead]:bg-background"
+      />
+    </section>
   );
 }

@@ -46,7 +46,6 @@ describe("ClientsList", () => {
   const render = (rows: ClientRowView[], locale: "ar" | "en" = "ar"): string =>
     renderWithIntl(
       <ClientsList
-        toolbar={null}
         rows={rows}
         query=""
         filter="all"
@@ -82,11 +81,10 @@ describe("ClientsList", () => {
     expect(html).toContain("—");
   });
 
-  it("shows the page buttons only when more than one page exists", () => {
+  it("shows the pager only when more than one page exists", () => {
     const page = (total: number): string =>
       renderWithIntl(
         <ClientsList
-          toolbar={null}
           rows={ROWS}
           query=""
           filter="all"
@@ -99,8 +97,7 @@ describe("ClientsList", () => {
       );
     expect(page(24)).toContain("Showing 21-24 of 24");
     expect(page(24)).toContain('aria-current="page"');
-    expect(page(3)).toContain("Showing 1-3 of 3");
-    expect(page(3)).not.toContain('aria-current="page"');
+    expect(page(3)).not.toContain("Showing");
   });
 
   it("puts the phone and the area under the name and has no phone column", () => {
@@ -121,7 +118,6 @@ describe("ClientsList", () => {
   it("shows no results with a clear-search action for a search without matches", () => {
     const html = renderWithIntl(
       <ClientsList
-        toolbar={null}
         rows={[]}
         query="زينب"
         filter="all"
@@ -141,7 +137,6 @@ describe("ClientsList empty states of the filters", () => {
   it.each(["open", "owes", "old_measurements"] as const)("has its own empty state for %s", (filter) => {
     const html = renderWithIntl(
       <ClientsList
-        toolbar={null}
         rows={[]}
         query=""
         filter={filter}

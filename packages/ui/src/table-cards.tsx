@@ -2,7 +2,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { SelectRowBox } from "./table-selection";
 import type { RowGroup } from "./table-body";
-import type { TableCardSlot, TableColumn, TableRowActions, TableSelection } from "./table-types";
+import type { TableCardSlot, TableColumn, TableSelection } from "./table-types";
 
 /**
  * Picks the columns of one card slot.
@@ -25,8 +25,6 @@ interface RowCardProps<Row> {
   readonly columns: readonly TableColumn<Row>[];
   /** Selection config. */
   readonly selection?: TableSelection<Row>;
-  /** The end-of-row menu, shown at the foot of the card. */
-  readonly rowActions?: TableRowActions<Row>;
 }
 
 /**
@@ -46,13 +44,7 @@ function cells<Row>(columns: readonly TableColumn<Row>[], row: Row): ReactNode[]
  * @param props - Row, key, columns and selection.
  * @returns The list item.
  */
-function RowCard<Row>({
-  row,
-  rowKey,
-  columns,
-  selection,
-  rowActions,
-}: Readonly<RowCardProps<Row>>): ReactElement {
+function RowCard<Row>({ row, rowKey, columns, selection }: Readonly<RowCardProps<Row>>): ReactElement {
   const notes = inSlot(columns, "note");
   const actions = inSlot(columns, "actions");
   return (
@@ -71,12 +63,7 @@ function RowCard<Row>({
         ))}
       </dl>
       {notes.length > 0 ? <div className="text-sm text-muted">{cells(notes, row)}</div> : null}
-      {actions.length > 0 || rowActions ? (
-        <div className="flex justify-end">
-          {cells(actions, row)}
-          {rowActions?.render(row)}
-        </div>
-      ) : null}
+      {actions.length > 0 ? <div className="flex justify-end">{cells(actions, row)}</div> : null}
     </li>
   );
 }
@@ -91,8 +78,6 @@ interface TableCardsProps<Row> {
   readonly getRowKey: (row: Row) => string;
   /** Selection config. */
   readonly selection?: TableSelection<Row>;
-  /** The end-of-row menu. */
-  readonly rowActions?: TableRowActions<Row>;
   /** Classes that show the list only on a narrow container. */
   readonly className: string;
 }
@@ -108,7 +93,6 @@ export function TableCards<Row>({
   columns,
   getRowKey,
   selection,
-  rowActions,
   className,
 }: Readonly<TableCardsProps<Row>>): ReactElement {
   return (
@@ -126,7 +110,6 @@ export function TableCards<Row>({
                 rowKey={getRowKey(row)}
                 columns={columns}
                 selection={selection}
-                rowActions={rowActions}
               />
             ))}
           </ul>

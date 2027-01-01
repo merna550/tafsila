@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { cx } from "./styles";
 import { SelectRowBox } from "./table-selection";
 import { alignClass } from "./table-head";
-import type { TableColumn, TableProps, TableRowActions, TableSelection } from "./table-types";
+import type { TableColumn, TableProps, TableSelection } from "./table-types";
 
 /** A run of rows shown in one `tbody` (the header is empty for plain rows). */
 export interface RowGroup<Row> {
@@ -38,8 +38,6 @@ interface TableBodyProps<Row> {
   readonly selection?: TableSelection<Row>;
   /** Extra row attributes. */
   readonly rowProps?: (row: Row) => { "data-testid"?: string; "data-voided"?: true };
-  /** The end-of-row menu. */
-  readonly rowActions?: TableRowActions<Row>;
 }
 
 /**
@@ -78,9 +76,8 @@ export function TableBody<Row>({
   getRowKey,
   selection,
   rowProps,
-  rowActions,
 }: Readonly<TableBodyProps<Row>>): ReactElement {
-  const span = columns.length + (selection ? 1 : 0) + (rowActions ? 1 : 0);
+  const span = columns.length + (selection ? 1 : 0);
   return (
     <>
       {groups.map((group) => (
@@ -116,7 +113,6 @@ export function TableBody<Row>({
                 {columns.map((column) => (
                   <Cell key={column.id} column={column} row={row} />
                 ))}
-                {rowActions ? <td className="w-12 px-2 text-end">{rowActions.render(row)}</td> : null}
               </tr>
             );
           })}
