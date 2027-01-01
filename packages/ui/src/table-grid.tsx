@@ -36,31 +36,33 @@ export function TableGrid<Row>(props: Readonly<TableGridProps<Row>>): ReactEleme
   const { columns, groups, getRowKey, caption, captionVisible, selection, selectable } = props;
   const { look = "card", narrow = "scroll", sort, rowProps, rowActions } = props;
   const cards = narrow === "cards";
+  const table = (
+    <table className="w-full border-collapse text-base text-text">
+      <caption className={captionVisible ? "px-4 py-3 text-start text-base font-semibold" : "sr-only"}>
+        {caption}
+      </caption>
+      <TableHead
+        columns={columns}
+        sort={sort}
+        selection={selection}
+        selectable={selectable}
+        band={look === "card"}
+        actionsLabel={rowActions?.label}
+      />
+      <TableBody
+        groups={groups}
+        columns={columns}
+        getRowKey={getRowKey}
+        selection={selection}
+        rowProps={rowProps}
+        rowActions={rowActions}
+      />
+    </table>
+  );
+  const wrapper = scrollClasses(look, cards);
   return (
     <>
-      <div className={scrollClasses(look, cards)}>
-        <table className="w-full border-collapse text-base text-text">
-          <caption className={captionVisible ? "px-4 py-3 text-start text-base font-semibold" : "sr-only"}>
-            {caption}
-          </caption>
-          <TableHead
-            columns={columns}
-            sort={sort}
-            selection={selection}
-            selectable={selectable}
-            band={look === "card"}
-            actionsLabel={rowActions?.label}
-          />
-          <TableBody
-            groups={groups}
-            columns={columns}
-            getRowKey={getRowKey}
-            selection={selection}
-            rowProps={rowProps}
-            rowActions={rowActions}
-          />
-        </table>
-      </div>
+      {wrapper === "" ? table : <div className={wrapper}>{table}</div>}
       {cards ? (
         <TableCards
           groups={groups}
