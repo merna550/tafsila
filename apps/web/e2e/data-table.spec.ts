@@ -269,6 +269,22 @@ test("size grid: scrolls inside its box at 390 px with the measurement column in
   await expect(rowHeader).toBeInViewport();
 });
 
+/**
+ * Makes the home chart end in January whatever today is: August to January are the widest English month names, which
+ * once pushed the page sideways only after the year changed (#601).
+ *
+ * @param page - The page.
+ */
+async function pinChartMonths(page: Page): Promise<void> {
+  const months = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01"];
+  await page.route("**/api/workshop/home", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    const monthly = months.map((month) => ({ month, collectedPiastres: 0 }));
+    await route.fulfill({ response, json: { ...body, monthly } });
+  });
+}
+
 /** Issue #560: the home chart keeps its screen-reader table (month as row header) and the page does not scroll sideways at 390 px. */
 test("workshop home: chart table is still read by assistive technology at 390 px", async ({
   page,
@@ -277,6 +293,7 @@ test("workshop home: chart table is still read by assistive technology at 390 px
   test.setTimeout(90_000);
   await signUpAndConfirm(page, t, prefix, newEmail());
   await page.getByRole("link", { name: t.phoneVerification.back }).click();
+  await pinChartMonths(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${prefix}/home`);
   const table = page.getByRole("table", { name: t.workshopHome.chart.title });

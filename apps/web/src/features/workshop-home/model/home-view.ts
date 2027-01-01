@@ -93,11 +93,12 @@ export function chartBars(monthly: NonNullable<WorkshopHome["monthly"]>): ChartB
  *
  * @param month - Key like `2026-11`.
  * @param locale - App language.
+ * @param style - "long", or "short" ("Nov") where six names share a phone's width; Arabic has one form.
  * @returns The month name.
  */
-export function monthName(month: string, locale: DateLocale): string {
+export function monthName(month: string, locale: DateLocale, style: "long" | "short" = "long"): string {
   const [year, number] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, { month: "long", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, { month: style, timeZone: "UTC" }).format(
     new Date(Date.UTC(year ?? EPOCH_YEAR, (number ?? 1) - 1, 1)),
   );
 }
