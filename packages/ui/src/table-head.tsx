@@ -114,7 +114,8 @@ export function TableHead<Row>({
               scope="col"
               aria-sort={sorted && sort ? ariaSort(sort.direction) : undefined}
               className={cx(
-                "whitespace-nowrap border-b border-line px-4 py-3 text-sm font-medium text-muted",
+                "whitespace-nowrap border-b border-line px-4 text-sm text-muted",
+                band ? "py-3 font-medium" : "py-2 font-semibold",
                 alignClass(column),
                 column.sticky && "sticky start-0 z-10 bg-background",
               )}
