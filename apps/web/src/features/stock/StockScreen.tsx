@@ -135,11 +135,9 @@ function StockBody({ firstVisit, onAction, onAdd, total }: Readonly<StockBodyPro
   const [text, setText] = useState("");
   const list = useStockItems(kind, useDebouncedValue(text.trim()));
   const items = list.data ?? [];
+  const toolbar = <StockToolbar kind={kind} onKind={setKind} text={text} onText={setText} total={total} />;
   return (
     <>
-      {firstVisit ? null : (
-        <StockToolbar kind={kind} onKind={setKind} text={text} onText={setText} total={total} />
-      )}
       <DataState
         isPending={list.isPending}
         error={list.error}
@@ -149,11 +147,12 @@ function StockBody({ firstVisit, onAction, onAdd, total }: Readonly<StockBodyPro
         emptyDescription={t("empty.description")}
         emptyAction={<Button onClick={onAdd}>{t("empty.action")}</Button>}
       >
-        {items.length === 0 ? (
-          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
-        ) : (
-          <StockTable items={items} onAction={onAction} />
-        )}
+        <StockTable
+          items={items}
+          toolbar={toolbar}
+          empty={<EmptyState title={t("noResults.title")} description={t("noResults.description")} />}
+          onAction={onAction}
+        />
       </DataState>
     </>
   );

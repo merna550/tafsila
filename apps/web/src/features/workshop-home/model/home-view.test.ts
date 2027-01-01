@@ -52,6 +52,7 @@ describe("labels", () => {
 
   it("names a month and formats today in Cairo with Western digits", () => {
     expect(monthName("2026-11", "en")).toBe("November");
+    expect(monthName("2026-11", "en", "short")).toBe("Nov");
     expect(formatToday(new Date("2026-11-14T10:00:00Z"), "en")).toBe("Saturday, November 14");
     expect(formatToday(new Date("2026-11-14T22:30:00Z"), "en")).toBe("Sunday, November 15");
   });

@@ -1,7 +1,7 @@
 /** The loaded clients as a table with a pager, or the empty state of a search or of a filter. */
 import { Button, EmptyState, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { usePaginationLabels } from "@/shared/data-table";
 import { CLIENTS_PAGE_SIZE } from "../model/page-size";
 import type { ClientRowView } from "../model/client-view";
@@ -12,6 +12,8 @@ import { ClientsTable } from "./ClientsTable";
 interface ClientsListProps {
   /** Rows to show. */
   readonly rows: readonly ClientRowView[];
+  /** Search and filters; they stay above the list, also when nobody matches. */
+  readonly toolbar?: ReactNode;
   /** The current search, used by the "no results" text. */
   readonly query: string;
   /** The chosen filter chip; each has its own empty state. */
@@ -29,16 +31,16 @@ interface ClientsListProps {
 /**
  * Renders the rows, or "no results" with a clear action when a search or a filter found nobody.
  *
- * @param props - Rows, search and paging controls.
+ * @param props - Rows, toolbar, search and paging controls.
  * @returns The list.
  */
 export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
-  const { rows, query, filter, page, total, onPageChange, onClearSearch } = props;
+  const { rows, toolbar, query, filter, page, total, onPageChange, onClearSearch } = props;
   const t = useTranslations("clients");
   const labels = usePaginationLabels();
-  if (rows.length === 0) {
-    const byFilter = query === "" && filter !== "all";
-    return (
+  const byFilter = query === "" && filter !== "all";
+  const empty =
+    rows.length > 0 ? undefined : (
       <EmptyState
         title={byFilter ? t(`filterEmpty.${filter}.title`) : t("noResults.title")}
         description={
@@ -51,10 +53,11 @@ export function ClientsList(props: Readonly<ClientsListProps>): ReactElement {
         }
       />
     );
-  }
   return (
     <ClientsTable
       rows={rows}
+      toolbar={toolbar}
+      empty={empty}
       footer={
         <TablePagination
           page={page}

@@ -77,9 +77,9 @@ export function MonthlyCollectedChart({ monthly }: Readonly<MonthlyCollectedChar
         {bars.map((bar) => (
           <span
             key={bar.month}
-            className={`flex-1 text-center text-xs ${bar.current ? "font-bold text-text" : "text-muted"}`}
+            className={`min-w-0 flex-1 text-center text-xs ${bar.current ? "font-bold text-text" : "text-muted"}`}
           >
-            {monthName(bar.month, locale)}
+            {monthName(bar.month, locale, "short")}
           </span>
         ))}
       </div>

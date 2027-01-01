@@ -1,6 +1,6 @@
-/** The orders list screen: one card with a stage filter and a search box above a table (cards on a narrow container) with number, piece, client, stage, due date and what remains. */
+/** The orders list screen: one table card with a stage filter and a search box in its toolbar (cards on a narrow container) with number, piece, client, stage, due date and what remains. */
 import { ORDER_STAGES, type Order } from "@tafsila/schemas";
-import { Card, Input, SearchIcon, Select, Table, useTableSort, type TableColumn } from "@tafsila/ui";
+import { Input, SearchIcon, Select, Table, useTableSort, type TableColumn } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactElement } from "react";
 import { useTableDensity } from "@/shared/data-table";
@@ -224,49 +224,45 @@ export function OrdersListCard({ orders, total, today, state }: Readonly<OrdersL
   const columns = useColumns(today);
   const { sort, sortedRows } = useTableSort(columns, orders, locale);
   const [density] = useTableDensity();
-  return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-3">
-        <Select
-          dir={dir}
-          aria-label={t("stageFilter")}
-          value={state.stage}
-          onValueChange={(value) => state.setStage(value as typeof state.stage)}
-          options={[
-            { value: "all", label: t("allStages", { count: total.length }) },
-            ...ORDER_STAGES.map((stage) => ({ value: stage, label: tStages(stage) })),
-          ]}
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-3">
+      <Select
+        dir={dir}
+        aria-label={t("stageFilter")}
+        value={state.stage}
+        onValueChange={(value) => state.setStage(value as typeof state.stage)}
+        options={[
+          { value: "all", label: t("allStages", { count: total.length }) },
+          ...ORDER_STAGES.map((stage) => ({ value: stage, label: tStages(stage) })),
+        ]}
+      />
+      <div className="relative max-w-sm flex-1">
+        <SearchIcon className="pointer-events-none absolute inset-y-0 my-auto size-4 text-muted start-3" />
+        <Input
+          type="search"
+          aria-label={t("search")}
+          placeholder={t("search")}
+          value={state.query}
+          onChange={(event) => state.setQuery(event.target.value)}
+          className="ps-9"
         />
-        <div className="relative max-w-sm flex-1">
-          <SearchIcon className="pointer-events-none absolute inset-y-0 my-auto size-4 text-muted start-3" />
-          <Input
-            type="search"
-            aria-label={t("search")}
-            placeholder={t("search")}
-            value={state.query}
-            onChange={(event) => state.setQuery(event.target.value)}
-            className="ps-9"
-          />
-        </div>
       </div>
-      {orders.length === 0 ? (
-        <p className="text-sm text-muted">{t("none")}</p>
-      ) : (
-        <Table
-          columns={columns}
-          rows={sortedRows}
-          getRowKey={(o) => o.id}
-          caption={t("caption")}
-          narrow="cards"
-          density={density}
-          sort={sort}
-          footer={
-            <p className="text-sm text-muted">
-              {t("showing", { count: orders.length, total: total.length })}
-            </p>
-          }
-        />
-      )}
-    </Card>
+    </div>
+  );
+  return (
+    <Table
+      columns={columns}
+      rows={sortedRows}
+      getRowKey={(o) => o.id}
+      caption={t("caption")}
+      narrow="cards"
+      density={density}
+      sort={sort}
+      toolbar={toolbar}
+      empty={<p className="text-sm text-muted">{t("none")}</p>}
+      footer={
+        <p className="text-sm text-muted">{t("showing", { count: orders.length, total: total.length })}</p>
+      }
+    />
   );
 }

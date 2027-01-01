@@ -153,18 +153,18 @@ export function RulesTable({ rules, locale, onEdit, onDelete }: Readonly<RulesTa
   const columns = useRuleColumns({ locale, onEdit, onDelete });
   const [density] = useTableDensity();
   return (
-    <>
-      <div className="flex justify-end">
-        <DensitySwitch />
-      </div>
-      <Table
-        caption={t("caption")}
-        columns={columns}
-        rows={rules}
-        getRowKey={(r) => r.id}
-        narrow="cards"
-        density={density}
-      />
-    </>
+    <Table
+      caption={t("caption")}
+      columns={columns}
+      rows={rules}
+      getRowKey={(r) => r.id}
+      narrow="cards"
+      density={density}
+      toolbar={
+        <div className="flex justify-end">
+          <DensitySwitch />
+        </div>
+      }
+    />
   );
 }
