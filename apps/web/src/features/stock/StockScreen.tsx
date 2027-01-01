@@ -5,6 +5,7 @@ import { Button, EmptyState, PlusIcon, useToast } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 import { DataState } from "@/shared/data-state";
+import { TableEmptyCard } from "@/shared/data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { AddItemDialog } from "./AddItemDialog";
@@ -135,11 +136,9 @@ function StockBody({ firstVisit, onAction, onAdd, total }: Readonly<StockBodyPro
   const [text, setText] = useState("");
   const list = useStockItems(kind, useDebouncedValue(text.trim()));
   const items = list.data ?? [];
+  const toolbar = <StockToolbar kind={kind} onKind={setKind} text={text} onText={setText} total={total} />;
   return (
     <>
-      {firstVisit ? null : (
-        <StockToolbar kind={kind} onKind={setKind} text={text} onText={setText} total={total} />
-      )}
       <DataState
         isPending={list.isPending}
         error={list.error}
@@ -150,9 +149,11 @@ function StockBody({ firstVisit, onAction, onAdd, total }: Readonly<StockBodyPro
         emptyAction={<Button onClick={onAdd}>{t("empty.action")}</Button>}
       >
         {items.length === 0 ? (
-          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+          <TableEmptyCard toolbar={toolbar}>
+            <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+          </TableEmptyCard>
         ) : (
-          <StockTable items={items} onAction={onAction} />
+          <StockTable items={items} toolbar={toolbar} onAction={onAction} />
         )}
       </DataState>
     </>

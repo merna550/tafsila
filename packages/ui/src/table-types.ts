@@ -70,6 +70,14 @@ export interface TableSelection<Row> {
   readonly actions?: ReactNode;
 }
 
+/** The end-of-row menu slot of a {@link Table}. */
+export interface TableRowActions<Row> {
+  /** Accessible title of the column (already translated); visually hidden. */
+  readonly label: string;
+  /** Renders the menu for a row, usually an `ActionMenu`. */
+  readonly render: (row: Row) => ReactNode;
+}
+
 /** Look of the table box. */
 export type TableLook = "card" | "plain" | "print" | "hidden";
 
@@ -100,8 +108,12 @@ export type TableProps<Row> = TableData<Row> & {
   readonly sort?: TableSort;
   /** Adds checkboxes and the bulk bar. */
   readonly selection?: TableSelection<Row>;
-  /** Content under the table (for example a `TablePagination`). */
+  /** Content under the table inside the box (for example a `TablePagination`). */
   readonly footer?: ReactNode;
+  /** Search and filters, shown on top inside the box (above the header band). */
+  readonly toolbar?: ReactNode;
+  /** A quiet menu at the end of every row (and at the foot of its card). */
+  readonly rowActions?: TableRowActions<Row>;
   /** Extra attributes for a row of the table (not of its card). */
   readonly rowProps?: (row: Row) => { "data-testid"?: string; "data-voided"?: true };
 };

@@ -12,6 +12,8 @@ import { Link } from "@/shared/i18n";
 interface MovementsTableProps {
   /** The payments to show, newest first. */
   readonly items: readonly PaymentListItem[];
+  /** Search and filters, inside the card above the header band. */
+  readonly toolbar?: ReactNode;
   /** Pager under the table. */
   readonly footer: ReactNode;
 }
@@ -74,7 +76,7 @@ function useColumns(): TableColumn<PaymentListItem>[] {
  * @param props - The rows and the pager.
  * @returns The table.
  */
-export function MovementsTable({ items, footer }: Readonly<MovementsTableProps>): ReactElement {
+export function MovementsTable({ items, toolbar, footer }: Readonly<MovementsTableProps>): ReactElement {
   const t = useTranslations("payments.table");
   const columns = useColumns();
   const [density] = useTableDensity();
@@ -86,6 +88,7 @@ export function MovementsTable({ items, footer }: Readonly<MovementsTableProps>)
       getRowKey={(row) => row.id}
       narrow="cards"
       density={density}
+      toolbar={toolbar}
       footer={footer}
     />
   );

@@ -1,14 +1,16 @@
 /** The users table: name with a LTR e-mail, phone with badge, sign-up date, client count and last sign-in. */
 import { Button, EmptyState, Table, TablePagination } from "@tafsila/ui";
 import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
-import { usePaginationLabels, useTableDensity } from "@/shared/data-table";
+import type { ReactElement, ReactNode } from "react";
+import { TableEmptyCard, usePaginationLabels, useTableDensity } from "@/shared/data-table";
 import type { AdminUserRowView } from "../model/user-view";
 import { ADMIN_USERS_PAGE_SIZE } from "../model/page-size";
 import { useAdminUserColumns } from "./use-admin-user-columns";
 
 /** Props for {@link AdminUsersTable}. */
 interface AdminUsersTableProps {
+  /** Search and filter, inside the card above the header band. */
+  readonly toolbar?: ReactNode;
   /** Rows to show. */
   readonly rows: readonly AdminUserRowView[];
   /** True when a search or filter is active, for the "no results" text. */
@@ -30,24 +32,26 @@ interface AdminUsersTableProps {
  * @returns The table.
  */
 export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactElement {
-  const { rows, filtered, page, total, onPageChange, onClear } = props;
+  const { toolbar, rows, filtered, page, total, onPageChange, onClear } = props;
   const t = useTranslations("admin.users");
   const columns = useAdminUserColumns();
   const labels = usePaginationLabels();
   const [density] = useTableDensity();
   if (rows.length === 0) {
     return (
-      <EmptyState
-        title={t("noResults.title")}
-        description={t("noResults.description")}
-        action={
-          filtered ? (
-            <Button variant="secondary" onClick={onClear}>
-              {t("noResults.clear")}
-            </Button>
-          ) : undefined
-        }
-      />
+      <TableEmptyCard toolbar={toolbar}>
+        <EmptyState
+          title={t("noResults.title")}
+          description={t("noResults.description")}
+          action={
+            filtered ? (
+              <Button variant="secondary" onClick={onClear}>
+                {t("noResults.clear")}
+              </Button>
+            ) : undefined
+          }
+        />
+      </TableEmptyCard>
     );
   }
   return (
@@ -56,9 +60,8 @@ export function AdminUsersTable(props: Readonly<AdminUsersTableProps>): ReactEle
       columns={columns}
       rows={rows}
       getRowKey={(row) => row.id}
-      look="plain"
       narrow="cards"
-      className="-mx-4 -mb-4 [&_thead]:bg-background"
+      toolbar={toolbar}
       density={density}
       footer={
         <TablePagination

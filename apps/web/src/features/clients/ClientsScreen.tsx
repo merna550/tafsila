@@ -44,9 +44,6 @@ export function ClientsScreen(): ReactElement {
           <ClientsActions showNew={!isFirstVisit} onNew={openCreate} importButton={<ImportClients />} />
         }
       />
-      {isFirstVisit ? null : (
-        <ClientsToolbar text={text} onText={setText} filter={filter} onFilter={setFilter} />
-      )}
       <DataState
         isPending={list.isPending}
         error={list.error}
@@ -58,6 +55,7 @@ export function ClientsScreen(): ReactElement {
       >
         <ClientsList
           rows={rows}
+          toolbar={<ClientsToolbar text={text} onText={setText} filter={filter} onFilter={setFilter} />}
           query={q}
           filter={filter}
           page={list.page}

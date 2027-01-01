@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Table, type TableColumn, type TableProps, type TableSelection } from "./table";
 import { headerState, toggleAll, toggleKey } from "./table-selection";
-import { TablePagination, pageRange } from "./table-pagination";
+import { TablePagination, pageRange, pageWindow } from "./table-pagination";
 
 interface Row {
   readonly id: string;
@@ -52,6 +52,25 @@ function render(extra: Partial<Omit<TableProps<Row>, "rows" | "groups">> = {}): 
     />,
   );
 }
+
+describe("Table frame", () => {
+  it("puts the toolbar and the footer inside the card box, around the table", () => {
+    const html = render({ toolbar: <i>TB</i>, footer: <i>FT</i> });
+    expect(html.indexOf("TB")).toBeLessThan(html.indexOf("<table"));
+    expect(html.indexOf("FT")).toBeGreaterThan(html.indexOf("</table>"));
+    expect(html).toContain("border-b border-line px-4 py-3");
+    expect(html).toContain("border-t border-line px-4 py-3");
+  });
+
+  it("adds an end-of-row menu column with a hidden title, also on the card", () => {
+    const html = render({
+      narrow: "cards",
+      rowActions: { label: "Actions", render: (row) => <b>menu-{row.id}</b> },
+    });
+    expect(html).toContain('<span class="sr-only">Actions</span>');
+    expect(html.match(/menu-1/g)).toHaveLength(2);
+  });
+});
 
 const SELECTION = (selected: string[], isDisabled?: (row: Row) => boolean): TableSelection<Row> => ({
   selected: new Set(selected),
@@ -174,10 +193,16 @@ describe("TablePagination", () => {
     );
     expect(html).toContain("21-24 of 24");
     expect(html).toContain('aria-current="page"');
-    expect(html).toMatch(/aria-label="Next"[^>]*disabled|disabled[^>]*aria-label="Next"/);
+    expect(html).toMatch(/disabled=""[^>]*>Next<|<button[^>]*disabled[^>]*>Next</);
   });
 
-  it("renders nothing for no rows or one page", () => {
+  it("windows a long list of pages with gaps", () => {
+    expect(pageWindow(1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(pageWindow(5, 20)).toEqual([1, null, 4, 5, 6, null, 20]);
+    expect(pageWindow(2, 20)).toEqual([1, 2, 3, null, 20]);
+  });
+
+  it("renders nothing for no rows and only the count for one page", () => {
     const none = (total: number): string =>
       renderToStaticMarkup(
         <TablePagination
@@ -189,6 +214,7 @@ describe("TablePagination", () => {
         />,
       );
     expect(none(0)).toBe("");
-    expect(none(20)).toBe("");
+    expect(none(20)).toContain("1-20 of 20");
+    expect(none(20)).not.toContain("Next");
   });
 });

@@ -2,9 +2,9 @@
 /** The /payments screen: heading with the period switch and the record button, the four cards, and the tabs for the movements and for what each client owes. */
 import { EmptyState, PageHeader, TablePagination, Tabs } from "@tafsila/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { DataState } from "@/shared/data-state";
-import { DensitySwitch, usePaginationLabels } from "@/shared/data-table";
+import { DensitySwitch, TableEmptyCard, usePaginationLabels } from "@/shared/data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { DIRECTION, type AppLocale } from "@/shared/i18n";
 import { MovementsTable } from "./components/MovementsTable";
@@ -22,6 +22,8 @@ type PaymentsTab = "movements" | "outstanding";
 
 /** Props for {@link MovementsPanel}. */
 interface MovementsPanelProps {
+  /** Search and density, inside the table card. */
+  readonly toolbar?: ReactNode;
   /** The period's days. */
   readonly range: DayRange;
   /** What was typed in the search. */
@@ -34,7 +36,7 @@ interface MovementsPanelProps {
  * @param props - The period and the search text.
  * @returns The panel.
  */
-function MovementsPanel({ range, text }: Readonly<MovementsPanelProps>): ReactElement {
+function MovementsPanel({ toolbar, range, text }: Readonly<MovementsPanelProps>): ReactElement {
   const t = useTranslations("payments");
   const labels = usePaginationLabels();
   const q = useDebouncedValue(text.trim());
@@ -51,10 +53,13 @@ function MovementsPanel({ range, text }: Readonly<MovementsPanelProps>): ReactEl
       emptyDescription={t("empty.description")}
     >
       {items.length === 0 ? (
-        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+        <TableEmptyCard toolbar={toolbar}>
+          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+        </TableEmptyCard>
       ) : (
         <MovementsTable
           items={items}
+          toolbar={toolbar}
           footer={
             <TablePagination
               page={list.page}
@@ -77,7 +82,7 @@ function MovementsPanel({ range, text }: Readonly<MovementsPanelProps>): ReactEl
  * @param props.text - What was typed in the search.
  * @returns The panel.
  */
-function OutstandingPanel({ text }: Readonly<{ text: string }>): ReactElement {
+function OutstandingPanel({ toolbar, text }: Readonly<{ toolbar: ReactNode; text: string }>): ReactElement {
   const t = useTranslations("payments");
   const outstanding = useOutstanding();
   const needle = text.trim().toLowerCase();
@@ -95,9 +100,11 @@ function OutstandingPanel({ text }: Readonly<{ text: string }>): ReactElement {
       emptyDescription={t("outstanding.empty.description")}
     >
       {items.length === 0 ? (
-        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+        <TableEmptyCard toolbar={toolbar}>
+          <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+        </TableEmptyCard>
       ) : (
-        <OutstandingTable items={items} />
+        <OutstandingTable items={items} toolbar={toolbar} />
       )}
     </DataState>
   );
@@ -144,9 +151,8 @@ export function PaymentsScreen(): ReactElement {
             value: "movements",
             label: t("tabs.movements"),
             content: (
-              <div className="flex flex-col gap-4 pt-4">
-                {search}
-                <MovementsPanel range={range} text={text} />
+              <div className="pt-4">
+                <MovementsPanel toolbar={search} range={range} text={text} />
               </div>
             ),
           },
@@ -154,9 +160,8 @@ export function PaymentsScreen(): ReactElement {
             value: "outstanding",
             label: t("tabs.outstanding"),
             content: (
-              <div className="flex flex-col gap-4 pt-4">
-                {search}
-                <OutstandingPanel text={text} />
+              <div className="pt-4">
+                <OutstandingPanel toolbar={search} text={text} />
               </div>
             ),
           },

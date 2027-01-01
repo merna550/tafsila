@@ -12,8 +12,8 @@
     "pagination": {
       "navigation": "الصفحات",
       "range": "عرض {from}-{to} من {total}",
-      "previous": "الصفحة السابقة",
-      "next": "الصفحة التالية",
+      "previous": "السابق",
+      "next": "التالي",
       "page": "الصفحة {page}"
     }
   },

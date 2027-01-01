@@ -12,8 +12,8 @@
     "pagination": {
       "navigation": "Pages",
       "range": "Showing {from}-{to} of {total}",
-      "previous": "Previous page",
-      "next": "Next page",
+      "previous": "Previous",
+      "next": "Next",
       "page": "Page {page}"
     }
   },
